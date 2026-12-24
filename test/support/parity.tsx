@@ -794,7 +794,10 @@ export const parity = async (options: ParityOptions): Promise<ParityResult> => {
         found.push([expected, actual])
       }
     }
-    align(pairs, { reference: reference.measures, effect: measures })
+    // The whole page is photographed, whatever `scope` narrows `rendered` to.
+    const page: Pairs = scopes === undefined ? pairs : new Map()
+    if (scopes !== undefined) pair(reference.body, body, page)
+    align(page, { reference: reference.measures, effect: measures })
   })
   const roots = { reference: reference.body, effect: effect.body }
   const measures = { reference: reference.measures, effect: effect.measures }
