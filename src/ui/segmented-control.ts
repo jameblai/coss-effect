@@ -1,7 +1,4 @@
-import { Effect } from "effect"
-import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 
 export type SegmentedControlSize = "default" | "lg" | "sm"
@@ -23,108 +20,22 @@ export const segmentedControlIndicatorSurfaceClassName = "rounded-md bg-backgrou
 type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
 type ButtonElement<Msg> = ReturnType<Html.H<Msg>["button"]["attr"]>
 
-interface ActiveItemRect {
-  readonly height: number
-  readonly left: number
-  readonly top: number
-  readonly width: number
-}
-
-const activeItemSelector = ":scope > [data-checked], :scope > [aria-current=\"page\"], :scope > [data-pressed]"
-
-const observedAttributes = ["data-checked", "aria-current", "data-pressed"]
-
-const MAX_LAYOUT_ROUNDING_ERROR = 2
-
-const isSameRect = (a: ActiveItemRect | null, b: ActiveItemRect | null): boolean =>
-  a?.left === b?.left && a?.top === b?.top && a?.width === b?.width && a?.height === b?.height
-
-const cssSize = (element: HTMLElement): { height: number; width: number } => {
-  const style = getComputedStyle(element)
-  const width = Number.parseFloat(style.width) || 0
-  const height = Number.parseFloat(style.height) || 0
-  if (Math.round(width) !== element.offsetWidth || Math.round(height) !== element.offsetHeight) {
-    return { height: element.offsetHeight, width: element.offsetWidth }
-  }
-  return { height, width }
-}
-
-const measureItem = (item: HTMLElement, root: HTMLElement): ActiveItemRect => {
-  const { width, height } = cssSize(item)
-  const rootSize = cssSize(root)
-  const itemRect = item.getBoundingClientRect()
-  const rootRect = root.getBoundingClientRect()
-  const scaleX = rootSize.width > 0 ? rootRect.width / rootSize.width : 1
-  const scaleY = rootSize.height > 0 ? rootRect.height / rootSize.height : 1
-  const rectLeft = (itemRect.left - rootRect.left) / scaleX - root.clientLeft + root.scrollLeft
-  const rectTop = (itemRect.top - rootRect.top) / scaleY - root.clientTop + root.scrollTop
-  const isUndistorted = Math.abs(rectLeft - item.offsetLeft) <= MAX_LAYOUT_ROUNDING_ERROR &&
-    Math.abs(rectTop - item.offsetTop) <= MAX_LAYOUT_ROUNDING_ERROR
-  return {
-    height,
-    left: isUndistorted ? rectLeft : item.offsetLeft,
-    top: isUndistorted ? rectTop : item.offsetTop,
-    width
-  }
-}
-
-const indicatorStyle = (rect: ActiveItemRect | null) => ({
-  "--active-item-height": `${rect?.height ?? 0}px`,
-  "--active-item-left": `${rect?.left ?? 0}px`,
-  "--active-item-top": `${rect?.top ?? 0}px`,
-  "--active-item-width": `${rect?.width ?? 0}px`
-})
-
-const TrackSegmentedControlIndicator = Mount.make("TrackSegmentedControlIndicator", {}, (indicator: HTMLElement) =>
-  Effect.callback<Component.Noop>((_resume, signal) => {
-    const root = indicator.parentElement
-    if (root === null) return
-    let rect: ActiveItemRect | null = null
-    let measured = false
-    const update = (): void => {
-      const item = root.querySelector<HTMLElement>(activeItemSelector)
-      const next = item ? measureItem(item, root) : null
-      if (measured && isSameRect(rect, next)) return
-      measured = true
-      rect = next
-      for (const [name, value] of Object.entries(indicatorStyle(next))) indicator.style.setProperty(name, value)
-      indicator.hidden = next === null
-    }
-    update()
-    const resizeObserver = new ResizeObserver(update)
-    const mutationObserver = new MutationObserver((records) => {
-      if (records.some((record) => record.type === "childList")) observeItems()
-      update()
-    })
-    const observeItems = (): void => {
-      resizeObserver.disconnect()
-      resizeObserver.observe(root)
-      for (const child of Array.from(root.children)) {
-        resizeObserver.observe(child)
-        mutationObserver.observe(child, { attributeFilter: observedAttributes, attributes: true })
-      }
-    }
-    mutationObserver.observe(root, { childList: true })
-    observeItems()
-    signal.addEventListener("abort", () => {
-      resizeObserver.disconnect()
-      mutationObserver.disconnect()
-    })
-  }))
-
+/**
+ * The pill, placed over the active item by CSS anchor positioning: the item
+ * names itself an anchor and the pill takes its place and size. It goes when no
+ * item is active. A browser without anchors has no sliding pill: there the
+ * active item draws one of its own.
+ */
 const SegmentedControlIndicator = <Msg>(h: Html.H<Msg>) =>
-  h.span
-    .attrs({ "aria-hidden": "true", "data-slot": "segmented-control-indicator", hidden: "" })
-    .class(cn(
-      "pointer-events-none absolute top-0 left-0 -z-1 h-(--active-item-height) w-(--active-item-width) translate-x-(--active-item-left) translate-y-(--active-item-top) transition-[width,height,translate] duration-200 ease-in-out motion-reduce:transition-none",
-      segmentedControlIndicatorSurfaceClassName
-    ))
-    .style(indicatorStyle(null))
-    .onMount(TrackSegmentedControlIndicator())
+  styled(
+    h.span,
+    "segmented-control-indicator",
+    "pointer-events-none absolute -z-1 top-[anchor(top)] left-[anchor(left)] h-[anchor-size(height)] w-[anchor-size(width)] [position-anchor:--segmented-control-item] transition-[width,height,top,left] duration-200 ease-in-out motion-reduce:transition-none",
+    "not-supports-[anchor-name:none]:hidden [:not(:has([data-checked],[aria-current=page],[data-pressed]))>&]:hidden",
+    segmentedControlIndicatorSurfaceClassName
+  )
 
 export interface SegmentedControlOptions {
-  /** The height and padding of the items. Pass the same `size` to each `SegmentedControlItem`. `"default"` unless set. */
-  readonly size?: SegmentedControlSize | undefined
   readonly class?: string | undefined
 }
 
@@ -134,11 +45,6 @@ export interface SegmentedControlOptions {
  * root, a `h.nav`, a kit toggle group's root.
  * `SegmentedControl(h, { element: radioGroup.root(h.div) }).children(SegmentedControlItem(h, { element: ... }))`.
  * A `h.div` when `element` is left out.
- *
- * The pill follows its direct children, so don't wrap an item: call a kit
- * component that an item belongs to around the control, and return the control
- * or a wrapper of it from that view:
- * `Tooltip(h, { ..., view: (tooltip) => h.div.children(SegmentedControl(h).children(items), TooltipPopup(h, tooltip)) })`.
  */
 export function SegmentedControl<Msg>(h: Html.H<Msg>, options?: SegmentedControlOptions): DivElement<Msg>
 export function SegmentedControl<Msg, E extends Styleable>(
@@ -154,14 +60,11 @@ export function SegmentedControl<Msg>(
     "segmented-control",
     "relative z-0 flex w-fit items-center justify-center gap-0.5 rounded-lg bg-muted p-0.5",
     options.class
-  )
-    .attr("data-size", options.size ?? "default")
-    // The indicator comes after the caller's items.
-    .forward((node) => node.children(SegmentedControlIndicator(h)))
+  ).children(SegmentedControlIndicator(h))
 }
 
 export interface SegmentedControlItemOptions {
-  /** The item's height and padding: the `size` of its `SegmentedControl`. `"default"` unless set. */
+  /** The item's height and padding. Pass the same `size` to every item of a control. `"default"` unless set. */
   readonly size?: SegmentedControlSize | undefined
   readonly class?: string | undefined
 }
@@ -184,7 +87,6 @@ export function SegmentedControlItem<Msg>(
   h: Html.H<Msg>,
   options: SegmentedControlItemOptions & { readonly element?: ButtonElement<Msg> | undefined } = {}
 ): ButtonElement<Msg> {
-  const size = options.size ?? "default"
   return styled<ButtonElement<Msg>>(
     options.element ?? h.button.attr("type", "button"),
     "segmented-control-item",
@@ -192,9 +94,10 @@ export function SegmentedControlItem<Msg>(
     "data-checked:bg-background data-checked:text-foreground data-checked:shadow-sm/5 dark:data-checked:bg-input",
     "aria-[current=page]:bg-background aria-[current=page]:text-foreground aria-[current=page]:shadow-sm/5 dark:aria-[current=page]:bg-input",
     "data-pressed:bg-background data-pressed:text-foreground data-pressed:shadow-sm/5 dark:data-pressed:bg-input",
-    "[:has(>[data-slot=segmented-control-indicator]:not([hidden]))>&]:bg-transparent! [:has(>[data-slot=segmented-control-indicator]:not([hidden]))>&]:shadow-none!",
+    "data-checked:[anchor-name:--segmented-control-item] aria-[current=page]:[anchor-name:--segmented-control-item] data-pressed:[anchor-name:--segmented-control-item]",
+    "supports-[anchor-name:none]:bg-transparent! supports-[anchor-name:none]:shadow-none!",
     segmentedControlItemLayoutClassName,
-    segmentedControlItemSizeClassNames[size],
+    segmentedControlItemSizeClassNames[options.size ?? "default"],
     options.class
-  ).attr("data-size", size)
+  )
 }

@@ -1,25 +1,23 @@
 import type { Html } from "effect/ui/html"
 import { type Styleable, styled } from "#lib/element"
 
-export interface LabelOptions {
+export interface LabelOptions<E> {
   readonly class?: string | undefined
+  /** The caller's element, to draw the label as another tag: `h.span`. A `<label>` when left out. */
+  readonly element?: E | undefined
 }
-
-const base = "inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground sm:text-sm/4"
 
 /**
  * A form label. Point it at its control and chain the text:
  * `Label(h).attr("for", "email").children("Email")`.
- * Pass `element` to draw it as another tag: `Label(h, { element: h.span })`.
  */
-export function Label<Msg>(h: Html.H<Msg>, options?: LabelOptions): ReturnType<Html.H<Msg>["label"]["attr"]>
-export function Label<Msg, E extends Styleable>(
+export const Label = <Msg, E extends Styleable = ReturnType<Html.H<Msg>["label"]["attr"]>>(
   h: Html.H<Msg>,
-  options: LabelOptions & { readonly element: E }
-): ReturnType<E["attr"]>
-export function Label<Msg>(
-  h: Html.H<Msg>,
-  options: LabelOptions & { readonly element?: Styleable | undefined } = {}
-): unknown {
-  return styled(options.element ?? h.label, "label", base, options.class)
-}
+  options: LabelOptions<E> = {}
+): ReturnType<E["attr"]> =>
+  styled(
+    (options.element ?? h.label) as E,
+    "label",
+    "inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground sm:text-sm/4",
+    options.class
+  )

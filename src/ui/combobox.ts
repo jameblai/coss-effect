@@ -1,11 +1,10 @@
 import { type Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { type Combobox, type ComboboxFilter, type InputElement, menuFilter } from "effect/ui/kit"
+import type { Combobox, InputElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronsUpDownIcon, XIcon } from "#lib/icons"
-import { OpenFromLabel } from "#lib/open-from-label"
-import { popupInBodyStyle } from "#lib/popup"
+import { popupInBody } from "#lib/popup"
 import { Input, type InputSize } from "#ui/input"
 import { ScrollArea } from "#ui/scroll-area"
 
@@ -24,37 +23,10 @@ export type ComboboxParts = Component.Headless.Parts<typeof Combobox>
  * `users.map((user) => ({ value: user.id, label: user.name }))`. In the view,
  * map over `combobox.items` or `combobox.groups`: they hold the options that
  * match the text. The `filter`, `locale` and `limit` props set which those
- * are, and `comboboxFilter` helps a filter of your own.
+ * are, and the kit's `makeComboboxFilter` matches for a filter of your own,
+ * whose result is the `filteredItems` prop.
  */
-export const comboboxDefaults = { align: "start", side: "bottom", sideOffset: 4 } as const
-
-/** The options of `ComboboxFilter`. */
-export interface ComboboxFilterOptions extends Intl.CollatorOptions {
-  /** The language to compare in, such as `"fr"`. The browser's when left out. */
-  readonly locale?: string | undefined
-  /** The label of the selected option. While the text is still that label, `contains` matches every option. */
-  readonly value?: string | null | undefined
-  /** Set for a combobox with `multiple`, where `value` has no effect. */
-  readonly multiple?: boolean | undefined
-}
-
-/**
- * The matching a combobox does, for a filter of your own: `contains`,
- * `startsWith` and `endsWith` of a text and a query. It ignores case, accents
- * and punctuation unless the `Intl.Collator` options say otherwise. Pass
- * what it keeps as the `filteredItems` prop:
- * `filteredItems: items.filter((item) => comboboxFilter({ value: selected?.label }).contains(item.label, model.text))`.
- */
-export const comboboxFilter = (options: ComboboxFilterOptions = {}): ComboboxFilter => {
-  const { multiple, value, ...collator } = options
-  const filter = menuFilter(collator)
-  if (multiple === true || value === undefined || value === null || value === "") return filter
-  return {
-    ...filter,
-    contains: (text, query) =>
-      (value.length === query.length && filter.contains(value, query)) || filter.contains(text, query)
-  }
-}
+export const comboboxDefaults = { align: "start", sideOffset: 4 } as const
 
 interface ClassOption {
   readonly class?: string | undefined
@@ -62,66 +34,6 @@ interface ClassOption {
 
 type ButtonBuilder<Msg> = ReturnType<Html.H<Msg>["button"]["attr"]>
 type DivBuilder<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
-
-/**
- * The kit draws a named or required input in a boxless span, next to the
- * hidden inputs that submit the value. The design's selectors go by siblings
- * and children, so the input is taken out of the span, which goes after
- * everything else. The hidden inputs stay in the span: they are keyed by
- * value, as the chips beside it are.
- */
-const splitFormBox = <Msg, R>(
-  node: View.Node<Msg, R>
-): readonly [input: View.Node<Msg, R>, formBox?: View.Node<Msg, R>] => {
-  if (node._tag !== "Element" || node.tag !== "span" || node.attrs["style"] !== "display:contents") return [node]
-  const [input, ...hidden] = node.children
-  return input === undefined ? [node] : [input, { ...node, children: hidden }]
-}
-
-/**
- * An empty, invisible element before the input while the options show. The
- * design tells an addon or a chip right before the input from one with
- * something between them, and spaces an open combobox by it.
- */
-const openMark = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts) => {
-  const popup = combobox.popup(h.div).elementAttrs
-  const surrounded = popup["role"] !== "dialog" || popup["aria-modal"] === "true"
-  return combobox.open && !combobox.inline && surrounded &&
-    h.span.key("open-mark").attrs({
-      "aria-hidden": "true",
-      style:
-        "clip-path:inset(50%);overflow:hidden;white-space:nowrap;border:0;padding:0;width:1px;height:1px;margin:-1px;position:absolute"
-    })
-}
-
-/** Drops what the kit says of an input that isn't true of this one: a popup it has none of, an option it can't pick. */
-const inputState = <Msg, R>(combobox: ComboboxParts, input: InputElement<Msg, R>): InputElement<Msg, R> => {
-  const own = input.elementAttrs
-  return input.attrs({
-    "aria-activedescendant": combobox.disabled ? undefined : own["aria-activedescendant"],
-    "data-popup-side": combobox.inline ? undefined : own["data-popup-side"],
-    "data-required": undefined
-  })
-}
-
-/** The state that a field's `control` gave the input, for the frame around it and the trigger beside it. */
-const fieldStateOf = <Msg, R>(input: View.Node<Msg, R> | undefined) => {
-  const element = input?._tag === "Element" ? input : undefined
-  const attrs = element?.attrs ?? {}
-  const describedBy = element?.owned?.flatMap(({ tokens }) => tokens["aria-describedby"] ?? []).join(" ")
-  return {
-    frame: {
-      "data-dirty": attrs["data-dirty"],
-      "data-filled": attrs["data-filled"],
-      "data-focused": attrs["data-focused"],
-      "data-invalid": attrs["data-invalid"],
-      "data-touched": attrs["data-touched"],
-      "data-valid": attrs["data-valid"]
-    },
-    describedBy: describedBy === "" ? undefined : describedBy,
-    invalid: attrs["data-invalid"] !== undefined && attrs["aria-invalid"] === "true"
-  }
-}
 
 /** The options of `ComboboxTrigger`. */
 export interface ComboboxTriggerOptions<Msg> extends ClassOption {
@@ -135,44 +47,19 @@ export interface ComboboxTriggerOptions<Msg> extends ClassOption {
  * combobox itself, and shows the selected option:
  * `Button(h, { element: ComboboxTrigger(h, combobox), variant: "outline" }).children(ComboboxValue(h, combobox))`.
  *
- * In a field, with `inputInPopup`, a click on the `FieldLabel` shows the options, once
- * the kit's `Field` and `Combobox` have the same `id` and the trigger is the field's:
- * `ComboboxTrigger(h, combobox, { element: field.member(h.button) })`. It uses the one
- * `onMount` an element takes: with a mount of your own on the button, the label only focuses it.
- *
  * Some containers' classes go by their direct children, such as an
  * `InputGroupAddon`'s and a `CardFooter`'s. Return the container itself from
  * the combobox's `view`, with no element of your own around the button and the popup:
- * `view: (combobox) => InputGroupAddon(h).children(Button(h, { element: ComboboxTrigger(h, combobox) }), ComboboxPopup(h, combobox)?.children(...))`.
+ * `view: (combobox) => InputGroupAddon(h).children(Button(h, { element: ComboboxTrigger(h, combobox) }), ComboboxPopup(h, combobox).children(...))`.
+ * With `inputInPopup` and a `name`, the kit puts the button in a boxless span
+ * with the inputs that submit the value, so such a container doesn't see it as
+ * its child: there, leave `name` out and draw a hidden input of your own.
  */
 export const ComboboxTrigger = <Msg>(
   h: Html.H<Msg>,
   combobox: ComboboxParts,
   options: ComboboxTriggerOptions<Msg> = {}
-) => {
-  const trigger = combobox.trigger(
-    styled(options.element ?? h.button, "combobox-trigger", options.class)
-      .forward((node) => {
-        const button = node.attr("data-required", undefined)
-        // Next to an input outside the popup, a field's label points at the input, and only focuses it.
-        const isCombobox = button.elementAttrs["role"] === "combobox"
-        return isCombobox && button.mount === undefined ? button.onMount(OpenFromLabel()) : button
-      })
-  )
-  // A part is one element, so there is nothing around the button to put the hidden inputs in, and in a span
-  // around it, they would keep it from its container's child and sibling classes. They go at the button's end.
-  const [, formBox] = splitFormBox(View.build(trigger, []))
-  const formInputs = formBox?._tag === "Element" ? formBox.children : []
-  return trigger
-    // Among the content, so that a look which rebuilds it, such as `SelectButton`, keeps them.
-    .children(formInputs)
-    .forward((node) => {
-      const [button] = splitFormBox(View.build(node, []))
-      if (button._tag !== "Element") return node
-      const rest = button.children.filter((child) => !formInputs.includes(child))
-      return rest.length === button.children.length ? button : { ...button, children: [...rest, ...formInputs] }
-    })
-}
+) => combobox.trigger(styled(options.element ?? h.button, "combobox-trigger", options.class))
 
 /** The options of `ComboboxClear`. */
 export interface ComboboxClearOptions<Msg> extends ClassOption {
@@ -237,74 +124,51 @@ export const ComboboxInput = <Msg, R = never>(
   const hasAddon = Boolean(options.startAddon)
   return Input(h, {
     element: combobox.input(
-      (options.element ?? h.input as InputElement<Msg, R>)
-        .attr("data-slot", "combobox-input")
-        .forward((node) => inputState(combobox, node))
+      (options.element ?? h.input as InputElement<Msg, R>).attr("data-slot", "combobox-input")
     ),
-    // `Input` writes the disabled state itself.
-    props: { disabled: combobox.disabled },
     size,
+    // A named or a required input is in a boxless span, with the inputs that submit the value: hence `**:` for it, and
+    // the radius it takes from its parent.
     class: cn(
       "has-disabled:opacity-100",
+      "*:rounded-[inherit]",
       hasAddon &&
-        "data-[size=sm]:*:data-[slot=combobox-input]:ps-[calc(--spacing(7.5)-1px)] *:data-[slot=combobox-input]:ps-[calc(--spacing(8.5)-1px)] sm:data-[size=sm]:*:data-[slot=combobox-input]:ps-[calc(--spacing(7)-1px)] sm:*:data-[slot=combobox-input]:ps-[calc(--spacing(8)-1px)]",
+        "data-[size=sm]:**:data-[slot=combobox-input]:ps-[calc(--spacing(7.5)-1px)] **:data-[slot=combobox-input]:ps-[calc(--spacing(8.5)-1px)] sm:data-[size=sm]:**:data-[slot=combobox-input]:ps-[calc(--spacing(7)-1px)] sm:**:data-[slot=combobox-input]:ps-[calc(--spacing(8)-1px)]",
       size === "sm"
-        ? "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-6.5"
-        : "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-7",
+        ? "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:**:data-[slot=combobox-input]:pe-6.5"
+        : "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:**:data-[slot=combobox-input]:pe-7",
       options.class
     )
-  }).forward((node) => {
-    const frame = View.build(node, [])
-    const parts = frame.children.map(splitFormBox)
-    const field = fieldStateOf(parts[0]?.[0])
-    return combobox
-      .inputGroup(
-        h.div
-          .class("relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-64")
-          .attr("data-slot", "combobox-input-group")
-          .attrs(field.frame)
-          // The kit places the popup against what carries this. Without it, that is the input itself.
-          .forward((group) => group.attr("data-combobox-group", undefined))
-          .forward((group) => combobox.inline ? group.attr("data-popup-side", undefined) : group)
-      )
+  }).forward((input) =>
+    // A plain element, not the kit's input group: without one, the popup is placed against the input itself.
+    h.div
+      .class("relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-64")
+      .attr("data-slot", "combobox-input-group")
       .children(
         hasAddon &&
           h.div
-            .class(
-              "pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-1px)] opacity-80 has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-1px)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5"
-            )
+            .class(cn(
+              "pointer-events-none absolute inset-y-0 start-px z-10 flex items-center ps-[calc(--spacing(3)-1px)] opacity-80 has-[+[data-size=sm]]:ps-[calc(--spacing(2.5)-1px)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5",
+              // A small one takes the room of the other sizes while the options show.
+              "has-[~*_[data-popup-open]]:ps-[calc(--spacing(3)-1px)]!"
+            ))
             .attrs({ "aria-hidden": "true", "data-slot": "combobox-start-addon" })
             .children(options.startAddon),
-        openMark(h, combobox),
-        // Keyed, so the input keeps its focus as the elements around it come and go.
-        { ...frame, children: parts.map(([input]) => input), elementKey: "input" },
+        input,
         options.showTrigger !== false &&
           ComboboxTrigger(h, combobox, {
             ...options.triggerProps,
             class: options.triggerProps?.class ?? inputButton(size)
-          })
-            .attrs({
-              ...field.frame,
-              "aria-describedby": field.describedBy,
-              "aria-invalid": field.invalid ? "true" : undefined
-            })
-            .children(
-              combobox
-                .icon(
-                  h.span
-                    .attr("data-slot", "combobox-icon")
-                    .forward((icon) => icon.attr("data-popup-open", undefined))
-                )
-                .children(ChevronsUpDownIcon(h))
-            ),
+          }).children(
+            combobox.icon(h.span.attr("data-slot", "combobox-icon")).children(ChevronsUpDownIcon(h))
+          ),
         options.showClear === true &&
           ComboboxClear(h, combobox, {
             ...options.clearProps,
             class: options.clearProps?.class ?? inputButton(size)
-          })?.children(XIcon(h)),
-        parts.map(([, formBox]) => formBox)
+          })?.children(XIcon(h))
       )
-  })
+  )
 }
 
 /** The options of `ComboboxChipsInput`. */
@@ -328,56 +192,38 @@ export const ComboboxChipsInput = <Msg, R = never>(
       "combobox-chips-input",
       "min-w-12 flex-1 text-base text-foreground outline-none sm:text-sm [[data-slot=combobox-chip]+&]:ps-0.5",
       size === "sm" ? "ps-1.5" : "ps-2",
+      // A named or a required input is in a boxless span, with the inputs that submit the value: the span has the
+      // height that `ComboboxChips` gives its children, and follows the chip.
+      "min-h-[inherit] [[data-slot=combobox-chip]+*>&]:ps-0.5",
+      // After a chip, it takes the room it has without one while the options show.
+      size === "sm" ? "data-popup-open:ps-1.5!" : "data-popup-open:ps-2!",
       options.class
     )
       .attrs({
         "data-size": typeof size === "string" ? size : undefined,
         size: typeof size === "number" ? String(size) : undefined
       })
-      .forward((node) => node.attr("data-required", undefined))
   )
-}
-
-/** The options of `ComboboxPopup`. */
-export interface ComboboxPopupOptions<Msg> extends ClassOption {
-  /** The caller's `h.div` for the popup itself. `h.div` when left out. */
-  readonly element?: DivBuilder<Msg> | undefined
-  /** `keepMounted: true` keeps the popup in the page, hidden, while the combobox is closed. */
-  readonly portalProps?: { readonly keepMounted?: boolean | undefined } | undefined
 }
 
 /**
  * The box of options, with the layers that place it. Chain its content:
- * `ComboboxPopup(h, combobox)?.children(ComboboxEmpty(h, combobox).children("No results"), ComboboxList(h, combobox, { children }))`.
- * `undefined` while the combobox is closed. `class` goes on the box, and what
- * is chained goes on the element inside it that holds the content. Where it
+ * `ComboboxPopup(h, combobox).children(ComboboxEmpty(h, combobox).children("No results"), ComboboxList(h, combobox, { children }))`.
+ * `class` goes on the box, and what is chained goes on the element inside it
+ * that holds the content. It stays in the page while closed, hidden. Where it
  * shows is the combobox's own props: see `comboboxDefaults`.
  */
-export const ComboboxPopup = <Msg>(
-  h: Html.H<Msg>,
-  combobox: ComboboxParts,
-  options: ComboboxPopupOptions<Msg> = {}
-) => {
-  if (!combobox.mounted && options.portalProps?.keepMounted !== true) return undefined
-  return combobox
+export const ComboboxPopup = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts, options: ClassOption = {}) =>
+  combobox
     .popup(
-      styled(
-        options.element ?? h.div,
-        "combobox-popup",
-        "flex max-h-[min(var(--available-height),23rem)] flex-1 flex-col text-foreground"
-      ).forward((popup) =>
-        popup.attr("aria-modal", popup.elementAttrs["aria-modal"] === "true" ? "true" : undefined)
-      )
+      h.div
+        .class("flex max-h-[min(var(--available-height),23rem)] flex-1 flex-col text-foreground")
+        .attr("data-slot", "combobox-popup")
     )
     .forward((popup) =>
       combobox
-        .positioner(
-          h.div
-            .class("z-50 select-none")
-            .attrs({ "data-slot": "combobox-positioner", hidden: combobox.mounted ? undefined : "" })
-            // The positioner is a popover: undo the colours and the scrolling a browser gives one. `select-none` stays.
-            .style({ ...popupInBodyStyle, userSelect: "none", backgroundColor: "transparent", color: "inherit", overflow: "visible" })
-        )
+        // It is in the top layer itself, so it drops the background and the scrolling a browser gives a popover.
+        .positioner(h.div.class(cn(popupInBody, "z-50 select-none", "overflow-visible bg-transparent")))
         .children(
           h.span
             .class(cn(
@@ -387,7 +233,6 @@ export const ComboboxPopup = <Msg>(
             .children(popup)
         )
     )
-}
 
 const ItemCheck = <Msg>(h: Html.H<Msg>) =>
   h.svg
@@ -430,7 +275,7 @@ export const ComboboxItem = <Msg>(
       const item = View.build(node, [])
       const layout = h.div.children(
         combobox
-          .itemIndicator({ element: h.span.class("col-start-1").attr("data-selected", ""), value: options.value })
+          .itemIndicator({ element: h.span.class("col-start-1"), value: options.value })
           ?.children(ItemCheck(h)),
         h.div.class("wrap-anywhere col-start-2 min-w-0").children(item.children)
       )
@@ -443,8 +288,6 @@ export const ComboboxSeparator = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts, 
     h.div
       .class(cn("mx-2 my-1 h-px bg-border last:hidden", options.class))
       .attr("data-slot", "combobox-separator")
-      // A list may only hold options and groups, so the line is drawn for the eye alone.
-      .forward((separator) => separator.attrs({ role: "presentation", "aria-orientation": undefined }))
   )
 
 /**
@@ -491,20 +334,11 @@ export const ComboboxRow = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts, option
 
 /**
  * The selected option's label, or the labels of several with commas between
- * them, as plain text with no element around it. `placeholder` shows while
- * nothing is selected. For chips, draw `combobox.selectedItems` instead.
+ * them, in a `<span>`. While nothing is selected, it shows the kit
+ * `Combobox`'s `placeholder` prop. For chips, draw `combobox.selectedItems`
+ * instead.
  */
-export const ComboboxValue = <Msg>(
-  h: Html.H<Msg>,
-  combobox: ComboboxParts,
-  options: { readonly placeholder?: string | undefined } = {}
-) =>
-  View.build(
-    combobox.value(
-      combobox.placeholder && options.placeholder !== undefined ? h.span.children(options.placeholder) : h.span
-    ),
-    []
-  ).children
+export const ComboboxValue = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts) => combobox.value(h.span)
 
 /** The options of `ComboboxList`. */
 export interface ComboboxListOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
@@ -523,8 +357,6 @@ export const ComboboxList = <Msg, C extends View.Children<Msg> = []>(
   combobox: ComboboxParts,
   options: ComboboxListOptions<Msg, C> = {}
 ) => {
-  // The input of a list drawn without a popup names the highlighted option on the list too.
-  const highlighted = combobox.inline && !combobox.disabled ? combobox.input(h.input).elementAttrs["aria-activedescendant"] : undefined
   const list = combobox
     .list(
       styled(
@@ -534,11 +366,8 @@ export const ComboboxList = <Msg, C extends View.Children<Msg> = []>(
         options.class
       )
     )
-    .attr("aria-activedescendant", highlighted)
     .children(options.children ?? [])
   return ScrollArea(h, {
-    // The list's own id: it tells the lists of several comboboxes in one view apart.
-    key: list.elementAttrs["id"],
     overscrollContain: true,
     scrollbarGutter: true,
     scrollFade: true,
@@ -570,47 +399,25 @@ export const ComboboxChips = <Msg>(
   combobox: ComboboxParts,
   options: ComboboxChipsOptions<Msg> = {}
 ) =>
+  // Both parts on one element: the popup is placed against the input group.
   combobox
-    .chips(
+    .inputGroup(combobox.chips(
       h.div
         .class(cn(
           "relative inline-flex min-h-9 w-full flex-wrap gap-1 rounded-lg border border-input bg-background not-dark:bg-clip-padding p-[calc(--spacing(1)-1px)] text-base shadow-xs/5 outline-none ring-ring/24 transition-shadow *:min-h-7 before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-within:border-ring focus-within:ring-[3px] has-disabled:pointer-events-none has-data-[size=lg]:min-h-10 has-data-[size=sm]:min-h-8 has-aria-invalid:border-destructive/36 has-disabled:opacity-64 has-[:disabled,:focus-within,[aria-invalid]]:shadow-none focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 has-data-[size=lg]:*:min-h-8 has-data-[size=sm]:*:min-h-6 sm:min-h-8 sm:text-sm sm:has-data-[size=lg]:min-h-9 sm:has-data-[size=sm]:min-h-7 sm:*:min-h-6 sm:has-data-[size=lg]:*:min-h-7 sm:has-data-[size=sm]:*:min-h-5 dark:not-has-disabled:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-has-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]",
           options.class
         ))
         .attr("data-slot", "combobox-chips")
-        // Without an input group, the kit would place the popup against the input alone.
-        .forward((chips) =>
-          chips.attrs({
-            "data-combobox-group": chips.elementAttrs["data-combobox-chips"],
-            role: combobox.selectedItems.length > 0 ? "toolbar" : undefined
-          })
-        )
-    )
+    ))
     .children(
       Boolean(options.startAddon) &&
         h.div
           .class(
-            "flex shrink-0 items-center ps-2 opacity-80 has-[~[data-size=sm]]:has-[+[data-slot=combobox-chip]]:pe-1.5 has-[~[data-size=sm]]:ps-1.5 has-[+[data-slot=combobox-chip]]:pe-2 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-ms-0.5 [&_svg]:-me-1.5"
+            "flex shrink-0 items-center ps-2 opacity-80 has-[~[data-size=sm],~*_[data-size=sm]]:has-[+[data-slot=combobox-chip]]:pe-1.5 has-[~[data-size=sm],~*_[data-size=sm]]:ps-1.5 has-[+[data-slot=combobox-chip]]:pe-2 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-ms-0.5 [&_svg]:-me-1.5"
           )
           .attrs({ "aria-hidden": "true", "data-slot": "combobox-start-addon" })
           .children(options.startAddon)
     )
-    .forward((node) => {
-      const chips = View.build(node, [])
-      const parts = chips.children.map(splitFormBox)
-      return {
-        ...chips,
-        children: View.children<Msg>([
-          parts.flatMap<View.Children<Msg, never>[number]>(([child]) =>
-            child._tag === "Element" && child.attrs["data-slot"] === "combobox-chips-input"
-              // Keyed, so the input keeps its focus as the elements around it come and go.
-              ? [openMark(h, combobox), { ...child, elementKey: child.elementKey ?? "chips-input" }]
-              : [child]
-          ),
-          parts.map(([, formBox]) => formBox)
-        ])
-      }
-    })
 
 /** The options of `ComboboxChipRemove`. */
 export interface ComboboxChipRemoveOptions<Msg> extends ClassOption {
@@ -631,7 +438,7 @@ export const ComboboxChipRemove = <Msg>(
         "combobox-chip-remove",
         options.class ??
           "h-full shrink-0 cursor-pointer px-1.5 opacity-80 hover:opacity-100 [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5"
-      ).forward((button) => button.attr("aria-disabled", combobox.disabled || combobox.readOnly ? "true" : "false")),
+      ),
       value: options.value
     })
     .children(XIcon(h))
@@ -657,10 +464,7 @@ export const ComboboxChip = <Msg>(
         "combobox-chip",
         options.class ??
           "flex items-center rounded-[calc(var(--radius-md)-1px)] bg-accent ps-2 font-medium text-accent-foreground text-sm outline-none sm:text-xs/(--text-xs--line-height) [&_svg:not([class*='size-'])]:size-4 sm:[&_svg:not([class*='size-'])]:size-3.5"
-      ).attrs({
-        "aria-disabled": combobox.disabled ? "true" : undefined,
-        "aria-readonly": combobox.readOnly ? "true" : undefined
-      }),
+      ),
       value: options.value
     })
     .forward((chip) => chip.children(ComboboxChipRemove(h, combobox, { ...options.removeProps, value: options.value })))

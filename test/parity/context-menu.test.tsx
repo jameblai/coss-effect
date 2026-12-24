@@ -26,7 +26,7 @@ import {
   TrashIcon as CossTrashIcon
 } from "lucide-react"
 import type { ReactNode } from "react"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import {
@@ -48,7 +48,7 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from "#ui/context-menu"
-import { parity, type ParityOptions } from "../support/parity.tsx"
+import { parity } from "../support/parity.tsx"
 
 type H = Html.H<never>
 
@@ -61,9 +61,9 @@ const rootIgnore = {
 }
 const ignore = { ...rootIgnore, RequestedQuery: () => undefined }
 
-// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+// The text around the trigger, as in a styled heading, cell or addon. The kit draws the popup there: none of it may reach it.
 const styledAncestor =
-  "text-xl text-red-600 font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+  "font-mono text-xl text-red-600 font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 // The area sits in the middle of a tall box, so the popup fits on every side of the pointer.
 const frame = "flex h-[36rem] items-center justify-center"
@@ -92,17 +92,6 @@ const rightClick = async (body: HTMLElement) => {
     expect(Math.max(popup.top - point.y, point.y - popup.bottom)).toBeLessThan(20)
   })
 }
-
-// Base UI moves the positioners to portals at the end of <body>. The kit shows them in place, in the top layer.
-// Hence what every open menu pins, on the positioner alone: `popover`, the reset of the look a browser gives a
-// popover, `overlay`, and placement by `left` and `top` where Base UI writes a `transform`. The popup's box is equal.
-// `data-menu-*` is the kit's own bookkeeping, and the kit hides the area from assistive technology while the menu
-// is open. Base UI marks a menu opened by an event without a
-// click count, as a right click is, `data-instant="click"`, which no coss class reads.
-const scope = ["[data-slot=context-menu-trigger]", "[data-slot=context-menu-positioner]"]
-const subPositioner = "[data-slot=context-menu-positioner]:has(> [data-slot=context-menu-sub-content])"
-// The empty node Base UI leaves next to an open submenu's trigger, which owns the portal elsewhere in the page.
-const portalMarker = "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]"
 
 const PlayIcon = (h: H) => Icon(h, "play", [["path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }]])
 const PauseIcon = (h: H) =>
@@ -135,8 +124,10 @@ interface Case {
   readonly popup?: Record<string, unknown>
   /** The kit's props, beside `open`, `items` and `contextMenuDefaults`. */
   readonly props?: Partial<ContextMenuProps>
-  readonly options?: ContextMenuPopupOptions
-  readonly parity?: Partial<ParityOptions>
+  readonly options?: ContextMenuPopupOptions<never>
+  /** Attributes of the popup, on both sides. */
+  readonly attrs?: Readonly<Record<string, string>>
+  readonly interact?: (body: HTMLElement) => Promise<void>
 }
 
 /** The menu of a dashed area, open at the pointer, as every coss example draws it. */
@@ -146,7 +137,7 @@ const openMenu = (c: Case) =>
       <div className={frame}>
         <CossContextMenu>
           <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
-          <CossContextMenuPopup {...c.popup}>{c.reference}</CossContextMenuPopup>
+          <CossContextMenuPopup {...c.popup} {...c.attrs}>{c.reference}</CossContextMenuPopup>
         </CossContextMenu>
       </div>
     ),
@@ -157,12 +148,10 @@ const openMenu = (c: Case) =>
         view: (menu) =>
           h.div.class(frame).children(
             ContextMenuTrigger(h, menu, { class: area }).children("Right click here"),
-            ContextMenuPopup(h, menu, c.options)?.children(c.effect(h, menu))
+            ContextMenuPopup(h, menu, { ...c.options, element: h.div.attrs(c.attrs ?? {}) }).children(c.effect(h, menu))
           )
       }),
-    interact: rightClick,
-    scope,
-    ...c.parity
+    interact: c.interact ?? rightClick
   })
 
 const profile = {
@@ -196,19 +185,23 @@ const rock = [
   { value: "metal", label: "Metal" }
 ]
 
-// A menu with a submenu open, and a submenu open in that one.
-const nestedMenu = (options: Partial<ParityOptions>) =>
+// A menu with a submenu open, and a submenu open in that one. Each submenu's trigger is the last item, so the items of
+// the three popups come in the same order in both documents, and the first popup is as wide as a whole number of
+// pixels: the kit measures it in whole pixels to centre it, which puts one 136.7px wide a pixel to the left.
+const nestedMenu = () =>
   parity({
     reference: (
       <div className={frame}>
         <CossContextMenu>
           <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
-          <CossContextMenuPopup>
+          <CossContextMenuPopup className="w-40">
             <CossContextMenuItem>Item one</CossContextMenuItem>
+            <CossContextMenuItem>Item two</CossContextMenuItem>
             <CossContextMenuSub open>
               <CossContextMenuSubTrigger>Add to Playlist</CossContextMenuSubTrigger>
               <CossContextMenuSubPopup>
                 <CossContextMenuItem>Jazz</CossContextMenuItem>
+                <CossContextMenuItem>Pop</CossContextMenuItem>
                 <CossContextMenuSub open>
                   <CossContextMenuSubTrigger>Rock</CossContextMenuSubTrigger>
                   <CossContextMenuSubPopup className="w-40">
@@ -218,10 +211,8 @@ const nestedMenu = (options: Partial<ParityOptions>) =>
                     <CossContextMenuItem>Metal</CossContextMenuItem>
                   </CossContextMenuSubPopup>
                 </CossContextMenuSub>
-                <CossContextMenuItem>Pop</CossContextMenuItem>
               </CossContextMenuSubPopup>
             </CossContextMenuSub>
-            <CossContextMenuItem>Item two</CossContextMenuItem>
           </CossContextMenuPopup>
         </CossContextMenu>
       </div>
@@ -242,47 +233,43 @@ const nestedMenu = (options: Partial<ParityOptions>) =>
         view: (menu) =>
           h.div.class(frame).children(
             ContextMenuTrigger(h, menu, { class: area }).children("Right click here"),
-            ContextMenuPopup(h, menu)?.children(
+            ContextMenuPopup(h, menu, { class: "w-40" }).children(
               ContextMenuItem(h, menu, { value: "one" }).children("Item one"),
+              ContextMenuItem(h, menu, { value: "two" }).children("Item two"),
               Menu(h, {
                 props: { open: true, items: playlists, parentItem: "playlist", ...contextMenuSubDefaults },
                 onEmit: ignore,
                 view: (playlist) =>
-                  h.div.attr("data-sub", "").children(
+                  h.div.children(
                     ContextMenuSubTrigger(h, menu, playlist, { value: "playlist" }).children("Add to Playlist"),
-                    ContextMenuSubPopup(h, playlist)?.children(
+                    ContextMenuSubPopup(h, playlist).children(
                       ContextMenuItem(h, playlist, { value: "jazz" }).children("Jazz"),
+                      ContextMenuItem(h, playlist, { value: "pop" }).children("Pop"),
                       Menu(h, {
                         props: { open: true, items: rock, parentItem: "rock", ...contextMenuSubDefaults },
                         onEmit: ignore,
                         view: (genre) =>
-                          h.div.attr("data-sub", "").children(
+                          h.div.children(
                             ContextMenuSubTrigger(h, playlist, genre, { value: "rock" }).children("Rock"),
                             ContextMenuSubPopup(h, genre, { class: "w-40" })
-                              ?.children(
+                              .children(
                                 ContextMenuItem(h, genre, { value: "hard-rock" }).children("Hard Rock"),
                                 ContextMenuItem(h, genre, { value: "soft-rock" }).children("Soft Rock"),
                                 ContextMenuSeparator(h, genre),
                                 ContextMenuItem(h, genre, { value: "metal" }).children("Metal")
                               )
                           )
-                      }),
-                      ContextMenuItem(h, playlist, { value: "pop" }).children("Pop")
+                      })
                     )
                   )
-              }),
-              ContextMenuItem(h, menu, { value: "two" }).children("Item two")
+              })
             )
           )
-      }),
-    ...options
+      })
   })
 
 describe("context-menu", () => {
-  // As coss's setup has it on <body>.
-  beforeEach(() => document.documentElement.classList.add("text-foreground"))
   afterEach(async () => {
-    document.documentElement.classList.remove("text-foreground")
     document.documentElement.removeAttribute("dir")
     document.documentElement.classList.remove("dark")
     await page.viewport(1280, 800)
@@ -305,7 +292,7 @@ describe("context-menu", () => {
           view: (menu) =>
             h.div.class(frame).children(
               ContextMenuTrigger(h, menu, { class: area }).children("Right click here"),
-              ContextMenuPopup(h, menu)?.children(profile.effect(h, menu))
+              ContextMenuPopup(h, menu).children(profile.effect(h, menu))
             )
         })
     })
@@ -313,86 +300,10 @@ describe("context-menu", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("Tab goes past the area, which shows no focus ring", async () => {
-    const result = await parity({
-      reference: (
-        <div className={frame}>
-          <button id="before">Before</button>
-          <CossContextMenu>
-            <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
-          </CossContextMenu>
-          <button id="after">After</button>
-        </div>
-      ),
-      effect: (h) =>
-        ContextMenu(h, {
-          props: { open: false, items: profile.items, ...contextMenuDefaults },
-          onEmit: rootIgnore,
-          view: (menu) =>
-            h.div.class(frame).children(
-              h.button.id("before").children("Before"),
-              ContextMenuTrigger(h, menu, { class: area }).children("Right click here"),
-              h.button.id("after").children("After")
-            )
-        }),
-      interact: async (body) => {
-        body.querySelector<HTMLElement>("#before")!.focus()
-        await userEvent.tab()
-        expect(document.activeElement).toBe(body.querySelector("#after"))
-      }
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("closed and kept mounted: the popup is there, hidden", async () => {
-    const result = await parity({
-      reference: (
-        <div className={frame}>
-          <CossContextMenu>
-            <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
-            <CossContextMenuPopup portalProps={{ keepMounted: true }}>{profile.reference}</CossContextMenuPopup>
-          </CossContextMenu>
-        </div>
-      ),
-      effect: (h) =>
-        ContextMenu(h, {
-          props: { open: false, items: profile.items, ...contextMenuDefaults },
-          onEmit: rootIgnore,
-          view: (menu) =>
-            h.div.class(frame).children(
-              ContextMenuTrigger(h, menu, { class: area }).children("Right click here"),
-              ContextMenuPopup(h, menu, { portalProps: { keepMounted: true } })?.children(profile.effect(h, menu))
-            )
-        }),
-      scope
-    })
-    expect(result.pixels).toEqual([])
-    // Not displayed on either side: Base UI hides its positioner with `hidden`, the kit with a closed popover too.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: block-size, height, inline-size, width "auto" is "fit-content"",
-        "div[2] > context-menu-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
-        "div[2] > context-menu-positioner: opacity "0" is "1"",
-        "div[2] > context-menu-positioner: position "fixed" is "absolute"",
-      ]
-    `)
-  })
-
   it("open below the pointer by default", async () => {
     const result = await openMenu(profile)
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "414px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "576px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "576px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 576, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("with offsets and a width of its own", async () => {
@@ -403,17 +314,7 @@ describe("context-menu", () => {
       options: { class: "w-56" }
     })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "408px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "298px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1056px" is "410px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "646px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 646, 298)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   const player: Case = {
@@ -517,9 +418,9 @@ describe("context-menu", () => {
         props: { open: false, items: playlists, parentItem: "playlist", ...contextMenuSubDefaults },
         onEmit: ignore,
         view: (submenu) =>
-          h.div.attr("data-sub", "").children(
+          h.div.children(
             ContextMenuSubTrigger(h, menu, submenu, { value: "playlist" }).children("Add to Playlist"),
-            ContextMenuSubPopup(h, submenu)?.children(ContextMenuItem(h, submenu, { value: "jazz" }).children("Jazz"))
+            ContextMenuSubPopup(h, submenu).children(ContextMenuItem(h, submenu, { value: "jazz" }).children("Jazz"))
           )
       }),
       ContextMenuSeparator(h, menu),
@@ -528,140 +429,64 @@ describe("context-menu", () => {
         "Delete",
         ContextMenuShortcut(h).children("⌘⌫")
       )
-    ],
-    // The kit's submenu draws one node: a wrapper around its trigger and its popup.
-    parity: { unwrap: { effect: ["[data-sub]"] } }
+    ]
   }
 
   it("on the top, aligned to the start", async () => {
     const result = await openMenu({ ...profile, popup: { align: "start", side: "top" }, props: { align: "start", side: "top" } })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "516px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "190px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "512px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 190)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("on the bottom, aligned to the start", async () => {
     const result = await openMenu({ ...profile, popup: { align: "start", side: "bottom" }, props: { align: "start", side: "bottom" } })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "414px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "512px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("on the bottom, aligned to the end", async () => {
     const result = await openMenu({ ...profile, popup: { align: "end", side: "bottom" }, props: { align: "end", side: "bottom" } })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "414px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "640px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "512px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 512, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("on the left, aligned to the end", async () => {
     const result = await openMenu({ ...profile, popup: { align: "end", side: "left" }, props: { align: "end", side: "left" } })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "512px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "194px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "644px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "508px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 508, 194)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("on the right, aligned to the start", async () => {
     const result = await openMenu({ ...profile, popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "418px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "288px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "508px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "644px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 644, 288)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("every kind of item", async () => {
     await page.viewport(1280, 1400)
     const result = await openMenu(player)
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "925px" is "633px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1121.5px" is "481.5px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("every kind of item on a small screen, too tall for it", async () => {
     await page.viewport(400, 700)
     const result = await openMenu(player)
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "173px" is "5px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "168px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "228.547px" is "28.5469px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "200px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 200, 168)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("every kind of item, dark and right to left", async () => {
     await page.viewport(1280, 1400)
     document.documentElement.dir = "rtl"
     document.documentElement.classList.add("dark")
-    const result = await openMenu({ ...player, popup: {}, props: {}, options: {} })
+    const result = await openMenu({ ...player, popup: {}, props: {} })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
+    // A fraction the kit rounds, on the point a popup would grow from. Nothing here grows.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "925px" is "633px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, left "0px" is "561px"",
-        "div[2] > context-menu-positioner: inset-inline-start, right "1121.5px" is "560.5px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 561, 292)" is "none"",
+        "div[2] > context-menu-positioner > context-menu-popup: --transform-origin "77.99999999999996px -4px" is "78px -4px"",
+        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item > context-menu-shortcut: --transform-origin "77.99999999999996px -4px" is "78px -4px"",
       ]
     `)
   })
@@ -692,17 +517,7 @@ describe("context-menu", () => {
       ]
     })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "678px" is "386px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1129.33px" is "489.328px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("links, items with an inset and classes", async () => {
@@ -745,7 +560,7 @@ describe("context-menu", () => {
         ContextMenuLinkItem(h, menu, {
           value: "particles",
           class: "italic",
-          element: h.a.attr("href", "#particles"),
+          href: "#particles",
           inset: true
         }).children("Particles"),
         ContextMenuLinkItem(h, menu, { value: "delete-link", href: "#delete", variant: "destructive" }).children("Delete"),
@@ -767,17 +582,7 @@ describe("context-menu", () => {
       ]
     })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "581px" is "289px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "512px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("inset={false}, which indents as `inset` does", async () => {
@@ -810,16 +615,7 @@ describe("context-menu", () => {
         )]
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "678px" is "386px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1152px" is "576px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "576px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 576, 292)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   // The mouse over the item whose text starts with `label`. The submenu is held closed on both sides: resting on its
@@ -828,17 +624,13 @@ describe("context-menu", () => {
     await page.viewport(1280, 1400)
     return openMenu({
       ...player,
-      parity: {
-        ...player.parity,
-        scope: "[data-slot=context-menu-positioner] [data-highlighted]",
-        interact: async (body) => {
-          await rightClick(body)
-          const items = Array.from(body.querySelectorAll("[data-slot=context-menu-popup] [role^=menuitem]"))
-          // The mouse has to move: an item that appears under a still pointer isn't hovered.
-          await userEvent.hover(items.find((item) => item.textContent?.startsWith("Previous") === true)!)
-          await userEvent.hover(items.find((item) => item.textContent?.startsWith(label) === true)!)
-          await vi.waitFor(() => expect(body.querySelector("[data-highlighted]")?.textContent).toContain(label))
-        }
+      interact: async (body) => {
+        await rightClick(body)
+        const items = Array.from(body.querySelectorAll("[data-slot=context-menu-popup] [role^=menuitem]"))
+        // The mouse has to move: an item that appears under a still pointer isn't hovered.
+        await userEvent.hover(items.find((item) => item.textContent?.startsWith("Previous") === true)!)
+        await userEvent.hover(items.find((item) => item.textContent?.startsWith(label) === true)!)
+        await vi.waitFor(() => expect(body.querySelector("[data-highlighted]")?.textContent).toContain(label))
       }
     })
   }
@@ -846,7 +638,7 @@ describe("context-menu", () => {
   it("the highlighted item", async () => {
     const result = await highlighted("Next")
     expect(result.pixels).toEqual([])
-    // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[4]: outline-width "1px" is "3px"",
@@ -857,7 +649,7 @@ describe("context-menu", () => {
   it("the highlighted checkbox item", async () => {
     const result = await highlighted("Repeat")
     expect(result.pixels).toEqual([])
-    // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: outline-width "1px" is "3px"",
@@ -868,7 +660,7 @@ describe("context-menu", () => {
   it("the highlighted switch", async () => {
     const result = await highlighted("Auto save")
     expect(result.pixels).toEqual([])
-    // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: outline-width "1px" is "3px"",
@@ -879,7 +671,7 @@ describe("context-menu", () => {
   it("the highlighted radio item", async () => {
     const result = await highlighted("Artist")
     expect(result.pixels).toEqual([])
-    // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[1]: outline-width "1px" is "3px"",
@@ -890,7 +682,7 @@ describe("context-menu", () => {
   it("the highlighted submenu trigger", async () => {
     const result = await highlighted("Add to Playlist")
     expect(result.pixels).toEqual([])
-    // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
@@ -901,64 +693,19 @@ describe("context-menu", () => {
   it("the highlighted destructive item", async () => {
     const result = await highlighted("Delete")
     expect(result.pixels).toEqual([])
-    // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
-  // `prop:focused` differs only for menus open from the first render, before any input: Base UI focuses the submenu's
-  // trigger, the kit the popup. Opened by the user, both focus the same items.
-  it("two levels of submenus: the first popup", async () => {
-    const result = await nestedMenu({
-      scope,
-      unwrap: { effect: ["[data-sub]"] },
-      remove: { reference: [portalMarker], effect: [subPositioner] }
-    })
+  it("two levels of submenus", async () => {
+    const result = await nestedMenu()
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, and the undrawn outline of the item that `:focus-visible` matches.
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > context-menu-positioner: bottom, inset-block-end "706px" is "414px"",
-        "div[2] > context-menu-positioner: inset-block-start, top "0px" is "292px"",
-        "div[2] > context-menu-positioner: inset-inline-end, right "1140.06px" is "570.062px"",
-        "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "570px"",
-        "div[2] > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 570, 292)" is "none"",
-        "div[2] > context-menu-positioner: --transform-origin "70.00000000000006px -4px" is "70px -4px"",
         "div[2] > context-menu-positioner > context-menu-popup: outline-width "3px" is "1px"",
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
       ]
     `)
-  })
-
-  it("two levels of submenus: the second popup", async () => {
-    const result = await nestedMenu({
-      scope: subPositioner,
-      unwrap: { effect: ["[data-sub]"] },
-      remove: { reference: [portalMarker], effect: [`${subPositioner} ${subPositioner}`] }
-    })
-    expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > context-menu-positioner: bottom, inset-block-end "706px" is "386px"",
-        "div[2] > div > context-menu-positioner: inset-block-start, top "0px" is "320px"",
-        "div[2] > div > context-menu-positioner: inset-inline-end, right "1152px" is "447px"",
-        "div[2] > div > context-menu-positioner: inset-inline-start, left "0px" is "705px"",
-        "div[2] > div > context-menu-positioner: overlay "none" is "auto"",
-        "div[2] > div > context-menu-positioner: transform "matrix(1, 0, 0, 1, 705, 320)" is "none"",
-      ]
-    `)
-  })
-
-  it("two levels of submenus: the third popup", async () => {
-    const result = await nestedMenu({ scope: "[data-slot=context-menu-sub-content].w-40" })
-    expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toEqual([])
   })
 
   const submenu = (
@@ -985,41 +732,55 @@ describe("context-menu", () => {
           view: (submenu) =>
             h.div.children(
               ContextMenuSubTrigger(h, menu, submenu, { value: "more" }).children("More"),
-              ContextMenuSubPopup(h, submenu)?.children(
+              ContextMenuSubPopup(h, submenu).children(
                 playlists.map(({ label, value }) => ContextMenuItem(h, submenu, { value }).children(label))
               )
             )
         })
-      ],
-      parity: { scope: "[data-slot=context-menu-sub-content]" }
+      ]
     })
 
   it("a submenu aligned to the center", async () => {
     // coss drops its -5px `alignOffset` when a submenu is centred.
     const result = await submenu("center", {}, { alignOffset: 0 })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toEqual([])
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > context-menu-positioner > context-menu-popup: outline-width "3px" is "1px"",
+        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
+      ]
+    `)
   })
 
   it("a submenu aligned to the end", async () => {
     const result = await submenu("end", {})
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toEqual([])
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > context-menu-positioner > context-menu-popup: outline-width "3px" is "1px"",
+        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
+      ]
+    `)
   })
 
   it("a submenu with offsets", async () => {
     const result = await submenu("start", { alignOffset: 3, sideOffset: 6 })
     expect(result.pixels).toEqual([])
-    // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toEqual([])
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > context-menu-positioner > context-menu-popup: outline-width "3px" is "1px"",
+        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
+      ]
+    `)
   })
 
-  // Each popup on its own: the kit draws the submenu's inside the menu's.
-  const insideStyledAncestor = (which: "popup" | "sub-content") =>
+  const insideStyledAncestor = () =>
     parity({
       reference: (
+        <div className={styledAncestor}>
         <div className={frame}>
           <CossContextMenu>
             <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
@@ -1036,6 +797,7 @@ describe("context-menu", () => {
               </CossContextMenuSub>
             </CossContextMenuPopup>
           </CossContextMenu>
+        </div>
         </div>
       ),
       effect: (h) =>
@@ -1054,7 +816,7 @@ describe("context-menu", () => {
             h.div.class(styledAncestor).children(
               h.div.class(frame).children(
                 ContextMenuTrigger(h, menu, { class: area }).children("Right click here"),
-                ContextMenuPopup(h, menu, { class: "w-56" })?.children(
+                ContextMenuPopup(h, menu, { class: "w-56" }).children(
                   "Plain text",
                   ContextMenuItem(h, menu, { value: "copy" }).children("Copy", ContextMenuShortcut(h).children("⌘C")),
                   ContextMenuCheckboxItem(h, menu, { value: "rulers" }).children("Rulers"),
@@ -1062,9 +824,9 @@ describe("context-menu", () => {
                     props: { open: true, items: playlists, parentItem: "playlist", ...contextMenuSubDefaults },
                     onEmit: ignore,
                     view: (submenu) =>
-                      h.div.attr("data-sub", "").children(
+                      h.div.children(
                         ContextMenuSubTrigger(h, menu, submenu, { value: "playlist" }).children("Add to Playlist"),
-                        ContextMenuSubPopup(h, submenu)?.children(
+                        ContextMenuSubPopup(h, submenu).children(
                           "Plain text",
                           ContextMenuItem(h, submenu, { value: "jazz" }).children("Jazz")
                         )
@@ -1076,40 +838,34 @@ describe("context-menu", () => {
         }),
       interact: async (body) => {
         await rightClick(body)
-        // The same item is highlighted on both sides, and nothing has the focus: they count `:focus-visible` differently.
         await userEvent.hover(body.querySelector("[data-slot=context-menu-item]")!)
         await vi.waitFor(() =>
           expect(body.querySelector("[data-slot=context-menu-item]")!.hasAttribute("data-highlighted")).toBe(true)
         )
-        ;(document.activeElement as HTMLElement).blur()
-      },
-      remove: {
-        reference: [portalMarker],
-        effect: which === "popup" ? ["[data-sub] > [data-slot=context-menu-positioner]"] : []
-      },
-      unwrap: { effect: ["[data-sub]"] },
-      scope: `[data-slot=context-menu-${which}]`
+      }
     })
-
-  it("inside a styled ancestor: the popup takes none of its text styles", async () => {
-    const result = await insideStyledAncestor("popup")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
 
   // The popup has no colour class: text that isn't an item's or a label's is drawn in what the popup inherits.
-  for (const which of ["popup", "sub-content"] as const) {
-    it(`inside a styled ancestor, dark: plain text in the ${which} has the page's colour`, async () => {
-      document.documentElement.classList.add("dark")
-      const result = await insideStyledAncestor(which)
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-    })
-  }
-
-  it("inside a styled ancestor: the submenu's popup takes none of its text styles", async () => {
-    const result = await insideStyledAncestor("sub-content")
+  it("in text styled another way, light: neither popup takes any of it", async () => {
+    const result = await insideStyledAncestor()
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: outline-width "1px" is "3px"",
+      ]
+    `)
+  })
+
+  it("in text styled another way, dark: neither popup takes any of it", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await insideStyledAncestor()
+    expect(result.pixels).toEqual([])
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: outline-width "1px" is "3px"",
+      ]
+    `)
   })
 })

@@ -14,7 +14,7 @@ import {
   PlusIcon as LucidePlus
 } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
-import { page, userEvent } from "vitest/browser"
+import { cdp, page, userEvent } from "vitest/browser"
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "#lib/icons"
 import { AvatarFallback, AvatarRoot } from "#ui/avatar"
 import { Badge } from "#ui/badge"
@@ -44,6 +44,17 @@ const focusWithTab = async (body: HTMLElement) => {
   await userEvent.keyboard("{Tab}")
   expect(document.activeElement).toBe(body.querySelector("[data-slot=button]"))
   expect(document.activeElement!.matches(":focus-visible")).toBe(true)
+}
+
+/** Holds the primary button down on the button. */
+const press = async (body: HTMLElement) => {
+  await cdp().send("Input.dispatchMouseEvent", { type: "mouseReleased", x: 2, y: 700, button: "left", clickCount: 1 })
+  const button = body.querySelector("[data-slot=button]")!
+  const box = button.getBoundingClientRect()
+  const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  await cdp().send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at, button: "none" })
+  await cdp().send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", buttons: 1, clickCount: 1 })
+  await expect.poll(() => button.matches(":active")).toBe(true)
 }
 
 const hover = async (body: HTMLElement) => {
@@ -78,7 +89,10 @@ const everySize = (variant: ButtonVariant) =>
   })
 
 describe("button", () => {
-  afterEach(() => page.viewport(1280, 800))
+  afterEach(async () => {
+    document.documentElement.classList.remove("dark")
+    await page.viewport(1280, 800)
+  })
 
   it("default", async () => {
     expectSame(
@@ -99,28 +113,49 @@ describe("button", () => {
       expectSame(await everySize(variant))
     })
 
-    it(`${variant}, disabled and loading`, async () => {
-      expectSame(
-        await parity({
-          reference: (
-            <div>
-              <CossButton disabled variant={variant}>Save</CossButton>
-              <CossButton loading variant={variant}>Save</CossButton>
-              <CossButton aria-label="Add" disabled loading size="icon" variant={variant}>
-                <LucidePlus aria-hidden="true" />
-              </CossButton>
-            </div>
-          ),
-          effect: (h) =>
-            h.div.children(
-              Button(h, { disabled: true, variant }).children("Save"),
-              Button(h, { loading: true, variant }).children("Save"),
-              Button(h, { disabled: true, loading: true, size: "icon", variant })
-                .attr("aria-label", "Add")
-                .children(PlusIcon(h))
-            )
-        })
-      )
+    for (const theme of ["light", "dark"]) {
+      it(`${variant}, disabled, loading and pressed, ${theme}`, async () => {
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        expectSame(
+          await parity({
+            reference: (
+              <div className="flex gap-2">
+                <CossButton variant={variant}>Save</CossButton>
+                <CossButton data-pressed="" variant={variant}>Save</CossButton>
+                <CossButton disabled variant={variant}>Save</CossButton>
+                <CossButton loading variant={variant}>Save</CossButton>
+                <CossButton aria-label="Add" disabled loading size="icon" variant={variant}>
+                  <LucidePlus aria-hidden="true" />
+                </CossButton>
+              </div>
+            ),
+            effect: (h) =>
+              h.div.class("flex gap-2").children(
+                Button(h, { variant }).children("Save"),
+                Button(h, { variant }).attr("data-pressed", "").children("Save"),
+                Button(h, { disabled: true, variant }).children("Save"),
+                Button(h, { loading: true, variant }).children("Save"),
+                Button(h, { disabled: true, loading: true, size: "icon", variant })
+                  .attr("aria-label", "Add")
+                  .children(PlusIcon(h))
+              )
+          })
+        )
+      })
+    }
+
+    it(`${variant}, held down`, async () => {
+      try {
+        expectSame(
+          await parity({
+            reference: <CossButton variant={variant}>Save</CossButton>,
+            effect: (h) => Button(h, { variant }).children("Save"),
+            interact: press
+          })
+        )
+      } finally {
+        await cdp().send("Input.dispatchMouseEvent", { type: "mouseReleased", x: 2, y: 700, button: "left", clickCount: 1 })
+      }
     })
 
     it(`${variant}, hovered`, async () => {
@@ -184,30 +219,31 @@ describe("button", () => {
     )
   })
 
-  it("a type from the option, the chain and the element, and other attributes chained", async () => {
-    expectSame(
-      await parity({
-        reference: (
-          <div>
-            <CossButton type="submit">A</CossButton>
-            <CossButton type="submit">B</CossButton>
-            <CossButton render={<button type="reset" />}>C</CossButton>
-            <CossButton aria-label="Label" data-slot="other">D</CossButton>
-            <CossButton aria-disabled="true">E</CossButton>
-            <CossButton render={<button aria-disabled="true" data-loading="" type="button" />}>F</CossButton>
-          </div>
-        ),
-        effect: (h) =>
-          h.div.children(
-            Button(h, { type: "submit" }).children("A"),
-            Button(h).attr("type", "submit").children("B"),
-            Button(h, { element: h.button.attr("type", "reset") }).children("C"),
-            Button(h).attrs({ "aria-label": "Label", "data-slot": "other" }).children("D"),
-            Button(h).attr("aria-disabled", "true").children("E"),
-            Button(h, { element: h.button.attrs({ "aria-disabled": "true", "data-loading": "" }) }).children("F")
-          )
-      })
-    )
+  it("a type from the option and the element, and other attributes chained", async () => {
+    const result = await parity({
+      reference: (
+        <div>
+          <CossButton type="submit">A</CossButton>
+          <CossButton render={<button type="reset" />}>C</CossButton>
+          <CossButton aria-label="Label" data-slot="other">D</CossButton>
+          <CossButton disabled variant="outline">E</CossButton>
+          <CossButton className="rounded-none px-8">F</CossButton>
+          <CossButton data-slot="menu-trigger">G</CossButton>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.children(
+          Button(h, { type: "submit" }).children("A"),
+          Button(h, { element: h.button.attr("type", "reset") }).children("C"),
+          Button(h).attrs({ "aria-label": "Label", "data-slot": "other" }).children("D"),
+          Button(h, { element: h.button.disabled(true), variant: "outline" }).children("E"),
+          Button(h, { class: "rounded-full", element: h.button.class("rounded-none px-8") }).children("F"),
+          Button(h, { element: h.button.attr("data-slot", "menu-trigger") }).children("G")
+        )
+    })
+    expectSame(result)
+    // The slots a part brings stay: the selectors of a group and of a popup's own trigger go by them.
+    expect(result.effectHtml).toContain(`data-slot="menu-trigger"`)
   })
 
   it("p-button-18, 19, 20: a spinner, a trailing icon, a leading icon", async () => {

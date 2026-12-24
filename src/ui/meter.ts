@@ -1,8 +1,7 @@
-import { type Component, View } from "effect/ui"
+import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Meter } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { exactWidth, finishRoot } from "#lib/value-bar"
 
 /** What a kit `Meter`'s `view` closure receives. */
 export type MeterParts = Component.Headless.Parts<typeof Meter>
@@ -19,12 +18,8 @@ interface ClassOption {
  */
 export const MeterRoot = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: ClassOption = {}) =>
   meter
-    .root(
-      h.div
-        .class(cn("flex w-full flex-col gap-2", options.class))
-        // Set before the part, so it runs after it, on the finished root.
-        .forward((root): View.Element<Msg> => finishRoot(View.build(root, []), meter.label(h.span).elementAttrs["id"]))
-    )
+    .root(h.div.class(cn("flex w-full flex-col gap-2", options.class)))
+    // In `forward`, to see the children the caller chains.
     .forward((root) =>
       root.content !== undefined && root.content.length > 0
         ? root
@@ -47,8 +42,6 @@ export const MeterIndicator = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: 
     h.div
       .class(cn("bg-primary transition-all duration-500", options.class))
       .attr("data-slot", "meter-indicator")
-      // Set in `forward`, after the kit's rounded width: the exact share of the range.
-      .forward((node) => node.attr("style", exactWidth(node.elementAttrs["style"], meter.percentage)))
   )
 
 /** The value as text, the percentage unless you chain your own: `MeterValue(h, meter).children("3 / 5")`. */

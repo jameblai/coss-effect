@@ -88,12 +88,8 @@ export const ScrollArea = <Msg, C extends View.Children<Msg> = []>(
             scrollArea
               .content(
                 h.div
-                  .class(cn(options.fill === true && "size-full"))
+                  .class(cn(options.fill === true && "size-full", options.clampContentMinWidth !== false && "min-w-0!"))
                   .attr("data-slot", "scroll-area-content")
-                  // Set in `forward`, which runs after the kit's own `min-width: fit-content`.
-                  .forward((content) =>
-                    options.clampContentMinWidth === false ? content : content.style({ minWidth: "0" })
-                  )
               )
               .children(options.children ?? [])
           ),

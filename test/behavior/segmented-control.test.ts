@@ -18,6 +18,8 @@ const BillingMessage = UiSchema.TaggedEnum({
   ToggledStatus: { value: Schema.Array(Schema.String) }
 })
 
+const SectionsMessage = UiSchema.TaggedEnum({ ClickedSection: { current: Schema.String }, SubmittedForm: {} })
+
 const Billing = Html.component({
   name: "Billing",
   model: Schema.Struct({ period: Schema.String, status: Schema.Array(Schema.String) }),
@@ -44,7 +46,7 @@ const Billing = Html.component({
         props: { value: model.status, items: [{ value: "open" }, { value: "closed" }] },
         onEmit: ({ value }) => BillingMessage.ToggledStatus({ value }),
         view: (toggleGroup) =>
-          SegmentedControl(h, { element: toggleGroup.root(h.div).attr("aria-label", "Status"), size: "sm" }).children(
+          SegmentedControl(h, { element: toggleGroup.root(h.div).attr("aria-label", "Status") }).children(
             ["open", "closed"].map((value) =>
               SegmentedControlItem(h, { element: toggleGroup.item({ element: h.button, value }), size: "sm" })
                 .children(value)
@@ -86,13 +88,13 @@ describe("segmented-control", () => {
     mounted = await mount(Billing)
     const control = controls()[0]!
     const indicator = indicatorOf(control)
-    expect(indicator.hidden).toBe(false)
+    expect(indicator.checkVisibility()).toBe(true)
     expectOver(indicator, item(control, "Monthly"))
 
     await userEvent.click(item(control, "Yearly"))
     await mounted.settle()
     expect(item(control, "Yearly").getAttribute("aria-checked")).toBe("true")
-    expect(indicator.hidden).toBe(false)
+    expect(indicator.checkVisibility()).toBe(true)
     await atRest(indicator)
     expectOver(indicator, item(control, "Yearly"))
 
@@ -117,18 +119,18 @@ describe("segmented-control", () => {
       const from = indicator.getBoundingClientRect().left
       const to = target.getBoundingClientRect().left
       const started = new Promise<CSSTransition>((resolve) => {
-        const observer = new MutationObserver(() => {
+        const onRun = (event: TransitionEvent) => {
+          if (event.propertyName !== "left") return
+          indicator.removeEventListener("transitionrun", onRun)
           const slide = indicator.getAnimations().find((animation): animation is CSSTransition =>
-            animation instanceof CSSTransition && animation.transitionProperty === "translate"
-          )
-          if (slide === undefined) return
+            animation instanceof CSSTransition && animation.transitionProperty === "left"
+          )!
           slide.pause()
-          observer.disconnect()
           resolve(slide)
-        })
-        observer.observe(indicator, { attributes: true })
+        }
+        indicator.addEventListener("transitionrun", onRun)
       })
-      target.click()
+      await userEvent.click(target)
       const slide = await started
       expect(slide.effect!.getComputedTiming().duration).toBe(200)
       slide.currentTime = 0
@@ -153,11 +155,11 @@ describe("segmented-control", () => {
     await userEvent.click(item(control, "open"))
     await mounted.settle()
     expect(item(control, "open").hasAttribute("data-pressed")).toBe(false)
-    expect(indicator.hidden).toBe(true)
+    expect(indicator.checkVisibility()).toBe(false)
 
     await userEvent.click(item(control, "closed"))
     await mounted.settle()
-    expect(indicator.hidden).toBe(false)
+    expect(indicator.checkVisibility()).toBe(true)
     await atRest(indicator)
     expectOver(indicator, item(control, "closed"))
     // While the pill shows, the active item draws no pill of its own.
@@ -169,19 +171,53 @@ describe("segmented-control", () => {
     const control = controls()[1]!
     const indicator = indicatorOf(control)
     await userEvent.click(item(control, "open"))
-    await expect.poll(() => indicator.hidden).toBe(true)
+    await expect.poll(() => indicator.checkVisibility()).toBe(false)
 
-    // Looked at the moment it is shown, before the first frame that draws it.
-    const shown = new Promise<ReadonlyArray<Animation>>((resolve) => {
-      const observer = new MutationObserver(() => {
-        if (indicator.hidden) return
-        observer.disconnect()
-        resolve(indicator.getAnimations())
-      })
-      observer.observe(indicator, { attributes: true })
-    })
-    item(control, "closed").click()
-    expect(await shown).toEqual([])
+    const ran: Array<string> = []
+    indicator.addEventListener("transitionrun", (event) => ran.push(event.propertyName))
+    await userEvent.click(item(control, "closed"))
+    await expect.poll(() => indicator.checkVisibility()).toBe(true)
     expectOver(indicator, item(control, "closed"))
+    await mounted.settle()
+    expect(ran).toEqual([])
+  })
+
+  it("follows the current link of a nav, wrapped or not, and a plain item submits no form", async () => {
+    const Sections = Html.component({
+      name: "Sections",
+      model: Schema.Struct({ current: Schema.String, submits: Schema.Number }),
+      message: SectionsMessage
+    }).make({
+      init: () => ({ current: "a", submits: 0 }),
+      update: {
+        ClickedSection: ($, { current }) => $.evolve({ current }),
+        SubmittedForm: ($) => $.evolve({ submits: (count) => count + 1 })
+      },
+      view: (h, model) =>
+        h.form.on("submit", SectionsMessage.SubmittedForm(), { preventDefault: "always" }).children(
+          SegmentedControl(h, { element: h.nav }).children(
+            ["a", "b"].map((current) => {
+              const item = SegmentedControlItem(h, {
+                element: h.a
+                  .attrs({ href: `#${current}`, "aria-current": model.current === current ? "page" : undefined })
+                  .on("click", SectionsMessage.ClickedSection({ current }), { preventDefault: "always" })
+              }).children(`Section ${current}`)
+              return current === "b" ? h.div.class("contents").children(item) : item
+            }),
+            SegmentedControlItem(h).children("More")
+          ),
+          h.p.attr("id", "submits").children(String(model.submits))
+        )
+    })
+    mounted = await mount(Sections)
+    const control = controls()[0]!
+    const indicator = indicatorOf(control)
+    expectOver(indicator, item(control, "Section a"))
+    await userEvent.click(item(control, "Section b"))
+    await mounted.settle()
+    expectOver(indicator, item(control, "Section b"))
+    await userEvent.click(item(control, "More"))
+    await mounted.settle()
+    expect(document.querySelector("#submits")!.textContent).toBe("0")
   })
 })

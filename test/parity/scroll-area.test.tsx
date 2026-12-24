@@ -7,7 +7,7 @@ import { ScrollArea as KitScrollArea } from "effect/ui/kit"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ReactNode } from "react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { ScrollArea, type ScrollAreaOptions, ScrollBar } from "#ui/scroll-area"
 import { parity, type ParityResult } from "../support/parity.tsx"
@@ -71,20 +71,6 @@ const scrollTo = (options: ScrollToOptions) => async (body: HTMLElement) => {
   await hover(body)
 }
 
-// The kit hides the native scrollbar inline, where Base UI has a class of its own for it, and writes a
-// fallback for the corner's size, which it keeps in the variables.
-const overflowsDown = [
-  `div > scroll-area-viewport: style scrollbar-width (absent) is "none"`,
-  `div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"`
-]
-const overflowsBothWays = [
-  `div > scroll-area-viewport: style scrollbar-width (absent) is "none"`,
-  `div > scroll-area-scrollbar[1]: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"`,
-  `div > scroll-area-scrollbar[2]: style inset-inline-end "var(--scroll-area-corner-width)" is "var(--scroll-area-corner-width,0px)"`,
-  `div > scroll-area-corner: style height "6px" is "var(--scroll-area-corner-height,0px)"`,
-  `div > scroll-area-corner: style width "6px" is "var(--scroll-area-corner-width,0px)"`
-]
-
 const expectSame = (result: ParityResult) => {
   expect(result.pixels).toEqual([])
   expect(result.rendered).toEqual([])
@@ -98,6 +84,8 @@ const expectScrollbars = (result: ParityResult, expected: number) => {
 }
 
 describe("scroll-area", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
   it("content that fits draws no scrollbar", async () => {
     const result = await parity({
       reference: <CossScrollArea className="h-64"><p>Long text</p></CossScrollArea>,
@@ -123,6 +111,26 @@ describe("scroll-area", () => {
       interact: hover
     })
     expect(result.effectHtml).toContain("data-hovering")
+    expectSame(result)
+  })
+
+  it("p-scroll-area-1: hovered, dark", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await parity({
+      reference: <CossScrollArea className="h-64 rounded-lg border">{cossTags}</CossScrollArea>,
+      effect: (h) => ScrollArea(h, { class: "h-64 rounded-lg border", children: [tagList(h)] }),
+      interact: hover
+    })
+    expect(result.effectHtml).toContain("data-hovering")
+    expectSame(result)
+  })
+
+  it("text wraps to the viewport instead of scrolling it sideways", async () => {
+    const line = `${story.slice(0, 200)} ${"x".repeat(60)}`
+    const result = await parity({
+      reference: <CossScrollArea className="h-40 w-64 border"><p>{line}</p></CossScrollArea>,
+      effect: (h) => ScrollArea(h, { class: "h-40 w-64 border", children: [h.p(line)] })
+    })
     expectSame(result)
   })
 

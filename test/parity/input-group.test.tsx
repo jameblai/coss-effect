@@ -323,7 +323,7 @@ describe("input-group", () => {
       ),
       effect: (h) =>
         InputGroup(h).children(
-          InputGroupInput(h, { props: { disabled: true } }).attrs({ placeholder: "Processing…", type: "search" }),
+          InputGroupInput(h).attrs({ disabled: "", placeholder: "Processing…", type: "search" }),
           InputGroupAddon(h, { align: "inline-end" }).children(Spinner(h))
         )
     })
@@ -345,7 +345,7 @@ describe("input-group", () => {
       ),
       effect: (h) =>
         InputGroup(h).children(
-          InputGroupInput(h, { props: { disabled: true } }).attrs({
+          InputGroupInput(h).attrs({ disabled: "",
             "aria-label": "Subscribe to our newsletter",
             placeholder: "Your best email",
             type: "email"
@@ -668,7 +668,7 @@ describe("input-group", () => {
                 )
               ),
               InputGroup(h).children(
-                InputGroupInput(h, { size, props: { disabled: true } }).attr("aria-label", "Note"),
+                InputGroupInput(h, { size }).attrs({ "aria-label": "Note", disabled: "" }),
                 InputGroupAddon(h, { align: "block-end" }).children(Kbd(h).children("K"))
               ),
               InputGroup(h).children(
@@ -744,27 +744,14 @@ describe("input-group", () => {
       )
   })
 
-  it("a button with a tooltip in an addon", async () => {
-    const result = await parity({ ...copyTooltip(false), scope: "[data-slot=input-group]" })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("a button with a tooltip in an addon, open", async () => {
-    const result = await parity({
-      ...copyTooltip(true),
-      scope: "[data-slot=input-group]",
-      remove: { effect: ["[data-slot=tooltip-positioner]"] }
+  for (const open of [false, true]) {
+    it(`a button with a tooltip in an addon${open ? ", open" : ""}`, async () => {
+      // The popup's own styles are pinned in the tooltip's test.
+      const result = await parity({ ...copyTooltip(open), scope: "[data-slot=input-group]" })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("the tooltip of an addon's button, free of the addon's text styles", async () => {
-    const result = await parity({ ...copyTooltip(true), scope: "[data-slot=tooltip-popup] p" })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+  }
 
   for (const width of [1280, 480]) {
     it(`a number field between two texts, ${width}px wide`, async () => {

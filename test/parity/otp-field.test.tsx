@@ -15,15 +15,11 @@ import { Field, OTPField, type OTPFieldProps } from "effect/ui/kit"
 import type { ComponentProps, ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
-import { OTPFieldInput, type OTPFieldParts, OTPFieldRoot, OTPFieldSeparator, type OTPFieldSize } from "#ui/otp-field"
-import { parity, type ParityOptions } from "../support/parity.tsx"
+import { FieldDescription, FieldError, FieldLegend, type FieldParts, FieldRoot } from "#ui/field"
+import { OTPFieldInput, OTPFieldRoot, OTPFieldSeparator, type OTPFieldSize } from "#ui/otp-field"
+import { parity } from "../support/parity.tsx"
 
 const ignored = { Updated: () => undefined, Completed: () => undefined, Rejected: () => undefined }
-
-/** The kit names each slot by a hidden element that holds its position, one per slot, at the end of the root. */
-const compare = (options: ParityOptions) =>
-  parity({ ...options, remove: { effect: ["[data-slot=otp-field] > span[hidden]"] } })
 
 const slotName = (index: number, length: number) => (index === 0 ? undefined : `Character ${index + 1} of ${length}`)
 
@@ -46,27 +42,24 @@ interface CodeOptions {
   readonly class?: string
   readonly slotClass?: string
   readonly slot?: Html.Attributes
-  readonly label?: string
-  readonly rootElement?: ReturnType<Html.H<never>["div"]["attr"]>
-  readonly slotElement?: () => ReturnType<Html.H<never>["input"]["attr"]>
+  /** The field around the code, whose legend names it. */
+  readonly field?: FieldParts
 }
 
 type CodeProps = Omit<OTPFieldProps, "value"> & { readonly value?: string }
 
-const slotOf = (h: Html.H<never>, otpField: OTPFieldParts, index: number, options: CodeOptions = {}) =>
-  OTPFieldInput(h, otpField, { index, class: options.slotClass, element: options.slotElement?.() })
-    .attr("aria-label", slotName(index, otpField.length))
-    .attrs(options.slot ?? {})
-
-/** With an `id`, which gives each slot one as the reference always does. */
-const Code = (h: Html.H<never>, { value = "", id = "code", ...props }: CodeProps, options: CodeOptions = {}) =>
+const Code = (h: Html.H<never>, { value = "", ...props }: CodeProps, options: CodeOptions = {}) =>
   OTPField(h, {
-    props: { ...props, id, value: Redacted.make(value) },
+    props: { ...props, value: Redacted.make(value), disabled: props.disabled ?? options.field?.disabled },
     onEmit: ignored,
     view: (otpField) =>
-      OTPFieldRoot(h, otpField, { size: options.size, class: options.class, element: options.rootElement })
-        .attr("aria-label", options.label)
-        .children(Array.from({ length: otpField.length }, (_, index) => slotOf(h, otpField, index, options)))
+      OTPFieldRoot(h, otpField, { size: options.size, class: options.class, element: options.field?.group(h.div) })
+        .attr("aria-label", options.field === undefined ? "Code" : undefined)
+        .children(
+          Array.from({ length: otpField.length }, (_, index) =>
+            OTPFieldInput(h, otpField, { index, class: options.slotClass, element: options.field?.member(h.input) })
+              .attrs(options.slot ?? {}))
+        )
   })
 
 const focusSlot = (index: number) => (body: HTMLElement) =>
@@ -79,8 +72,6 @@ const CossLabelled = ({ children, label, ...props }: ComponentProps<typeof CossF
   </CossField>
 )
 
-// What stays pinned is the kit's own: the hidden positions and the names made of them (on the first slot too, and
-// the root's `id` they point at), and a field's description and error read on each slot rather than on the root.
 describe("otp-field", () => {
   afterEach(() => page.viewport(1280, 800))
 
@@ -88,9 +79,9 @@ describe("otp-field", () => {
     for (const width of [1280, 480]) {
       it(`size ${size}, ${width}px wide`, async () => {
         await page.viewport(width, 800)
-        const result = await compare({
+        const result = await parity({
           reference: <CossCode aria-label="Code" length={4} size={size} />,
-          effect: (h) => Code(h, { length: 4 }, { size, label: "Code" })
+          effect: (h) => Code(h, { length: 4 }, { size })
         })
         expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
@@ -99,98 +90,81 @@ describe("otp-field", () => {
   }
 
   it("no size given", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" length={6} />,
-      effect: (h) => Code(h, { length: 6 }, { label: "Code" })
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("no id given", async () => {
-    const result = await compare({
-      reference: <CossCode aria-label="Code" length={4} />,
-      effect: (h) =>
-        OTPField(h, {
-          props: { length: 4, value: Redacted.make("") },
-          onEmit: ignored,
-          view: (otpField) =>
-            OTPFieldRoot(h, otpField)
-              .attr("aria-label", "Code")
-              .children([0, 1, 2, 3].map((index) => slotOf(h, otpField, index)))
-        })
+      effect: (h) => Code(h, { length: 6 })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("partly filled", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} />,
-      effect: (h) => Code(h, { length: 4, value: "12" }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, value: "12" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("complete", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="1234" length={4} />,
-      effect: (h) => Code(h, { length: 4, value: "1234" }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, value: "1234" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("masked", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} mask />,
-      effect: (h) => Code(h, { length: 4, value: "12", mask: true }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, value: "12", mask: true })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("letters and numbers", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="A7C" length={4} validationType="alphanumeric" />,
-      effect: (h) => Code(h, { length: 4, value: "A7C", validationType: "alphanumeric" }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, value: "A7C", validationType: "alphanumeric" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("no validation of its own, with a numeric keyboard", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" inputMode="numeric" length={4} validationType="none" />,
-      effect: (h) => Code(h, { length: 4, inputMode: "numeric", validationType: "none" }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, inputMode: "numeric", validationType: "none" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("disabled", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="12" disabled length={4} />,
-      effect: (h) => Code(h, { length: 4, value: "12", disabled: true }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, value: "12", disabled: true })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("read-only and required", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} readOnly required />,
-      effect: (h) => Code(h, { length: 4, value: "12", readOnly: true, required: true }, { label: "Code" })
+      effect: (h) => Code(h, { length: 4, value: "12", readOnly: true, required: true })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("a slot focused", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} />,
-      effect: (h) => Code(h, { length: 4, value: "12" }, { label: "Code" }),
+      effect: (h) => Code(h, { length: 4, value: "12" }),
       interact: focusSlot(1)
     })
     expect(result.pixels).toEqual([])
@@ -200,7 +174,7 @@ describe("otp-field", () => {
   for (const focused of [false, true]) {
     for (const theme of ["light", "dark"]) {
       it(`invalid${focused ? ", focused" : ""}, ${theme}`, async () => {
-        const result = await compare({
+        const result = await parity({
           reference: (
             <div className={theme}>
               <CossCode aria-label="Code" length={4} slotProps={{ "aria-invalid": "true" }} />
@@ -208,7 +182,7 @@ describe("otp-field", () => {
           ),
           effect: (h) =>
             h.div.class(theme).children(
-              Code(h, { length: 4 }, { label: "Code", slot: { "aria-invalid": "true" } })
+              Code(h, { length: 4 }, { slot: { "aria-invalid": "true" } })
             ),
           interact: focused ? focusSlot(0) : undefined
         })
@@ -219,13 +193,13 @@ describe("otp-field", () => {
   }
 
   it("dark", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: (
         <div className="dark">
           <CossCode aria-label="Code" defaultValue="1" length={4} />
         </div>
       ),
-      effect: (h) => h.div.class("dark").children(Code(h, { length: 4, value: "1" }, { label: "Code" }))
+      effect: (h) => h.div.class("dark").children(Code(h, { length: 4, value: "1" }))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -233,18 +207,18 @@ describe("otp-field", () => {
 
   it("a placeholder, and classes of its own", async () => {
     const slotClass = "placeholder:text-muted-foreground focus-visible:placeholder:text-transparent"
-    const result = await compare({
+    const result = await parity({
       reference: (
         <CossCode aria-label="Code" className="gap-4" length={4} slotProps={{ className: slotClass, placeholder: "•" }} />
       ),
-      effect: (h) => Code(h, { length: 4 }, { class: "gap-4", label: "Code", slot: { placeholder: "•" }, slotClass })
+      effect: (h) => Code(h, { length: 4 }, { class: "gap-4", slot: { placeholder: "•" }, slotClass })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("two groups with a separator between them", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: (
         <CossField>
           <CossFieldLabel className="sr-only">Verification code</CossFieldLabel>
@@ -257,18 +231,17 @@ describe("otp-field", () => {
       ),
       effect: (h) =>
         Field(h, {
-          props: { id: "code" },
           view: (field) =>
             FieldRoot(h, field).children(
-              FieldLabel(h, field, { class: "sr-only" }).children("Verification code"),
+              FieldLegend(h, field, { class: "sr-only" }).children("Verification code"),
               OTPField(h, {
-                props: { id: "code", length: 6, value: Redacted.make("") },
+                props: { length: 6, value: Redacted.make("") },
                 onEmit: ignored,
                 view: (otpField) =>
-                  OTPFieldRoot(h, otpField).children(
-                    [0, 1, 2].map((index) => slotOf(h, otpField, index)),
+                  OTPFieldRoot(h, otpField, { element: field.group(h.div) }).children(
+                    [0, 1, 2].map((index) => OTPFieldInput(h, otpField, { index, element: field.member(h.input) })),
                     OTPFieldSeparator(h),
-                    [3, 4, 5].map((index) => slotOf(h, otpField, index))
+                    [3, 4, 5].map((index) => OTPFieldInput(h, otpField, { index, element: field.member(h.input) }))
                   )
               })
             )
@@ -279,7 +252,7 @@ describe("otp-field", () => {
   })
 
   it("a separator with a class of its own, horizontal whatever its orientation", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: (
         <div className="flex h-10 items-center gap-2">
           <CossOTPFieldSeparator className="bg-primary" />
@@ -297,7 +270,7 @@ describe("otp-field", () => {
   })
 
   it("in a field with a description", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: (
         <CossLabelled label="Verification code">
           <CossCode length={4} />
@@ -306,11 +279,11 @@ describe("otp-field", () => {
       ),
       effect: (h) =>
         Field(h, {
-          props: { id: "code", described: true },
+          props: { described: true },
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
-              FieldLabel(h, field).children("Verification code"),
-              Code(h, { length: 4 }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) }),
+              FieldLegend(h, field).children("Verification code"),
+              Code(h, { length: 4 }, { field }),
               FieldDescription(h, field).children("Enter the 4-digit code sent to your email.")
             )
         })
@@ -321,7 +294,7 @@ describe("otp-field", () => {
 
   for (const state of ["focused", "left"]) {
     it(`in a field, ${state}`, async () => {
-      const result = await compare({
+      const result = await parity({
         reference: (
           <CossLabelled label="Verification code">
             <CossCode length={4} />
@@ -329,11 +302,10 @@ describe("otp-field", () => {
         ),
         effect: (h) =>
           Field(h, {
-            props: { id: "code" },
-            view: (field) =>
+              view: (field) =>
               FieldRoot(h, field, { class: "items-center" }).children(
-                FieldLabel(h, field).children("Verification code"),
-                Code(h, { length: 4 }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) })
+                FieldLegend(h, field).children("Verification code"),
+                Code(h, { length: 4 }, { field })
               )
           }),
         interact: async (body) => {
@@ -346,31 +318,8 @@ describe("otp-field", () => {
     })
   }
 
-  it("drawn as another tag", async () => {
-    const result = await compare({
-      reference: (
-        <CossOTPField aria-label="Code" className="gap-3" id="code" length={4} render={<section className="p-1" />}>
-          {Array.from({ length: 4 }, (_, index) => (
-            <CossOTPFieldInput aria-label={slotName(index, 4)} key={index} />
-          ))}
-        </CossOTPField>
-      ),
-      effect: (h) =>
-        OTPField(h, {
-          props: { id: "code", length: 4, value: Redacted.make("") },
-          onEmit: ignored,
-          view: (otpField) =>
-            OTPFieldRoot(h, otpField, { class: "gap-3", element: h.section.class("p-1") })
-              .attr("aria-label", "Code")
-              .children(Array.from({ length: 4 }, (_, index) => slotOf(h, otpField, index)))
-        })
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
   it("in an invalid field with its error", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: (
         <CossLabelled invalid label="Verification code">
           <CossCode defaultValue="6543" length={4} />
@@ -379,11 +328,11 @@ describe("otp-field", () => {
       ),
       effect: (h) =>
         Field(h, {
-          props: { id: "code", invalid: true, filled: true },
+          props: { invalid: true },
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
-              FieldLabel(h, field).children("Verification code"),
-              Code(h, { length: 4, value: "6543" }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) }),
+              FieldLegend(h, field).children("Verification code"),
+              Code(h, { length: 4, value: "6543" }, { field }),
               FieldError(h, field)?.children("Code must be 1234.")
             )
         })
@@ -393,7 +342,7 @@ describe("otp-field", () => {
   })
 
   it("in a disabled field", async () => {
-    const result = await compare({
+    const result = await parity({
       reference: (
         <CossLabelled disabled label="Verification code">
           <CossCode length={4} />
@@ -401,11 +350,11 @@ describe("otp-field", () => {
       ),
       effect: (h) =>
         Field(h, {
-          props: { id: "code", disabled: true },
+          props: { disabled: true },
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
-              FieldLabel(h, field).children("Verification code"),
-              Code(h, { length: 4, disabled: field.disabled }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) })
+              FieldLegend(h, field).children("Verification code"),
+              Code(h, { length: 4 }, { field })
             )
         })
     })

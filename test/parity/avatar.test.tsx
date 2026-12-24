@@ -73,7 +73,7 @@ const track = (image: HTMLImageElement): void => {
  * `parity` for avatars with this many pictures: compares once each side has
  * loaded all of its own. The harness then waits for the renders they cause.
  */
-const parityWithPictures = (count: number, options: Pick<ParityOptions, "reference" | "effect" | "scope">) =>
+const parityWithPictures = (count: number, options: Pick<ParityOptions, "reference" | "effect">) =>
   parity({
     ...options,
     effect: (h) => {
@@ -120,6 +120,7 @@ describe("avatar", () => {
     })
   })
   afterEach(() => {
+    document.documentElement.classList.remove("dark")
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
   })
@@ -339,6 +340,63 @@ describe("avatar", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("dark: alone and in a group", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await parity({
+      reference: (
+        <div className="flex gap-4 p-4">
+          <CossAvatar>
+            <CossAvatarFallback>LT</CossAvatarFallback>
+          </CossAvatar>
+          <CossAvatarGroup>
+            {people.map((person) => (
+              <CossAvatar key={person.initials}>
+                <CossAvatarFallback>{person.initials}</CossAvatarFallback>
+              </CossAvatar>
+            ))}
+            <CossAvatarGroupCount>+2</CossAvatarGroupCount>
+          </CossAvatarGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex gap-4 p-4").children(
+          effectAvatar(h, { key: "LT", fallback: "LT" }),
+          AvatarGroup(h).children(
+            people.map((person) => effectAvatar(h, { key: person.initials, fallback: person.initials })),
+            AvatarGroupCount(h).children("+2")
+          )
+        )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  for (const topmost of ["first", "last"] as const) {
+    it(`a group right to left, ${topmost} on top`, async () => {
+      const result = await parity({
+        reference: (
+          <div className="p-4" dir="rtl">
+            <CossAvatarGroup topmost={topmost}>
+              {people.map((person) => (
+                <CossAvatar key={person.initials}>
+                  <CossAvatarFallback>{person.initials}</CossAvatarFallback>
+                </CossAvatar>
+              ))}
+            </CossAvatarGroup>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("p-4").attr("dir", "rtl").children(
+            AvatarGroup(h, { topmost }).children(
+              people.map((person) => effectAvatar(h, { key: person.initials, fallback: person.initials }))
+            )
+          )
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
   it("group of fallbacks, first on top", async () => {
     const result = await parity({
       reference: (
@@ -355,31 +413,6 @@ describe("avatar", () => {
           people.map((person) => effectAvatar(h, { key: person.initials, fallback: person.initials }))
         )
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("a group with a style of its own keeps the cut-outs", async () => {
-    const result = await parity({
-      reference: (
-        <CossAvatarGroup style={{ "--avatar-size": "48px" } as never}>
-          <CossAvatar>
-            <CossAvatarFallback>FK</CossAvatarFallback>
-          </CossAvatar>
-          <CossAvatar>
-            <CossAvatarFallback>NE</CossAvatarFallback>
-          </CossAvatar>
-          <CossAvatarGroupCount>+2</CossAvatarGroupCount>
-        </CossAvatarGroup>
-      ),
-      effect: (h) =>
-        AvatarGroup(h).style({ "--avatar-size": "48px" }).children(
-          effectAvatar(h, { key: "FK", fallback: "FK" }),
-          effectAvatar(h, { key: "NE", fallback: "NE" }),
-          AvatarGroupCount(h).children("+2")
-        )
-    })
-    expect(result.effectHtml).toContain("--avatar-group-cut-image")
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -436,45 +469,25 @@ describe("avatar", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("group, attributes on the count", async () => {
-    const result = await parity({
-      reference: (
-        <CossAvatarGroup>
-          <CossAvatar>
-            <CossAvatarFallback>FK</CossAvatarFallback>
-          </CossAvatar>
-          <CossAvatarGroupCount aria-label="2 more people" id="more" title="2 more">+2</CossAvatarGroupCount>
-        </CossAvatarGroup>
-      ),
-      effect: (h) =>
-        AvatarGroup(h).children(
-          effectAvatar(h, { fallback: "FK" }),
-          AvatarGroupCount(h)
-            .attrs({ "aria-label": "2 more people", id: "more", title: "2 more" })
-            .children("+2")
-        )
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
   it("p-avatar-20: the trigger of a tooltip", async () => {
     const result = await parityWithPictures(1, {
       reference: (
-        <CossTooltip>
-          <CossTooltipTrigger render={<CossAvatar />}>
-            <CossAvatarImage alt="Frida Kahlo" src={photo} />
-            <CossAvatarFallback>FK</CossAvatarFallback>
-          </CossTooltipTrigger>
-          <CossTooltipPopup>Frida Kahlo</CossTooltipPopup>
-        </CossTooltip>
+        <div className="p-4">
+          <CossTooltip>
+            <CossTooltipTrigger render={<CossAvatar />}>
+              <CossAvatarImage alt="Frida Kahlo" src={photo} />
+              <CossAvatarFallback>FK</CossAvatarFallback>
+            </CossTooltipTrigger>
+            <CossTooltipPopup>Frida Kahlo</CossTooltipPopup>
+          </CossTooltip>
+        </div>
       ),
       effect: (h) =>
         Tooltip(h, {
           props: { ...tooltipDefaults, open: false },
           onEmit: ignore,
           view: (tooltip) =>
-            h.div.class("contents").children(
+            h.div.class("p-4").children(
               Avatar(h, {
                 props: { src: photo },
                 view: (avatar) =>
@@ -483,19 +496,18 @@ describe("avatar", () => {
                     AvatarFallback(h, avatar)?.children("FK")
                   )
               }),
-              TooltipPopup(h, tooltip)?.children("Frida Kahlo")
+              TooltipPopup(h, tooltip).children("Frida Kahlo")
             )
-        }),
-      scope: "[data-slot=tooltip-trigger]"
+        })
     })
     expectPictures(result, 1)
     expect(result.pixels).toEqual([])
     // The kit's tooltip trigger is a <button> or an <a>, where coss draws the avatar's <span>.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "tooltip-trigger: appearance "none" is "button"",
-        "tooltip-trigger: cursor "auto" is "default"",
-        "tooltip-trigger: text-align "start" is "center"",
+        "div > tooltip-trigger: appearance "none" is "button"",
+        "div > tooltip-trigger: cursor "auto" is "default"",
+        "div > tooltip-trigger: text-align "start" is "center"",
       ]
     `)
   })
@@ -503,17 +515,19 @@ describe("avatar", () => {
   it("p-avatar-21: a group of tooltip triggers", async () => {
     const result = await parity({
       reference: (
-        <CossAvatarGroup>
-          {people.map((person) => (
-            <CossTooltip key={person.initials}>
-              <CossTooltipTrigger render={<CossAvatar />}>
-                <CossAvatarFallback>{person.initials}</CossAvatarFallback>
-              </CossTooltipTrigger>
-              <CossTooltipPopup>{person.name}</CossTooltipPopup>
-            </CossTooltip>
-          ))}
-          <CossAvatarGroupCount>+2</CossAvatarGroupCount>
-        </CossAvatarGroup>
+        <div className="p-4">
+          <CossAvatarGroup>
+            {people.map((person) => (
+              <CossTooltip key={person.initials}>
+                <CossTooltipTrigger render={<CossAvatar />}>
+                  <CossAvatarFallback>{person.initials}</CossAvatarFallback>
+                </CossTooltipTrigger>
+                <CossTooltipPopup>{person.name}</CossTooltipPopup>
+              </CossTooltip>
+            ))}
+            <CossAvatarGroupCount>+2</CossAvatarGroupCount>
+          </CossAvatarGroup>
+        </div>
       ),
       // One tooltip for the row, whose trigger is a direct child of the group: the cut-outs go by siblings.
       effect: (h) =>
@@ -521,7 +535,7 @@ describe("avatar", () => {
           props: { ...tooltipDefaults, open: false },
           onEmit: ignore,
           view: (tooltip) =>
-            h.div.class("contents").children(
+            h.div.class("p-4").children(
               AvatarGroup(h).children(
                 people.map((person) =>
                   Avatar(h, {
@@ -535,24 +549,23 @@ describe("avatar", () => {
                 ),
                 AvatarGroupCount(h).children("+2")
               ),
-              TooltipPopup(h, tooltip)?.children("Frida Kahlo")
+              TooltipPopup(h, tooltip).children("Frida Kahlo")
             )
-        }),
-      scope: "[data-slot=avatar-group]"
+        })
     })
     expect(result.pixels).toEqual([])
     // The same <button> for a <span>, once for each of the three.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "avatar-group > tooltip-trigger[1]: appearance "none" is "button"",
-        "avatar-group > tooltip-trigger[1]: cursor "auto" is "default"",
-        "avatar-group > tooltip-trigger[1]: text-align "start" is "center"",
-        "avatar-group > tooltip-trigger[2]: appearance "none" is "button"",
-        "avatar-group > tooltip-trigger[2]: cursor "auto" is "default"",
-        "avatar-group > tooltip-trigger[2]: text-align "start" is "center"",
-        "avatar-group > tooltip-trigger[3]: appearance "none" is "button"",
-        "avatar-group > tooltip-trigger[3]: cursor "auto" is "default"",
-        "avatar-group > tooltip-trigger[3]: text-align "start" is "center"",
+        "div > avatar-group > tooltip-trigger[1]: appearance "none" is "button"",
+        "div > avatar-group > tooltip-trigger[1]: cursor "auto" is "default"",
+        "div > avatar-group > tooltip-trigger[1]: text-align "start" is "center"",
+        "div > avatar-group > tooltip-trigger[2]: appearance "none" is "button"",
+        "div > avatar-group > tooltip-trigger[2]: cursor "auto" is "default"",
+        "div > avatar-group > tooltip-trigger[2]: text-align "start" is "center"",
+        "div > avatar-group > tooltip-trigger[3]: appearance "none" is "button"",
+        "div > avatar-group > tooltip-trigger[3]: cursor "auto" is "default"",
+        "div > avatar-group > tooltip-trigger[3]: text-align "start" is "center"",
       ]
     `)
   })

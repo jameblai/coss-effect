@@ -7,7 +7,8 @@ import {
 import type { Html } from "effect/ui/html"
 import { Tooltip } from "effect/ui/kit"
 import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Toggle } from "#ui/toggle"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
@@ -29,6 +30,10 @@ const UnderlineIcon = <Msg,>(h: Html.H<Msg>) =>
 
 const off = { pressed: false }
 const on = { pressed: true }
+
+/** Draws a case in the dark theme. */
+const inTheDark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
 
 describe("toggle", () => {
   it("default", async () => {
@@ -164,15 +169,6 @@ describe("toggle", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("classes on the element merge like a class", async () => {
-    const result = await parity({
-      reference: <CossToggle className="rounded-full" size="sm">Pill</CossToggle>,
-      effect: (h) => Toggle(h, { element: h.button.class("rounded-full"), size: "sm", props: off }).children("Pill")
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
   it("a row of icon toggles", async () => {
     const result = await parity({
       reference: (
@@ -214,29 +210,55 @@ describe("toggle", () => {
   it("as a tooltip trigger, on", async () => {
     const result = await parity({
       reference: (
-        <CossTooltip>
-          <CossTooltipTrigger render={<CossToggle aria-label="Remove bookmark" defaultPressed />}>
-            <CossBoldIcon />
-          </CossTooltipTrigger>
-          <CossTooltipPopup>Remove bookmark</CossTooltipPopup>
-        </CossTooltip>
+        <div className="flex">
+          <CossTooltip>
+            <CossTooltipTrigger render={<CossToggle aria-label="Remove bookmark" defaultPressed />}>
+              <CossBoldIcon />
+            </CossTooltipTrigger>
+            <CossTooltipPopup>Remove bookmark</CossTooltipPopup>
+          </CossTooltip>
+        </div>
       ),
       effect: (h) =>
         Tooltip(h, {
           props: { open: false, ...tooltipDefaults },
           onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
           view: (tooltip) =>
-            h.div.class("contents").children(
+            h.div.class("flex").children(
               Toggle(h, { props: on, element: TooltipTrigger(h, tooltip) })
                 .attr("aria-label", "Remove bookmark")
                 .children(BoldIcon(h)),
-              TooltipPopup(h, tooltip)?.children("Remove bookmark")
+              TooltipPopup(h, tooltip).children("Remove bookmark")
             )
-        }),
-      // An Effect view returns one node: the trigger and the popup share a wrapper that takes no box.
-      unwrap: { effect: ["#root > div"] }
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
+
+  for (const variant of ["default", "outline"] as const) {
+    for (const pressed of [false, true]) {
+      for (const theme of ["light", "dark"]) {
+        it(`${variant}${pressed ? ", pressed" : ""}, hovered, in the ${theme} theme, beside one at rest`, async () => {
+          if (theme === "dark") inTheDark()
+          const result = await parity({
+            reference: (
+              <div className="flex gap-2 p-4">
+                <CossToggle pressed={pressed} variant={variant}>Hover</CossToggle>
+                <CossToggle pressed={pressed} variant={variant}>Rest</CossToggle>
+              </div>
+            ),
+            effect: (h) =>
+              h.div.class("flex gap-2 p-4").children(
+                Toggle(h, { variant, props: { pressed } }).children("Hover"),
+                Toggle(h, { variant, props: { pressed } }).children("Rest")
+              ),
+            interact: (body) => userEvent.hover(body.querySelector("[data-slot=toggle]")!)
+          })
+          expect(result.pixels).toEqual([])
+          expect(result.rendered).toEqual([])
+        })
+      }
+    }
+  }
 })

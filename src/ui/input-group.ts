@@ -3,6 +3,7 @@ import { Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { InputElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { styled } from "#lib/element"
 import { Input, type InputOptions } from "#ui/input"
 import { Textarea, type TextareaElement, type TextareaOptions } from "#ui/textarea"
 
@@ -41,12 +42,12 @@ const inputGroupAddonVariants = (
  * `Menu(h, { ..., view: (menu) => InputGroup(h).children(...) })`.
  */
 export const InputGroup = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  h.div
-    .class(cn(
-      "relative inline-flex w-full min-w-0 items-center rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:before:shadow-[0_1px_--theme(--color-black/4%)] has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:border-destructive/64 has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:ring-destructive/16 has-[textarea]:h-auto has-data-[align=block-end]:h-auto has-data-[align=block-start]:h-auto has-data-[align=block-end]:flex-col has-data-[align=block-start]:flex-col has-[input:focus-visible,textarea:focus-visible]:border-ring has-[input[aria-invalid],textarea[aria-invalid]]:border-destructive/36 has-autofill:bg-foreground/4 has-[input:disabled,textarea:disabled]:opacity-64 has-[input:disabled,textarea:disabled,input:focus-visible,textarea:focus-visible,input[aria-invalid],textarea[aria-invalid]]:shadow-none has-[input:focus-visible,textarea:focus-visible]:ring-[3px] sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-[input[aria-invalid],textarea[aria-invalid]]:ring-destructive/24 dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:before:shadow-[0_-1px_--theme(--color-white/6%)] has-data-[align=inline-start]:**:[[data-size=sm]_input]:ps-1.5 has-data-[align=inline-end]:**:[[data-size=sm]_input]:pe-1.5 *:[[data-slot=input-control],[data-slot=textarea-control]]:contents *:[[data-slot=input-control],[data-slot=textarea-control]]:before:hidden has-[[data-align=block-start],[data-align=block-end]]:**:[input]:h-auto has-data-[align=inline-start]:**:[input]:ps-2 has-data-[align=inline-end]:**:[input]:pe-2 has-data-[align=block-end]:**:[input]:pt-1.5 has-data-[align=block-start]:**:[input]:pb-1.5 **:[textarea]:min-h-20.5 **:[textarea]:resize-none **:[textarea]:py-[calc(--spacing(3)-1px)] **:[textarea]:max-sm:min-h-23.5 **:[textarea_button]:rounded-[calc(var(--radius-md)-1px)]",
-      options.class
-    ))
-    .attrs({ "data-slot": "input-group", role: "group" })
+  styled(
+    h.div,
+    "input-group",
+    "relative inline-flex w-full min-w-0 items-center rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:before:shadow-[0_1px_--theme(--color-black/4%)] has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:border-destructive/64 has-[input:focus-visible,textarea:focus-visible]:has-[input[aria-invalid],textarea[aria-invalid]]:ring-destructive/16 has-[textarea]:h-auto has-data-[align=block-end]:h-auto has-data-[align=block-start]:h-auto has-data-[align=block-end]:flex-col has-data-[align=block-start]:flex-col has-[input:focus-visible,textarea:focus-visible]:border-ring has-[input[aria-invalid],textarea[aria-invalid]]:border-destructive/36 has-autofill:bg-foreground/4 has-[input:disabled,textarea:disabled]:opacity-64 has-[input:disabled,textarea:disabled,input:focus-visible,textarea:focus-visible,input[aria-invalid],textarea[aria-invalid]]:shadow-none has-[input:focus-visible,textarea:focus-visible]:ring-[3px] sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-[input[aria-invalid],textarea[aria-invalid]]:ring-destructive/24 dark:not-has-[input:disabled,textarea:disabled]:not-has-[input:focus-visible,textarea:focus-visible]:not-has-[input[aria-invalid],textarea[aria-invalid]]:before:shadow-[0_-1px_--theme(--color-white/6%)] has-data-[align=inline-start]:**:[[data-size=sm]_input]:ps-1.5 has-data-[align=inline-end]:**:[[data-size=sm]_input]:pe-1.5 *:[[data-slot=input-control],[data-slot=textarea-control]]:contents *:[[data-slot=input-control],[data-slot=textarea-control]]:before:hidden has-[[data-align=block-start],[data-align=block-end]]:**:[input]:h-auto has-data-[align=inline-start]:**:[input]:ps-2 has-data-[align=inline-end]:**:[input]:pe-2 has-data-[align=block-end]:**:[input]:pt-1.5 has-data-[align=block-start]:**:[input]:pb-1.5 **:[textarea]:min-h-20.5 **:[textarea]:resize-none **:[textarea]:py-[calc(--spacing(3)-1px)] **:[textarea]:max-sm:min-h-23.5 **:[textarea_button]:rounded-[calc(var(--radius-md)-1px)]",
+    options.class
+  ).attr("role", "group")
 
 const interactive =
   "button, a, input, select, textarea, [role='button'], [role='combobox'], [role='listbox'], [data-slot='select-trigger']"
@@ -59,23 +60,25 @@ const interactive =
 const FocusInputOnAddonPress = Mount.makeStream(
   "InputGroupAddon.focusInputOnPress",
   {},
-  (node: HTMLElement) =>
+  (addon: HTMLElement) =>
     Stream.callback<never>(() =>
       Effect.acquireRelease(
         Effect.sync(() => {
           const listener = (event: MouseEvent) => {
             const target = event.target as Element
-            if (!node.contains(target)) return
             if (target.closest(interactive)) return
+            // A popup drawn in the addon is shown over the page, not in the addon.
+            const popup = target.closest(":popover-open")
+            if (popup !== null && addon.contains(popup)) return
             event.preventDefault()
-            const parent = node.parentElement
+            const parent = addon.parentElement
             const input = parent?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")
             if (input && !parent?.querySelector("input:focus, textarea:focus")) input.focus()
           }
-          node.addEventListener("mousedown", listener)
+          addon.addEventListener("mousedown", listener)
           return listener
         }),
-        (listener) => Effect.sync(() => node.removeEventListener("mousedown", listener))
+        (listener) => Effect.sync(() => addon.removeEventListener("mousedown", listener))
       )
     )
 )
@@ -110,26 +113,27 @@ export const InputGroupAddon = <Msg>(
   h: Html.H<Msg>,
   options: ClassOption & { readonly align?: InputGroupAddonAlign | undefined } = {}
 ) =>
-  h.div
-    .class(inputGroupAddonVariants(options))
-    .attrs({ "data-align": options.align ?? "inline-start", "data-slot": "input-group-addon" })
+  styled(h.div, "input-group-addon", inputGroupAddonVariants(options))
+    .attr("data-align", options.align ?? "inline-start")
     .onMount(FocusInputOnAddonPress())
 
 /** Muted text in an addon, such as a protocol, a domain or a unit. */
 export const InputGroupText = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  h.span.class(cn(
+  styled(
+    h.span,
+    undefined,
     "flex items-center gap-2 truncate text-muted-foreground in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5",
     options.class
-  ))
+  )
 
 /** The input of an `InputGroup`: an `Input` without its own frame. Takes `Input`'s options. */
 export const InputGroupInput = <Msg, R = never>(
   h: Html.H<Msg>,
-  options: Omit<InputOptions<Msg, R>, "unstyled"> = {}
-): InputElement<Msg, R> => Input(h, { ...options, unstyled: true })
+  options: InputOptions<Msg, R> = {}
+): InputElement<Msg, R> => Input(h, { ...options, unstyled: options.unstyled ?? true })
 
 /** The textarea of an `InputGroup`: a `Textarea` without its own frame. Takes `Textarea`'s options. */
 export const InputGroupTextarea = <Msg, R = never>(
   h: Html.H<Msg>,
-  options: Omit<TextareaOptions<Msg, R>, "unstyled"> = {}
-): TextareaElement<Msg, R> => Textarea(h, { ...options, unstyled: true })
+  options: TextareaOptions<Msg, R> = {}
+): TextareaElement<Msg, R> => Textarea(h, { ...options, unstyled: options.unstyled ?? true })

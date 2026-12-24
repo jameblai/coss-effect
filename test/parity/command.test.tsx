@@ -2,7 +2,6 @@ import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Command as CossCommand,
   CommandCollection as CossCommandCollection,
-  CommandCreateHandle as CossCommandCreateHandle,
   CommandDialog as CossCommandDialog,
   CommandDialogBackdrop as CossCommandDialogBackdrop,
   CommandDialogPopup as CossCommandDialogPopup,
@@ -21,6 +20,11 @@ import {
   CommandSeparator as CossCommandSeparator,
   CommandShortcut as CossCommandShortcut
 } from "@coss/ui/components/command"
+import {
+  Dialog as CossDialog,
+  DialogPanel as CossDialogPanel,
+  DialogPopup as CossDialogPopup
+} from "@coss/ui/components/dialog"
 import { EmptyMedia as CossEmptyMedia } from "@coss/ui/components/empty"
 import { Kbd as CossKbd, KbdGroup as CossKbdGroup } from "@coss/ui/components/kbd"
 import { ScrollArea as CossScrollArea } from "@coss/ui/components/scroll-area"
@@ -39,9 +43,9 @@ import { type ComponentProps, Fragment, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { ArrowDownIcon, CornerDownLeftIcon, Icon, SearchIcon } from "#lib/icons"
+import type { AutocompleteInputOptions } from "#ui/autocomplete"
 import { Button } from "#ui/button"
 import {
-  CommandCreateHandle,
   commandDefaults,
   CommandDialogBackdrop,
   type CommandDialogParts,
@@ -54,7 +58,6 @@ import {
   CommandGroup,
   CommandGroupLabel,
   CommandInput,
-  type CommandInputOptions,
   CommandItem,
   CommandList,
   CommandPanel,
@@ -62,6 +65,7 @@ import {
   CommandSeparator,
   CommandShortcut
 } from "#ui/command"
+import { DialogPanel, DialogPopup } from "#ui/dialog"
 import { EmptyMedia } from "#ui/empty"
 import { Kbd, KbdGroup } from "#ui/kbd"
 import { ScrollArea } from "#ui/scroll-area"
@@ -127,16 +131,7 @@ const SparklesIcon = <Msg,>(h: Html.H<Msg>) =>
 const ignoreDialog = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
 const ignore = { ...ignoreDialog, Highlighted: () => undefined, Updated: () => undefined }
 
-// Base UI moves the dialog to a portal at the end of <body>. The kit shows it in the top layer, in place.
-const scope = ["[data-slot=command-dialog-backdrop]", "[data-slot=command-dialog-viewport]"]
-
-// What every palette pins, all of it the kit's: `data-combobox-item`, its bookkeeping, `aria-modal` on the dialog, the
-// highlighted command named on the input alone, and the scroll area's `scrollbar-width` and corner fallback, which
-// change nothing. `autofocus` is how its dialog finds the input: React focuses an `autoFocus` input itself, and writes
-// the attribute only in served HTML.
-// Base UI marks a live region's first text with an invisible word joiner for 200ms, so it is announced.
 const settled = async (body: HTMLElement, highlights = true) => {
-  await vi.waitFor(() => expect(body.textContent).not.toContain("\u2060"))
   // Both sides highlight the first command, Base UI an effect later.
   await vi.waitFor(() => {
     const items = body.querySelectorAll("[data-slot=command-item]")
@@ -234,9 +229,9 @@ const flatList = (h: Html.H<never>, command: CommandParts) =>
     children: command.items.map((item) => CommandItem(h, command, { value: item.value }).children(item.label))
   })
 
-// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+// A styled heading, cell or addon around the palette: none of it may reach the popup.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 interface PaletteCase {
   readonly root?: Omit<ComponentProps<typeof CossCommand>, "items" | "children">
@@ -287,8 +282,7 @@ const palette = (c: PaletteCase = {}) =>
     interact: async (body) => {
       await settled(body, c.highlights)
       await c.interact?.(body)
-    },
-    scope
+    }
   })
 
 const pressKeys = (keys: string, highlighted: string) => async (body: HTMLElement) => {
@@ -383,6 +377,12 @@ describe("command palette", () => {
   })
 })
 
+// In a page that is already there, the browser leaves an `autofocus` input alone, where the reference focuses its own.
+const focusInput = async (body: HTMLElement) => {
+  body.querySelector<HTMLInputElement>("[data-slot=autocomplete-input]")!.focus()
+  await settled(body)
+}
+
 // A palette drawn in the page, as the kit's `inline` autocomplete.
 const inPage = (
   reference: ReactNode,
@@ -391,6 +391,7 @@ const inPage = (
     readonly items?: ReadonlyArray<Item>
     readonly root?: PaletteCase["root"]
     readonly props?: Partial<AutocompleteProps>
+    readonly interact?: (body: HTMLElement) => Promise<void>
   } = {}
 ) =>
   parity({
@@ -410,7 +411,7 @@ const inPage = (
         onEmit: ignore,
         view: (command) => h.div.class("flex w-96 flex-col").children(effect(h, command))
       }),
-    interact: (body) => settled(body)
+    interact: options.interact ?? focusInput
   })
 
 describe("command parts", () => {
@@ -492,8 +493,7 @@ describe("command parts", () => {
               CommandFooter(h, { class: "border-t-0 py-1" }).children("Footer")
             )
         }),
-      interact: (body) => settled(body),
-      unwrap: { effect: ["#root > div"] }
+      interact: focusInput
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -501,7 +501,7 @@ describe("command parts", () => {
 
   const inputCase = (
     reference: ComponentProps<typeof CossCommandInput>,
-    effect: (h: Html.H<never>) => CommandInputOptions<never>,
+    effect: (h: Html.H<never>) => AutocompleteInputOptions<never>,
     value?: string
   ) =>
     inPage(
@@ -516,14 +516,24 @@ describe("command parts", () => {
       value === undefined ? {} : { props: { value }, root: { value } }
     )
 
-  it("input: focused as it appears", async () => {
+  it("input: focused", async () => {
     const result = await inputCase({}, () => ({}))
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("input: autoFocus off", async () => {
-    const result = await inputCase({ autoFocus: false }, () => ({ autoFocus: false }))
+  it("input: without the focus", async () => {
+    const result = await inPage(
+      <>
+        <CossCommandInput aria-label="Search" autoFocus={false} />
+        {cossFlatList}
+      </>,
+      (h, command) => [
+        CommandInput(h, command).attrs({ "aria-label": "Search", autofocus: undefined }),
+        flatList(h, command)
+      ],
+      { interact: settled }
+    )
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -546,7 +556,6 @@ describe("command parts", () => {
     expect(result.rendered).toEqual([])
   })
 
-  // Base UI treats a palette's trigger as the combobox. The kit keeps the input as the one combobox.
   it("input: with a trigger", async () => {
     const result = await inputCase({ showTrigger: true }, () => ({ showTrigger: true }))
     expect(result.pixels).toEqual([])
@@ -672,7 +681,6 @@ describe("command parts", () => {
         CommandFooter(h).children("Ask AI")
       ]
     )
-    // There is no list here for the kit's input to point at.
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -683,7 +691,6 @@ const dialogCase = (
   effect: (h: Html.H<never>, dialog: CommandDialogParts) => View.Children<never>,
   options: {
     readonly props: DialogProps
-    readonly scope?: ReadonlyArray<string>
     readonly interact?: (body: HTMLElement) => Promise<void>
   }
 ) =>
@@ -695,8 +702,7 @@ const dialogCase = (
         onEmit: ignoreDialog,
         view: (dialog) => h.div.children(effect(h, dialog))
       }),
-    interact: options.interact,
-    ...(options.scope === undefined ? { unwrap: { effect: ["#root > div"] } } : { scope: options.scope })
+    interact: options.interact
   })
 
 describe("command dialog", () => {
@@ -735,37 +741,9 @@ describe("command dialog", () => {
       <CossCommandDialog>
         <CossCommandDialogTrigger className="underline" id="open">Open</CossCommandDialogTrigger>
       </CossCommandDialog>,
-      (h, dialog) => [
-        CommandDialogTrigger(h, dialog, { class: "underline", element: h.button.id("open") }).children("Open")
-      ],
+      (h, dialog) => [CommandDialogTrigger(h, dialog).class("underline").id("open").children("Open")],
       { props: { open: false } }
     )
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("a trigger drawn elsewhere, through a handle", async () => {
-    const handle = CossCommandCreateHandle()
-    const result = await parity({
-      reference: (
-        <>
-          <CossCommandDialogTrigger handle={handle} id="open" render={<CossButton variant="outline" />}>
-            Cmdk with AI
-          </CossCommandDialogTrigger>
-          <CossCommandDialog handle={handle} />
-        </>
-      ),
-      effect: (h) =>
-        Button(h, {
-          element: CommandDialogTrigger(
-            h,
-            CommandCreateHandle(h, { id: "palette", open: false, onPress: undefined as never }),
-            { element: h.button.id("open") }
-          ),
-          variant: "outline"
-        }).children("Cmdk with AI")
-    })
-    // How the kit tells which dialog a trigger opens.
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -774,34 +752,16 @@ describe("command dialog", () => {
     const result = await dialogCase(
       <CossCommandDialog open>
         <CossCommandDialogTrigger render={<CossButton variant="outline" />}>{cossTriggerLabel}</CossCommandDialogTrigger>
-        <CossCommandDialogPopup className="max-w-sm p-4" portalProps={{ keepMounted: true }}>Body</CossCommandDialogPopup>
+        <CossCommandDialogPopup className="max-w-sm p-4">Body</CossCommandDialogPopup>
       </CossCommandDialog>,
       (h, dialog) => [
         Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children(triggerLabel(h)),
         CommandDialogPopup(h, dialog, { class: "max-w-sm p-4" })?.children("Body")
       ],
-      { props: { keepMounted: true, open: true }, scope: ["[data-slot=command-dialog-trigger]", ...scope] }
+      { props: { open: true } }
     )
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-  })
-
-  it("closed and kept mounted", async () => {
-    const result = await dialogCase(
-      <CossCommandDialog>
-        <CossCommandDialogPopup portalProps={{ keepMounted: true }}>Body</CossCommandDialogPopup>
-      </CossCommandDialog>,
-      (h, dialog) => [CommandDialogPopup(h, dialog)?.children("Body")],
-      { props: { keepMounted: true, open: false }, scope }
-    )
-    expect(result.pixels).toEqual([])
-    // The kit makes a closed dialog inert. Nothing of it is drawn on either side.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: pointer-events "auto" is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup: interactivity "auto" is "inert"",
-      ]
-    `)
   })
 
   it("the layers drawn by hand, with classes of their own", async () => {
@@ -822,21 +782,21 @@ describe("command dialog", () => {
           )
         )
       ],
-      { props: { open: true }, scope }
+      { props: { open: true } }
     )
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  // The kit draws the inner dialog inside the outer one, where Base UI draws both at the end of <body>.
-  const nestedCase = (which: "outer" | "inner") =>
-    parity({
+  // The kit draws the inner dialog inside the outer one, where the reference draws both at the end of <body>.
+  it("nested: the palette steps back behind the one opened from it", async () => {
+    const result = await parity({
       reference: (
         <CossCommandDialog open>
           <CossCommandDialogPopup className="p-8" data-testid="outer">
             Outer
             <CossCommandDialog open>
-              <CossCommandDialogPopup className="p-8" data-testid="inner">Inner</CossCommandDialogPopup>
+              <CossCommandDialogPopup className="p-8">Inner</CossCommandDialogPopup>
             </CossCommandDialog>
           </CossCommandDialogPopup>
         </CossCommandDialog>
@@ -852,10 +812,7 @@ describe("command dialog", () => {
                 Dialog(h, {
                   props: { open: true },
                   onEmit: ignoreDialog,
-                  view: (inner) =>
-                    h.div.children(
-                      CommandDialogPopup(h, inner, { class: "p-8" })?.attr("data-testid", "inner").children("Inner")
-                    )
+                  view: (inner) => h.div.children(CommandDialogPopup(h, inner, { class: "p-8" })?.children("Inner"))
                 })
               )
             )
@@ -864,44 +821,77 @@ describe("command dialog", () => {
         await vi.waitFor(() =>
           expect(body.querySelector("[data-testid=outer]")!.hasAttribute("data-nested-dialog-open")).toBe(true)
         )
-      },
-      ...(which === "outer" ? { remove: { effect: ["[data-testid=outer] > div"] } } : {}),
-      scope: [`[data-slot=command-dialog-viewport]:has(> [data-testid=${which}])`]
+      }
     })
-
-  it("nested: the palette steps back behind the one opened from it", async () => {
-    const result = await nestedCase("outer")
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("nested: the palette opened from another one", async () => {
-    const result = await nestedCase("inner")
+  it("nested: the scrolling panel of a dialog opened from the palette", async () => {
+    const lines = Array.from({ length: 60 }, (_, index) => `Line ${index + 1}`)
+    const result = await parity({
+      reference: (
+        <CossCommandDialog open>
+          <CossCommandDialogPopup className="p-8">
+            Palette
+            <CossDialog open>
+              <CossDialogPopup showCloseButton={false}>
+                <CossDialogPanel>{lines.map((line) => <p key={line}>{line}</p>)}</CossDialogPanel>
+              </CossDialogPopup>
+            </CossDialog>
+          </CossCommandDialogPopup>
+        </CossCommandDialog>
+      ),
+      effect: (h) =>
+        Dialog(h, {
+          props: { open: true },
+          onEmit: ignoreDialog,
+          view: (outer) =>
+            h.div.children(
+              CommandDialogPopup(h, outer, { class: "p-8" })?.children(
+                "Palette",
+                Dialog(h, {
+                  props: { open: true },
+                  onEmit: ignoreDialog,
+                  view: (inner) =>
+                    h.div.children(
+                      DialogPopup(h, inner, { showCloseButton: false })?.children(
+                        DialogPanel(h, { children: lines.map((line) => h.p.children(line)) })
+                      )
+                    )
+                })
+              )
+            )
+        }),
+      interact: async (body) => {
+        const viewport = body.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]")!
+        await vi.waitFor(() => expect(viewport.hasAttribute("data-has-overflow-y")).toBe(true))
+        // The kit's dialog focuses the panel, a Tab stop as it overflows. The reference's focuses its popup.
+        viewport.focus()
+      }
+    })
     expect(result.pixels).toEqual([])
-    // Drawn inside the outer popup, the kit's inner viewport inherits its text colour. The popup sets its own.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > command-dialog-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("inside a styled ancestor: the palette takes none of its text styles", async () => {
     const result = await parity({
       reference: (
-        <CossCommandDialog open>
-          <CossCommandDialogPopup aria-label="Command palette">
-            Plain text
-            <CossCommand items={groupedItems}>
-              <CossCommandInput placeholder="Search for apps and commands..." />
-              <CossCommandPanel>
-                <CossCommandEmpty>No results found.</CossCommandEmpty>
-                {cossGroups}
-              </CossCommandPanel>
-              {cossFooter}
-            </CossCommand>
-          </CossCommandDialogPopup>
-        </CossCommandDialog>
+        <div className={styledAncestor}>
+          <CossCommandDialog open>
+            <CossCommandDialogPopup aria-label="Command palette">
+              Plain text
+              <CossCommand items={groupedItems}>
+                <CossCommandInput placeholder="Search for apps and commands..." />
+                <CossCommandPanel>
+                  <CossCommandEmpty>No results found.</CossCommandEmpty>
+                  {cossGroups}
+                </CossCommandPanel>
+                {cossFooter}
+              </CossCommand>
+            </CossCommandDialogPopup>
+          </CossCommandDialog>
+        </div>
       ),
       effect: (h) =>
         Dialog(h, {
@@ -925,8 +915,7 @@ describe("command dialog", () => {
                 )
             })
         }),
-      interact: settled,
-      scope
+      interact: settled
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

@@ -32,7 +32,6 @@ const Example = Html.component({
       h.form.on("submit", Message.SubmittedForm({ name: "form" }), { preventDefault: true }).children(
         Button(h).id("plain").children("Plain"),
         Button(h, { type: "submit" }).id("option").children("Submit"),
-        Button(h).attr("type", "submit").id("chained").children("Submit"),
         Button(h, { element: h.button.attr("type", "submit") }).id("element").children("Submit")
       ),
       h.output.children(model.log.join(","))
@@ -84,15 +83,13 @@ describe("button", () => {
     expect(location.hash).toBe("#docs")
   })
 
-  it("submits its form when its type says so, wherever that is set", async () => {
+  it("submits its form when its type says so, as an option or on its element", async () => {
     mounted = await mount(Example)
     await userEvent.click(byId("plain"))
     await userEvent.click(byId("option"))
     await expect.poll(log).toBe("submitted form")
-    await userEvent.click(byId("chained"))
-    await expect.poll(log).toBe("submitted form,submitted form")
     await userEvent.click(byId("element"))
-    await expect.poll(log).toBe("submitted form,submitted form,submitted form")
+    await expect.poll(log).toBe("submitted form,submitted form")
   })
 
   it("fades its focus ring in", async () => {

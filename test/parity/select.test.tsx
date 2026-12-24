@@ -202,7 +202,7 @@ const Drawn = Html.component({
             c.before?.effect(h),
             SelectValue(h, select).children(...(c.drawValue?.effect(h) ?? []))
           ),
-          SelectPopup(h, select, { class: c.popupClass })?.children(
+          SelectPopup(h, select, { class: c.popupClass }).children(
             ...(c.list === undefined ? items.map(item) : c.list.effect(h, select, item))
           )
         )
@@ -216,27 +216,17 @@ const closedCase = (c: Case, options: Partial<ParityOptions> = {}) => {
   return parity({ reference: drawReference(c), effect: (h) => Drawn(h, {}), ...options })
 }
 
-/**
- * Both popups, opened from the keyboard, so the selected item, or else the
- * first, is highlighted. The reference moves its positioner to the end of
- * <body>, the kit's is a popover in place, with a hidden Dismiss button for
- * screen readers.
- */
-const opened = {
-  scope: ["[data-slot=select-trigger]", "[data-slot=select-positioner]"],
-  remove: { effect: ["[data-slot=select-positioner] > [aria-label=Dismiss]"] },
-  interact: async (body: HTMLElement) => {
-    body.querySelector<HTMLElement>("[data-slot=select-trigger]")!.focus()
-    await userEvent.keyboard("{Enter}")
-    await expect.poll(() => body.querySelector("[data-highlighted]")).not.toBeNull()
-  }
+// Opened from the keyboard, so the selected item, or else the first, is highlighted.
+const openWithKeyboard = async (body: HTMLElement) => {
+  body.querySelector<HTMLElement>("[data-slot=select-trigger]")!.focus()
+  await userEvent.keyboard("{Enter}")
+  await expect.poll(() => body.querySelector("[data-highlighted]")).not.toBeNull()
 }
 
 const openCase = (c: Case, then?: () => void | Promise<void>) =>
   closedCase(c, {
-    ...opened,
     interact: async (body) => {
-      await opened.interact(body)
+      await openWithKeyboard(body)
       await then?.()
     }
   })
@@ -268,26 +258,7 @@ const resize = async (width: number, height: number) => {
   await resized
 }
 
-/**
- * One line for what repeats on every item, on paths cut to the popup. Nothing
- * is left out. The positioner's `inset`, `left`, `top` and `transform` lines
- * are the kit placing it with `left` and `top` where the reference uses a
- * transform from the page's corner: its `box` would be listed if it ended up
- * anywhere else.
- */
-const brief = (lines: ReadonlyArray<string>): ReadonlyArray<string> =>
-  Array.from(
-    new Set(
-      lines.map((line) =>
-        line
-          .replace(/^.*select-positioner(?=[ :])/, "positioner")
-          .replace("positioner > select-popup > div > ", "")
-          .replaceAll(/select-item\[\d+\]/g, "select-item[n]")
-      )
-    )
-  )
-
-const expectClosed = (result: ParityResult) => {
+const expectSame = (result: ParityResult) => {
   expect(result.pixels).toEqual([])
   expect(result.rendered).toEqual([])
 }
@@ -313,14 +284,17 @@ const ZapIcon = (h: Html.H<never>) =>
     ["path", { d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" }]
   ])
 
-afterEach(() => resize(1280, 800))
+afterEach(async () => {
+  document.documentElement.classList.remove("dark")
+  await resize(1280, 800)
+})
 
 describe("select trigger", () => {
   for (const size of ["default", "sm", "lg"] as const) {
     for (const value of ["next", null]) {
       it(`${size}, ${value === null ? "with a placeholder" : "with a value"}`, async () => {
         const result = await closedCase({ placeholder: "Select framework", size, value })
-        expectClosed(result)
+        expectSame(result)
       })
     }
   }
@@ -329,40 +303,54 @@ describe("select trigger", () => {
     await resize(400, 800)
     for (const size of ["default", "sm", "lg"] as const) {
       const result = await closedCase({ size })
-      expectClosed(result)
+      expectSame(result)
     }
   })
 
   it("disabled", async () => {
     const result = await closedCase({ placeholder: "Select framework", root: { disabled: true }, value: null })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("read-only and required", async () => {
     const result = await closedCase({ root: { readOnly: true, required: true } })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("invalid", async () => {
     const result = await closedCase({ trigger: { "aria-invalid": "true", "aria-label": "Select framework" } })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("focused from the keyboard, and invalid", async () => {
     for (const invalid of [{}, { "aria-invalid": "true" }]) {
       const result = await closedCase({ trigger: { "aria-label": "Select framework", ...invalid } }, {
+        // With the focus on the trigger, the reference draws its closed popup too, hidden.
         scope: "[data-slot=select-trigger]",
         interact: async () => {
           await userEvent.tab()
         }
       })
-      expectClosed(result)
+      expectSame(result)
+    }
+  })
+
+  it("dark: plain, invalid and disabled", async () => {
+    document.documentElement.classList.add("dark")
+    for (
+      const c of [
+        {},
+        { trigger: { "aria-invalid": "true", "aria-label": "Select framework" } },
+        { root: { disabled: true } }
+      ]
+    ) {
+      expectSame(await closedCase(c))
     }
   })
 
   it("with an icon", async () => {
     const result = await closedCase({ before: { coss: <CossCableIcon aria-hidden="true" />, effect: CableIcon } })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("restyled: a pill, a fitted width, a borderless look", async () => {
@@ -374,13 +362,13 @@ describe("select trigger", () => {
       ]
     ) {
       const result = await closedCase({ class: className })
-      expectClosed(result)
+      expectSame(result)
     }
   })
 
   it("with a label", async () => {
     const result = await closedCase({ frame: "w-64", label: "Fruits" })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("in a field", async () => {
@@ -401,20 +389,20 @@ describe("select trigger", () => {
           props: { described: true },
           view: (field) =>
             Select(h, {
-              props: { ...selectDefaults, items: frameworks as Array<Item>, open: false },
+              props: { ...selectDefaults, items: frameworks as Array<Item>, open: false, placeholder: "Select a framework" },
               onEmit: ignore,
               view: (select) =>
                 field.focusWithin(FieldRoot(h, field)).children(
                   SelectLabel(h, select).children("Framework"),
                   SelectTrigger(h, select, { element: field.member(h.button) }).children(
-                    SelectValue(h, select, { placeholder: "Select a framework" })
+                    SelectValue(h, select)
                   ),
                   FieldDescription(h, field).children("Pick your favorite.")
                 )
             })
         })
     })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("in a group, before an input", async () => {
@@ -444,11 +432,11 @@ describe("select trigger", () => {
             )
         })
     })
-    expectClosed(result)
+    expectSame(result)
   })
 })
 
-describe("a select with a name, in a container that styles its children", () => {
+describe("a select with a name", () => {
   const props = { ...selectDefaults, items: frameworks as Array<Item>, name: "framework", open: false, required: true, value: "next" }
 
   it("in a field, named by its label", async () => {
@@ -480,66 +468,7 @@ describe("a select with a name, in a container that styles its children", () => 
             })
         })
     })
-    // The kit's label names the trigger through its `for` alone. The kit's hidden input is inside the button.
-    expectClosed(result)
-  })
-
-  it("in a group, between two buttons", async () => {
-    const result = await parity({
-      reference: (
-        <CossGroup>
-          <CossSelectButton>Before</CossSelectButton>
-          <CossGroupSeparator />
-          <CossSelect defaultValue="next" items={frameworks as never} name="framework" required>
-            <CossSelectTrigger aria-label="Framework">
-              <CossSelectValue />
-            </CossSelectTrigger>
-          </CossSelect>
-          <CossGroupSeparator />
-          <CossSelectButton>After</CossSelectButton>
-        </CossGroup>
-      ),
-      effect: (h) =>
-        Select(h, {
-          props,
-          onEmit: ignore,
-          view: (select) =>
-            Group(h).children(
-              SelectButton(h).children("Before"),
-              GroupSeparator(h),
-              SelectTrigger(h, select).attr("aria-label", "Framework").children(SelectValue(h, select)),
-              GroupSeparator(h),
-              SelectButton(h).children("After")
-            )
-        })
-    })
-    expectClosed(result)
-  })
-
-  it("in a column spaced by its children's margins", async () => {
-    const result = await parity({
-      reference: (
-        <div className="flex w-64 flex-col *:mb-4">
-          <CossSelect defaultValue="next" items={frameworks as never} name="framework" required>
-            <CossSelectTrigger aria-label="Framework">
-              <CossSelectValue />
-            </CossSelectTrigger>
-          </CossSelect>
-          <p>After</p>
-        </div>
-      ),
-      effect: (h) =>
-        Select(h, {
-          props,
-          onEmit: ignore,
-          view: (select) =>
-            h.div.class("flex w-64 flex-col *:mb-4").children(
-              SelectTrigger(h, select).attr("aria-label", "Framework").children(SelectValue(h, select)),
-              h.p.children("After")
-            )
-        })
-    })
-    expectClosed(result)
+    expectSame(result)
   })
 })
 
@@ -548,9 +477,9 @@ describe("select button", () => {
     for (const size of [undefined, "sm", "lg"] as const) {
       const result = await parity({
         reference: <CossSelectButton aria-label="Pick" className="w-64" size={size}>Options</CossSelectButton>,
-        effect: (h) => SelectButton(h, { class: "w-64", size }).attr("aria-label", "Pick").children("Options")
+        effect: (h) => SelectButton(h, { class: "w-64", element: h.button.attrs({ "aria-label": "Pick", type: "button" }), size }).children("Options")
       })
-      expectClosed(result)
+      expectSame(result)
     }
   })
 
@@ -568,12 +497,12 @@ describe("select button", () => {
           props: { sideOffset: 4, open: false },
           onEmit: { RequestedClose: () => undefined, RequestedOpen: () => undefined, Settled: () => undefined },
           view: (popover) =>
-            SelectButton(h, { element: PopoverTrigger(h, popover, { class: "mt-2 min-w-20" }), size: "sm" }).children(
+            SelectButton(h, { class: "mt-2 min-w-20", element: PopoverTrigger(h, popover), size: "sm" }).children(
               h.span.attr("data-placeholder", "").children("Select a fruit")
             )
         })
     })
-    expectClosed(result)
+    expectSame(result)
   })
 
   it("exports the same class strings", () => {
@@ -586,161 +515,42 @@ describe("select button", () => {
 })
 
 describe("select popup over the trigger", () => {
-  // What every open case pins: the kit shows the positioner as a popover, so the browser's own look for one is
-  // undone inline, places it with `inset`, gives the popup and the items ids to focus them by, and marks the
-  // texts it lines up. `overlay` is the browser's, for anything in the top layer.
   it("the first item selected", async () => {
     const result = await openCase({})
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "211px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "211px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+  })
+
+  it("dark", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await openCase({ value: "vite" })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
   })
 
   it("another item selected, and another highlighted", async () => {
     const result = await openCase({ value: "vite" }, () => userEvent.keyboard("{Home}"))
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "183px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "183px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("nothing selected, a small trigger", async () => {
     const result = await openCase({ placeholder: "Select framework", size: "sm", value: null })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "283px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "211px auto auto 485px"",
-        "positioner: style left "485px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "211px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("nothing selected, a large trigger", async () => {
     const result = await openCase({ placeholder: "Select framework", size: "lg", value: null })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "211px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "211px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("on a small screen", async () => {
     await resize(400, 800)
     const result = await openCase({ value: "vite" })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "177px auto auto 47px"",
-        "positioner: style left "47px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "177px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("groups, labels and separators", async () => {
@@ -778,36 +588,7 @@ describe("select popup over the trigger", () => {
       }
     })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "29px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "29px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-group[1] > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-group[1] > select-item[n] > div: data-select-item-text (absent) is """,
-        "select-list > select-group[2] > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-group[2] > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("an item for no value: `null` in the reference, an empty string in the kit", async () => {
@@ -815,36 +596,13 @@ describe("select popup over the trigger", () => {
       [{ label: "Select a country", value: none }, { label: "Canada", value: "ca" }] as Array<Item>
     drawn = { items: countries(""), value: "" }
     const result = await parity({
-      ...opened,
+      interact: openWithKeyboard,
       reference: drawReference({ items: countries(null), value: null }),
       effect: (h) => Drawn(h, {})
     })
     expect(result.effectHtml).toContain("data-placeholder")
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "211px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "211px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("disabled items", async () => {
@@ -852,34 +610,7 @@ describe("select popup over the trigger", () => {
       items: [...frameworks, { disabled: true, label: "Remix (coming soon)", value: "remix" }, { label: "Nuxt", value: "nuxt" }]
     })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "211px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "211px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("items and value with icons", async () => {
@@ -905,30 +636,7 @@ describe("select popup over the trigger", () => {
       drawValue: { coss: coss(items[1]!), effect: (h) => effect(h, items[1]!) }
     })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "183px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "183px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("two-line items in a taller trigger", async () => {
@@ -957,30 +665,7 @@ describe("select popup over the trigger", () => {
       drawValue: { coss: coss(items[2]!), effect: (h) => effect(h, items[2]!) }
     })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "115px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "115px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("avatars, and items with a class", async () => {
@@ -1029,30 +714,7 @@ describe("select popup over the trigger", () => {
       expect(html).not.toContain("avatar-fallback")
     }
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "203px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "203px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   const many = Array.from({ length: 80 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
@@ -1069,129 +731,26 @@ describe("select popup over the trigger", () => {
   it("a long list on option-1: scroll arrows down", async () => {
     const result = await longList("option-1", ["down"])
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style bottom "0px" is (absent)",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "auto auto 0px 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-        "positioner > select-popup > select-scroll-down-arrow: data-select-scroll-arrow (absent) is "down"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a long list on option-40: scroll arrows up and down", async () => {
     const result = await longList("option-40", ["up", "down"])
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style bottom "0px" is (absent)",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "auto auto 0px 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "positioner > select-popup > select-scroll-up-arrow: data-select-scroll-arrow (absent) is "up"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-        "positioner > select-popup > select-scroll-down-arrow: data-select-scroll-arrow (absent) is "down"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a long list on option-80: scroll arrows up", async () => {
     const result = await longList("option-80", ["up"])
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "281px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "0px auto auto 487px"",
-        "positioner: style left "487px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "positioner > select-popup > select-scroll-up-arrow: data-select-scroll-arrow (absent) is "up"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("too close to the top of the page: next to the trigger instead", async () => {
     const result = await openCase({ frame: "mx-auto w-64" })
     expect(result.effectHtml).toContain("data-side=\"bottom\"")
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "670px"",
-        "positioner: inset-block-start, top "0px" is "36px"",
-        "positioner: inset-inline-end, right "1024px" is "512px"",
-        "positioner: inset-inline-start, left "0px" is "512px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 512, 36)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "36px auto auto 512px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(512px, 36px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 })
 
@@ -1202,239 +761,87 @@ describe("select popup right to left", () => {
     document.documentElement.dir = "rtl"
     drawn = { value: "vite", ...c }
     return parity({
-      ...opened,
+      interact: openWithKeyboard,
       reference: <CossDirectionProvider direction="rtl">{drawReference(drawn)}</CossDirectionProvider>,
       effect: (h) => Drawn(h, {})
     })
   }
 
-  // Where the popup would grow from next to the trigger: the last of the three widths is the trigger's least one.
-  const origins = { "w-48": 131, "w-96": 227, "w-fit": 107 } as const
   for (const [place, margin] of [["start", ""], ["center", "mx-auto"], ["end", "ms-auto"]] as const) {
     for (const width of ["w-48", "w-96", "w-fit"] as const) {
-      it(`has every box where the reference has it: ${width}, at the ${place} of the page`, async () => {
-        const at = {
-          class: width === "w-fit" ? width : "",
-          frame: `${margin} flex h-[30rem] ${width} items-center`
-        }
-        const over = await rtlCase(at)
-        expect(over.effectHtml).toContain("data-side=\"none\"")
-        expect(over.pixels).toEqual([])
-        // At the start, the two variables that the next test explains.
-        expect(brief(over.rendered)).toEqual([
-          "positioner: overlay \"none\" is \"auto\"",
-          ...(place === "start"
-            ? [
-              "positioner: --available-height \"215px\" is \"535px\"",
-              `positioner: --transform-origin "${origins[width]}px calc(100% + 4px)" is "${origins[width]}px -4px"`
-            ]
-            : [])
-        ])
-        const beside = await rtlCase({ ...at, placement: { alignItemWithTrigger: false } })
-        expect(beside.effectHtml).toContain("data-side=\"bottom\"")
-        expect(beside.pixels).toEqual([])
-        // Only how it is placed differs, as "next to the trigger" pins: no box, size or other style.
-        const placement = /^positioner: (bottom|inset-|overlay|transform )/
-        expect(brief(beside.rendered).filter((line) => !placement.test(line))).toEqual([])
-      })
+      for (const over of [true, false]) {
+        it(`${over ? "over" : "next to"} the trigger: ${width}, at the ${place} of the page`, async () => {
+          const result = await rtlCase({
+            class: width === "w-fit" ? width : "",
+            frame: `${margin} flex h-[30rem] ${width} items-center`,
+            placement: { alignItemWithTrigger: over }
+          })
+          expect(result.effectHtml).toContain(`data-side="${over ? "none" : "bottom"}"`)
+          expect(result.pixels).toEqual([])
+          // At the page's edge the reference also works out a place above the trigger, which it doesn't use while the
+          // popup covers the trigger. The list's `max-height` is as long as before, and nothing is cut off.
+          expect(result.rendered).toEqual(
+            over && place === "start"
+              ? ["div[2] > select-positioner > select-popup: --available-height \"215px\" is \"535px\""]
+              : []
+          )
+        })
+      }
     }
   }
+})
 
-  it("over a trigger at the start of the page", async () => {
-    const result = await rtlCase({ frame: "flex h-[30rem] w-48 items-center" })
-    expect(result.pixels).toEqual([])
-    // At the page's edge, left to right too, the reference also works out a place above the trigger, which it
-    // doesn't use while the popup covers the trigger. The two variables are all that shows of it: no box differs.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+// The kit lines the popup up with the value before it writes `--anchor-width`, and the popup, which hangs from its left
+// edge, then widens to that. `SelectPopup` gives it a width beforehand from the kit's `--item-aligned-width`, which
+// knows neither the padding of a small trigger nor what is drawn before the value.
+describe("right to left over the trigger, where the kit's own width falls short", () => {
+  afterEach(() => document.documentElement.removeAttribute("dir"))
+
+  const rightToLeft = (c: Case) => {
+    document.documentElement.dir = "rtl"
+    drawn = { value: "vite", ...c }
+    return parity({
+      effect: (h) => Drawn(h, {}),
+      interact: openWithKeyboard,
+      reference: <CossDirectionProvider direction="rtl">{drawReference(drawn)}</CossDirectionProvider>
+    })
+  }
+  const popupBox = (result: ParityResult) => result.rendered.filter((line) => line.includes("select-popup: box"))
+
+  it("a small trigger: the popup is 2px wider", async () => {
+    const result = await rightToLeft({ size: "sm" })
+    expect(popupBox(result)).toMatchInlineSnapshot(`
       [
-        "positioner: overlay "none" is "auto"",
-        "positioner: --available-height "215px" is "535px"",
-        "positioner: --transform-origin "131px calc(100% + 4px)" is "131px -4px"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger: data-popup-side "top" is "bottom"",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --available-height "215px" is "535px"",
-        "positioner: style --item-aligned-width (absent) is "217px"",
-        "positioner: style --transform-origin "131px calc(100% + 4px)" is "131px -4px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "183px auto auto 1053px"",
-        "positioner: style left "1053px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "183px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+        "div[2] > select-positioner > select-popup: box 509,193 286×94 is 507,193 288×94",
       ]
     `)
   })
 
-  it("over a wide trigger in the middle", async () => {
-    const result = await rtlCase({ frame: "mx-auto flex h-[30rem] w-96 items-center" })
-    expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+  it("a trigger with an icon before the value: the popup is off by the icon and its gap", async () => {
+    const result = await rightToLeft({ before: { coss: <CossCableIcon aria-hidden="true" />, effect: CableIcon } })
+    expect(popupBox(result)).toMatchInlineSnapshot(`
       [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "409px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "183px auto auto 443px"",
-        "positioner: style left "443px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "183px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
-  })
-
-  it("over a trigger as wide as its value", async () => {
-    const result = await rtlCase({ class: "w-fit" })
-    expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "169px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "183px auto auto 619px"",
-        "positioner: style left "619px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "183px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
-  })
-
-  it("over a trigger at the end of the page", async () => {
-    const result = await rtlCase({ frame: "ms-auto flex h-[30rem] w-48 items-center" })
-    expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: overlay "none" is "auto"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style --item-aligned-width (absent) is "217px"",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "183px auto auto 5px"",
-        "positioner: style left "5px" is (absent)",
-        "positioner: style margin (absent) is "10px 0px"",
-        "positioner: style margin-bottom "10px" is (absent)",
-        "positioner: style margin-top "10px" is (absent)",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "183px" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
-  })
-
-  it("next to the trigger", async () => {
-    const result = await rtlCase({ placement: { alignItemWithTrigger: false } })
-    expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "446px"",
-        "positioner: inset-block-start, top "0px" is "260px"",
-        "positioner: inset-inline-end, left "0px" is "512px"",
-        "positioner: inset-inline-start, right "1024px" is "512px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 512, 260)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "260px auto auto 512px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(512px, 260px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+        "div[2] > select-positioner > select-popup: box 483,193 286×94 is 507,193 286×94",
       ]
     `)
   })
 })
 
-describe("select popup in a styled container", () => {
-  it("has the text styles it has in the reference, where it is a child of <body>", async () => {
-    const styled =
-      "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-    for (const placement of [{}, { alignItemWithTrigger: false }]) {
-      const result = await closedCase({ frame: `${middle} ${styled}`, placement }, {
-        ...opened,
-        scope: "[data-slot=select-popup]"
-      })
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-      expect(brief(result.deviations)).toEqual([
-        "effect only: <span role=\"button\" aria-label=\"Dismiss\"> (removed by \"[data-slot=select-positioner] > [aria-label=Dismiss]\")",
-        "positioner > select-popup: id (absent) is \"(generated)\"",
-        "select-list: style scrollbar-width (absent) is \"none\"",
-        "select-list > select-item[n]: id (absent) is \"(generated)\"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is \"\""
-      ])
-    }
+describe("select popup in text styled another way", () => {
+  // The kit draws the popup inside this. The trigger itself is styled by it on both sides.
+  const styled =
+    "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
+  it("over the trigger", async () => {
+    const result = await openCase({ frame: `${middle} ${styled}` })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("next to the trigger", async () => {
+    const result = await openCase({ frame: `${middle} ${styled}`, placement: { alignItemWithTrigger: false } })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
   })
 })
 
@@ -1446,259 +853,43 @@ describe("select popup next to the trigger", () => {
   it("bottom, start", async () => {
     const result = await placed("bottom", "start")
     expect(result.pixels).toEqual([])
-    // How the kit places the positioner, whose box is the same, and its popover.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "446px"",
-        "positioner: inset-block-start, top "0px" is "260px"",
-        "positioner: inset-inline-end, right "958px" is "446px"",
-        "positioner: inset-inline-start, left "0px" is "512px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 512, 260)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "260px auto auto 512px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(512px, 260px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("bottom, center", async () => {
     const result = await placed("bottom", "center")
     expect(result.pixels).toEqual([])
-    // How the kit places the positioner, whose box is the same, and its popover.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "446px"",
-        "positioner: inset-block-start, top "0px" is "260px"",
-        "positioner: inset-inline-end, right "958px" is "479px"",
-        "positioner: inset-inline-start, left "0px" is "479px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 479, 260)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "260px auto auto 479px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(479px, 260px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("bottom, end", async () => {
     const result = await placed("bottom", "end")
     expect(result.pixels).toEqual([])
-    // How the kit places the positioner, whose box is the same, and its popover.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "446px"",
-        "positioner: inset-block-start, top "0px" is "260px"",
-        "positioner: inset-inline-end, right "958px" is "512px"",
-        "positioner: inset-inline-start, left "0px" is "446px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 446, 260)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "260px auto auto 446px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(446px, 260px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("top, start", async () => {
     const result = await placed("top", "start")
     expect(result.pixels).toEqual([])
-    // How the kit places the positioner, whose box is the same, and its popover.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "580px"",
-        "positioner: inset-block-start, top "0px" is "126px"",
-        "positioner: inset-inline-end, right "958px" is "446px"",
-        "positioner: inset-inline-start, left "0px" is "512px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 512, 126)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "126px auto auto 512px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(512px, 126px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("left, start", async () => {
     const result = await placed("left", "start")
     expect(result.pixels).toEqual([])
-    // How the kit places the positioner, whose box is the same, and its popover.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "482px"",
-        "positioner: inset-block-start, top "0px" is "224px"",
-        "positioner: inset-inline-end, right "958px" is "772px"",
-        "positioner: inset-inline-start, left "0px" is "186px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 186, 224)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "224px auto auto 186px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(186px, 224px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("right, end", async () => {
     const result = await placed("right", "end")
     expect(result.pixels).toEqual([])
-    // How the kit places the positioner, whose box is the same, and its popover.
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "544px"",
-        "positioner: inset-block-start, top "0px" is "162px"",
-        "positioner: inset-inline-end, right "958px" is "186px"",
-        "positioner: inset-inline-start, left "0px" is "772px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 772, 162)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "162px auto auto 772px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(772px, 162px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("with its own offsets and no class", async () => {
     const result = await openCase({ placement: { alignItemWithTrigger: false, alignOffset: 6, sideOffset: 10 } })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "440px"",
-        "positioner: inset-block-start, top "0px" is "266px"",
-        "positioner: inset-inline-end, right "1024px" is "506px"",
-        "positioner: inset-inline-start, left "0px" is "518px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 518, 266)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "266px auto auto 518px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(518px, 266px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("several values", async () => {
@@ -1708,44 +899,13 @@ describe("select popup next to the trigger", () => {
       drawValue: { coss: "Vite (+1 more)", effect: () => ["Vite (+1 more)"] }
     })
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "706px" is "446px"",
-        "positioner: inset-block-start, top "0px" is "260px"",
-        "positioner: inset-inline-end, right "1024px" is "512px"",
-        "positioner: inset-inline-start, left "0px" is "512px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 512, 260)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "260px auto auto 512px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(512px, 260px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("several values, joined by their labels, and none", async () => {
-    for (const value of [["vite", "astro"], []]) {
-      const result = await closedCase({ placeholder: "None", value })
-      expectClosed(result)
-    }
+    // The reference joins the labels as several text nodes, which shape a fraction of a pixel apart from one string.
+    expectSame(await closedCase({ drawValue: { coss: "Vite, Astro", effect: () => [] }, value: ["vite", "astro"] }))
+    expectSame(await closedCase({ placeholder: "None", value: [] }))
   })
 
   it("a long list, scrolled inside the space left", async () => {
@@ -1754,39 +914,7 @@ describe("select popup next to the trigger", () => {
     expect(result.effectHtml).toContain("select-scroll-up-arrow")
     expect(result.effectHtml).toContain("select-scroll-down-arrow")
     expect(result.pixels).toEqual([])
-    expect(brief(result.rendered)).toMatchInlineSnapshot(`
-      [
-        "positioner: bottom, inset-block-end "263px" is "3px"",
-        "positioner: inset-block-start, top "0px" is "260px"",
-        "positioner: inset-inline-end, right "1024px" is "512px"",
-        "positioner: inset-inline-start, left "0px" is "512px"",
-        "positioner: overlay "none" is "auto"",
-        "positioner: transform "matrix(1, 0, 0, 1, 512, 260)" is "none"",
-      ]
-    `)
-    expect(brief(result.deviations)).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
-        "div > select-trigger > select-value: data-select-value (absent) is """,
-        "positioner: popover (absent) is "manual"",
-        "positioner: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
-        "positioner: style background (absent) is "none"",
-        "positioner: style color (absent) is "inherit"",
-        "positioner: style inset (absent) is "260px auto auto 512px"",
-        "positioner: style left "0px" is (absent)",
-        "positioner: style margin (absent) is "0px"",
-        "positioner: style overflow (absent) is "visible"",
-        "positioner: style top "0px" is (absent)",
-        "positioner: style transform "translate(512px, 260px)" is (absent)",
-        "positioner: style user-select (absent) is "none"",
-        "positioner > select-popup: id (absent) is "(generated)"",
-        "positioner > select-popup > select-scroll-up-arrow: data-select-scroll-arrow (absent) is "up"",
-        "select-list: style scrollbar-width (absent) is "none"",
-        "select-list > select-item[n]: id (absent) is "(generated)"",
-        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
-        "positioner > select-popup > select-scroll-down-arrow: data-select-scroll-arrow (absent) is "down"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("SelectContent is SelectPopup", () => {

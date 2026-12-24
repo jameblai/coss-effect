@@ -36,9 +36,7 @@ const FruitSearch = Html.component({
     autoHighlight: Schema.optional(AutocompleteProps.fields.autoHighlight),
     disabled: Schema.optional(Schema.Boolean),
     disabledFruit: Schema.optional(Schema.String),
-    keepMounted: Schema.optional(Schema.Boolean),
-    fruits: Schema.optional(Schema.Array(Schema.String)),
-    popupClass: Schema.optional(Schema.String)
+    fruits: Schema.optional(Schema.Array(Schema.String))
   }),
   model: Schema.Struct({ open: Schema.Boolean, fruit: Schema.String, highlighted: Schema.NullOr(Schema.String) }),
   message: Message
@@ -79,10 +77,7 @@ const FruitSearch = Html.component({
             AutocompleteInput(h, autocomplete, { showClear: true, showTrigger: true }).attr("aria-label", "Fruit")
           ),
           h.p.id("typed").children(AutocompleteValue(h, autocomplete)),
-          AutocompletePopup(h, autocomplete, {
-            class: h.props.popupClass,
-            portalProps: { keepMounted: h.props.keepMounted }
-          })?.children(
+          AutocompletePopup(h, autocomplete).children(
             AutocompleteEmpty(h, autocomplete).children("No fruit found."),
             AutocompleteList(h, autocomplete, {
               children: autocomplete.items.map((item) =>
@@ -97,6 +92,10 @@ const FruitSearch = Html.component({
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=autocomplete-${name}]`)
 const input = () => slot("input") as HTMLInputElement
+// Closed, the popup stays in the page, hidden.
+const isOpen = () => slot("popup")!.checkVisibility()
+// The bordered box around the popup's content.
+const popupBox = () => slot("popup")!.parentElement!
 const itemTexts = () =>
   Array.from(document.querySelectorAll("[data-slot=autocomplete-item]"), (item) => item.textContent)
 const highlighted = () => document.querySelector("[data-slot=autocomplete-item][data-highlighted]")?.textContent
@@ -113,7 +112,7 @@ describe("autocomplete", () => {
 
   it("opens and filters as the user types, and a click puts the suggestion in the input", async () => {
     mounted = await mount(FruitSearch)
-    expect(slot("positioner")).toBeNull()
+    expect(isOpen()).toBe(false)
 
     await userEvent.click(input())
     await userEvent.keyboard("ap")
@@ -125,7 +124,7 @@ describe("autocomplete", () => {
 
     const anchor = slot("input-group")!.getBoundingClientRect()
     await vi.waitFor(() => {
-      const box = slot("positioner")!.getBoundingClientRect()
+      const box = popupBox().getBoundingClientRect()
       expect(box.top).toBeCloseTo(anchor.bottom + 4, 0)
       expect(box.left).toBeCloseTo(anchor.left, 0)
       expect(box.width).toBeCloseTo(anchor.width, 0)
@@ -133,7 +132,7 @@ describe("autocomplete", () => {
     })
 
     await userEvent.click(item("Grape"))
-    await vi.waitFor(() => expect(slot("positioner")).toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
     await vi.waitFor(() => expect(input().value).toBe("Grape"))
     await vi.waitFor(() => expect(document.activeElement).toBe(input()))
     expect(new FormData(document.querySelector("form")!).get("fruit")).toBe("Grape")
@@ -162,13 +161,13 @@ describe("autocomplete", () => {
     await userEvent.keyboard("{ArrowUp}{ArrowUp}{ArrowUp}")
     await vi.waitFor(() => expect(highlighted()).toBe("Pear"))
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(slot("positioner")).toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
     await vi.waitFor(() => expect(input().value).toBe("Pear"))
 
     await userEvent.keyboard("{ArrowDown}")
-    await vi.waitFor(() => expect(slot("positioner")).not.toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(true))
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(slot("positioner")).toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
     await vi.waitFor(() => expect(input().value).toBe("Pear"))
     await userEvent.keyboard("{Escape}")
     await vi.waitFor(() => expect(input().value).toBe(""))
@@ -178,9 +177,9 @@ describe("autocomplete", () => {
     mounted = await mount(FruitSearch)
     await userEvent.click(input())
     await userEvent.keyboard("a")
-    await vi.waitFor(() => expect(slot("positioner")).not.toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(true))
     await userEvent.click(document.body, { position: { x: 5, y: 5 } })
-    await vi.waitFor(() => expect(slot("positioner")).toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
     expect(input().value).toBe("a")
   })
 
@@ -191,7 +190,7 @@ describe("autocomplete", () => {
     await vi.waitFor(() => expect(itemTexts()).toHaveLength(10))
     await vi.waitFor(() => expect(document.activeElement).toBe(input()))
     await userEvent.click(slot("trigger")!)
-    await vi.waitFor(() => expect(slot("positioner")).toBeNull())
+    await vi.waitFor(() => expect(isOpen()).toBe(false))
 
     await userEvent.keyboard("kiwi")
     await vi.waitFor(() => expect(slot("clear")).not.toBeNull())
@@ -236,7 +235,7 @@ describe("autocomplete", () => {
     await vi.waitFor(() => expect(highlighted()).toBe("Banana"))
     await userEvent.keyboard("{Enter}")
     await mounted.settle()
-    expect(slot("positioner")).not.toBeNull()
+    expect(isOpen()).toBe(true)
     expect(input().value).toBe("")
   })
 
@@ -246,7 +245,7 @@ describe("autocomplete", () => {
     expect((slot("trigger") as HTMLButtonElement).disabled).toBe(true)
     await userEvent.click(slot("trigger")!, { force: true })
     await mounted.settle()
-    expect(slot("positioner")).toBeNull()
+    expect(isOpen()).toBe(false)
   })
 
   it("a long list scrolls to the highlighted suggestion, and shows its scrollbar", async () => {
@@ -263,60 +262,6 @@ describe("autocomplete", () => {
       expect(item("Fruit 60").getBoundingClientRect().bottom)
         .toBeLessThanOrEqual(viewport.getBoundingClientRect().bottom + 1)
     )
-  })
-
-  it("keepMounted: the popup stays in the page, hidden", async () => {
-    mounted = await mount(FruitSearch, { keepMounted: true })
-    expect(getComputedStyle(slot("positioner")!).display).toBe("none")
-    await userEvent.click(slot("trigger")!)
-    await vi.waitFor(() => expect(getComputedStyle(slot("positioner")!).display).toBe("block"))
-    await vi.waitFor(() => expect(slot("popup")!.getBoundingClientRect().height).toBeGreaterThan(50))
-    await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(getComputedStyle(slot("positioner")!).display).toBe("none"))
-  })
-
-  it("marks the first and the last frames of the popup, and removes it after its exit transition", async () => {
-    // The design's own classes animate nothing: these are a consumer's.
-    mounted = await mount(
-      FruitSearch,
-      {
-        popupClass:
-          "duration-200 has-data-starting-style:scale-90 has-data-starting-style:opacity-0 has-data-ending-style:scale-90 has-data-ending-style:opacity-0"
-      },
-      { motion: true }
-    )
-    const seen: Array<string> = []
-    const observer = new MutationObserver(() => {
-      const popup = slot("popup")
-      const state = popup === null
-        ? "gone"
-        : ["data-open", "data-closed", "data-starting-style", "data-ending-style"]
-          .filter((name) => popup.hasAttribute(name)).join(" ")
-      if (seen.at(-1) !== state) seen.push(state)
-    })
-    observer.observe(document.body, { attributes: true, childList: true, subtree: true })
-    const moved: Array<string> = []
-    const record = (event: TransitionEvent) => {
-      if (event.target === slot("popup")?.parentElement) moved.push(event.propertyName)
-    }
-    document.addEventListener("transitionrun", record)
-    await userEvent.click(slot("trigger")!)
-    await vi.waitFor(() => expect(seen).toEqual(["data-open data-starting-style", "data-open"]))
-    const box = slot("popup")!.parentElement!
-    await vi.waitFor(() => expect(getComputedStyle(box).opacity).toBe("1"))
-    expect(moved.sort()).toEqual(["opacity", "scale"])
-    moved.length = 0
-    await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(slot("popup")).toBeNull())
-    observer.disconnect()
-    document.removeEventListener("transitionrun", record)
-    expect(moved.sort()).toEqual(["opacity", "scale"])
-    expect(seen).toEqual([
-      "data-open data-starting-style",
-      "data-open",
-      "data-closed data-ending-style",
-      "gone"
-    ])
   })
 })
 

@@ -37,7 +37,7 @@ import {
   EllipsisIcon as CossEllipsisIcon,
   PencilIcon as CossPencilIcon
 } from "lucide-react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { EllipsisIcon, Icon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -46,7 +46,6 @@ import {
   DrawerBar,
   DrawerClose,
   DrawerContent,
-  DrawerCreateHandle,
   drawerDefaults,
   DrawerDescription,
   DrawerFooter,
@@ -74,19 +73,9 @@ import {
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { FormRoot } from "#ui/form"
 import { Input } from "#ui/input"
-import { parity as compareTrees, type ParityOptions } from "../support/parity.tsx"
+import { parity } from "../support/parity.tsx"
 
 type H = Html.H<never>
-
-/** Compares once each drawer has opened: the port marks a popup with `autofocus` for the frame the focus moves in. */
-const parity = (options: ParityOptions) =>
-  compareTrees({
-    ...options,
-    interact: async (body) => {
-      await vi.waitFor(() => expect(body.querySelector("[data-slot=drawer-popup][autofocus]")).toBeNull(), { timeout: 8000 })
-      await options.interact?.(body)
-    }
-  })
 
 const ignore = {
   RequestedOpen: () => undefined,
@@ -95,13 +84,9 @@ const ignore = {
   Snapped: () => undefined
 }
 
-// Base UI moves the drawer to a portal at the end of <body>. The kit shows it in the top layer, in place.
-const layers = ["[data-slot=drawer-backdrop]", "[data-slot=drawer-viewport]"]
-
 // The text styles a popup shown in place would take from what is around its trigger.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-const scope = ["[data-slot=drawer-trigger]", ...layers]
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 const drawer = (
   h: H,
@@ -114,7 +99,8 @@ const drawer = (
 ) =>
   Drawer(h, {
     key: options.key,
-    props: { open: true, ...drawerDefaults(options.position), ...options.props },
+    // The reference focuses the popup as it opens, the kit its first control: `false` has a modal one focus its popup too.
+    props: { open: true, initialFocus: false, ...drawerDefaults(options.position), ...options.props },
     onEmit: ignore,
     view: (parts) => view(parts) as never
   })
@@ -191,24 +177,15 @@ const openCase = (options: {
               Button(h, { element: DrawerClose(h, drawer), variant: "outline" }).children("Close")
             )
           )
-        ), { position, props: rtl === true ? drawerDefaults(position, { direction: "rtl" }) : {} }),
-    scope
+        ), { position, props: rtl === true ? drawerDefaults(position, { direction: "rtl" }) : {} })
   })
 }
 
-const layerOf = (label: string) => `[data-slot=drawer-viewport]:has(> [aria-label="${label}"])`
-
-const stepLabels = ["First step", "Second step", "Third step"] as const
-
-/** The layer of a step, and everything the drawer draws around it. */
-const portalOfStep = (step: (typeof stepLabels)[number]) =>
-  `div:has(> [data-slot=drawer-viewport] > [aria-label="${step}"])`
-
 /**
  * p-drawer-7: three steps, each in a drawer nested in the one before. The first
- * has no panel, so its spacing shows whether a nested drawer's panel counts as its own.
+ * has no panel, and holds two that have one.
  */
-const stepsCase = (open: 1 | 2 | 3, scope: string) =>
+const stepsCase = (open: 1 | 2 | 3) =>
   parity({
     reference: (
       <CossDrawer open>
@@ -266,17 +243,16 @@ const stepsCase = (open: 1 | 2 | 3, scope: string) =>
           DrawerTitle(h, parts).children(title),
           DrawerDescription(h, parts).children(description)
         )
-      const footer = (parts: DrawerParts, close: string, id: string, isOpen: boolean) =>
-        DrawerFooter(h, parts, { class: "justify-center sm:justify-center", variant: "bare" }).children(
-          Button(h, { element: DrawerClose(h, parts), variant: "ghost" }).children(close),
-          Button(h, {
-            // The message type is `never`: there is no message to send.
-            element: DrawerTrigger(h, DrawerCreateHandle(h, { id, open: isOpen, onPress: undefined as never })),
-            variant: "outline"
-          }).children("Continue")
-        )
       const panel = (parts: DrawerParts, shape: string) =>
         DrawerPanel(h, parts, { children: [h.div.class("flex justify-center").children(h.div.class(shape))] })
+      // The nested drawer is called around the footer that holds its trigger.
+      const footer = (parts: DrawerParts, close: string, isOpen: boolean, popup: (nested: DrawerParts) => unknown) =>
+        drawer(h, (nested) =>
+          DrawerFooter(h, parts, { class: "justify-center sm:justify-center", variant: "bare" }).children(
+            Button(h, { element: DrawerClose(h, parts), variant: "ghost" }).children(close),
+            Button(h, { element: DrawerTrigger(h, nested), variant: "outline" }).children("Continue"),
+            popup(nested) as never
+          ), { props: { open: isOpen } })
       return drawer(h, (first) =>
         h.div.children(
           DrawerPopup(h, first, { showBar: true })?.attr("aria-label", "First step").children(
@@ -285,10 +261,7 @@ const stepsCase = (open: 1 | 2 | 3, scope: string) =>
               "First step",
               "This is the first step. Tap the button below to continue to the next screen."
             ),
-            footer(first, "Cancel", "second", open > 1)
-          ),
-          drawer(h, (second) =>
-            h.div.children(
+            footer(first, "Cancel", open > 1, (second) =>
               DrawerPopup(h, second, { showBar: true })?.attr("aria-label", "Second step").children(
                 header(
                   second,
@@ -296,10 +269,7 @@ const stepsCase = (open: 1 | 2 | 3, scope: string) =>
                   "You've reached the second step. Tap the button below to continue to the next screen."
                 ),
                 panel(second, "size-48 shrink-0 rounded-xl border bg-muted"),
-                footer(second, "Back", "third", open > 2)
-              ),
-              drawer(h, (third) =>
-                h.div.children(
+                footer(second, "Back", open > 2, (third) =>
                   DrawerPopup(h, third, { showBar: true })?.attr("aria-label", "Third step").children(
                     header(
                       third,
@@ -307,12 +277,11 @@ const stepsCase = (open: 1 | 2 | 3, scope: string) =>
                       "You've reached the final step. You can close this drawer or go back."
                     ),
                     panel(third, "size-32 shrink-0 rounded-full border bg-muted")
-                  )
-                ), { props: { id: "third", open: open > 2 } })
-            ), { props: { id: "second", open: open > 1 } })
+                  ))
+              ))
+          )
         ))
-    },
-    scope: [scope]
+    }
   })
 
 /** Three drawers, one in the other, on any edge. */
@@ -321,8 +290,7 @@ const nestedCase = (
     readonly position?: DrawerPosition
     readonly variant?: "default" | "straight" | "inset"
     readonly third?: boolean
-  },
-  label: string
+  }
 ) => {
   const { position = "bottom", third = false, variant = "default" } = options
   return parity({
@@ -363,12 +331,16 @@ const nestedCase = (
       </CossDrawer>
     ),
     effect: (h) => {
-      const trigger = (id: string, open: boolean) =>
-        Button(h, {
-          // The message type is `never`: there is no message to send.
-          element: DrawerTrigger(h, DrawerCreateHandle(h, { id, open, onPress: undefined as never })),
-          variant: "outline"
-        }).children("Continue")
+      const nestedIn = (
+        parts: DrawerParts,
+        options: { readonly open: boolean; readonly class?: string },
+        popup: (nested: DrawerParts) => unknown
+      ) =>
+        drawer(h, (nested) =>
+          DrawerFooter(h, parts, { class: options.class, variant: "bare" }).children(
+            Button(h, { element: DrawerTrigger(h, nested), variant: "outline" }).children("Continue"),
+            popup(nested) as never
+          ), { position, props: { open: options.open } })
       return drawer(h, (first) =>
         h.div.children(
           DrawerPopup(h, first, { showBar: true, variant })?.attr("aria-label", "First").children(
@@ -377,27 +349,18 @@ const nestedCase = (
               DrawerDescription(h, first).children("This is the first step.")
             ),
             DrawerPanel(h, first, { children: [h.div.class("size-32 rounded-xl border bg-muted")] }),
-            DrawerFooter(h, first, { class: "justify-center sm:justify-center", variant: "bare" }).children(
-              trigger("second", true)
-            )
-          ),
-          drawer(h, (second) =>
-            h.div.children(
+            nestedIn(first, { class: "justify-center sm:justify-center", open: true }, (second) =>
               DrawerPopup(h, second, { showBar: true, variant })?.attr("aria-label", "Second").children(
                 DrawerHeader(h, second, { class: "text-center" }).children(DrawerTitle(h, second).children("Second step")),
                 DrawerPanel(h, second, { children: [h.div.class("size-48 rounded-xl border bg-muted")] }),
-                DrawerFooter(h, second, { variant: "bare" }).children(trigger("third", third))
-              ),
-              drawer(h, (last) =>
-                h.div.children(
+                nestedIn(second, { open: third }, (last) =>
                   DrawerPopup(h, last, { showBar: true, variant })?.attr("aria-label", "Third").children(
                     DrawerPanel(h, last, { children: [h.div.class("size-32 rounded-full border bg-muted")] })
-                  )
-                ), { position, props: { id: "third", open: third } })
-            ), { position, props: { id: "second" } })
+                  ))
+              ))
+          )
         ), { position })
-    },
-    scope: [layerOf(label)]
+    }
   })
 }
 
@@ -510,10 +473,21 @@ const menuCase = (interact?: (body: HTMLElement) => Promise<void>) =>
           )
         ))
     },
-    scope,
     interact
   })
 
+/**
+ * What the snapshots of `rendered` pin. None of it can be seen:
+ *
+ * - `--drawer-keyboard-inset`: the kit sets it only while a software keyboard
+ *   shows, and the classes read it with a fallback.
+ * - `interpolate-size`: the class that lets the popup's height, `auto`, be
+ *   animated to and from a nested drawer's. What is in the popup inherits it.
+ * - `--drawer-height`: the kit goes on measuring a popup below a nested one,
+ *   which has the nested one's height.
+ * - `appearance` of a menu's checkbox and radio items: the kit draws a
+ *   `<button>`, and it shows nothing on a styled one.
+ */
 describe("drawer", () => {
   afterEach(async () => {
     document.documentElement.removeAttribute("dir")
@@ -536,9 +510,7 @@ describe("drawer", () => {
           h.div.children(
             Button(h, { element: DrawerTrigger(h, drawer), variant: "outline" }).children("Open drawer"),
             DrawerPopup(h, drawer)?.children(DrawerTitle(h, drawer).children("Title"))
-          ), { props: { open: false } }),
-      // An Effect view returns one node, so the trigger and the popup share a wrapper.
-      unwrap: { effect: ["#root > div"] }
+          ), { props: { open: false } })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -547,37 +519,64 @@ describe("drawer", () => {
   it("bottom, default", async () => {
     const result = await openCase({ position: "bottom", variant: "default", showBar: true, showCloseButton: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("bottom, straight", async () => {
     const result = await openCase({ position: "bottom", variant: "straight", showBar: true, showCloseButton: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("bottom, inset", async () => {
     const result = await openCase({ position: "bottom", variant: "inset", showBar: true, showCloseButton: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("top, default", async () => {
     const result = await openCase({ position: "top", variant: "default", showBar: true, showCloseButton: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("top, straight", async () => {
     const result = await openCase({ position: "top", variant: "straight", showBar: true, showCloseButton: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("top, inset", async () => {
     const result = await openCase({ position: "top", variant: "inset", showBar: true, showCloseButton: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("left, default", async () => {
@@ -619,7 +618,12 @@ describe("drawer", () => {
   it("bottom by default, with neither a bar nor a close button", async () => {
     const result = await openCase({})
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("left, right to left", async () => {
@@ -640,7 +644,12 @@ describe("drawer", () => {
     await page.viewport(400, 700)
     const result = await openCase({ position: "bottom", variant: "inset", showBar: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("right, inset, on a small screen", async () => {
@@ -654,7 +663,12 @@ describe("drawer", () => {
     document.documentElement.classList.add("dark")
     const result = await openCase({ showBar: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("a centred header and a bare footer (p-drawer-1)", async () => {
@@ -684,11 +698,15 @@ describe("drawer", () => {
                 Button(h, { element: DrawerClose(h, drawer), variant: "outline" }).children("Close")
               )
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("a height of the caller's (p-drawer-15)", async () => {
@@ -708,15 +726,21 @@ describe("drawer", () => {
       effect: (h) =>
         drawer(h, (drawer) =>
           h.div.children(
-            DrawerPopup(h, drawer, { class: "[--drawer-height:calc(100dvh-3rem)]", showBar: true })?.children(
+            DrawerPopup(h, drawer, { class: "h-[calc(100dvh-3rem)]", showBar: true })?.children(
               DrawerHeader(h, drawer).children(DrawerTitle(h, drawer).children("Chat")),
               h.div.class("min-h-0 flex-1").children(DrawerPanel(h, drawer, { children: ["Conversation"] }))
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    // The caller sets the height itself here, and the variable there.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup: --drawer-height "calc(100dvh - 3rem)" is "752px"",
+      ]
+    `)
   })
 
   it("content taller than the screen scrolls (p-drawer-6)", async () => {
@@ -746,11 +770,15 @@ describe("drawer", () => {
                 Button(h, { element: DrawerClose(h, drawer), variant: "outline" }).children("Close")
               )
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("resting at the snap point 300px (p-drawer-9)", async () => {
@@ -782,14 +810,15 @@ describe("drawer", () => {
               ),
               DrawerPanel(h, drawer, { children: [Boxes(h)] })
             )
-          ), { props: { snapPoint: "300px", snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
-      scope: layers
+          ), { props: { snapPoint: "300px", snapPoints: ["300px", 1], snapToSequentialPoints: true } })
     })
     expect(result.pixels).toEqual([])
-    // The kit writes the popup's height on the backdrop only during a swipe. No class of the design reads it there.
+    // The kit writes the popup's height on the backdrop only during a swipe. No class reads it there.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > drawer-backdrop: --drawer-height "792px" is """,
+        "div[2] > drawer-backdrop: --drawer-height "792px" is undefined",
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
       ]
     `)
   })
@@ -823,11 +852,15 @@ describe("drawer", () => {
               ),
               DrawerPanel(h, drawer, { children: [h.p.children("Short")] })
             )
-          ), { props: { snapPoint: "300px", snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
-      scope: layers
+          ), { props: { snapPoint: "300px", snapPoints: ["300px", 1], snapToSequentialPoints: true } })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("resting at the snap point 1 (p-drawer-9)", async () => {
@@ -859,11 +892,15 @@ describe("drawer", () => {
               ),
               DrawerPanel(h, drawer, { children: [Boxes(h)] })
             )
-          ), { props: { snapPoint: 1, snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
-      scope: layers
+          ), { props: { snapPoint: 1, snapPoints: ["300px", 1], snapToSequentialPoints: true } })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("resting at the snap point 1, with short content", async () => {
@@ -895,11 +932,15 @@ describe("drawer", () => {
               ),
               DrawerPanel(h, drawer, { children: [h.p.children("Short")] })
             )
-          ), { props: { snapPoint: 1, snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
-      scope: layers
+          ), { props: { snapPoint: 1, snapPoints: ["300px", 1], snapToSequentialPoints: true } })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("a form inside, with a cancel and a save button (p-drawer-10)", async () => {
@@ -958,27 +999,26 @@ describe("drawer", () => {
                   )
               })
             )
-          ), { position: "right" }),
-      scope: layers
+          ), { position: "right" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("every section with the other choice of its options, and another element", async () => {
+  it("every section with the other choice of its options", async () => {
     const result = await parity({
       reference: (
         <CossDrawer open>
           <CossDrawerPopup className="max-w-xl">
-            <CossDrawerHeader allowSelection className="gap-4" render={<header />}>
+            <CossDrawerHeader allowSelection className="gap-4">
               <CossDrawerTitle className="text-base" render={<h3 />}>Title</CossDrawerTitle>
               <CossDrawerDescription className="text-xs">Description</CossDrawerDescription>
             </CossDrawerHeader>
-            <CossDrawerPanel allowSelection={false} className="p-4" render={<section />} scrollFade={false}>Body</CossDrawerPanel>
+            <CossDrawerPanel allowSelection={false} className="p-4" scrollFade={false}>Body</CossDrawerPanel>
             <CossDrawerPanel allowSelection={false} scrollable={false}>Fixed</CossDrawerPanel>
-            <CossDrawerPanel render={<section />} scrollable={false}>Fixed</CossDrawerPanel>
+            <CossDrawerPanel scrollable={false}>Fixed</CossDrawerPanel>
             <CossDrawerContent>Selectable</CossDrawerContent>
-            <CossDrawerFooter allowSelection={false} render={<footer />}>
+            <CossDrawerFooter allowSelection={false}>
               <CossDrawerClose className="underline">Close</CossDrawerClose>
             </CossDrawerFooter>
           </CossDrawerPopup>
@@ -988,29 +1028,32 @@ describe("drawer", () => {
         drawer(h, (drawer) =>
           h.div.children(
             DrawerPopup(h, drawer, { class: "max-w-xl" })?.children(
-              DrawerHeader(h, drawer, { allowSelection: true, class: "gap-4", element: h.header }).children(
+              DrawerHeader(h, drawer, { allowSelection: true, class: "gap-4" }).children(
                 DrawerTitle(h, drawer, { class: "text-base", element: h.h3 }).children("Title"),
                 DrawerDescription(h, drawer, { class: "text-xs" }).children("Description")
               ),
               DrawerPanel(h, drawer, {
                 allowSelection: false,
                 class: "p-4",
-                element: h.section,
                 scrollFade: false,
                 children: ["Body"]
               }),
               DrawerPanel(h, drawer, { allowSelection: false, scrollable: false, children: ["Fixed"] }),
-              DrawerPanel(h, drawer, { element: h.section, scrollable: false, children: ["Fixed"] }),
+              DrawerPanel(h, drawer, { scrollable: false, children: ["Fixed"] }),
               DrawerContent(h, drawer).children("Selectable"),
-              DrawerFooter(h, drawer, { allowSelection: false, element: h.footer }).children(
-                DrawerClose(h, drawer, { class: "underline" }).children("Close")
+              DrawerFooter(h, drawer, { allowSelection: false }).children(
+                DrawerClose(h, drawer).class("underline").children("Close")
               )
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("links that close the drawer (p-drawer-11)", async () => {
@@ -1042,8 +1085,7 @@ describe("drawer", () => {
                 ]
               })
             )
-          ), { position: "left" }),
-      scope: layers
+          ), { position: "left" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1153,25 +1195,27 @@ describe("drawer", () => {
   it("inside an ancestor with text styles of its own", async () => {
     const result = await parity({
       reference: (
-        <CossDrawer open>
-          <CossDrawerTrigger render={<CossButton variant="outline" />}>Open</CossDrawerTrigger>
-          <CossDrawerPopup>
-            <CossDrawerHeader>
-              <CossDrawerTitle>Edit profile</CossDrawerTitle>
-              <CossDrawerDescription>
-                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
-              </CossDrawerDescription>
-            </CossDrawerHeader>
-            <CossDrawerPanel>
-              <p>Version 1.10</p>
-              <CossInput aria-label="Name" defaultValue="Margaret Welsh" type="text" />
-            </CossDrawerPanel>
-            <CossDrawerFooter>
-              Not saved
-              <CossDrawerClose render={<CossButton variant="ghost" />}>Cancel</CossDrawerClose>
-            </CossDrawerFooter>
-          </CossDrawerPopup>
-        </CossDrawer>
+        <div className={styledAncestor}>
+          <CossDrawer open>
+            <CossDrawerTrigger render={<CossButton variant="outline" />}>Open</CossDrawerTrigger>
+            <CossDrawerPopup>
+              <CossDrawerHeader>
+                <CossDrawerTitle>Edit profile</CossDrawerTitle>
+                <CossDrawerDescription>
+                  Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+                </CossDrawerDescription>
+              </CossDrawerHeader>
+              <CossDrawerPanel>
+                <p>Version 1.10</p>
+                <CossInput aria-label="Name" defaultValue="Margaret Welsh" type="text" />
+              </CossDrawerPanel>
+              <CossDrawerFooter>
+                Not saved
+                <CossDrawerClose render={<CossButton variant="ghost" />}>Cancel</CossDrawerClose>
+              </CossDrawerFooter>
+            </CossDrawerPopup>
+          </CossDrawer>
+        </div>
       ),
       effect: (h) =>
         drawer(h, (drawer) =>
@@ -1193,24 +1237,15 @@ describe("drawer", () => {
                 Button(h, { element: DrawerClose(h, drawer), variant: "ghost" }).children("Cancel")
               )
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("a handle only fits a view of its own messages", () => {
-    const misuse = (h: Html.H<"RequestedOpen">, other: Html.H<"Saved">) => {
-      const handle = DrawerCreateHandle(h, { id: "chat", onPress: "RequestedOpen", open: false })
-      DrawerTrigger(h, handle).attr("id", "trigger").children("Chat")
-      DrawerMenuTrigger(h, handle).children("Chat")
-      // @ts-expect-error a press would send the other view a message it doesn't know
-      DrawerTrigger(other, handle)
-      // @ts-expect-error a press would send the other view a message it doesn't know
-      DrawerMenuTrigger(other, handle)
-    }
-    expect(misuse).toBeTypeOf("function")
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
   })
 
   it("a drawer drawn from its layers", async () => {
@@ -1242,8 +1277,7 @@ describe("drawer", () => {
                 )
               )
             )
-          ), { position: "top" }),
-      scope: layers
+          ), { position: "top" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1259,151 +1293,212 @@ describe("drawer", () => {
         </CossDrawer>
       ),
       effect: (h) =>
-        drawer(h, (drawer) => h.div.children(DrawerPortal(h, drawer)?.children(DrawerViewport(h, drawer))), { position: "top" }),
-      scope: ["[data-slot=drawer-viewport]"]
+        drawer(h, (drawer) => h.div.children(DrawerPortal(h, drawer)?.children(DrawerViewport(h, drawer))), { position: "top" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("below a nested drawer: bottom, default", async () => {
-    const result = await nestedCase({ position: "bottom", variant: "default" }, "First")
+  it("one nested in another: bottom, default", async () => {
+    const result = await nestedCase({ position: "bottom", variant: "default" })
     expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
       ]
     `)
   })
 
-  it("below a nested drawer: bottom, inset", async () => {
-    const result = await nestedCase({ position: "bottom", variant: "inset" }, "First")
+  it("one nested in another: bottom, inset", async () => {
+    const result = await nestedCase({ position: "bottom", variant: "inset" })
     expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "298px" is "334px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
       ]
     `)
   })
 
-  it("below a nested drawer: bottom, straight", async () => {
-    const result = await nestedCase({ position: "bottom", variant: "straight" }, "First")
+  it("one nested in another: bottom, straight", async () => {
+    const result = await nestedCase({ position: "bottom", variant: "straight" })
     expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
       ]
     `)
   })
 
-  it("below a nested drawer: top, default", async () => {
-    const result = await nestedCase({ position: "top", variant: "default" }, "First")
+  it("one nested in another: top, default", async () => {
+    const result = await nestedCase({ position: "top", variant: "default" })
     expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
       ]
     `)
   })
 
-  it("below a nested drawer: left, default", async () => {
-    const result = await nestedCase({ position: "left", variant: "default" }, "First")
+  it("one nested in another: top, inset", async () => {
+    const result = await nestedCase({ position: "top", variant: "inset" })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("below a nested drawer: right, inset", async () => {
-    const result = await nestedCase({ position: "right", variant: "inset" }, "First")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("the nested drawer", async () => {
-    const result = await nestedCase({}, "Second")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("below two nested drawers", async () => {
-    const result = await nestedCase({ third: true }, "First")
-    expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup: --drawer-height "298px" is "334px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
+  })
+
+  it("one nested in another: left, default", async () => {
+    const result = await nestedCase({ position: "left", variant: "default" })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("one nested in another: right, inset", async () => {
+    const result = await nestedCase({ position: "right", variant: "inset" })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("two nested, one in the other", async () => {
+    const result = await nestedCase({ third: true })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "185px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > div > drawer-viewport > drawer-popup: --drawer-height "333px" is "185px"",
+        "div[2] > div > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
       ]
     `)
   })
 
-  it("between two drawers", async () => {
-    const result = await nestedCase({ third: true }, "Second")
+  it("a nested drawer with a bar and every section, over one without them", async () => {
+    const result = await parity({
+      reference: (
+        <CossDrawer open position="top">
+          <CossDrawerPopup aria-label="Outer">
+            <CossDrawerHeader>
+              <CossDrawerTitle>Outer</CossDrawerTitle>
+            </CossDrawerHeader>
+            <CossDrawerFooter variant="bare">
+              <CossDrawer open position="top">
+                <CossDrawerTrigger render={<CossButton variant="outline" />}>More</CossDrawerTrigger>
+                <CossDrawerPopup aria-label="Nested" showBar variant="straight">
+                  <CossDrawerHeader>
+                    <CossDrawerTitle>Nested</CossDrawerTitle>
+                  </CossDrawerHeader>
+                  <CossDrawerPanel>Body</CossDrawerPanel>
+                  <CossDrawerFooter>Footer</CossDrawerFooter>
+                </CossDrawerPopup>
+              </CossDrawer>
+            </CossDrawerFooter>
+          </CossDrawerPopup>
+        </CossDrawer>
+      ),
+      effect: (h) =>
+        drawer(h, (outer) =>
+          h.div.children(
+            DrawerPopup(h, outer)?.attr("aria-label", "Outer").children(
+              DrawerHeader(h, outer).children(DrawerTitle(h, outer).children("Outer")),
+              drawer(h, (nested) =>
+                DrawerFooter(h, outer, { variant: "bare" }).children(
+                  Button(h, { element: DrawerTrigger(h, nested), variant: "outline" }).children("More"),
+                  DrawerPopup(h, nested, { showBar: true, variant: "straight" })?.attr("aria-label", "Nested").children(
+                    DrawerHeader(h, nested).children(DrawerTitle(h, nested).children("Nested")),
+                    DrawerPanel(h, nested, { children: ["Body"] }),
+                    DrawerFooter(h, nested).children("Footer")
+                  )
+                ), { position: "top" })
+            )
+          ), { position: "top" })
+    })
     expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > div > drawer-viewport > drawer-popup: --drawer-height "333px" is "185px"",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup: --drawer-height "141px" is "174px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
       ]
     `)
   })
 
-  it("above two drawers", async () => {
-    const result = await nestedCase({ third: true }, "Third")
+  it("one nested in another: bottom, dark", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await nestedCase({ position: "bottom" })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+      ]
+    `)
   })
 
   it("the first of three steps, with none nested open (p-drawer-7)", async () => {
-    const result = await stepsCase(1, layerOf("First step"))
+    const result = await stepsCase(1)
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("the first step, below the second (p-drawer-7)", async () => {
-    const result = await stepsCase(2, layerOf("First step"))
-    expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+      ]
+    `)
+  })
+
+  it("the second step over the first (p-drawer-7)", async () => {
+    const result = await stepsCase(2)
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "177px" is "361px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
       ]
     `)
   })
 
-  // Scoped to the portals, to show that the port adds no node of its own around a nested drawer.
-  it("the second step and all its layers (p-drawer-7)", async () => {
-    const result = await stepsCase(2, portalOfStep("Second step"))
+  it("the third step over the others (p-drawer-7)", async () => {
+    const result = await stepsCase(3)
     expect(result.pixels).toEqual([])
-    // The portal's own box, which shows nothing: the kit's is a popover in the top layer. What it holds is the same.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > div: border-block-end-color, border-block-start-color, border-bottom-color, border-inline-end-color, border-inline-start-color, border-left-color, border-right-color, border-top-color "oklab(0 0 0 / 0.08)" is "rgb(0, 0, 0)"",
-        "div[2] > div: border-block-end-style, border-block-start-style, border-bottom-style, border-inline-end-style, border-inline-start-style, border-left-style, border-right-style, border-top-style "solid" is "none"",
-        "div[2] > div: bottom, inset-block-end, inset-block-start, inset-inline-end, inset-inline-start, left, right, top "auto" is "0px"",
-        "div[2] > div: overlay "none" is "auto"",
-        "div[2] > div: position "static" is "fixed"",
-      ]
-    `)
-  })
-
-  it("the second step, below the third (p-drawer-7)", async () => {
-    const result = await stepsCase(3, layerOf("Second step"))
-    expect(result.pixels).toEqual([])
-    // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup: --drawer-height "177px" is "249px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
         "div[2] > div > drawer-viewport > drawer-popup: --drawer-height "361px" is "249px"",
+        "div[2] > div > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
       ]
     `)
-  })
-
-  it("the third step (p-drawer-7)", async () => {
-    const result = await stepsCase(3, layerOf("Third step"))
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
   })
 
   it("a menu opened by a swipe area, not modal (p-drawer-14)", async () => {
@@ -1442,11 +1537,15 @@ describe("drawer", () => {
                 ]
               })
             )
-          ), { position: "left", props: { modal: false } }),
-      scope: ["[data-slot=drawer-swipe-area]", ...layers]
+          ), { position: "left", props: { modal: false } })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    // The browser's outline of the focused element, which `outline-none` hides: without a backdrop the kit leaves the focus.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport > drawer-popup: outline-width "1px" is "3px"",
+      ]
+    `)
   })
 
   it("closed but kept in the document", async () => {
@@ -1462,14 +1561,17 @@ describe("drawer", () => {
         drawer(h, (drawer) =>
           h.div.children(
             DrawerPopup(h, drawer, { showBar: true })?.children(DrawerTitle(h, drawer).children("Title"))
-          ), { props: { keepMounted: true, open: false } }),
-      scope: layers
+          ), { props: { keepMounted: true, open: false } })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
+    // Neither side shows anything: the kit hides the portal around the layers, and makes the popup inert.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-backdrop: display "none" is "block"",
+        "div[2] > drawer-viewport: display "none" is "grid"",
+        "div[2] > drawer-viewport > drawer-popup: display "none" is "flex"",
         "div[2] > drawer-viewport > drawer-popup: interactivity "auto" is "inert"",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
       ]
     `)
   })
@@ -1477,9 +1579,10 @@ describe("drawer", () => {
   it("a menu (p-drawer-13)", async () => {
     const result = await menuCase()
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: appearance "none" is "button"",
@@ -1499,9 +1602,10 @@ describe("drawer", () => {
     await page.viewport(400, 900)
     const result = await menuCase()
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: appearance "none" is "button"",
@@ -1520,9 +1624,10 @@ describe("drawer", () => {
     document.documentElement.setAttribute("dir", "rtl")
     const result = await menuCase()
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: appearance "none" is "button"",
@@ -1540,9 +1645,10 @@ describe("drawer", () => {
   it("a menu item under the pointer", async () => {
     const result = await menuCase((body) => userEvent.hover(body.querySelector("[data-slot=drawer-menu-checkbox-item]")!))
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: appearance "none" is "button"",
@@ -1561,7 +1667,7 @@ describe("drawer", () => {
     const result = await parity({
       reference: (
         <CossDrawerMenu className="m-0" render={<div />}>
-          <CossDrawerMenuGroup className="gap-1" render={<section />}>
+          <CossDrawerMenuGroup className="gap-1">
             <CossDrawerMenuGroupLabel className="px-4" render={<h3 />}>Go to</CossDrawerMenuGroupLabel>
             <CossDrawerMenuItem className="px-4" render={<a href="#home" />}>Home</CossDrawerMenuItem>
           </CossDrawerMenuGroup>
@@ -1605,7 +1711,6 @@ describe("drawer", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "drawer-menu > drawer-menu-checkbox-item: appearance "none" is "button"",

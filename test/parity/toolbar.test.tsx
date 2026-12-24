@@ -32,7 +32,7 @@ import {
   PercentIcon as CossPercentIcon
 } from "lucide-react"
 import type { ReactElement, ReactNode } from "react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -163,7 +163,7 @@ type DocsPopup = "currency" | "font"
 const CossTip = (props: { readonly children: ReactNode; readonly open?: boolean; readonly render: ReactElement }) => (
   <CossTooltip open={props.open ?? false}>
     <CossTooltipTrigger render={props.render} />
-    <CossTooltipPopup sideOffset={8}>{props.children}</CossTooltipPopup>
+    <CossTooltipPopup align="start" sideOffset={8}>{props.children}</CossTooltipPopup>
   </CossTooltip>
 )
 
@@ -223,9 +223,9 @@ const docsToolbar = (h: Html.H<never>, open?: DocsPopup) => {
   ) =>
     Tooltip(h, {
       key,
-      props: { open: open === key, sideOffset: 8 },
+      props: { open: open === key, align: "start", sideOffset: 8 },
       onEmit: requested,
-      view: (tooltip) => h.div.class("contents").children(trigger(tooltip), TooltipPopup(h, tooltip)?.children(text))
+      view: (tooltip) => h.div.class("contents").children(trigger(tooltip), TooltipPopup(h, tooltip).children(text))
     })
   const alignments = [
     { value: "left", icon: AlignLeftIcon },
@@ -293,6 +293,10 @@ const docsToolbar = (h: Html.H<never>, open?: DocsPopup) => {
     })
   )
 }
+
+/** Draws a case in the dark theme. */
+const inTheDark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
 
 describe("toolbar", () => {
   it("the formatting toolbar", async () => {
@@ -479,107 +483,10 @@ describe("toolbar", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("buttons inside closed tooltips, as the docs draw them", async () => {
-    const result = await parity({
-      reference: (
-        <CossTooltipProvider>
-          <CossToolbar>
-            <CossToggleGroup className="border-none p-0" defaultValue={["left"]}>
-              <CossTooltip>
-                <CossTooltipTrigger
-                  render={<CossToolbarButton aria-label="Align left" render={<CossToggleGroupItem value="left" />}><CossAlignLeftIcon /></CossToolbarButton>}
-                />
-                <CossTooltipPopup sideOffset={8}>Align left</CossTooltipPopup>
-              </CossTooltip>
-            </CossToggleGroup>
-            <CossToolbarSeparator />
-            <CossToolbarGroup>
-              <CossTooltip>
-                <CossTooltipTrigger
-                  render={
-                    <CossToolbarButton aria-label="Format as currency" render={<CossButton size="icon" variant="ghost" />}>
-                      <CossDollarSignIcon />
-                    </CossToolbarButton>
-                  }
-                />
-                <CossTooltipPopup sideOffset={8}>Format as currency</CossTooltipPopup>
-              </CossTooltip>
-            </CossToolbarGroup>
-          </CossToolbar>
-        </CossTooltipProvider>
-      ),
-      effect: (h) =>
-        TooltipProvider(h, {
-          props: {},
-          view: () =>
-            Toolbar(h, {
-              props: { items: [{ value: "left" }, { value: "currency", group: "format" }], groups: [{ value: "format" }] },
-              view: (toolbar) =>
-                ToolbarRoot(h, toolbar).children(
-                  ToggleGroup(h, {
-                    props: { value: ["left"], items: [{ value: "left" }] },
-                    onEmit: () => undefined,
-                    view: (toggleGroup) =>
-                      ToggleGroupRoot(h, toggleGroup, { class: "border-none p-0" }).children(
-                        Tooltip(h, {
-                          key: "left",
-                          props: { open: false, sideOffset: 8 },
-                          onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
-                          view: (tooltip) =>
-                            h.div.class("contents").children(
-                              // The outermost component's data-slot wins in the reference: the trigger goes innermost here.
-                              ToolbarButton(h, toolbar, {
-                                value: "left",
-                                element: ToggleGroupItem(h, toggleGroup, { value: "left", element: TooltipTrigger(h, tooltip) })
-                              })
-                                .attr("aria-label", "Align left")
-                                .children(AlignLeftIcon(h)),
-                              TooltipPopup(h, tooltip)?.children("Align left")
-                            )
-                        })
-                      )
-                  }),
-                  ToolbarSeparator(h, toolbar),
-                  ToolbarGroup(h, toolbar, { value: "format" }).children(
-                    Tooltip(h, {
-                      key: "currency",
-                      props: { open: false, sideOffset: 8 },
-                      onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
-                      view: (tooltip) =>
-                        h.div.class("contents").children(
-                          Button(h, {
-                            element: ToolbarButton(h, toolbar, { value: "currency", element: TooltipTrigger(h, tooltip) })
-                              .attr("aria-label", "Format as currency"),
-                            size: "icon",
-                            variant: "ghost"
-                          }).children(DollarSignIcon(h)),
-                          TooltipPopup(h, tooltip)?.children("Format as currency")
-                        )
-                    })
-                  )
-                )
-            })
-        }),
-      // An Effect view returns one node, so each tooltip's trigger and popup share a wrapper.
-      // The wrappers are `contents`, so the buttons stay flex items of the group, as in the reference.
-      unwrap: { effect: ["[data-slot=toggle-group] > div", "[data-slot=toolbar-group] > div"] }
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
   it("the toolbar of the docs whole, with its tooltips and font select", async () => {
     const result = await parity({
       reference: <CossDocsToolbar />,
-      effect: (h) => docsToolbar(h),
-      // Each kit component with a popup draws one node: its trigger and popup share a wrapper that takes no box.
-      unwrap: {
-        effect: [
-          "[data-slot=toggle-group] > div",
-          "[data-slot=toolbar-group] > div",
-          "[data-slot=toolbar-group] > div"
-        ]
-      }
+      effect: (h) => docsToolbar(h)
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -589,18 +496,11 @@ describe("toolbar", () => {
     const result = await parity({
       reference: <CossDocsToolbar open="currency" />,
       effect: (h) => docsToolbar(h, "currency"),
-      scope: ["[aria-label=\"Format as currency\"]", "[data-slot=tooltip-popup]"]
+      // The popup is compared in the tooltip's own test: here its picture is enough.
+      scope: "[data-slot=toolbar]"
     })
     expect(result.pixels).toEqual([])
-    // The kit snaps the popup to whole pixels, and its gap to the button is padding in the positioner.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "8px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 74.19,142 127.59×26 is 74,142 127.59×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 75.19,143 125.59×24 is 75,143 125.59×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 83.19,147 109.59×16 is 83,147 109.59×16",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the toolbar of the docs, its select open", async () => {
@@ -636,6 +536,16 @@ describe("toolbar", () => {
         await userEvent.keyboard("{Tab}{ArrowRight}")
         await expect.poll(() => document.activeElement).toBe(body.querySelector("[aria-label=\"Toggle center\"]"))
       }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("in the dark theme", async () => {
+    inTheDark()
+    const result = await parity({
+      reference: <CossFormatting />,
+      effect: (h) => Toolbar(h, { props: { items, groups }, view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar)) })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

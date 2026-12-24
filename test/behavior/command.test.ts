@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
-  CommandCreateHandle,
   commandDefaults,
   CommandDialogPopup,
   CommandDialogTrigger,
@@ -36,29 +35,25 @@ const Message = UiSchema.TaggedEnum({
   RequestedOpenPalette: {},
   RequestedClosePalette: {},
   UpdatedQuery: { query: Schema.String },
-  PickedCommand: { label: Schema.String },
-  ClickedBefore: {}
+  PickedCommand: { label: Schema.String }
 })
 
 const Palette = Html.component({
   name: "Palette",
   props: Schema.Struct({
-    detached: Schema.optional(Schema.Boolean),
     buttonFirst: Schema.optional(Schema.Boolean),
     keepMounted: DialogProps.fields.keepMounted,
-    inPage: Schema.optional(Schema.Boolean),
     many: Schema.optional(Schema.Boolean),
     withoutTrigger: Schema.optional(Schema.Boolean)
   }),
-  model: Schema.Struct({ open: Schema.Boolean, query: Schema.String, ran: Schema.String, searches: Schema.Number }),
+  model: Schema.Struct({ open: Schema.Boolean, query: Schema.String, ran: Schema.String }),
   message: Message
 }).make({
-  init: () => ({ open: false, query: "", ran: "", searches: 0 }),
+  init: () => ({ open: false, query: "", ran: "" }),
   update: {
     RequestedOpenPalette: ($) => $.evolve({ open: true, query: "" }),
     RequestedClosePalette: ($) => $.evolve({ open: false }),
     UpdatedQuery: ($, { query }) => $.evolve({ query }),
-    ClickedBefore: ($) => $.evolve({ searches: $.model.searches + 1 }),
     PickedCommand: ($, { label }) => $.evolve({ open: false, ran: label })
   },
   view: (h, model) =>
@@ -73,16 +68,7 @@ const Palette = Html.component({
         h.div.children(
           h.button.id("elsewhere").on("click", Message.RequestedOpenPalette()).children("Elsewhere"),
           h.props.withoutTrigger !== true && Button(h, {
-            element: CommandDialogTrigger(
-              h,
-              h.props.detached === true
-                ? CommandCreateHandle(h, {
-                  id: "palette",
-                  onPress: Message.RequestedOpenPalette(),
-                  open: model.open
-                })
-                : dialog
-            ),
+            element: CommandDialogTrigger(h, dialog),
             variant: "outline"
           }).children("Open Command Palette"),
           h.p.id("ran").children(model.ran),
@@ -110,13 +96,9 @@ const Palette = Html.component({
             },
             view: (command) =>
               h.div.children(
-                h.props.inPage === true && CommandInput(h, command).attr("aria-label", "In the page"),
                 CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(
-                  h.props.buttonFirst === true && h.button.id("before").on("click", Message.ClickedBefore()).children("Before"),
-                  // A new input each time, as when coming back from another page of the palette.
-                  h.div.key(String(model.searches)).children(
-                    CommandInput(h, command).attr("placeholder", "Search for commands...")
-                  ),
+                  h.props.buttonFirst === true && h.button.children("Before"),
+                  CommandInput(h, command).attr("placeholder", "Search for commands..."),
                   CommandPanel(h).children(
                     CommandEmpty(h, command).children("No results found."),
                     CommandList(h, command, {
@@ -309,29 +291,6 @@ describe("command", () => {
     }
   })
 
-  it("focuses an input that appears in an open dialog, or in the page", async () => {
-    mounted = await mount(Palette, { buttonFirst: true })
-    await open()
-    const first = input()
-    await userEvent.click(document.querySelector("#before")!)
-    await vi.waitFor(() => expect(input()).not.toBe(first))
-    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
-    await mounted.unmount()
-
-    mounted = await mount(Palette, { inPage: true })
-    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
-  })
-
-  it("opens from a trigger drawn through a handle, and gives focus back to it", async () => {
-    mounted = await mount(Palette, { detached: true })
-    expect(trigger().getAttribute("aria-expanded")).toBe("false")
-    await open()
-    expect(trigger().getAttribute("aria-expanded")).toBe("true")
-    await userEvent.keyboard("{Escape}")
-    await closed()
-    await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
-  })
-
   it("a long list scrolls to the highlighted command", async () => {
     mounted = await mount(Palette, { many: true })
     await open()
@@ -346,43 +305,27 @@ describe("command", () => {
     )
   })
 
-  it("marks the first and the last frames of the layers, and removes them after the exit transition", async () => {
+  it("fades and scales its layers in and out, and leaves the page once they are at rest", async () => {
     mounted = await mount(Palette, {}, { motion: true })
-    const seen: Record<string, Array<string>> = { "command-dialog-backdrop": [], "command-dialog-popup": [] }
-    const observer = new MutationObserver(() => {
-      for (const [name, states] of Object.entries(seen)) {
-        const layer = slot(name)
-        const state = layer === null
-          ? "gone"
-          : ["data-open", "data-closed", "data-starting-style", "data-ending-style"]
-            .filter((attribute) => layer.hasAttribute(attribute)).join(" ")
-        if (states.at(-1) !== state) states.push(state)
-      }
-    })
-    observer.observe(document.body, { attributes: true, childList: true, subtree: true })
-    const animated = new Set<string>()
+    const ran = new Set<string>()
     const record = (event: TransitionEvent) =>
-      animated.add(`${(event.target as HTMLElement).dataset["slot"]} ${event.propertyName}`)
-    document.addEventListener("transitionrun", record)
+      ran.add(`${(event.target as HTMLElement).dataset["slot"]} ${event.propertyName}`)
     const everyLayer = ["command-dialog-backdrop opacity", "command-dialog-popup opacity", "command-dialog-popup scale"]
-    const moved = () => everyLayer.filter((name) => animated.has(name))
+    const moved = () => everyLayer.filter((name) => ran.has(name))
+    document.addEventListener("transitionrun", record)
     try {
       await userEvent.click(trigger())
       await vi.waitFor(() => expect(moved()).toEqual(everyLayer))
-      await vi.waitFor(() => {
-        expect(getComputedStyle(popup()!).opacity).toBe("1")
-        expect(getComputedStyle(popup()!).scale).toBe("1")
-        expect(getComputedStyle(slot("command-dialog-backdrop")!).opacity).toBe("1")
-      })
-      animated.clear()
+      await vi.waitFor(() => expect(popup()!.getAnimations()).toEqual([]))
+      expect(getComputedStyle(popup()!)).toMatchObject({ opacity: "1", scale: "1" })
+      expect(getComputedStyle(slot("command-dialog-backdrop")!).opacity).toBe("1")
+
+      ran.clear()
       await userEvent.keyboard("{Escape}")
       await closed()
       expect(moved()).toEqual(everyLayer)
     } finally {
       document.removeEventListener("transitionrun", record)
-      observer.disconnect()
     }
-    const states = ["data-open data-starting-style", "data-open", "data-closed data-ending-style", "gone"]
-    for (const name of Object.keys(seen)) expect(seen[name]).toEqual(states)
   })
 })

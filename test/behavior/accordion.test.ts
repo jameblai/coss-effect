@@ -91,7 +91,6 @@ describe("accordion", () => {
       expect(openTitles()).toEqual([])
       expect(panels()).toHaveLength(0)
       expect(triggers()[0]!.getAttribute("aria-expanded")).toBe("false")
-      expect(document.querySelector("[data-slot=accordion-item]")!.hasAttribute("data-hidden")).toBe(true)
     })
   })
 

@@ -33,7 +33,6 @@ const targets = [{ value: "email", label: "Email link" }, { value: "notes", labe
 
 const FileArea = Html.component({
   name: "FileArea",
-  props: Schema.Struct({ tabStop: Schema.optional(Schema.Boolean) }),
   model: Schema.Struct({
     open: Schema.Boolean,
     share: Schema.Boolean,
@@ -89,9 +88,9 @@ const FileArea = Html.component({
           h.div.children(
             ContextMenuTrigger(h, contextMenu, {
               class: "flex h-32 w-96 items-center justify-center rounded-lg border border-dashed",
-              element: h.props.tabStop === true ? h.div.attr("tabindex", "0") : undefined
+              element: h.div.id("area")
             }).children("Right click here"),
-            ContextMenuPopup(h, contextMenu)?.children(
+            ContextMenuPopup(h, contextMenu).children(
               ContextMenuItem(h, contextMenu, { value: "copy" }).children("Copy"),
               ContextMenuItem(h, contextMenu, { value: "paste" }).children("Paste"),
               ContextMenuSeparator(h, contextMenu),
@@ -111,7 +110,7 @@ const FileArea = Html.component({
                 view: (submenu) =>
                   h.div.children(
                     ContextMenuSubTrigger(h, contextMenu, submenu, { value: "share" }).children("Share"),
-                    ContextMenuSubPopup(h, submenu)?.children(
+                    ContextMenuSubPopup(h, submenu).children(
                       targets.map(({ label, value }) => ContextMenuItem(h, submenu, { value }).children(label))
                     )
                   )
@@ -121,8 +120,7 @@ const FileArea = Html.component({
             )
           )
       }),
-      h.output.children(model.picked.join(",")),
-      h.button.id("after").children("After")
+      h.output.children(model.picked.join(","))
     )
   }
 })
@@ -136,8 +134,8 @@ describe("context-menu", () => {
   })
 
   const bySlot = (slot: string) => document.querySelector<HTMLElement>(`[data-slot=${slot}]`)
-  const popup = () => bySlot("context-menu-popup")
-  const submenu = () => bySlot("context-menu-sub-content")
+  const popup = () => bySlot("context-menu-popup")!
+  const submenu = () => bySlot("context-menu-sub-content")!
   const trigger = () => bySlot("context-menu-trigger")!
   const item = (label: string) =>
     Array.from(document.querySelectorAll<HTMLElement>("[role^=menuitem]")).find((node) => node.textContent === label)!
@@ -148,16 +146,15 @@ describe("context-menu", () => {
       expect(document.activeElement).toBe(item(label))
     })
   const opens = async () => {
-    await vi.waitFor(() => expect(popup()?.matches(":popover-open *")).toBe(true))
+    await vi.waitFor(() => expect(popup().checkVisibility()).toBe(true))
     await mounted!.settle()
   }
-  const closes = () => vi.waitFor(() => expect(popup()).toBeNull())
+  const closes = () => vi.waitFor(() => expect(popup().checkVisibility()).toBe(false))
   const picks = (values: string) => vi.waitFor(() => expect(picked()).toBe(values))
   const open = async (position = { x: 200, y: 40 }) => {
     await userEvent.click(trigger(), { button: "right", position })
     await opens()
   }
-  // The area takes no focus unless its own element does.
   const openWithKeyboard = async () => {
     await userEvent.tab()
     expect(document.activeElement).toBe(trigger())
@@ -170,17 +167,18 @@ describe("context-menu", () => {
     mounted = await mount(FileArea, {})
     await userEvent.click(trigger())
     await mounted.settle()
-    expect(popup()).toBeNull()
+    expect(popup().checkVisibility()).toBe(false)
 
     await open({ x: 200, y: 40 })
     await vi.waitFor(() => {
       const area = trigger().getBoundingClientRect()
-      const box = popup()!.getBoundingClientRect()
+      const box = popup().getBoundingClientRect()
       expect(box.width).toBeGreaterThanOrEqual(128)
       expect(Math.abs(box.top - (area.top + 40 + 4))).toBeLessThanOrEqual(1)
       expect(Math.abs(box.left + box.width / 2 - (area.left + 200))).toBeLessThanOrEqual(1)
     })
     expect(trigger().hasAttribute("data-popup-open")).toBe(true)
+    expect(trigger().id).toBe("area")
 
     await userEvent.keyboard("{Escape}")
     await closes()
@@ -196,7 +194,7 @@ describe("context-menu", () => {
   })
 
   it("opens from the keyboard, moves with the arrow keys and typing, and picks with Enter", async () => {
-    mounted = await mount(FileArea, { tabStop: true })
+    mounted = await mount(FileArea, {})
     await openWithKeyboard()
     await userEvent.keyboard("{ArrowUp}")
     await highlights("Delete")
@@ -206,7 +204,7 @@ describe("context-menu", () => {
     await highlights("Paste")
     await userEvent.keyboard("{Enter}")
     await mounted.settle()
-    expect(popup()).not.toBeNull()
+    expect(popup().checkVisibility()).toBe(true)
     await userEvent.keyboard("{End}")
     await highlights("Delete")
     await userEvent.keyboard("{Home}")
@@ -216,21 +214,6 @@ describe("context-menu", () => {
     await userEvent.keyboard("{Enter}")
     await closes()
     await picks("delete")
-  })
-
-  it("the area is no tab stop, and shows no ring once the menu closes", async () => {
-    mounted = await mount(FileArea, {})
-    await open()
-    await userEvent.keyboard("{ArrowDown}")
-    await highlights("Copy")
-    await userEvent.keyboard("{Escape}")
-    await closes()
-    await mounted.settle()
-    expect(trigger().hasAttribute("tabindex")).toBe(false)
-    expect(trigger().matches(":focus")).toBe(false)
-    expect(getComputedStyle(trigger()).outlineStyle).toBe("none")
-    await userEvent.tab()
-    expect(document.activeElement).toBe(document.querySelector("#after"))
   })
 
   it("toggles checkbox and switch items and chooses radio items, staying open", async () => {
@@ -253,24 +236,24 @@ describe("context-menu", () => {
     await vi.waitFor(() => expect(checked("Dark")).toBe("true"))
     expect(checked("Light")).toBe("false")
     expect(item("Light").querySelector("svg")).toBeNull()
-    expect(popup()).not.toBeNull()
+    expect(popup().checkVisibility()).toBe(true)
   })
 
   it("opens a submenu with the keyboard, goes back, and picks from it", async () => {
-    mounted = await mount(FileArea, { tabStop: true })
+    mounted = await mount(FileArea, {})
     await openWithKeyboard()
     await userEvent.keyboard("sha")
     await highlights("Share")
     await userEvent.keyboard("{ArrowRight}")
     await highlights("Email link")
     await vi.waitFor(() => {
-      const box = submenu()!.getBoundingClientRect()
+      const box = submenu().getBoundingClientRect()
       const anchor = item("Share").getBoundingClientRect()
       expect(box.left).toBeCloseTo(anchor.right, 0)
       expect(box.top).toBeCloseTo(anchor.top - 5, 0)
     })
     await userEvent.keyboard("{ArrowLeft}")
-    await vi.waitFor(() => expect(submenu()).toBeNull())
+    await vi.waitFor(() => expect(submenu().checkVisibility()).toBe(false))
     await highlights("Share")
     await userEvent.keyboard("{Enter}")
     await highlights("Email link")
@@ -287,7 +270,7 @@ describe("context-menu", () => {
     await userEvent.hover(item("Copy"))
     await vi.waitFor(() => expect(item("Copy").hasAttribute("data-highlighted")).toBe(true))
     await userEvent.hover(item("Share"))
-    await vi.waitFor(() => expect(submenu()).not.toBeNull())
+    await vi.waitFor(() => expect(submenu().checkVisibility()).toBe(true))
     await userEvent.click(item("Email link"))
     await closes()
     await picks("email")
@@ -298,12 +281,12 @@ describe("context-menu", () => {
     await vi.waitFor(() => expect(window.location.hash).toBe("#docs"))
   })
 
-  // coss's context menu has no enter or exit transition of its own, only its switch moves.
+  // The design's context menu has no enter or exit transition of its own, only its switch moves.
   it("with motion on: shows and goes at once, and slides the switch", async () => {
     mounted = await mount(FileArea, {}, { motion: true })
     await userEvent.click(trigger(), { button: "right" })
-    await vi.waitFor(() => expect(popup()?.hasAttribute("data-open")).toBe(true))
-    expect(popup()!.getAnimations({ subtree: true })).toEqual([])
+    await vi.waitFor(() => expect(popup().hasAttribute("data-open")).toBe(true))
+    expect(popup().getAnimations({ subtree: true })).toEqual([])
     await opens()
 
     const track = item("Preview").querySelector<HTMLElement>("span[aria-hidden]")!
@@ -320,36 +303,5 @@ describe("context-menu", () => {
 
     await userEvent.keyboard("{Escape}")
     await closes()
-  })
-
-  it("the area is a tab stop with a `tabindex` of its own, on its element or chained", async () => {
-    const Areas = Html.component({ name: "Areas", model: Schema.Struct({}), message: Schema.Never }).make({
-      init: () => ({}),
-      update: ($) => $.model,
-      view: (h) =>
-        h.div.children(
-          ["none", "element", "chained", "both"].map((how) =>
-            ContextMenu(h, {
-              key: how,
-              props: { ...contextMenuDefaults, open: false, items: [] },
-              onEmit: {
-                Highlighted: () => undefined,
-                Picked: () => undefined,
-                RequestedClose: () => undefined,
-                RequestedOpen: () => undefined,
-                Settled: () => undefined
-              },
-              view: (contextMenu) => {
-                const element = how === "element" || how === "both" ? h.div.attr("tabindex", "0") : undefined
-                const area = ContextMenuTrigger(h, contextMenu, { element }).id(how).children(how)
-                return how === "chained" ? area.attr("tabindex", "0") : how === "both" ? area.attr("tabindex", "-1") : area
-              }
-            })
-          )
-        )
-    })
-    mounted = await mount(Areas)
-    const tabIndex = (id: string) => document.querySelector(`#${id}`)!.getAttribute("tabindex")
-    expect(["none", "element", "chained", "both"].map(tabIndex)).toEqual([null, "0", "0", "-1"])
   })
 })

@@ -6,12 +6,6 @@ import { styled } from "#lib/element"
 /** What a kit `Form`'s `view` closure receives. */
 export type FormParts = Component.Headless.Parts<typeof Form>
 
-export interface FormRootOptions<Msg> {
-  readonly class?: string | undefined
-  /** The caller's `h.form`, to stack another part on it. `h.form` when left out. */
-  readonly element?: ReturnType<Html.H<Msg>["form"]["attr"]> | undefined
-}
-
 /**
  * The `<form>`. It has no look of its own: lay it out with `class`,
  * `FormRoot(h, form, { class: "flex flex-col gap-4" }).children(...)`.
@@ -21,5 +15,8 @@ export interface FormRootOptions<Msg> {
  * values, yours or a server's. Pass each field its outcome as `invalid`, and
  * draw the message in its `FieldError`.
  */
-export const FormRoot = <Msg>(h: Html.H<Msg>, form: FormParts, options: FormRootOptions<Msg> = {}) =>
-  form.root(styled(options.element ?? h.form, "form", options.class))
+export const FormRoot = <Msg>(
+  h: Html.H<Msg>,
+  form: FormParts,
+  options: { readonly class?: string | undefined } = {}
+) => form.root(styled(h.form, "form", options.class))

@@ -1,0 +1,12 @@
+{
+  "pointer-events-none absolute top-0 left-0 -z-1 h-(--active-item-height) w-(--active-item-width) translate-x-(--active-item-left) translate-y-(--active-item-top) transition-[width,height,translate] duration-200 ease-in-out motion-reduce:transition-none": "The same, placed by CSS anchor positioning instead of measured in script: top-[anchor(top)] left-[anchor(left)] h-[anchor-size(height)] w-[anchor-size(width)], and top and left in the transition for translate. Hidden while no item is active, and where the browser has no anchors.",
+  "[:has(>[data-slot=segmented-control-indicator]:not([hidden]))>&]:bg-transparent! [:has(>[data-slot=segmented-control-indicator]:not([hidden]))>&]:shadow-none!": "supports-[anchor-name:none]:bg-transparent! supports-[anchor-name:none]:shadow-none!: the pill shows whenever an item is active, in a browser that can place it.",
+  "--active-item-height": "Nothing: a variable of the measured pill.",
+  "--active-item-left": "Nothing: a variable of the measured pill.",
+  "--active-item-top": "Nothing: a variable of the measured pill.",
+  "--active-item-width": "Nothing: a variable of the measured pill.",
+  "childList": "Nothing: the script that measured the pill.",
+  "data-size": "Nothing: no class selects on it.",
+  "data-slot": "styled() writes it.",
+  "true": "Nothing: the pill is an empty span, which has nothing to hide from a screen reader."
+}

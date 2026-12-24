@@ -83,13 +83,11 @@ const Sheet = Html.component({
 
 const SearchMessage = UiSchema.TaggedEnum({ PressedBack: {}, UpdatedQuery: { query: Schema.String } })
 
-/** A button, a disabled button, a link and a search input, laid out and looped as the test says. */
+/** A button, a disabled button, a link and a search input, laid out as the test says. */
 const SearchBar = Html.component({
   name: "SearchBar",
   props: Schema.Struct({
-    orientation: Schema.optional(Schema.Literals(["horizontal", "vertical"])),
-    loopFocus: Schema.optional(Schema.Boolean),
-    focusableWhenDisabled: Schema.optional(Schema.Boolean)
+    orientation: Schema.optional(Schema.Literals(["horizontal", "vertical"]))
   }),
   model: Schema.Struct({ backs: Schema.Number, query: Schema.String }),
   message: SearchMessage
@@ -104,10 +102,9 @@ const SearchBar = Html.component({
       Toolbar(h, {
         props: {
           orientation: h.props.orientation,
-          loopFocus: h.props.loopFocus,
           items: [
             { value: "back" },
-            { value: "forward", disabled: true, focusableWhenDisabled: h.props.focusableWhenDisabled },
+            { value: "forward", disabled: true },
             { value: "docs" },
             { value: "search" }
           ]
@@ -210,7 +207,7 @@ describe("toolbar", () => {
     await mounted!.settle()
   }
 
-  it("reaches a link and an input, whose text keeps the arrow keys until its ends", async () => {
+  it("reaches a link that is followed, and an input that takes text", async () => {
     mounted = await mount(SearchBar)
     await userEvent.tab()
     await pressKey("ArrowRight")
@@ -222,24 +219,10 @@ describe("toolbar", () => {
 
     await pressKey("ArrowRight")
     expect(focused()).toBe("Search")
-    const search = byLabel("Search") as unknown as HTMLInputElement
     // Reached with the arrow keys, its text is selected, and typing replaces it.
-    expect([search.selectionStart, search.selectionEnd]).toEqual([0, 3])
     await userEvent.keyboard("xy")
     await mounted.settle()
     expect(state()).toBe("backs=0 query=xy")
-    // From the end of the text the caret walks back to its start, and only then leaves.
-    await pressKey("ArrowLeft")
-    await pressKey("ArrowLeft")
-    expect(focused()).toBe("Search")
-    expect(search.selectionStart).toBe(0)
-    await pressKey("ArrowLeft")
-    expect(focused()).toBe("Docs")
-    // From its last item the toolbar goes round to the first.
-    await pressKey("ArrowRight")
-    await pressKey("End")
-    await pressKey("ArrowRight")
-    expect(focused()).toBe("Back")
   })
 
   it("stacks its items and moves with Up and Down when vertical", async () => {
@@ -257,26 +240,5 @@ describe("toolbar", () => {
     expect(focused()).toBe("Back")
     await pressKey("Enter")
     expect(state()).toBe("backs=1 query=abc")
-  })
-
-  it("stops at its ends with `loopFocus: false`", async () => {
-    mounted = await mount(SearchBar, { loopFocus: false })
-    await userEvent.tab()
-    await pressKey("ArrowLeft")
-    expect(focused()).toBe("Back")
-    await pressKey("End")
-    expect(focused()).toBe("Search")
-    await pressKey("ArrowRight")
-    await pressKey("ArrowRight")
-    expect(focused()).toBe("Search")
-  })
-
-  it("skips a disabled item with `focusableWhenDisabled: false`", async () => {
-    mounted = await mount(SearchBar, { focusableWhenDisabled: false })
-    await userEvent.tab()
-    await pressKey("ArrowRight")
-    expect(focused()).toBe("Docs")
-    await pressKey("ArrowLeft")
-    expect(focused()).toBe("Back")
   })
 })

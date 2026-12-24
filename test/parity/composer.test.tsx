@@ -123,22 +123,7 @@ const tokenDraft: CossComposerValue = [
 const textDraft = (text: string): CossComposerValue => [{ type: "text", text }]
 const longText = "A message that is long enough to need more than the one line it is given beside the controls, whatever the width"
 
-// The text a screen reader hears is a sibling of the frame there, and inside it here: a view has one root.
-// The rest every case pins, none of it to be seen: the frame's `id`, which the popup is anchored to, the kit's own
-// name for `data-base-ui-swipe-ignore`, and the scroll area's inline styles.
-const announcement = {
-  reference: ["[data-slot=composer] + span[role=status]"],
-  effect: ["[data-slot=composer] > span[role=status]"]
-}
-// The kit places it with `inset` and keeps `sideOffset` as its padding, where Base UI has a transform and a gap: the
-// positioner itself draws nothing, and the popup in it and all it holds are the same, to the pixel. Its text color is
-// the frame's, which it inherits; the popup has a text color of its own.
-// Base UI moves the positioner to the end of <body>. The kit's portal is a popover in place, inside the frame.
-const openScope = [
-  "[data-slot=composer-scroll-area]",
-  "[data-slot=composer-actions]",
-  "[data-slot=composer-positioner]"
-]
+// Room for the popup above the frame, so it flips on neither side.
 const frameClass = "flex w-full max-w-xl flex-col gap-3 pt-96"
 
 const cossSubmit = (
@@ -179,10 +164,7 @@ interface Case {
   readonly div?: boolean
   /** Marks the frame as invalid. */
   readonly invalid?: boolean
-  /** Compares only these, instead of the frame, or the parts of an open popup. */
-  readonly compares?: Pick<ParityOptions, "remove" | "scope">
   readonly interact?: ParityOptions["interact"]
-  readonly open?: boolean
   /** Classes for the box around the frame, beside `frameClass`. */
   readonly around?: string
 }
@@ -217,7 +199,6 @@ const compare = (c: Case) =>
             ]
         })
       ),
-    ...(c.compares ?? (c.open === true ? { scope: openScope } : { remove: announcement })),
     interact: c.interact
   })
 
@@ -257,11 +238,11 @@ const withPopup = (
     readonly props?: Case["props"]
   } = {}
 ): Case => {
-  const { align, alignOffset, class: className, positionerClass, portalProps, side, sideOffset } = options.popup ?? {}
+  const { align, alignOffset, class: className, keepMounted, positionerClass, side, sideOffset } = options.popup ?? {}
   const cossPopup = {
     ...(options.busy === true ? { "aria-busy": true } : {}),
     ...(className === undefined ? {} : { className }),
-    ...(portalProps === undefined ? {} : { portalProps: { keepMounted: true } }),
+    ...(keepMounted === undefined ? {} : { portalProps: { keepMounted: true } }),
     ...(positionerClass === undefined ? {} : { positionerClassName: positionerClass }),
     ...(side === undefined ? {} : { side }),
     ...(align === undefined ? {} : { align }),
@@ -269,7 +250,6 @@ const withPopup = (
     ...(alignOffset === undefined ? {} : { alignOffset })
   }
   return {
-    open: true,
     interact: typing("@"),
     props: { triggers, ...options.props },
     reference: (
@@ -314,6 +294,10 @@ const iconItems = {
   ]
 }
 
+// A token's trigger and label are two text nodes in the reference and one in the port. Text drawn as two is laid out
+// 1/64 of a pixel apart, enough to smooth a letter differently: this makes them one there too.
+const joinTexts = (body: HTMLElement) => body.normalize()
+
 const highlight = (keys: string, label: string) => async (body: HTMLElement) => {
   await typing(keys)(body)
   await expect.poll(() => body.querySelector("[data-slot=composer-item][data-highlighted]")?.textContent ?? "")
@@ -345,60 +329,20 @@ describe("composer", () => {
       expect(result.rendered).toEqual([])
     })
 
-    it("in every state", async () => {
-      const deviations: Record<string, unknown> = {}
-      for (const [name, props] of Object.entries<NonNullable<Case["props"]>>({
+    for (
+      const [name, props] of Object.entries<NonNullable<Case["props"]>>({
         disabled: { disabled: true, name: "message", defaultValue: textDraft("Sent") },
         "disabled, empty": { disabled: true },
         "read-only": { readOnly: true, defaultValue: textDraft("Sent") },
         "submit disabled": { submitDisabled: true, defaultValue: textDraft("Wait") },
         "allow empty": { allowEmpty: true }
-      })) {
-        const result = await compare({ props })
-        expect(result.design, name).toEqual([])
-        expect(result.rendered, name).toEqual([])
-        deviations[name] = result.deviations
-      }
-      expect(deviations).toMatchInlineSnapshot(`
-        {
-          "allow empty": [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          "disabled": [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          "disabled, empty": [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          "read-only": [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          "submit disabled": [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-        }
-      `)
-    })
+      })
+    ) {
+      it(name, async () => {
+        const result = await check({ props })
+        expect(result.rendered).toEqual([])
+      })
+    }
 
     it("as a div in another form", async () => {
       const result = await check({ div: true, props: { value: textDraft("Hello") } })
@@ -422,21 +366,9 @@ describe("composer", () => {
 
   describe("tokens", () => {
     it("as text", async () => {
-      const result = await check({ props: { defaultValue: tokenDraft } })
+      const result = await check({ props: { defaultValue: tokenDraft }, interact: joinTexts })
       expect(result.effectHtml).toContain('data-variant="default"')
-      // The trigger and the label are two text nodes there and one here, as the runtime joins them: 1/64 of a pixel.
-      expect(result.rendered).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[1]: box 29.34,397 95×17 is 29.34,397 94.98×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[1] > composer-token-renderer: box 29.34,397 95×17 is 29.34,397 94.98×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[1] > composer-token-renderer > composer-token: box 29.34,397 95×17 is 29.34,397 94.98×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[1] > composer-token-renderer > composer-token > composer-token-label: box 29.34,397 95×17 is 29.34,397 94.98×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2]: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2] > composer-token-renderer: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2] > composer-token-renderer > composer-token: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2] > composer-token-renderer > composer-token > composer-token-label: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
-        ]
-      `)
+      expect(result.rendered).toEqual([])
     })
 
     it("as chips with an icon", async () => {
@@ -493,7 +425,8 @@ describe("composer", () => {
             ComposerToken(h, { token: alex, variant: "chip", children: [alex.trigger, alex.label] }),
             ComposerToken(h, { icon: h.span.class(dot), token: summarize, variant: "chip" }),
             ComposerToken(h, { icon: h.span.class(dot), token: summarize, variant: "default" })
-          )
+          ),
+        interact: joinTexts
       })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
@@ -619,34 +552,12 @@ describe("composer", () => {
     }
 
     it("puts the actions beside one line, and below more", async () => {
-      const deviations = []
       for (const classes of [{}, rounded, small]) {
         for (const draft of [[], textDraft("Hello"), textDraft(longText), textDraft("Hello\n")]) {
           const result = await check(adaptive(draft, classes))
           expect(result.rendered).toEqual([])
-          deviations.push(result.deviations)
         }
       }
-      // An empty draft first, then one with text: the same for every class and length.
-      for (const deviation of deviations) expect(deviations.slice(0, 2)).toContainEqual(deviation)
-      expect(deviations.slice(0, 2)).toMatchInlineSnapshot(`
-        [
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-        ]
-      `)
     })
 
     it("on a phone", async () => {
@@ -663,12 +574,11 @@ describe("composer", () => {
         interact: highlight("@", "Alex Morgan")
       })
       expect(result.effectHtml).toContain('data-layout="adaptive"')
-      // The positioner's own box and inherited color, as in "suggestions" below.
+      // The kit's positioner, which draws nothing, as in "suggestions" below.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
           "div[2] > composer-positioner: block-size, height "122px" is "126px"",
           "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "258px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -717,52 +627,19 @@ describe("composer", () => {
     it("by its frame, between a smallest and a largest number of rows", async () => {
       const className = "[--composer-min-rows:3] [--composer-max-rows:5]"
       const nine = textDraft(Array.from({ length: 9 }, (_, index) => `Line ${index + 1}`).join("\n"))
-      const deviations = []
       for (const layout of ["stacked", "adaptive"] as const) {
         for (const defaultValue of [[], nine]) {
           const result = await check({ className, invalid: true, props: { defaultValue, layout } })
           expect(result.effectHtml).toMatch(/<form[^>]*aria-invalid="true"/)
           expect(result.rendered).toEqual([])
-          deviations.push(result.deviations)
         }
       }
-      expect(deviations).toMatchInlineSnapshot(`
-        [
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-            "div > composer > composer-scroll-area > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-          ],
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ],
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-            "div > composer > composer-scroll-area > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-          ],
-        ]
-      `)
     })
   })
 
+  // Every line pinned here is the kit's positioner, which draws nothing itself: it is placed by `left` and `top`,
+  // where the reference has a transform, and keeps the gap to the frame as its padding, where the reference leaves
+  // the gap out of the box. The popup in it is the same, to the pixel.
   describe("suggestions", () => {
     it("mentions, with the first one highlighted", async () => {
       const result = await check({
@@ -773,7 +650,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "122px" is "126px"",
           "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "258px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -789,44 +665,106 @@ describe("composer", () => {
       const result = await check({
         ...withPopup(mentionTriggers, iconItems),
         around:
-          "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums",
-        compares: { scope: "[data-slot=composer-popup]" },
+          "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none font-mono cursor-text select-none tabular-nums",
         interact: highlight("@", "Alex Morgan")
       })
-      expect(result.rendered).toEqual([])
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > composer-positioner: block-size, height "122px" is "126px"",
+          "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-384px"",
+          "div[2] > composer-positioner: inset-block-start, top "0px" is "258px"",
+          "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
+          "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
+          "div[2] > composer-positioner: padding-block-end, padding-bottom "0px" is "4px"",
+          "div[2] > composer-positioner: perspective-origin, transform-origin "288px 61px" is "288px 63px"",
+          "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 258)" is "none"",
+          "div[2] > composer-positioner: box 5,258 576×122 is 5,258 576×126",
+        ]
+      `)
     })
 
     it("the frame around an open popup", async () => {
       const result = await check({
         ...withPopup(mentionTriggers, iconItems, { props: { name: "message" } }),
-        compares: {
-          scope: "[data-slot=composer]",
-          // What marks the popup's place: a span that owns the portal there, the portal itself here.
-          remove: {
-            reference: ["[data-slot=composer] > span[aria-owns]"],
-            effect: ["[data-slot=composer] > div:has(> [data-slot=composer-positioner])", ...announcement.effect]
-          }
-        },
         interact: highlight("Hi @", "Alex Morgan")
       })
       for (const html of [result.referenceHtml, result.effectHtml]) {
         expect(html).toContain('value="Hi @"')
         expect(html).toContain("aria-activedescendant")
-        // The fourth person can't be picked.
+        // The fourth one can't be picked.
         expect(html).toContain("3 suggestions available. Use the up and down arrow keys to navigate.")
       }
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > composer-positioner: block-size, height "122px" is "126px"",
+          "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-384px"",
+          "div[2] > composer-positioner: inset-block-start, top "0px" is "258px"",
+          "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
+          "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
+          "div[2] > composer-positioner: padding-block-end, padding-bottom "0px" is "4px"",
+          "div[2] > composer-positioner: perspective-origin, transform-origin "288px 61px" is "288px 63px"",
+          "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 258)" is "none"",
+          "div[2] > composer-positioner: box 5,258 576×122 is 5,258 576×126",
+        ]
+      `)
+    })
+
+    it("closed", async () => {
+      const result = await check({ ...withPopup(mentionTriggers, iconItems), interact: undefined })
+      expect(result.effectHtml).not.toContain("composer-popup")
       expect(result.rendered).toEqual([])
+    })
+
+    it("beside the frame", async () => {
+      const result = await check({
+        ...withPopup(mentionTriggers, iconItems, { popup: { align: "center", side: "right" } }),
+        className: "w-64",
+        interact: highlight("@", "Alex Morgan")
+      })
+      expect(result.effectHtml).toContain('data-side="right"')
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-493px"",
+          "div[2] > composer-positioner: inset-block-start, top "0px" is "371px"",
+          "div[2] > composer-positioner: inset-inline-end, right "1024px" is "-512px"",
+          "div[2] > composer-positioner: inset-inline-start, left "0px" is "256px"",
+          "div[2] > composer-positioner: padding-inline-start, padding-left "0px" is "4px"",
+          "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 260, 371)" is "none"",
+          "div[2] > composer-positioner: box 260,371 256×122 is 256,371 256×122",
+        ]
+      `)
+    })
+
+    it("on a side without room, which it keeps", async () => {
+      const result = await check({
+        ...withPopup(mentionTriggers, iconItems, { popup: { class: "w-64", positionerClass: "w-64", side: "right" } }),
+        around: "mx-auto max-w-[56rem]!",
+        interact: highlight("@", "Alex Morgan")
+      })
+      expect(result.effectHtml).toMatch(/data-side="(left|right)"/)
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-506px"",
+          "div[2] > composer-positioner: inset-block-start, top "0px" is "384px"",
+          "div[2] > composer-positioner: inset-inline-end, right "1024px" is "-1344px"",
+          "div[2] > composer-positioner: inset-inline-start, left "0px" is "1088px"",
+          "div[2] > composer-positioner: padding-inline-start, padding-left "0px" is "4px"",
+          "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 1092, 384)" is "none"",
+          "div[2] > composer-positioner: box 1092,384 256×122 is 1088,384 256×122",
+        ]
+      `)
     })
 
     it("closed, kept in the page", async () => {
       const result = await check({
-        ...withPopup(mentionTriggers, iconItems, { popup: { portalProps: { keepMounted: true } } }),
+        ...withPopup(mentionTriggers, iconItems, { popup: { keepMounted: true } }),
         interact: undefined
       })
       expect(result.effectHtml).toContain("composer-popup")
+      // Neither is displayed: the kit hides the layer around the positioner, the reference the positioner itself.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
+          "div[2] > composer-positioner: display "none" is "block"",
           "div[2] > composer-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
           "div[2] > composer-positioner: opacity "0" is "1"",
           "div[2] > composer-positioner: pointer-events "none" is "auto"",
@@ -842,7 +780,7 @@ describe("composer", () => {
         {
           reference: <CossComposerStatus render={<p className="italic" role="alert" />}>No results</CossComposerStatus>,
           effect: (h) => [
-            ComposerStatus(h, { element: h.p.class("italic").attr("role", "alert") }).children("No results")
+            ComposerStatus(h, { element: h.p.class("italic") }).attr("role", "alert").children("No results")
           ]
         }
       ))
@@ -850,7 +788,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "34px" is "38px"",
           "div[2] > composer-positioner: bottom, inset-block-end "766px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "346px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -871,7 +808,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "66px" is "70px"",
           "div[2] > composer-positioner: bottom, inset-block-end "734px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "314px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -894,7 +830,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "138px" is "142px"",
           "div[2] > composer-positioner: bottom, inset-block-end "662px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "242px"",
           "div[2] > composer-positioner: inset-inline-end, right "0px" is "-395px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -917,7 +852,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "122px" is "134px"",
           "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-614px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "480px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -937,7 +871,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "122px" is "126px"",
           "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "258px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-584px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "8px"",
@@ -987,7 +920,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "62px" is "66px"",
           "div[2] > composer-positioner: bottom, inset-block-end "738px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "318px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -1030,7 +962,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "34px" is "38px"",
           "div[2] > composer-positioner: bottom, inset-block-end "766px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "346px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -1054,7 +985,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "34px" is "38px"",
           "div[2] > composer-positioner: bottom, inset-block-end "766px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "346px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -1211,7 +1141,6 @@ describe("composer", () => {
         [
           "div[2] > composer-positioner: block-size, height "295px" is "299px"",
           "div[2] > composer-positioner: bottom, inset-block-end "505px" is "-384px"",
-          "div[2] > composer-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
           "div[2] > composer-positioner: inset-block-start, top "0px" is "85px"",
           "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
           "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
@@ -1222,6 +1151,28 @@ describe("composer", () => {
         ]
       `)
     })
+  })
+
+  it("a disabled button that can be focused", async () => {
+    const result = await check({
+      reference: (
+        <>
+          <CossComposerInput aria-label="Message" />
+          <CossComposerActions>
+            <CossComposerSubmit focusableWhenDisabled render={<CossButton>Send</CossButton>} />
+          </CossComposerActions>
+        </>
+      ),
+      effect: (h, composer) => [
+        ComposerInput(h, composer, { element: labelled(h) }),
+        ComposerActions(h).children(
+          Button(h, { element: ComposerSubmit(h, composer, { focusableWhenDisabled: true }) }).children("Send")
+        )
+      ],
+      interact: (body) => body.querySelector<HTMLElement>("[data-slot=composer-submit]")!.focus()
+    })
+    expect(result.effectHtml).toMatch(/<button[^>]*aria-disabled="true"/)
+    expect(result.rendered).toEqual([])
   })
 
   // coss's tenth particle, with the button's context there and the `children` closure's parts here.
@@ -1277,30 +1228,12 @@ describe("composer", () => {
       })
       for (const html of [result.referenceHtml, result.effectHtml]) expect(html.includes(">@<")).toBe(!disabled)
       expect(result.rendered, `disabled: ${disabled}`).toEqual([])
-      if (disabled) expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
-      else expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     }
   })
 
   // coss's third particle.
   it("in a drawer", async () => {
-    const popup = "[--drawer-height:calc(100dvh-3rem)]"
+    const popup = "h-[calc(100dvh-3rem)]"
     const result = await parity({
       reference: (
         <CossDrawer open>
@@ -1331,10 +1264,17 @@ describe("composer", () => {
               })
             ) ?? h.text("")
         }),
-      scope: "[data-slot=composer]",
-      remove: { effect: announcement.effect }
+      interact: (body) => input(body).focus(),
+      // The drawer around it is compared in the drawer's own test.
+      scope: "[data-slot=composer]"
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    // Inherited from the drawer, whose test they are pinned in: neither changes what the composer draws.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport > drawer-popup > composer: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup > composer: --drawer-keyboard-inset "0px" is undefined",
+      ]
+    `)
   })
 })

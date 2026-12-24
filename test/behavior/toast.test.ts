@@ -1,20 +1,17 @@
-import { Deferred, Effect, Layer, Schema, Stream } from "effect"
+import { Effect, Layer, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Dialog } from "effect/ui/kit"
+import { Dialog, Toaster, ToasterRelay } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { DialogPopup, DialogTitle } from "#ui/dialog"
 import {
   AnchoredToastProvider,
-  AnchoredToastsRelay,
   anchoredToastManager,
   ToastData,
   ToastProvider,
   type ToastPosition,
-  toastManager,
-  Toasts,
-  ToastsRelay
+  toastManager
 } from "#ui/toast"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -23,24 +20,18 @@ const Message = UiSchema.TaggedEnum({
   ClickedClose: {},
   ClickedArchive: {},
   PressedUndo: {},
-  ClickedLoad: {},
-  CompletedLoad: {},
+  ClickedDisconnect: {},
   ClickedCopy: {},
+  ClickedPin: {},
   ClickedOpenDialog: {}
 })
 
-let report = Deferred.makeUnsafe<string, string>()
-
-class LoadReport extends Command.Service<LoadReport>()("test/LoadReport", { args: {}, success: Message }) {
+/** A service outside the components that posts a toast. */
+class ReportOffline extends Command.Service<ReportOffline>()("test/ReportOffline", { args: {}, success: Schema.Void }) {
   static readonly layer = this.toLayer(
     Effect.gen(function*() {
-      const toasts = yield* Toasts
-      return () =>
-        toasts.promise("report", Deferred.await(report), {
-          loading: { title: "Loading…", description: "The report is loading." },
-          success: (data) => ({ title: "Report ready", description: data }),
-          error: (reason) => ({ title: "Something went wrong", description: reason })
-        }).pipe(Effect.ignore, Effect.as(Message.CompletedLoad()))
+      const toaster = yield* Toaster
+      return () => toaster.add({ id: "offline", title: "Working offline", type: "error" })
     })
   )
 }
@@ -75,8 +66,7 @@ const Page = Html.component({
     PressedUndo: ($) =>
       $.send(toastManager, { _tag: "RequestedClose", id: "archived" })
         .send(toastManager, { _tag: "RequestedAdd", toast: { id: "undone", title: "Action undone", type: "info" } }),
-    ClickedLoad: ($) => $.run(LoadReport.make({})),
-    CompletedLoad: ($) => $.model,
+    ClickedDisconnect: ($) => $.run(ReportOffline.make({}).pipe(Command.map(() => Component.noop))),
     ClickedCopy: ($) =>
       $.send(anchoredToastManager, {
         _tag: "RequestedAdd",
@@ -87,6 +77,11 @@ const Page = Html.component({
           positionerProps: { anchor: "copy", sideOffset: 6 }
         }
       }),
+    ClickedPin: ($) =>
+      $.send(anchoredToastManager, {
+        _tag: "RequestedAdd",
+        toast: { id: "pinned", title: "Pinned", positionerProps: { anchor: "archive", side: "bottom" } }
+      }),
     ClickedOpenDialog: ($) => $.evolve({ dialog: true })
   },
   view: (h, model) =>
@@ -94,8 +89,9 @@ const Page = Html.component({
       h.button.id("notify").on("click", Message.ClickedNotify()).children("Notify"),
       h.button.id("close").on("click", Message.ClickedClose()).children("Close"),
       h.button.id("archive").on("click", Message.ClickedArchive()).children("Archive"),
-      h.button.id("load").on("click", Message.ClickedLoad()).children("Load"),
+      h.button.id("disconnect").on("click", Message.ClickedDisconnect()).children("Disconnect"),
       h.button.id("copy").on("click", Message.ClickedCopy()).children("Copy"),
+      h.button.id("pin").on("click", Message.ClickedPin()).children("Pin"),
       h.button.id("open-dialog").on("click", Message.ClickedOpenDialog()).children("Open"),
       Dialog(h, {
         props: { open: model.dialog },
@@ -128,7 +124,7 @@ const Shell = Html.component({
         position: h.props.position as ToastPosition,
         onDismissed: (id) => ShellMessage.DismissedToast({ id }),
         children: [
-          ToastsRelay(h, {}),
+          ToasterRelay(h, {}),
           AnchoredToastProvider(h, {
             timeout: h.props.timeout,
             children: [Page(h, { props: { toast: h.props.toast, separate: h.props.separate } })]
@@ -136,7 +132,7 @@ const Shell = Html.component({
         ]
       })
     )
-}).pipe(Component.provide(LoadReport.layer.pipe(Layer.provideMerge(Toasts.layer))))
+}).pipe(Component.provide(ReportOffline.layer.pipe(Layer.provideMerge(Toaster.layer))))
 
 const saved: ToastData = { id: "saved", title: "Saved", description: "Your draft was updated.", type: "success" }
 
@@ -150,7 +146,6 @@ describe("toast", () => {
     await mounted?.unmount()
     mounted = undefined
     window.scrollTo(0, 0)
-    report = Deferred.makeUnsafe()
   })
 
   const show = async (
@@ -292,83 +287,11 @@ describe("toast", () => {
     await waitFor(() => expect(titles()).toEqual(["Action undone"]))
   })
 
-  it("the service follows an effect with one toast, to its success or its error", async () => {
-    for (const outcome of ["success", "error"] as const) {
-      report = Deferred.makeUnsafe()
-      await show()
-      await press("load")
-      await waitFor(() => expect(titles()).toEqual(["Loading…"]))
-      const toast = stack()[0]!
-      expect(toast.getAttribute("data-type")).toBe("loading")
-      Effect.runSync(outcome === "success" ? Deferred.succeed(report, "3 pages") : Deferred.fail(report, "Try again."))
-      await waitFor(() => expect(titles()).toEqual([outcome === "success" ? "Report ready" : "Something went wrong"]))
-      expect(stack()).toEqual([toast])
-      expect(toast.getAttribute("data-type")).toBe(outcome)
-      expect(toast.textContent).toContain(outcome === "success" ? "3 pages" : "Try again.")
-      await mounted!.unmount()
-    }
-  })
-
-  it("the service posts in order, and closes the toast of an effect with no result", async () => {
-    const text = { loading: { title: "Loading…" }, success: () => ({}), error: () => ({}) }
-    const posted = await Effect.runPromise(
-      Effect.gen(function*() {
-        const toasts = yield* Toasts
-        yield* toasts.add({ id: "a", title: "One" })
-        yield* toasts.update({ id: "a", title: "Two" })
-        yield* toasts.close("a")
-        yield* Effect.exit(toasts.promise("cut", Effect.interrupt, text))
-        yield* Effect.exit(toasts.promise("crashed", Effect.die("no"), text))
-        return yield* toasts.requests.pipe(Stream.take(7), Stream.runCollect)
-      }).pipe(Effect.provide(Toasts.layer))
-    )
-    expect(posted).toEqual([
-      { _tag: "RequestedAdd", toast: { id: "a", title: "One" } },
-      { _tag: "RequestedUpdate", id: "a", title: "Two" },
-      { _tag: "RequestedClose", id: "a" },
-      { _tag: "RequestedAdd", toast: { id: "cut", title: "Loading…", type: "loading" } },
-      { _tag: "RequestedClose", id: "cut" },
-      { _tag: "RequestedAdd", toast: { id: "crashed", title: "Loading…", type: "loading" } },
-      { _tag: "RequestedClose", id: "crashed" }
-    ])
-  })
-
-  it("the service posts toasts next to an element, by themselves and behind an effect", async () => {
-    const saved = Deferred.makeUnsafe<string>()
-    class SaveDraft extends Command.Service<SaveDraft>()("test/SaveDraft", { args: {}, success: Message }) {
-      static readonly layer = this.toLayer(
-        Effect.gen(function*() {
-          const { anchored } = yield* Toasts
-          const next = { anchor: "save", side: "bottom" } as const
-          return () =>
-            anchored.promise("draft", Deferred.await(saved), {
-              loading: { title: "Saving…", positionerProps: next },
-              success: (title) => ({ title, positionerProps: next }),
-              error: () => ({ title: "Not saved", positionerProps: next })
-            }).pipe(Effect.as(Message.CompletedLoad()))
-        })
-      )
-    }
-    const Editor = Html.component({ name: "Editor", model: Schema.Null, message: Message }).make({
-      init: () => null,
-      update: ($, message) => message._tag === "ClickedLoad" ? $.run(SaveDraft.make({})) : $.model,
-      view: (h) =>
-        AnchoredToastProvider(h, {
-          timeout: 0,
-          children: [AnchoredToastsRelay(h, {}), h.button.id("save").on("click", Message.ClickedLoad()).children("Save")]
-        })
-    }).pipe(Component.provide(SaveDraft.layer.pipe(Layer.provideMerge(Toasts.layer))))
-    mounted = await mount(Editor)
-    await press("save")
-    await waitFor(() => expect(popup()?.textContent).toBe("Saving…"))
-    const shown = popup()!
-    expect(shown.getAttribute("data-type")).toBe("loading")
-    Effect.runSync(Deferred.succeed(saved, "Draft saved"))
-    await waitFor(() => expect(popup()?.textContent).toBe("Draft saved"))
-    expect(popup()).toBe(shown)
-    await waitFor(() =>
-      expect(shown.getBoundingClientRect().top).toBeCloseTo(button("save").getBoundingClientRect().bottom + 4, 0)
-    )
+  it("shows what a service posts with the kit's Toaster", async () => {
+    await show()
+    await press("disconnect")
+    await waitFor(() => expect(titles()).toEqual(["Working offline"]))
+    expect(stack()[0]!.querySelector("[data-slot=toast-icon]")).not.toBeNull()
   })
 
   const drag = async (toast: HTMLElement, by: { readonly x: number; readonly y: number }) => {
@@ -412,9 +335,6 @@ describe("toast", () => {
       }
       await drag(stack()[0]!, against)
       await comesBack()
-      // Too short to count, however fast.
-      await drag(stack()[0]!, { x: by.x / 3, y: by.y / 3 })
-      await comesBack()
       await drag(stack()[0]!, by)
       await waitFor(() => expect(stack()).toHaveLength(0))
       await waitFor(() => expect(dismissed()).toBe("saved"))
@@ -445,8 +365,22 @@ describe("toast", () => {
     window.scrollTo(0, button("copy").getBoundingClientRect().top + window.scrollY - 10)
     await waitFor(() => {
       expect(popup()!.getBoundingClientRect().top).toBeCloseTo(button("copy").getBoundingClientRect().bottom + 6, 0)
-      expect(document.querySelector("[data-slot=toast-positioner]")!.getAttribute("data-side")).toBe("bottom")
     })
+  })
+
+  it("one anchored toast that closes leaves the other as it is", async () => {
+    await show()
+    await press("pin")
+    await waitFor(() => expect(popup()?.textContent).toBe("Pinned"))
+    const pinned = popup()!
+    const place = pinned.getBoundingClientRect()
+    await press("copy")
+    await waitFor(() => expect(popup()!.textContent).toBe("Copied!"))
+    popup()!.focus()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(popup()!.textContent).toBe("Pinned"))
+    expect(popup()).toBe(pinned)
+    expect(pinned.getBoundingClientRect()).toEqual(place)
   })
 
   it("an anchored toast closes on its own", async () => {

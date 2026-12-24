@@ -46,8 +46,8 @@ describe("input", () => {
 
   it("numeric size", async () => {
     const result = await parity({
-      reference: <CossInput aria-label="Code" size={6} />,
-      effect: (h) => Input(h, { size: 6 }).attr("aria-label", "Code")
+      reference: <CossInput aria-label="Code" className="w-auto *:w-auto" size={6} />,
+      effect: (h) => Input(h, { class: "w-auto *:w-auto", size: 6 }).attr("aria-label", "Code")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -57,32 +57,20 @@ describe("input", () => {
     const result = await parity({
       reference: <CossInput aria-label="Disabled" disabled placeholder="Disabled" type="text" />,
       effect: (h) =>
-        Input(h, { props: { disabled: true } }).attrs({ "aria-label": "Disabled", placeholder: "Disabled", type: "text" })
+        Input(h).attrs({ "aria-label": "Disabled", disabled: "", placeholder: "Disabled", type: "text" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  for (const value of [undefined, "Ada"]) {
-    it(`disabled by its attribute, ${value === undefined ? "without" : "with"} a value`, async () => {
-      const result = await parity({
-        reference: (
-          <div>
-            <CossInput aria-label="Chained" disabled readOnly value={value} />
-            <CossInput aria-label="On the element" disabled readOnly value={value} />
-          </div>
-        ),
-        effect: (h) =>
-          h.div.children(
-            Input(h, { props: { value } }).attrs({ "aria-label": "Chained", disabled: "", readonly: "" }),
-            Input(h, { element: h.input.disabled(true), props: { value } })
-              .attrs({ "aria-label": "On the element", readonly: "" })
-          )
-      })
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
+  it("disabled, on an element of the caller's", async () => {
+    const result = await parity({
+      reference: <CossInput aria-label="Name" disabled />,
+      effect: (h) => Input(h, { element: h.input.disabled(true) }).attr("aria-label", "Name")
     })
-  }
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
 
   it("controlled and disabled", async () => {
     const result = await parity({
@@ -189,7 +177,7 @@ describe("input", () => {
   it("native input", async () => {
     const result = await parity({
       reference: <CossInput aria-label="Native" nativeInput placeholder="Native" />,
-      effect: (h) => Input(h, { nativeInput: true }).attrs({ "aria-label": "Native", placeholder: "Native" })
+      effect: (h) => Input(h).attrs({ "aria-label": "Native", placeholder: "Native" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -276,7 +264,7 @@ describe("input", () => {
             h.div.class(theme).children(
               Input(h, { size }).attrs({ "aria-label": "Plain", placeholder: "Plain" }),
               Input(h, { size }).attrs({ "aria-invalid": "true", "aria-label": "Invalid", placeholder: "Invalid" }),
-              Input(h, { size, props: { disabled: true } }).attrs({ "aria-label": "Disabled", placeholder: "Disabled" })
+              Input(h, { size }).attrs({ "aria-label": "Disabled", disabled: "", placeholder: "Disabled" })
             )
         })
         expect(result.pixels).toEqual([])

@@ -1,0 +1,8 @@
+{
+  "data-[size=sm]:*:data-[slot=combobox-input]:ps-[calc(--spacing(7.5)-1px)] *:data-[slot=combobox-input]:ps-[calc(--spacing(8.5)-1px)] sm:data-[size=sm]:*:data-[slot=combobox-input]:ps-[calc(--spacing(7)-1px)] sm:*:data-[slot=combobox-input]:ps-[calc(--spacing(8)-1px)]": "**:data-[slot=combobox-input] in place of *:data-[slot=combobox-input]: with a name, required or autoComplete the kit puts the input in a boxless span with its hidden inputs",
+  "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-6.5": "**:data-[slot=combobox-input] in place of *:data-[slot=combobox-input]: with a name, required or autoComplete the kit puts the input in a boxless span with its hidden inputs",
+  "has-[+[data-slot=combobox-trigger],+[data-slot=combobox-clear]]:*:data-[slot=combobox-input]:pe-7": "**:data-[slot=combobox-input] in place of *:data-[slot=combobox-input]: with a name, required or autoComplete the kit puts the input in a boxless span with its hidden inputs",
+  "bottom": "nothing: it is the kit's own default side",
+  "combobox-positioner": "nothing: the kit draws the positioner beside the input, where coss's selectors for sibling slots would count it",
+  "flex shrink-0 items-center ps-2 opacity-80 has-[~[data-size=sm]]:has-[+[data-slot=combobox-chip]]:pe-1.5 has-[~[data-size=sm]]:ps-1.5 has-[+[data-slot=combobox-chip]]:pe-2 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-ms-0.5 [&_svg]:-me-1.5": "has-[~[data-size=sm],~*_[data-size=sm]] in place of has-[~[data-size=sm]]: with a name or required the kit puts the input in a boxless span with its hidden inputs"
+}

@@ -56,26 +56,24 @@ describe("textarea", () => {
   it("disabled", async () => {
     const result = await parity({
       reference: <CossTextarea disabled placeholder="Can't type here" />,
-      effect: (h) => Textarea(h, { props: { disabled: true } }).attr("placeholder", "Can't type here")
+      effect: (h) => Textarea(h).attrs({ disabled: "", placeholder: "Can't type here" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("disabled by its attribute", async () => {
+  it("controlled and disabled, and disabled on an element of the caller's", async () => {
     const result = await parity({
       reference: (
         <div>
-          <CossTextarea aria-label="Chained" disabled />
-          <CossTextarea aria-label="On the element" disabled />
           <CossTextarea aria-label="With a value" disabled readOnly value="Ada" />
+          <CossTextarea aria-label="On the element" disabled />
         </div>
       ),
       effect: (h) =>
         h.div.children(
-          Textarea(h).attrs({ "aria-label": "Chained", disabled: "" }),
-          Textarea(h, { element: h.textarea.disabled(true) }).attr("aria-label", "On the element"),
-          Textarea(h, { props: { value: "Ada" } }).attrs({ "aria-label": "With a value", disabled: "", readonly: "" })
+          Textarea(h, { props: { value: "Ada", disabled: true } }).attr("aria-label", "With a value"),
+          Textarea(h, { element: h.textarea.disabled(true) }).attr("aria-label", "On the element")
         )
     })
     expect(result.pixels).toEqual([])
@@ -85,17 +83,14 @@ describe("textarea", () => {
   it("read-only with a value", async () => {
     const value = "This is a read-only textarea"
     const result = await parity({
-      // React writes a default value as the textarea's text, which a kit `textarea` builder can't hold: it
-      // sets the value property. The value is put in place on both sides instead, and compared as `prop:value`.
-      reference: <CossTextarea aria-label="Read-only text" className="read-only:bg-muted" readOnly />,
+      reference: (
+        <CossTextarea aria-label="Read-only text" className="read-only:bg-muted" defaultValue={value} readOnly />
+      ),
       effect: (h) =>
         Textarea(h, { class: "read-only:bg-muted", props: { value } }).attrs({
           "aria-label": "Read-only text",
           readonly: ""
-        }),
-      interact: (body) => {
-        body.querySelector<HTMLTextAreaElement>("[data-slot=textarea]")!.value = value
-      }
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -198,7 +193,7 @@ describe("textarea", () => {
             h.div.class(theme).children(
               Textarea(h, { size }).attrs({ "aria-label": "Plain", placeholder: "Plain" }),
               Textarea(h, { size }).attrs({ "aria-invalid": "true", "aria-label": "Invalid", placeholder: "Invalid" }),
-              Textarea(h, { size, props: { disabled: true } }).attrs({ "aria-label": "Disabled", placeholder: "Disabled" })
+              Textarea(h, { size }).attrs({ "aria-label": "Disabled", disabled: "", placeholder: "Disabled" })
             )
         })
         expect(result.pixels).toEqual([])

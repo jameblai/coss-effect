@@ -110,17 +110,4 @@ describe("form", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
-
-  it("on an element of the caller's", async () => {
-    const result = await parity({
-      reference: <CossForm className="gap-4" render={<form className="flex" id="signup" />} />,
-      effect: (h) =>
-        Form(h, {
-          onEmit: ignore,
-          view: (form) => FormRoot(h, form, { class: "gap-4", element: h.form.class("flex").attr("id", "signup") })
-        })
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
 })

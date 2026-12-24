@@ -1,5 +1,5 @@
 import type { Html } from "effect/ui/html"
-import type { ButtonElement } from "effect/ui/kit"
+import { Button as KitButton, type ButtonElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { Spinner } from "#ui/spinner"
 
@@ -75,8 +75,8 @@ export interface ButtonOptions<Msg, R = never> extends ButtonBaseOptions<Msg> {
    * The caller's `h.button`, to stack a kit part on it:
    * `Button(h, { element: dialog.close(h.button), variant: "ghost" })`.
    * `h.button` when left out. Classes already on it are merged after the
-   * button's own, as the ones chained on the result are: a later class wins
-   * a conflict. A disabled element stays disabled.
+   * button's own: a later class wins a conflict. A disabled element stays
+   * disabled.
    */
   readonly element?: ButtonElement<Msg, R> | undefined
 }
@@ -84,16 +84,17 @@ export interface ButtonOptions<Msg, R = never> extends ButtonBaseOptions<Msg> {
 export interface ButtonLinkOptions<Msg, R = never> extends ButtonBaseOptions<Msg> {
   /**
    * An `<a>` to draw as a button: `Button(h, { element: h.a.attr("href", "/docs") }).children("Docs")`.
-   * Classes already on it are merged after the button's own, as the ones
-   * chained on the result are: a later class wins a conflict.
-   * `disabled` and `loading` don't stop a link from being followed: leave its `href` out for that.
+   * Classes already on it are merged after the button's own: a later class
+   * wins a conflict. `disabled` and `loading` don't stop a link from being
+   * followed: leave its `href` out for that.
    */
   readonly element: ButtonLinkElement<Msg, R>
 }
 
 /**
  * A button. Pass the message for a press as `onPress` and chain the label:
- * `Button(h, { variant: "outline", onPress }).children("Save")`.
+ * `Button(h, { variant: "outline", onPress }).children("Save")`. Its classes
+ * go in `class` and its form action in `type`, not on the result.
  */
 export function Button<Msg, R = never>(h: Html.H<Msg>, options?: ButtonOptions<Msg, R>): ButtonElement<Msg, R>
 export function Button<Msg, R = never>(h: Html.H<Msg>, options: ButtonLinkOptions<Msg, R>): ButtonLinkElement<Msg, R>
@@ -103,25 +104,25 @@ export function Button<Msg, R = never>(
 ): ButtonElement<Msg, R> | ButtonLinkElement<Msg, R> {
   const loading = options.loading === true
   const disabled = loading || options.disabled === true
+  const link = options.element?.tag === "a"
   const element = (options.element ?? h.button) as ButtonElement<Msg, R>
-  // The writes wait for the finished button, so the spinner comes after the caller's children.
-  return element.forward((node) => {
-    const native = node.tag === "button"
-    const styledNode = node
-      // The classes already on `element` act as the button's own `class`: a later class wins over the look's.
-      .attr("class", cn(buttonVariants(options), node.elementAttrs["class"]))
-      .attrs({
-        "aria-disabled": loading ? "true" : node.elementAttrs["aria-disabled"] as "true" | "false" | undefined,
-        "data-loading": loading ? "" : node.elementAttrs["data-loading"],
-        "data-slot": node.elementAttrs["data-slot"] ?? "button",
-        type: options.type ?? node.elementAttrs["type"] ?? (native ? "button" : undefined)
-      })
-      .children(
-        loading &&
-          Spinner(h, { class: "pointer-events-none absolute" }).attr("data-slot", "button-loading-indicator")
-      )
-    // A part that already disabled the element keeps it disabled.
-    const button = !disabled ? styledNode : native ? styledNode.disabled(true) : styledNode.attr("disabled", "")
-    return !disabled && options.onPress !== undefined ? button.on("click", options.onPress) : button
+  const own = element.elementAttrs
+  const styledElement = element.attrs({
+    class: cn(buttonVariants(options), own["class"]),
+    "data-loading": loading ? "" : undefined,
+    "data-slot": own["data-slot"] ?? "button"
   })
+  const styledButton = link
+    ? disabled || options.onPress === undefined ? styledElement : styledElement.on("click", options.onPress)
+    : KitButton<Msg, R>(h, {
+      element: styledElement,
+      onPress: options.onPress,
+      props: {
+        disabled: disabled || own["disabled"] !== undefined,
+        type: options.type ?? (own["type"] as ButtonOptions<Msg>["type"])
+      }
+    })
+  return styledButton.children(
+    loading && Spinner(h, { class: "pointer-events-none absolute" }).attr("data-slot", "button-loading-indicator")
+  )
 }

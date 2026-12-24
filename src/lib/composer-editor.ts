@@ -1122,7 +1122,6 @@ export const ComposerEditor = Html.component({
             type: "button",
             tabindex: "-1",
             "aria-selected": isHighlighted ? "true" : "false",
-            "aria-disabled": itemDisabled ? "true" : undefined,
             "data-highlighted": flag(isHighlighted),
             "data-disabled": flag(itemDisabled)
           })
@@ -1147,7 +1146,11 @@ export const ComposerEditor = Html.component({
 
 const ComposerPopoverMessage = UiSchema.TaggedEnum({ RequestedClosePopover: {} })
 
-/** The suggestion popup: a popover beside the frame that leaves the focus in the input. */
+/**
+ * The suggestion popup: the kit's popover, placed against the frame. It leaves the focus in the input, and it
+ * is no dialog to a screen reader, which is led to the list in it by the input. A component of its own, since
+ * the popover asks to close by a message, which the composer answers and not the consumer.
+ */
 export const ComposerPopover = Html.component({
   name: "ComposerPopover",
   props: Schema.Struct({
@@ -1165,13 +1168,17 @@ export const ComposerPopover = Html.component({
   parts: (p) => {
     const { rootId, ...props } = p.props
     return p.child(Popover, {
-      props: { ...props, anchor: props.anchor ?? rootId, initialFocus: false, finalFocus: false },
+      props: { ...props, anchor: props.anchor ?? rootId, initialFocus: false },
       onEmit: {
         RequestedOpen: () => undefined,
         RequestedClose: () => ComposerPopoverMessage.RequestedClosePopover(),
         Settled: () => undefined
       },
-      parts: ({ mounted, popup, portal, positioner }) => ({ mounted, popup, portal, positioner })
+      parts: ({ popup, portal, positioner }) => ({
+        popup: p.part(popup, (b) => b.attr("role", "presentation")),
+        portal,
+        positioner
+      })
     })
   }
 })

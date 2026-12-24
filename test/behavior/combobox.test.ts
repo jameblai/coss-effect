@@ -1,7 +1,7 @@
-import { Effect, Schema } from "effect"
-import { Component, Mount, UiSchema } from "effect/ui"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Combobox, Field } from "effect/ui/kit"
+import { Combobox } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { SearchIcon } from "#lib/icons"
@@ -23,7 +23,6 @@ import {
   ComboboxTrigger,
   ComboboxValue
 } from "#ui/combobox"
-import { FieldLabel, FieldRoot } from "#ui/field"
 import { SelectButton } from "#ui/select"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -38,8 +37,8 @@ const Message = UiSchema.TaggedEnum({
   SubmittedFruit: {}
 })
 
-const popup = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts, options: { readonly class?: string | undefined } = {}) =>
-  ComboboxPopup(h, combobox, options)?.children(
+const popup = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts) =>
+  ComboboxPopup(h, combobox).children(
     ComboboxEmpty(h, combobox).children("No fruit found."),
     ComboboxList(h, combobox, {
       children: combobox.groups.map((group) =>
@@ -60,8 +59,7 @@ const FruitPicker = Html.component({
     fruit: Schema.optional(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
     autoHighlight: Schema.optional(Schema.Boolean),
     disabled: Schema.optional(Schema.Boolean),
-    readOnly: Schema.optional(Schema.Boolean),
-    popupClass: Schema.optional(Schema.String)
+    readOnly: Schema.optional(Schema.Boolean)
   }),
   model: Schema.Struct({
     open: Schema.Boolean,
@@ -93,6 +91,7 @@ const FruitPicker = Html.component({
         inputValue: model.text,
         items: fruits,
         name: "fruit",
+        placeholder: "Select a fruit",
         required: true,
         multiple: h.props.look === "chips" || h.props.multiple === true,
         inputInPopup: h.props.look === "select" || h.props.look === "button",
@@ -122,12 +121,12 @@ const FruitPicker = Html.component({
             : h.props.look === "button"
             ? Button(h, { element: ComboboxTrigger(h, combobox), variant: "outline" })
               .attr("aria-label", "Fruit")
-              .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" }), h.span.children("+"))
+              .children(ComboboxValue(h, combobox), h.span.children("+"))
             : SelectButton(h, { element: ComboboxTrigger(h, combobox) })
               .attr("aria-label", "Fruit")
-              .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" })),
+              .children(ComboboxValue(h, combobox)),
           h.props.look === "select" || h.props.look === "button"
-            ? ComboboxPopup(h, combobox)?.attr("aria-label", "Fruits").children(
+            ? ComboboxPopup(h, combobox).attr("aria-label", "Fruits").children(
               h.div.class("border-b p-2").children(
                 ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Search fruits")
               ),
@@ -137,95 +136,11 @@ const FruitPicker = Html.component({
                 )
               })
             )
-            : popup(h, combobox, { class: h.props.popupClass }),
+            : popup(h, combobox),
           h.button.attr("type", "submit").id("submit").children("Submit"),
           model.submitted && h.p.id("submitted").children("Submitted")
         )
     })
-})
-
-const FruitFieldMessage = UiSchema.TaggedEnum({
-  RequestedOpenFruits: {},
-  RequestedCloseFruits: {},
-  PickedFruit: { fruit: Schema.NullOr(Schema.String) },
-  RequestedInputValueFruit: { text: Schema.String },
-  ClickedTrigger: {}
-})
-
-const MarkTrigger = Mount.make("MarkTrigger", {}, (trigger: HTMLElement) =>
-  Effect.sync(() => {
-    trigger.title = "Marked"
-    return Component.noop
-  }))
-
-// As `ComboboxTrigger`'s docs write it: the field and the combobox share an id.
-const FruitField = Html.component({
-  name: "FruitField",
-  props: Schema.Struct({ ownMount: Schema.optional(Schema.Boolean) }),
-  model: Schema.Struct({
-    open: Schema.Boolean,
-    fruit: Schema.NullOr(Schema.String),
-    text: Schema.String,
-    clicks: Schema.Number
-  }),
-  message: FruitFieldMessage
-}).make({
-  init: () => ({ open: false, fruit: null, text: "", clicks: 0 }),
-  update: {
-    RequestedOpenFruits: ($) => $.evolve({ open: true }),
-    RequestedCloseFruits: ($) => $.evolve({ open: false }),
-    PickedFruit: ($, { fruit }) => $.evolve({ fruit }),
-    RequestedInputValueFruit: ($, { text }) => $.evolve({ text }),
-    ClickedTrigger: ($) => $.evolve({ clicks: $.model.clicks + 1 })
-  },
-  view: (h, model) =>
-    h.form.class("w-96 p-20").attr("data-clicks", `${model.clicks}`).children(
-      Field(h, {
-        props: { id: "fruit" },
-        view: (field) =>
-          Combobox(h, {
-            props: {
-              ...comboboxDefaults,
-              id: "fruit",
-              inputInPopup: true,
-              inputValue: model.text,
-              items: fruits,
-              name: "fruit",
-              open: model.open,
-              value: model.fruit
-            },
-            onEmit: {
-              RequestedOpen: () => FruitFieldMessage.RequestedOpenFruits(),
-              RequestedClose: () => FruitFieldMessage.RequestedCloseFruits(),
-              Picked: ({ value }) => FruitFieldMessage.PickedFruit({ fruit: typeof value === "string" ? value : null }),
-              RequestedInputValue: ({ inputValue }) => FruitFieldMessage.RequestedInputValueFruit({ text: inputValue }),
-              Highlighted: () => undefined,
-              Settled: () => undefined
-            },
-            view: (combobox) =>
-              field.focusWithin(FieldRoot(h, field)).children(
-                FieldLabel(h, field).children("Fruit"),
-                SelectButton(h, {
-                  element: ComboboxTrigger(h, combobox, {
-                    element: field.member(h.props.ownMount === true ? h.button.onMount(MarkTrigger()) : h.button)
-                  })
-                })
-                  .on("click", FruitFieldMessage.ClickedTrigger())
-                  .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" })),
-                ComboboxPopup(h, combobox)?.attr("aria-label", "Fruits").children(
-                  h.div.class("border-b p-2").children(
-                    ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Search fruits")
-                  ),
-                  ComboboxList(h, combobox, {
-                    children: combobox.items.map((item) =>
-                      ComboboxItem(h, combobox, { value: item.value }).children(item.label)
-                    )
-                  })
-                )
-              )
-          })
-      })
-    )
 })
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=combobox-${name}]`)
@@ -237,8 +152,12 @@ const highlighted = () => document.querySelector("[data-slot=combobox-item][data
 const item = (label: string) => slots("item").find((candidate) => candidate.textContent === label)!
 const submittedValues = () => new FormData(document.querySelector("form")!).getAll("fruit")
 
-const opened = () => vi.waitFor(() => expect(slot("positioner")).not.toBeNull())
-const closed = () => vi.waitFor(() => expect(slot("positioner")).toBeNull())
+// Closed, the popup stays in the page, hidden.
+const isOpen = () => slot("popup")!.checkVisibility()
+const opened = () => vi.waitFor(() => expect(isOpen()).toBe(true))
+const closed = () => vi.waitFor(() => expect(isOpen()).toBe(false))
+// The bordered box around the popup's content.
+const popupBox = () => slot("popup")!.parentElement!.getBoundingClientRect()
 
 describe("combobox", () => {
   let mounted: Mounted | undefined
@@ -254,7 +173,7 @@ describe("combobox", () => {
     expect(slots("item")).toHaveLength(10)
     const anchor = input().getBoundingClientRect()
     await vi.waitFor(() => {
-      const box = slot("positioner")!.getBoundingClientRect()
+      const box = popupBox()
       expect(box.top).toBeCloseTo(anchor.bottom + 4, 0)
       expect(box.left).toBeCloseTo(anchor.left, 0)
       expect(box.width).toBeCloseTo(anchor.width, 0)
@@ -328,7 +247,7 @@ describe("combobox", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(input()))
     // The popup is as wide as the input, not as the trigger.
     await vi.waitFor(() =>
-      expect(slot("positioner")!.getBoundingClientRect().width).toBeCloseTo(input().getBoundingClientRect().width, 0)
+      expect(popupBox().width).toBeCloseTo(input().getBoundingClientRect().width, 0)
     )
     await userEvent.click(slot("trigger")!)
     await closed()
@@ -369,52 +288,7 @@ describe("combobox", () => {
     await userEvent.click(slot("clear")!, { force: true })
     await mounted.settle()
     expect(input().value).toBe("Apple")
-    expect(slot("positioner")).toBeNull()
-  })
-
-  it("marks the first and the last frames of the popup, and removes it after its exit transition", async () => {
-    // The design's own classes animate nothing: these are a consumer's.
-    mounted = await mount(
-      FruitPicker,
-      {
-        look: "input",
-        popupClass:
-          "duration-200 has-data-starting-style:scale-90 has-data-starting-style:opacity-0 has-data-ending-style:scale-90 has-data-ending-style:opacity-0"
-      },
-      { motion: true }
-    )
-    const seen: Array<string> = []
-    const observer = new MutationObserver(() => {
-      const element = slot("popup")
-      const state = element === null
-        ? "gone"
-        : ["data-open", "data-closed", "data-starting-style", "data-ending-style"]
-          .filter((name) => element.hasAttribute(name)).join(" ")
-      if (seen.at(-1) !== state) seen.push(state)
-    })
-    observer.observe(document.body, { attributes: true, childList: true, subtree: true })
-    const moved: Array<string> = []
-    const record = (event: TransitionEvent) => {
-      if (event.target === slot("popup")?.parentElement) moved.push(event.propertyName)
-    }
-    document.addEventListener("transitionrun", record)
-    await userEvent.click(input())
-    await vi.waitFor(() => expect(seen).toEqual(["data-open data-starting-style", "data-open"]))
-    const box = slot("popup")!.parentElement!
-    await vi.waitFor(() => expect(getComputedStyle(box).opacity).toBe("1"))
-    expect(moved.sort()).toEqual(["opacity", "scale"])
-    moved.length = 0
-    await userEvent.keyboard("{Escape}")
-    await closed()
-    observer.disconnect()
-    document.removeEventListener("transitionrun", record)
-    expect(moved.sort()).toEqual(["opacity", "scale"])
-    expect(seen).toEqual([
-      "data-open data-starting-style",
-      "data-open",
-      "data-closed data-ending-style",
-      "gone"
-    ])
+    expect(isOpen()).toBe(false)
   })
 })
 
@@ -432,7 +306,7 @@ describe("combobox with chips", () => {
     await userEvent.click(item("Apple"))
     await vi.waitFor(() => expect(texts("chip")).toEqual(["Apple"]))
     // Several can be picked before it closes. The frame grows with the chips, and the popup follows it.
-    expect(slot("positioner")).not.toBeNull()
+    expect(isOpen()).toBe(true)
     expect(document.activeElement).toBe(chipsInput())
     await userEvent.click(item("Kiwi"))
     await vi.waitFor(() => expect(texts("chip")).toEqual(["Apple", "Kiwi"]))
@@ -440,7 +314,7 @@ describe("combobox with chips", () => {
     await vi.waitFor(() => expect(item("Apple").querySelector("svg")).not.toBeNull())
     const frame = slot("chips")!.getBoundingClientRect()
     await vi.waitFor(() => {
-      const box = slot("positioner")!.getBoundingClientRect()
+      const box = popupBox()
       expect(box.left).toBeCloseTo(frame.left, 0)
       expect(box.width).toBeCloseTo(frame.width, 0)
       expect(box.top).toBeCloseTo(slot("chips")!.getBoundingClientRect().bottom + 4, 0)
@@ -452,12 +326,12 @@ describe("combobox with chips", () => {
     await closed()
   })
 
-  it("the input sits beside the chips, as a child of the frame", async () => {
+  it("the input sits beside the last chip", async () => {
     mounted = await mount(FruitPicker, { look: "chips", fruit: ["apple"] })
-    expect(chipsInput().parentElement).toBe(slot("chips"))
-    expect(chipsInput().previousElementSibling).toBe(slot("chip"))
-    expect(chipsInput().getBoundingClientRect().top).toBeCloseTo(slot("chip")!.getBoundingClientRect().top, 0)
-    expect(chipsInput().getBoundingClientRect().height).toBe(24)
+    const chip = slot("chip")!.getBoundingClientRect()
+    const box = chipsInput().getBoundingClientRect()
+    expect(box.left).toBeCloseTo(chip.right + 4, 0)
+    expect([box.top, box.height]).toEqual([chip.top, chip.height])
   })
 
   it("removes a chip with its button, and the last one with Backspace", async () => {
@@ -507,7 +381,7 @@ describe("combobox with its input in the popup", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(input()))
     const anchor = slot("trigger")!.getBoundingClientRect()
     await vi.waitFor(() => {
-      const box = slot("positioner")!.getBoundingClientRect()
+      const box = popupBox()
       expect(box.top).toBeCloseTo(anchor.bottom + 4, 0)
       expect(box.width).toBeCloseTo(anchor.width, 0)
     })
@@ -528,20 +402,14 @@ describe("combobox with its input in the popup", () => {
     await vi.waitFor(() => expect(slot("trigger")!.textContent).toBe("Banana"))
   })
 
-  it("the button stays the child of its container, and submits every value", async () => {
+  it("submits every value", async () => {
     mounted = await mount(FruitPicker, { look: "select", multiple: true, fruit: ["apple", "kiwi"] })
-    expect(slot("trigger")!.parentElement).toBe(document.querySelector("form"))
     expect(submittedValues()).toEqual(["apple", "kiwi"])
     await userEvent.click(slot("trigger")!)
     await opened()
     await userEvent.click(item("Pear"))
     await vi.waitFor(() => expect(submittedValues()).toEqual(["apple", "kiwi", "pear"]))
     await vi.waitFor(() => expect(slot("trigger")!.textContent).toBe("Apple, Kiwi, Pear"))
-    // The inputs are the button's last children, outside the span that cuts the label short.
-    const children = Array.from(slot("trigger")!.children, (node) => node.tagName.toLowerCase())
-    expect(children.slice(0, 2)).toEqual(["span", "svg"])
-    expect(children.slice(2)).toEqual(Array.from(slot("trigger")!.querySelectorAll("input"), () => "input"))
-    expect(children.length).toBeGreaterThan(4)
   })
 
   it("required: a form without a value isn't submitted, and one with a value is", async () => {
@@ -556,61 +424,5 @@ describe("combobox with its input in the popup", () => {
     await userEvent.click(document.querySelector<HTMLElement>("#submit")!)
     await vi.waitFor(() => expect(document.querySelector("#submitted")).not.toBeNull())
     await vi.waitFor(() => expect(submittedValues()).toEqual(["kiwi"]))
-  })
-
-  it("a button's hidden form inputs are its last children, after its label", async () => {
-    mounted = await mount(FruitPicker, { look: "button", fruit: "apple" })
-    const parts = () =>
-      Array.from(slot("trigger")!.childNodes, (node) =>
-        node instanceof HTMLInputElement ? `input ${node.value}` : node.textContent)
-    expect(slot("trigger")!.parentElement).toBe(document.querySelector("form"))
-    expect(parts()).toEqual(["Apple", "+", "input apple"])
-    await userEvent.click(slot("trigger")!)
-    await opened()
-    await userEvent.click(item("Pear"))
-    await closed()
-    await vi.waitFor(() => expect(parts()).toEqual(["Pear", "+", "input pear"]))
-    await vi.waitFor(() => expect(submittedValues()).toEqual(["pear"]))
-  })
-
-  it("opens from a FieldLabel, and focus moves to the input", async () => {
-    mounted = await mount(FruitField)
-    const label = document.querySelector<HTMLLabelElement>("[data-slot=field-label]")!
-    const clicks = () => document.querySelector("form")!.getAttribute("data-clicks")
-    expect(label.control).toBe(slot("trigger"))
-    await userEvent.click(label)
-    await opened()
-    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
-    // It is one click for the consumer too.
-    await vi.waitFor(() => expect(clicks()).toBe("1"))
-    // While it's open, a click on the label leaves it open.
-    await userEvent.click(label)
-    await vi.waitFor(() => expect(clicks()).toBe("2"))
-    await mounted.settle()
-    expect(slot("trigger")!.getAttribute("aria-expanded")).toBe("true")
-    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
-    await userEvent.keyboard("ban")
-    await vi.waitFor(() => expect(texts("item")).toEqual(["Banana"]))
-    await userEvent.keyboard("{Escape}")
-    await closed()
-    await vi.waitFor(() => expect(document.activeElement).toBe(slot("trigger")))
-    // A press of the trigger itself opens it once, and it stays open.
-    await userEvent.click(slot("trigger")!)
-    await opened()
-    await vi.waitFor(() => expect(clicks()).toBe("3"))
-    await mounted.settle()
-    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
-    await vi.waitFor(() => expect(texts("item")).toHaveLength(10))
-    await userEvent.click(item("Pear"))
-    await closed()
-    await vi.waitFor(() => expect(submittedValues()).toEqual(["pear"]))
-  })
-
-  it("keeps a mount of the caller's own on the button", async () => {
-    mounted = await mount(FruitField, { ownMount: true })
-    expect(slot("trigger")!.title).toBe("Marked")
-    await userEvent.click(slot("trigger")!)
-    await opened()
-    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
   })
 })

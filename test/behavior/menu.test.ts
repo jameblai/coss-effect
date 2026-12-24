@@ -1,13 +1,12 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Menu, MenuProps } from "effect/ui/kit"
+import { Menu } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   MenuCheckboxItem,
-  MenuCreateHandle,
   menuDefaults,
   MenuGroup,
   MenuGroupLabel,
@@ -97,17 +96,19 @@ const Player = Html.component({
               element: MenuTrigger(h, menu, { openOnHover: h.props.openOnHover, delay: 0 }),
               variant: "outline"
             }).children("Open menu"),
-            MenuPopup(h, menu)?.children(
+            MenuPopup(h, menu, { element: h.div.attr("aria-description", "Player") }).children(
               MenuItem(h, menu, { value: "play" }).children("Play"),
               MenuItem(h, menu, { value: "pause" }).children("Pause"),
               MenuItem(h, menu, { value: "next", closeOnClick: false }).children("Next"),
               MenuSeparator(h, menu),
-              MenuCheckboxItem(h, menu, { value: "shuffle" }).children("Shuffle"),
+              MenuCheckboxItem(h, menu, { value: "shuffle", element: h.div.attr("title", "Any order") }).children("Shuffle"),
               MenuCheckboxItem(h, menu, { value: "auto-save", variant: "switch" }).children("Auto save"),
               MenuGroup(h, menu, { group: "sort" }).children(
                 MenuGroupLabel(h, menu, { group: "sort" }).children("Sort by"),
                 MenuRadioGroup(h, menu).children(
-                  sorts.map(({ label, value }) => MenuRadioItem(h, menu, { value }).children(label))
+                  sorts.map(({ label, value }) =>
+                    MenuRadioItem(h, menu, { value, element: h.div.attr("title", `By ${value}`) }).children(label)
+                  )
                 )
               ),
               Menu(h, {
@@ -120,7 +121,7 @@ const Player = Html.component({
                 view: (submenu) =>
                   h.div.children(
                     MenuSubTrigger(h, menu, submenu, { value: "playlists" }).children("Playlists"),
-                    MenuSubPopup(h, submenu)?.children(
+                    MenuSubPopup(h, submenu, { element: h.div.attr("aria-description", "Lists") }).children(
                       playlists.map(({ label, value }) => MenuItem(h, submenu, { value }).children(label))
                     )
                   )
@@ -135,119 +136,6 @@ const Player = Html.component({
   }
 })
 
-const OpenedActions = UiSchema.TaggedEnum({
-  PressedOpenActions: { from: Schema.NullOr(Schema.String), method: MenuProps.fields.openMethod, reason: MenuProps.fields.openReason },
-  RequestedCloseActions: {}
-})
-
-// A menu drawn apart from the two buttons that open it.
-const Actions = Html.component({
-  name: "Actions",
-  props: Schema.Struct({ openOnHover: Schema.Boolean, single: Schema.optional(Schema.Boolean) }),
-  model: Schema.Struct({
-    open: Schema.Boolean,
-    from: Schema.NullOr(Schema.String),
-    method: MenuProps.fields.openMethod,
-    reason: MenuProps.fields.openReason
-  }),
-  message: OpenedActions
-}).make({
-  init: () => ({ open: false, from: null, method: undefined, reason: undefined }),
-  update: {
-    PressedOpenActions: ($, { from, method, reason }) =>
-      $.evolve({ open: !($.model.open && $.model.from === from), from, method, reason }),
-    RequestedCloseActions: ($) => $.evolve({ open: false })
-  },
-  view: (h, model) =>
-    h.div.class("flex h-[36rem] items-center justify-around").children(
-      (h.props.single === true ? ["first"] : ["first", "second"]).map((from) =>
-        MenuTrigger(
-          h,
-          MenuCreateHandle(h, {
-            id: "actions",
-            open: model.open && model.from === from,
-            triggerId: h.props.single === true ? undefined : model.from,
-            onPress: ({ method, reason, triggerId }) => OpenedActions.PressedOpenActions({ from: triggerId, method, reason })
-          }),
-          { element: h.button.id(from), openOnHover: h.props.openOnHover, delay: 0 }
-        ).children(from)
-      ),
-      Menu(h, {
-        props: {
-          ...menuDefaults,
-          id: "actions",
-          open: model.open,
-          openMethod: model.method,
-          openReason: model.reason,
-          triggerId: h.props.single === true ? undefined : model.from,
-          items: [{ value: "edit", label: "Edit" }, { value: "delete", label: "Delete" }]
-        },
-        onEmit: {
-          RequestedOpen: () => undefined,
-          RequestedClose: () => OpenedActions.RequestedCloseActions(),
-          Picked: () => undefined,
-          Highlighted: () => undefined,
-          RequestedQuery: () => undefined,
-          Settled: () => undefined
-        },
-        view: (menu) =>
-          h.div.class("contents").children(
-            MenuPopup(h, menu)?.children(
-              MenuItem(h, menu, { value: "edit" }).children("Edit"),
-              MenuItem(h, menu, { value: "delete" }).children("Delete")
-            )
-          )
-      })
-    )
-})
-
-describe("a menu opened through a handle", () => {
-  let mounted: Mounted | undefined
-  afterEach(async () => {
-    await mounted?.unmount()
-    mounted = undefined
-  })
-  const popup = () => document.querySelector<HTMLElement>("[data-slot=menu-popup]")
-  const button = (id: string) => document.querySelector<HTMLElement>(`#${id}`)!
-  const opensUnder = (id: string) =>
-    vi.waitFor(() => {
-      const box = popup()!.getBoundingClientRect()
-      const anchor = button(id).getBoundingClientRect()
-      expect(box.top).toBeCloseTo(anchor.bottom + 4, 0)
-      expect(Math.abs(box.left + box.width / 2 - (anchor.left + anchor.width / 2))).toBeLessThanOrEqual(1)
-      expect(button(id).getAttribute("aria-expanded")).toBe("true")
-    })
-
-  it("opens under the button that was pressed, and gives it the focus back", async () => {
-    mounted = await mount(Actions, { openOnHover: false })
-    for (const id of ["second", "first"]) {
-      expect(button(id).getAttribute("aria-haspopup")).toBe("menu")
-      expect(button(id).getAttribute("aria-expanded")).toBe("false")
-      await userEvent.click(button(id))
-      await opensUnder(id)
-      await userEvent.keyboard("{Escape}")
-      await vi.waitFor(() => expect(popup()).toBeNull())
-      await vi.waitFor(() => expect(document.activeElement).toBe(button(id)))
-    }
-  })
-
-  it("a single button needs no `triggerId`", async () => {
-    mounted = await mount(Actions, { openOnHover: false, single: true })
-    await userEvent.click(button("first"))
-    await opensUnder("first")
-    await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
-    await vi.waitFor(() => expect(document.activeElement).toBe(button("first")))
-  })
-
-  it("openOnHover: resting the mouse on the button opens it", async () => {
-    mounted = await mount(Actions, { openOnHover: true })
-    await userEvent.hover(document.body, { position: { x: 5, y: 5 } })
-    await userEvent.hover(button("second"))
-    await opensUnder("second")
-  })
-})
-
 describe("menu", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -257,8 +145,8 @@ describe("menu", () => {
   })
 
   const bySlot = (slot: string) => document.querySelector<HTMLElement>(`[data-slot=${slot}]`)
-  const popup = () => bySlot("menu-popup")
-  const submenu = () => bySlot("menu-sub-content")
+  const popup = () => bySlot("menu-popup")!
+  const submenu = () => bySlot("menu-sub-content")!
   const trigger = () => bySlot("menu-trigger")!
   const item = (label: string) =>
     Array.from(document.querySelectorAll<HTMLElement>("[role^=menuitem]")).find((node) => node.textContent === label)!
@@ -269,10 +157,10 @@ describe("menu", () => {
       expect(document.activeElement).toBe(item(label))
     })
   const opens = async () => {
-    await vi.waitFor(() => expect(popup()?.matches(":popover-open *")).toBe(true))
+    await vi.waitFor(() => expect(popup().checkVisibility()).toBe(true))
     await mounted!.settle()
   }
-  const closes = () => vi.waitFor(() => expect(popup()).toBeNull())
+  const closes = () => vi.waitFor(() => expect(popup().checkVisibility()).toBe(false))
   const picks = (values: string) => vi.waitFor(() => expect(picked()).toBe(values))
   const open = async () => {
     await userEvent.click(trigger())
@@ -287,13 +175,13 @@ describe("menu", () => {
 
   it("opens below its trigger, and closes by Escape, a press outside and an item", async () => {
     mounted = await mount(Player, { openOnHover: false })
-    expect(popup()).toBeNull()
+    expect(popup().checkVisibility()).toBe(false)
     expect(trigger().getAttribute("aria-expanded")).toBe("false")
 
     await open()
     expect(trigger().getAttribute("aria-expanded")).toBe("true")
     await vi.waitFor(() => {
-      const box = popup()!.getBoundingClientRect()
+      const box = popup().getBoundingClientRect()
       const anchor = trigger().getBoundingClientRect()
       expect(box.width).toBeGreaterThanOrEqual(128)
       expect(box.top).toBeCloseTo(anchor.bottom + 4, 0)
@@ -314,6 +202,14 @@ describe("menu", () => {
     await picks("play")
   })
 
+  it("gives the popups and the checked items the attributes of the caller's `element`", async () => {
+    mounted = await mount(Player, { openOnHover: false })
+    expect(popup().getAttribute("aria-description")).toBe("Player")
+    expect(submenu().getAttribute("aria-description")).toBe("Lists")
+    expect(bySlot("menu-checkbox-item")!.title).toBe("Any order")
+    expect(bySlot("menu-radio-item")!.title).toBe("By artist")
+  })
+
   it("moves with the arrow keys, Home, End and typing, and picks with Enter", async () => {
     mounted = await mount(Player, { openOnHover: false })
     await openWithKeyboard()
@@ -322,7 +218,7 @@ describe("menu", () => {
     await highlights("Pause")
     await userEvent.keyboard("{Enter}")
     await mounted.settle()
-    expect(popup()).not.toBeNull()
+    expect(popup().checkVisibility()).toBe(true)
     expect(picked()).toBe("")
     await userEvent.keyboard("{End}")
     await highlights("Delete")
@@ -337,7 +233,7 @@ describe("menu", () => {
     // `closeOnClick: false` keeps the menu open.
     await userEvent.keyboard("{Enter}")
     await picks("next")
-    expect(popup()).not.toBeNull()
+    expect(popup().checkVisibility()).toBe(true)
     await userEvent.keyboard("{Home}")
     await highlights("Play")
     await userEvent.keyboard("{Enter}")
@@ -371,7 +267,7 @@ describe("menu", () => {
     expect(item("Artist").getAttribute("aria-checked")).toBe("false")
     expect(tick("Artist")).toBeNull()
     expect(tick("Album")).not.toBeNull()
-    expect(popup()).not.toBeNull()
+    expect(popup().checkVisibility()).toBe(true)
     expect(picked()).toBe("")
   })
 
@@ -380,11 +276,11 @@ describe("menu", () => {
     await openWithKeyboard()
     await userEvent.keyboard("pl")
     await highlights("Playlists")
-    expect(submenu()).toBeNull()
+    expect(submenu().checkVisibility()).toBe(false)
     await userEvent.keyboard("{ArrowRight}")
     await highlights("Jazz")
     await vi.waitFor(() => {
-      const box = submenu()!.getBoundingClientRect()
+      const box = submenu().getBoundingClientRect()
       const anchor = item("Playlists").getBoundingClientRect()
       expect(box.left).toBeCloseTo(anchor.right, 0)
       expect(box.top).toBeCloseTo(anchor.top - 5, 0)
@@ -392,16 +288,16 @@ describe("menu", () => {
     expect(item("Playlists").hasAttribute("data-popup-open")).toBe(true)
 
     await userEvent.keyboard("{ArrowLeft}")
-    await vi.waitFor(() => expect(submenu()).toBeNull())
+    await vi.waitFor(() => expect(submenu().checkVisibility()).toBe(false))
     await highlights("Playlists")
-    expect(popup()).not.toBeNull()
+    expect(popup().checkVisibility()).toBe(true)
 
     // Escape closes the submenu alone, and an item in it closes both.
     await userEvent.keyboard("{Enter}")
     await highlights("Jazz")
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(submenu()).toBeNull())
-    expect(popup()).not.toBeNull()
+    await vi.waitFor(() => expect(submenu().checkVisibility()).toBe(false))
+    expect(popup().checkVisibility()).toBe(true)
     await highlights("Playlists")
     await userEvent.keyboard("{ArrowRight}")
     await highlights("Jazz")
@@ -409,7 +305,7 @@ describe("menu", () => {
     await highlights("Rock")
     await userEvent.keyboard("{Enter}")
     await closes()
-    expect(submenu()).toBeNull()
+    expect(submenu().checkVisibility()).toBe(false)
     await picks("rock")
   })
 
@@ -419,7 +315,7 @@ describe("menu", () => {
     await userEvent.hover(item("Next"))
     await vi.waitFor(() => expect(item("Next").hasAttribute("data-highlighted")).toBe(true))
     await userEvent.hover(item("Playlists"))
-    await vi.waitFor(() => expect(submenu()).not.toBeNull())
+    await vi.waitFor(() => expect(submenu().checkVisibility()).toBe(true))
     await userEvent.click(item("Rock"))
     await closes()
     await picks("rock")
@@ -436,13 +332,13 @@ describe("menu", () => {
     await picks("docs")
   })
 
-  // coss's menu has no enter or exit transition of its own, only its switch moves.
+  // The design's menu has no enter or exit transition of its own, only its switch moves.
   it("with motion on: shows and goes at once, and slides the switch", async () => {
     mounted = await mount(Player, { openOnHover: false }, { motion: true })
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(popup()?.hasAttribute("data-open")).toBe(true))
-    expect(popup()!.getAnimations({ subtree: true })).toEqual([])
-    await vi.waitFor(() => expect(popup()!.hasAttribute("data-starting-style")).toBe(false))
+    await vi.waitFor(() => expect(popup().hasAttribute("data-open")).toBe(true))
+    expect(popup().getAnimations({ subtree: true })).toEqual([])
+    await vi.waitFor(() => expect(popup().hasAttribute("data-starting-style")).toBe(false))
     await opens()
 
     const track = item("Auto save").querySelector<HTMLElement>("span[aria-hidden]")!

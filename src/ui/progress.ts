@@ -1,8 +1,7 @@
-import { type Component, View } from "effect/ui"
+import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Progress } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { exactWidth, finishRoot } from "#lib/value-bar"
 
 /** What a kit `Progress`'s `view` closure receives. */
 export type ProgressParts = Component.Headless.Parts<typeof Progress>
@@ -19,17 +18,8 @@ interface ClassOption {
  */
 export const ProgressRoot = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
   progress
-    .root(
-      h.div
-        .class(cn("flex w-full flex-col gap-2", options.class))
-        .attr("data-slot", "progress")
-        // Set before the part, so it runs after it, on the finished root.
-        .forward((root): View.Element<Msg> => finishRoot(View.build(root, []), progress.label(h.span).elementAttrs["id"]))
-    )
-    .attr(
-      "aria-valuetext",
-      progress.status === "indeterminate" && progress.valueText === undefined ? "indeterminate progress" : progress.valueText
-    )
+    .root(h.div.class(cn("flex w-full flex-col gap-2", options.class)).attr("data-slot", "progress"))
+    // In `forward`, to see the children the caller chains.
     .forward((root) =>
       root.content !== undefined && root.content.length > 0
         ? root
@@ -54,12 +44,6 @@ export const ProgressIndicator = <Msg>(h: Html.H<Msg>, progress: ProgressParts, 
     h.div
       .class(cn("bg-primary transition-all duration-500", options.class))
       .attr("data-slot", "progress-indicator")
-      // Set in `forward`, after the kit's rounded width: the exact share of the range.
-      .forward((node) =>
-        progress.percentage === null
-          ? node
-          : node.attr("style", exactWidth(node.elementAttrs["style"], progress.percentage))
-      )
   )
 
 /** The value as text, the percentage unless you chain your own: `ProgressValue(h, progress).children("3 of 5")`. */

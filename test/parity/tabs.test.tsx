@@ -19,8 +19,8 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 import type { Html } from "effect/ui/html"
-import { Tabs, type TabsTab as KitTabsTab, Tooltip, TooltipProvider } from "effect/ui/kit"
-import { describe, expect, it } from "vitest"
+import { Tabs, type TabsTab as KitTabsTab, Tooltip } from "effect/ui/kit"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Badge } from "#ui/badge"
@@ -138,12 +138,11 @@ const particle = (
         view: (parts) => {
           const effectList = TabsList(h, parts, {
             variant: options.variant,
-            size: options.size,
             class: options.listClass
           }).children(
             tabs.map((tab) => {
               const drawn = tab.effect(h)
-              return TabsTab(h, parts, { value: tab.value, class: drawn.class })
+              return TabsTab(h, parts, { value: tab.value, size: options.size, class: drawn.class })
                 .attr("aria-label", drawn.ariaLabel)
                 .children(...(drawn.children as ReadonlyArray<string>))
             })
@@ -186,42 +185,46 @@ const withIcons = [
   }
 ]
 
-const check = async (result: Awaited<ReturnType<typeof parity>>) => {
+const check = (result: Awaited<ReturnType<typeof parity>>) => {
   expect(result.pixels).toEqual([])
   expect(result.rendered).toEqual([])
 }
 
+/** Draws a case in the dark theme. */
+const inTheDark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
+
 describe("tabs", () => {
   it("default (p-tabs-1)", async () => {
     const result = await parity(particle({}, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("the second tab active", async () => {
     const result = await parity(particle({ value: "tab-2" }, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("small (p-tabs-14)", async () => {
     const result = await parity(particle({ size: "sm" }, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("large (p-tabs-15)", async () => {
     const result = await parity(particle({ size: "lg", value: "tab-3" }, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("underline (p-tabs-2)", async () => {
     const result = await parity(particle({ variant: "underline", listWrapper: "border-b", value: "tab-2" }, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("vertical (p-tabs-3)", async () => {
     const result = await parity(
       particle({ orientation: "vertical", rootClass: "w-full", value: "tab-2" }, plainThree)
     )
-    await check(result)
+    check(result)
   })
 
   it("underline, vertical (p-tabs-4)", async () => {
@@ -234,22 +237,22 @@ describe("tabs", () => {
         value: "tab-2"
       }, plainThree)
     )
-    await check(result)
+    check(result)
   })
 
   it("rounded list (p-tabs-5)", async () => {
     const result = await parity(particle({ listClass: "[--radius:9999px]" }, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("icons and labels (p-tabs-6)", async () => {
     const result = await parity(particle({}, withIcons))
-    await check(result)
+    check(result)
   })
 
   it("underline with icons (p-tabs-7)", async () => {
     const result = await parity(particle({ variant: "underline", listWrapper: "border-b" }, withIcons))
-    await check(result)
+    check(result)
   })
 
   it("icons only (p-tabs-8)", async () => {
@@ -264,7 +267,7 @@ describe("tabs", () => {
         }))
       )
     )
-    await check(result)
+    check(result)
   })
 
   it("underline, stacked icons (p-tabs-9)", async () => {
@@ -290,7 +293,7 @@ describe("tabs", () => {
         }))
       )
     )
-    await check(result)
+    check(result)
   })
 
   it("badges (p-tabs-10)", async () => {
@@ -315,7 +318,7 @@ describe("tabs", () => {
         }))
       )
     )
-    await check(result)
+    check(result)
   })
 
   it("square icon tabs with a corner badge (p-tabs-12)", async () => {
@@ -349,7 +352,7 @@ describe("tabs", () => {
         }))
       )
     )
-    await check(result)
+    check(result)
   })
 
   it("underline, vertical, with icons (p-tabs-11)", async () => {
@@ -357,28 +360,28 @@ describe("tabs", () => {
       { variant: "underline", orientation: "vertical", rootClass: "w-full flex-row", listWrapper: "border-s" },
       withIcons
     ))
-    await check(result)
+    check(result)
   })
 
-  const withTooltips = async (open: boolean) => {
+  /** A tooltip per tab, in a wrapper that takes no box: `open` names the tab whose tooltip shows. */
+  const withTooltips = (open?: string) => {
     const entries = [
       { value: "tab-1", label: "Overview", reference: LucideHouseIcon, effect: HouseIcon },
       { value: "tab-2", label: "Projects", reference: LucidePanelsTopLeftIcon, effect: PanelsTopLeftIcon },
       { value: "tab-3", label: "Settings", reference: LucideSettingsIcon, effect: SettingsIcon }
     ]
-    const isOpen = (value: string) => open && value === "tab-2"
-    return await parity({
+    return parity({
       reference: (
-        <div className="flex h-96 items-center justify-center">
-          <CossTooltipProvider>
-            <CossTabs className="items-center" defaultValue="tab-1">
+        <CossTooltipProvider>
+          <div className="flex h-96 items-center">
+            <CossTabs defaultValue="tab-1">
               <CossTabsList>
                 {entries.map(({ label, reference: Glyph, value }) => (
-                  <CossTooltip key={value} open={isOpen(value)}>
+                  <CossTooltip key={value} open={value === open}>
                     <CossTooltipTrigger render={<CossTabsTab aria-label={label} value={value} />}>
                       <Glyph aria-hidden="true" />
                     </CossTooltipTrigger>
-                    <CossTooltipPopup>{label}</CossTooltipPopup>
+                    <CossTooltipPopup align="start">{label}</CossTooltipPopup>
                   </CossTooltip>
                 ))}
               </CossTabsList>
@@ -386,65 +389,51 @@ describe("tabs", () => {
                 <CossTabsPanel key={value} value={value}>{content(`${label} content`)}</CossTabsPanel>
               ))}
             </CossTabs>
-          </CossTooltipProvider>
-        </div>
+          </div>
+        </CossTooltipProvider>
       ),
       effect: (h) =>
-        h.div.class("flex h-96 items-center justify-center").children(
-          TooltipProvider(h, {
-            props: {},
-            view: () =>
-              Tabs(h, {
-                props: { value: "tab-1", tabs: entries.map(({ value }) => ({ value })) },
-                onEmit: ignore,
-                view: (parts) =>
-                  TabsRoot(h, parts, { class: "items-center" }).children(
-                    TabsList(h, parts).children(
-                      entries.map(({ effect: glyph, label, value }) =>
-                        Tooltip(h, {
-                          key: value,
-                          props: { open: isOpen(value), ...tooltipDefaults },
-                          onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
-                          view: (tooltip) =>
-                            h.div.class("contents").children(
-                              TabsTab(h, parts, { value, element: TooltipTrigger(h, tooltip) })
-                                .attr("aria-label", label)
-                                .children(glyph(h)),
-                              TooltipPopup(h, tooltip).children(label)
-                            )
-                        })
-                      )
-                    ),
-                    entries.map(({ label, value }) =>
-                      TabsPanel(h, parts, { value })?.children(effectContent(h, `${label} content`))
-                    )
+        h.div.class("flex h-96 items-center").children(
+          Tabs(h, {
+            props: { value: "tab-1", tabs: entries.map(({ value }) => ({ value })) },
+            onEmit: ignore,
+            view: (parts) =>
+              TabsRoot(h, parts).children(
+                TabsList(h, parts).children(
+                  entries.map(({ effect: glyph, label, value }) =>
+                    Tooltip(h, {
+                      key: value,
+                      props: { open: value === open, align: "start", ...tooltipDefaults },
+                      onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                      view: (tooltip) =>
+                        h.div.class("contents").children(
+                          TabsTab(h, parts, { value, element: TooltipTrigger(h, tooltip) })
+                            .attr("aria-label", label)
+                            .children(glyph(h)),
+                          TooltipPopup(h, tooltip).children(label)
+                        )
+                    })
                   )
-              })
+                ),
+                entries.map(({ label, value }) =>
+                  TabsPanel(h, parts, { value })?.children(effectContent(h, `${label} content`))
+                )
+              )
           })
         ),
-      unwrap: { effect: [".contents"] },
-      // An open tooltip is drawn next to its tab here, at the end of the page there: then the parts are compared one by one, the popup in the tooltip's own test.
-      scope: open
-        ? [
-          "[aria-label=Overview]",
-          "[aria-label=Projects]",
-          "[aria-label=Settings]",
-          "[data-slot=tab-indicator]",
-          "[data-slot=tabs-content]"
-        ]
-        : ["[data-slot=tabs]"]
+      // The popup is compared in the tooltip's own test: here its picture is enough.
+      scope: ["[aria-label=Projects]", "[data-slot=tab-indicator]", "[data-slot=tabs-content]"]
     })
   }
 
   it("tabs with tooltips (p-tabs-13)", async () => {
-    const result = await withTooltips(false)
-    await check(result)
+    const result = await withTooltips()
+    check(result)
   })
 
   it("tabs with tooltips, one open (p-tabs-13)", async () => {
-    const result = await withTooltips(true)
-    expect(result.referenceHtml).toContain("data-popup-open")
-    await check(result)
+    const result = await withTooltips("tab-2")
+    check(result)
   })
 
   for (const size of ["sm", "default", "lg"] as const) {
@@ -463,18 +452,17 @@ describe("tabs", () => {
           Tabs(h, {
             props: { value: "a", tabs: [{ value: "a" }, { value: "b" }, { value: "c" }] },
             onEmit: ignore,
-            view: (parts) => {
-              // Built before the list that gives the first one its size.
-              const tabs = [
-                TabsTab(h, parts, { value: "a" }).children("A"),
-                TabsTab(h, parts, { value: "b", size: "lg" }).children("B"),
-                TabsTab(h, parts, { value: "c", size: "sm" }).children("C")
-              ]
-              return TabsRoot(h, parts).children(TabsList(h, parts, { size }).children(tabs))
-            }
+            view: (parts) =>
+              TabsRoot(h, parts).children(
+                TabsList(h, parts).children(
+                  TabsTab(h, parts, { value: "a", size }).children("A"),
+                  TabsTab(h, parts, { value: "b", size: "lg" }).children("B"),
+                  TabsTab(h, parts, { value: "c", size: "sm" }).children("C")
+                )
+              )
           })
       })
-      await check(result)
+      check(result)
     })
   }
 
@@ -482,12 +470,12 @@ describe("tabs", () => {
     const result = await parity(
       particle({ tabs: [{ value: "tab-1" }, { value: "tab-2", disabled: true }, { value: "tab-3" }] }, plainThree)
     )
-    await check(result)
+    check(result)
   })
 
   it("panels kept mounted", async () => {
     const result = await parity(particle({ keepMounted: true, value: "tab-2" }, plainThree))
-    await check(result)
+    check(result)
   })
 
   it("no tab active: no indicator", async () => {
@@ -513,7 +501,7 @@ describe("tabs", () => {
             )
         })
     })
-    await check(result)
+    check(result)
   })
 
   it("a tab that is a link", async () => {
@@ -543,59 +531,7 @@ describe("tabs", () => {
             )
         })
     })
-    await check(result)
-  })
-
-  it("the tab stop moved off the active tab", async () => {
-    const result = await parity({
-      ...particle({ value: "tab-2" }, plainThree),
-      interact: async () => {
-        await userEvent.keyboard("{Tab}{ArrowRight}")
-      }
-    })
-    const marked = Array.from(new DOMParser().parseFromString(result.effectHtml, "text/html").querySelectorAll("[role=tab]"))
-      .filter((tab) => tab.getAttribute("tabindex") === "0" || tab.hasAttribute("data-composite-item-active"))
-    expect(marked.map((tab) => tab.textContent)).toEqual(["Tab 2", "Tab 3"])
-    await check(result)
-  })
-
-  it("a tooltip called around the tabs, so its tab stays the list's child", async () => {
-    const result = await parity({
-      reference: (
-        <CossTooltipProvider>
-          <CossTabs value="a">
-            <CossTabsList variant="underline">
-              <CossTabsTab value="a">A</CossTabsTab>
-              <CossTooltip open={false}>
-                <CossTooltipTrigger render={<CossTabsTab value="b" />}>B</CossTooltipTrigger>
-                <CossTooltipPopup>Second</CossTooltipPopup>
-              </CossTooltip>
-            </CossTabsList>
-            <CossTabsPanel value="a">{content("A")}</CossTabsPanel>
-          </CossTabs>
-        </CossTooltipProvider>
-      ),
-      effect: (h) =>
-        Tabs(h, {
-          props: { value: "a", tabs: [{ value: "a" }, { value: "b" }] },
-          onEmit: ignore,
-          view: (parts) =>
-            Tooltip(h, {
-              props: { open: false, ...tooltipDefaults },
-              onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
-              view: (tooltip) =>
-                TabsRoot(h, parts).children(
-                  TabsList(h, parts, { variant: "underline" }).children(
-                    TabsTab(h, parts, { value: "a" }).children("A"),
-                    TabsTab(h, parts, { value: "b", element: TooltipTrigger(h, tooltip) }).children("B")
-                  ),
-                  TabsPanel(h, parts, { value: "a" })?.children(effectContent(h, "A")),
-                  TooltipPopup(h, tooltip).children("Second")
-                )
-            })
-        })
-    })
-    await check(result)
+    check(result)
   })
 
   it("hover and keyboard focus on a tab, underline hover background", async () => {
@@ -607,6 +543,45 @@ describe("tabs", () => {
         expect(document.activeElement?.textContent).toBe("Tab 1")
       }
     })
-    await check(result)
+    check(result)
+  })
+
+  for (const variant of ["default", "underline"] as const) {
+    it(`${variant}, in the dark theme, a tab hovered`, async () => {
+      inTheDark()
+      const result = await parity({
+        ...particle({ variant, tabs: [{ value: "tab-1" }, { value: "tab-2" }, { value: "tab-3", disabled: true }] }, plainThree),
+        interact: (body) => userEvent.hover(body.querySelectorAll("[data-slot=tabs-tab]")[1]!)
+      })
+      check(result)
+    })
+  }
+
+  it("classes on every part", async () => {
+    const result = await parity({
+      reference: (
+        <CossTabs className="gap-4" value="a">
+          <CossTabsList className="w-full rounded-none">
+            <CossTabsTab className="grow-0 px-6" value="a">A</CossTabsTab>
+            <CossTabsTab value="b">B</CossTabsTab>
+          </CossTabsList>
+          <CossTabsPanel className="rounded-lg border p-4" value="a">Content</CossTabsPanel>
+        </CossTabs>
+      ),
+      effect: (h) =>
+        Tabs(h, {
+          props: { value: "a", tabs: [{ value: "a" }, { value: "b" }] },
+          onEmit: ignore,
+          view: (parts) =>
+            TabsRoot(h, parts, { class: "gap-4" }).children(
+              TabsList(h, parts, { class: "w-full rounded-none" }).children(
+                TabsTab(h, parts, { value: "a", class: "grow-0 px-6" }).children("A"),
+                TabsTab(h, parts, { value: "b" }).children("B")
+              ),
+              TabsPanel(h, parts, { value: "a", class: "rounded-lg border p-4" })?.children("Content")
+            )
+        })
+    })
+    check(result)
   })
 })

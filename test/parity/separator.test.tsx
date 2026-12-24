@@ -1,9 +1,30 @@
 import { Separator as CossSeparator } from "@coss/ui/components/separator"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { Separator } from "#ui/separator"
 import { parity } from "../support/parity.tsx"
 
 describe("separator", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it("dark, both ways", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await parity({
+      reference: (
+        <div className="flex h-20 gap-4 p-4">
+          <CossSeparator orientation="vertical" />
+          <CossSeparator className="flex-1" />
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex h-20 gap-4 p-4").children(
+          Separator(h, { props: { orientation: "vertical" } }),
+          Separator(h, { class: "flex-1" })
+        )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("horizontal by default", async () => {
     const result = await parity({
       reference: <CossSeparator />,

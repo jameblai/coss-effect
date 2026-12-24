@@ -22,5 +22,5 @@ export const Separator = <Msg, R = never>(
 ): SeparatorElement<Msg, R> =>
   KitSeparator<Msg, R>(h, {
     element: styled(options.element ?? (h.div as SeparatorElement<Msg, R>), "separator", base, options.class),
-    props: { orientation: options.props?.orientation ?? "horizontal" }
+    props: options.props
   })

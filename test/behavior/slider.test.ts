@@ -65,8 +65,6 @@ const Draggable = Html.component({
     value: Schema.Array(Schema.Number),
     dir: Schema.optional(Schema.Literals(["ltr", "rtl"])),
     orientation: Schema.optional(Schema.Literals(["horizontal", "vertical"])),
-    thumbCollisionBehavior: Schema.optional(Schema.Literals(["push", "swap", "none"])),
-    minStepsBetweenValues: Schema.optional(Schema.Number),
     disabled: Schema.optional(Schema.Boolean)
   }),
   model: Schema.Struct({ value: Schema.Array(Schema.Number), committed: Schema.Array(Schema.String) }),
@@ -93,6 +91,28 @@ const Draggable = Html.component({
       h.p.attr("id", "committed").children(model.committed.join(" "))
     )
   }
+})
+
+/** A slider in a form, each thumb's input with a form name of its own. */
+const PriceForm = Html.component({
+  name: "PriceForm",
+  model: Schema.Struct({ price: Schema.Array(Schema.Number) }),
+  message: Message
+}).make({
+  init: () => ({ price: [20, 80] }),
+  update: {
+    MovedPriceRange: ($, { value }) => $.evolve({ price: value }),
+    MovedVolume: ($) => $.model,
+    MovedLevel: ($) => $.model
+  },
+  view: (h, model) =>
+    h.form.children(
+      Slider(h, {
+        props: { value: model.price },
+        input: (index) => h.input.attrs({ "aria-label": index === 0 ? "Minimum price" : "Maximum price", name: "price" }),
+        onEmit: { Moved: ({ value }) => typeof value === "number" ? undefined : Message.MovedPriceRange({ value }) }
+      })
+    )
 })
 
 let held = false
@@ -231,11 +251,10 @@ describe("slider", () => {
       await mounted!.settle()
     }
 
-    // A thumb is placed while it is drawn 1.2 times as large, as in the reference: up to 1.6px off, at the ends.
     const underPointer = (index: number, point: { x: number; y: number }, axis: "x" | "y" = "x") =>
-      expect(Math.abs(centreOf(index)[axis] - point[axis])).toBeLessThan(2)
+      expect(Math.abs(centreOf(index)[axis] - point[axis])).toBeLessThan(1)
 
-    // The values the reference design gives for the same presses: the thumb's half inset at each end is off the scale.
+    // The scale runs between the thumb's two extremes: half a thumb at each end of the control is off it.
     it.each([[4, 0], [44, 23], [88, 50], [132, 78], [172, 100]])("a press at %ipx sets %i, under the pointer", async (offset, value) => {
       mounted = await mount(Draggable, { value: [40] })
       expect(control().getBoundingClientRect().width).toBe(176)
@@ -276,9 +295,6 @@ describe("slider", () => {
       await release(at(48))
       expect(committed()).toBe("25")
       expect(thumbOf("Thumb 0").hasAttribute("data-dragging")).toBe(false)
-      // Nothing of the drag is left on the elements.
-      expect(control().style.paddingInline).toBe("")
-      expect(track.style.marginInline).toBe("")
       expect(boxes()).toBe(before)
       await moveTo(at(120))
       expect(values()).toEqual([25])
@@ -308,80 +324,41 @@ describe("slider", () => {
       underPointer(0, at(168))
     })
 
-    it("turns its thumbs around when the page's direction changes", async () => {
-      mounted = await mount(Draggable, { value: [0] })
-      document.documentElement.dir = "rtl"
-      try {
-        await expect.poll(() =>
-          Math.abs(thumbOf("Thumb 0").getBoundingClientRect().right - control().getBoundingClientRect().right)
-        ).toBeLessThan(1)
-      } finally {
-        document.documentElement.removeAttribute("dir")
-      }
-    })
-
-    it.each([
-      ["push", [100, 100]],
-      ["none", [75, 75]],
-      ["swap", [75, 100]]
-    ])("a thumb dragged past the other one: %s", async (thumbCollisionBehavior, after) => {
-      mounted = await mount(Draggable, { value: [25, 75], thumbCollisionBehavior })
-      await press(centreOf(0))
-      await moveTo(at(100))
-      expect(values()[1]).toBe(75)
-      await moveTo(at(168))
-      expect(values()).toEqual(after)
-      await release(at(168))
-      expect(committed()).toBe(after.join(","))
-    })
-
-    it("keeps the steps between two thumbs that `minStepsBetweenValues` asks for", async () => {
-      mounted = await mount(Draggable, { value: [25, 75], minStepsBetweenValues: 10, thumbCollisionBehavior: "none" })
-      await press(centreOf(0))
-      await moveTo(at(168))
-      expect(values()).toEqual([65, 75])
-      await release(at(168))
-    })
-
-    it("ignores the pointer and the keys while disabled", async () => {
+    it("ignores the pointer while disabled", async () => {
       mounted = await mount(Draggable, { value: [25, 75], disabled: true })
       await press(at(100))
       await moveTo(at(160))
       await release(at(160))
-      input("Thumb 0").focus()
-      await userEvent.keyboard("{ArrowRight}")
-      await mounted.settle()
       expect(values()).toEqual([25, 75])
       expect(committed()).toBe("")
       expect(document.querySelector("[data-dragging]")).toBeNull()
     })
   })
 
-  it("moves by the large step with Shift, and commits each key", async () => {
-    mounted = await mount(Draggable, { value: [25] })
+  it.each(["horizontal", "vertical"])("raises the focused thumb above the one it overlaps, %s", async (orientation) => {
+    mounted = await mount(Draggable, { value: [50, 51], orientation })
+    const onTop = () => {
+      const [first, second] = [0, 1].map((index) => thumbOf(`Thumb ${index}`).getBoundingClientRect())
+      const hit = document.elementFromPoint((second!.left + first!.right) / 2, (second!.top + first!.bottom) / 2)
+      return hit?.closest<HTMLElement>("[data-slot=slider-thumb]")?.dataset["index"]
+    }
+    expect(onTop()).toBe("1")
     input("Thumb 0").focus()
-    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}")
-    await mounted.settle()
+    expect(onTop()).toBe("0")
+    input("Thumb 1").focus()
+    expect(onTop()).toBe("1")
+  })
+
+  it("submits each thumb's value under the name on its input, which keeps its own label", async () => {
+    mounted = await mount(PriceForm)
+    expect(new FormData(document.querySelector("form")!).getAll("price")).toEqual(["20", "80"])
+    input("Maximum price").focus()
     await userEvent.keyboard("{ArrowLeft}")
     await mounted.settle()
-    expect(input("Thumb 0").value).toBe("34")
-    expect(document.querySelector("#committed")!.textContent).toBe("35 34")
+    expect(new FormData(document.querySelector("form")!).getAll("price")).toEqual(["20", "79"])
   })
 
-  it("keeps the thumb used last above the other one", async () => {
-    mounted = await mount(Draggable, { value: [50, 50] })
-    const order = () => [0, 1].map((index) => getComputedStyle(thumbOf(`Thumb ${index}`)).zIndex)
-    expect(order()).toEqual(["auto", "auto"])
-    input("Thumb 1").focus()
-    expect(order()).toEqual(["auto", "2"])
-    input("Thumb 0").focus()
-    expect(order()).toEqual(["2", "auto"])
-    input("Thumb 0").blur()
-    await mounted.settle()
-    expect(order()).toEqual(["1", "auto"])
-  })
-
-  // Sizes are read at rest: the placing itself happens while the thumb grows and shrinks.
+  // Sizes are read at rest, once the thumb has shrunk back.
   it.each([["start", 4], ["end", 172]] as const)("a press near the %s rests the thumb on the control's edge", async (edge, offset) => {
     mounted = await mount(Draggable, { value: [40] }, { motion: true })
     const thumb = thumbOf("Thumb 0")
@@ -402,32 +379,6 @@ describe("slider", () => {
       expect(getComputedStyle(thumb).scale).toBe("none")
       expect(gap()).toBeLessThan(0.1)
     }
-  })
-
-  it("a press on a thumb at rest leaves it where a drag left it", async () => {
-    mounted = await mount(Draggable, { value: [40] }, { motion: true })
-    const thumb = thumbOf("Thumb 0")
-    const box = controlOf("Thumb 0").getBoundingClientRect()
-    const y = box.top + box.height / 2
-    const position = () => thumb.style.getPropertyValue("--position")
-    const grown = () => expect.poll(() => getComputedStyle(thumb).scale).toBe("1.2")
-    const start = centreX("Thumb 0")
-    await mouse("mouseMoved", start, y)
-    await mouse("mousePressed", start, y)
-    await grown()
-    await mouse("mouseMoved", box.right, y)
-    await mounted.settle()
-    await mouse("mouseReleased", box.right, y)
-    await atRest(thumb)
-    const rest = position()
-    const centre = centreX("Thumb 0")
-    await mouse("mousePressed", centre, y)
-    await grown()
-    await mounted.settle()
-    expect(position()).toBe(rest)
-    await mouse("mouseReleased", centre, y)
-    await atRest(thumb)
-    expect(position()).toBe(rest)
   })
 
   it("grows and shrinks a dragged thumb with a transition", async () => {

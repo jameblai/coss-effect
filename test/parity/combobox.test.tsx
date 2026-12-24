@@ -17,8 +17,7 @@ import {
   ComboboxSeparator as CossComboboxSeparator,
   ComboboxStatus as CossComboboxStatus,
   ComboboxTrigger as CossComboboxTrigger,
-  ComboboxValue as CossComboboxValue,
-  useComboboxFilter
+  ComboboxValue as CossComboboxValue
 } from "@coss/ui/components/combobox"
 import {
   Field as CossField,
@@ -28,15 +27,11 @@ import {
 } from "@coss/ui/components/field"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { SelectButton as CossSelectButton } from "@coss/ui/components/select"
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import type { Html } from "effect/ui/html"
 import { Combobox, type ComboboxProps, Field } from "effect/ui/kit"
 import { ChevronsUpDownIcon as CossChevronsUpDownIcon, SearchIcon as CossSearchIcon } from "lucide-react"
 import { type ComponentProps, Fragment } from "react"
-import { flushSync } from "react-dom"
-import { createRoot } from "react-dom/client"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { ChevronsUpDownIcon, SearchIcon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -47,7 +42,6 @@ import {
   ComboboxClear,
   comboboxDefaults,
   ComboboxEmpty,
-  comboboxFilter,
   ComboboxGroup,
   ComboboxGroupLabel,
   ComboboxInput,
@@ -56,7 +50,6 @@ import {
   ComboboxList,
   type ComboboxParts,
   ComboboxPopup,
-  type ComboboxPopupOptions,
   ComboboxRow,
   ComboboxSeparator,
   ComboboxStatus,
@@ -102,28 +95,9 @@ const ignore = {
   Settled: () => undefined
 }
 
-// The visually hidden button that closes the popup for a screen reader, at its end: Base UI draws it after the
-// popup, the kit after the box around it. Base UI draws another one before the input while the popup is open: the
-// port has an empty element there, `aria-hidden`, since the kit's one button is enough.
-const dismiss = "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]"
-// The live region in which the kit announces a chip that was removed.
-const removedStatus = "[data-slot=combobox-chips] > [role=status]"
-// The boxless span that holds the kit's hidden form inputs, where Base UI draws them on their own.
-const formBox = "span[style=\"display: contents;\"]"
-const remove = { reference: [dismiss], effect: [dismiss, removedStatus, formBox] }
-
-// Base UI moves the positioner to a portal at the end of <body>. The kit shows it as a popover, in place. Hence what
-// every open popup pins, on the positioner alone: `popover`, `overlay`, the reset of the look a browser gives a popover,
-// and placement with `inset` where Base UI writes a `transform`. The popup's box is equal.
-const scopeOf = (anchor: string) => [`[data-slot=${anchor}]`, "[data-slot=combobox-positioner]"]
-
-// Base UI marks a live region's first text with an invisible word joiner for 200ms, so it is announced.
-const unmarked = (body: HTMLElement) =>
-  vi.waitFor(() => expect(body.textContent).not.toContain("\u2060"))
-
-// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+// A styled heading, cell or addon around the combobox: none of it may reach the popup.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 interface CossRootProps {
   readonly autoHighlight?: boolean
@@ -175,19 +149,17 @@ const inputCase = (c: InputCase) =>
               "aria-label": "Select an item",
               placeholder: "Select an item…"
             }),
-            ComboboxPopup(h, combobox)?.children(ComboboxEmpty(h, combobox).children("No items found."))
+            ComboboxPopup(h, combobox).children(ComboboxEmpty(h, combobox).children("No items found."))
           )
       }),
-    interact: c.interact,
-    remove: { effect: [formBox] }
+    interact: c.interact
   })
-const formBoxRemoved = `effect only: <span> (removed by "${formBox}")`
 
 interface PopupCase {
   readonly items?: ReadonlyArray<Item>
   /** coss's `ComboboxPopup` props. */
   readonly popup?: ComponentProps<typeof CossComboboxPopup>
-  readonly options?: ComboboxPopupOptions<never>
+  readonly popupClass?: string
   readonly root?: CossRootProps
   readonly props?: Partial<ComboboxProps>
   readonly itemClass?: string
@@ -203,7 +175,7 @@ const popupCase = (c: PopupCase = {}) =>
       <div className={c.frame ?? "flex h-[45rem] items-center px-96"}>
         <CossCombobox items={c.items ?? items} open {...c.root}>
           <CossComboboxInput aria-label="Select an item" placeholder="Select an item…" showTrigger={false} />
-          <CossComboboxPopup {...c.popup}>
+          <CossComboboxPopup {...c.popup} className={c.popupClass}>
             <CossComboboxEmpty className={c.parts?.empty}>No items found.</CossComboboxEmpty>
             <CossComboboxList className={c.parts?.list}>
               {(item: Item) => (
@@ -226,25 +198,19 @@ const popupCase = (c: PopupCase = {}) =>
               "aria-label": "Select an item",
               placeholder: "Select an item…"
             }),
-            ComboboxPopup(h, combobox, c.options)?.children(
+            ComboboxPopup(h, combobox, { class: c.popupClass }).children(
               ComboboxEmpty(h, combobox, { class: c.parts?.empty }).children("No items found."),
               ComboboxList(h, combobox, { class: c.parts?.list, children: drawItems(h, combobox, c.itemClass) })
             )
           )
       }),
-    interact: async (body) => {
-      await unmarked(body)
-      await c.interact?.(body)
-    },
-    scope: scopeOf("combobox-input-group"),
-    remove
+    interact: c.interact
   })
 
 const inputOf = (body: HTMLElement) => body.querySelector<HTMLInputElement>("[data-slot=combobox-input]")!
 
-// The `aria-label`s are the kit's names for buttons that hold only an icon.
 describe("combobox input", () => {
-  const same = (name: string, c: InputCase, extra: ReadonlyArray<string> = []) =>
+  const same = (name: string, c: InputCase) =>
     it(name, async () => {
       const result = await inputCase({
         ...c,
@@ -281,12 +247,12 @@ describe("combobox input", () => {
     effect: (h) => ({ startAddon: SearchIcon(h) }),
     root: { name: "item", required: true },
     props: { name: "item", required: true }
-  }, [formBoxRemoved])
+  })
   // As coss's team picker, which lists what is selected under the input.
   same("several values, with the input alone", {
     root: { defaultValue: [apple, grape], multiple: true, name: "items" },
     props: { multiple: true, name: "items", value: ["apple", "grape"] }
-  }, [formBoxRemoved])
+  })
   same("clear button with nothing selected", { reference: { showClear: true }, effect: () => ({ showClear: true }) })
   same("start addon", {
     reference: { startAddon: <CossSearchIcon /> },
@@ -444,8 +410,7 @@ describe("combobox input", () => {
                 FieldError(h, field)?.children("Please select a item.")
                 )
             })
-        }),
-      remove: { effect: [formBox] }
+        })
     })
 
   it("in a field", async () => {
@@ -506,16 +471,7 @@ describe("combobox popup", () => {
   it("open: every item", async () => {
     const result = await popupCase()
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   const bottom = "flex h-[45rem] items-end px-96"
@@ -526,155 +482,65 @@ describe("combobox popup", () => {
       props: { inputValue: "Banana", value: "banana" }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("no match: the empty message", async () => {
     const result = await popupCase({ root: { inputValue: "zzz" }, props: { inputValue: "zzz" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "762px" is "383px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("above", async () => {
     const result = await popupCase({ popup: { side: "top" }, props: { side: "top" }, frame: bottom })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "115px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "395px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 395)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("above, end", async () => {
     const result = await popupCase({ popup: { align: "end", side: "top" }, props: { align: "end", side: "top" }, frame: bottom })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "115px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "395px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 395)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("below, center", async () => {
     const result = await popupCase({ popup: { align: "center" }, props: { align: "center" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("below, end, wider than the input", async () => {
     const result = await popupCase({
-      popup: { align: "end", className: "w-[40rem]" },
+      popup: { align: "end" },
+      popupClass: "w-[40rem]",
       props: { align: "end" },
-      options: { class: "w-[40rem]" }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "640px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "255px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 255, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("left", async () => {
     const result = await popupCase({ popup: { side: "left" }, props: { side: "left" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "165px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "345px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "899px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "-129px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, -129, 345)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("right, center", async () => {
     const result = await popupCase({ popup: { align: "center", side: "right" }, props: { align: "center", side: "right" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "295px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "215px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "-129px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "899px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 899, 215)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("offsets", async () => {
     const result = await popupCase({ popup: { alignOffset: 12, sideOffset: 16 }, props: { alignOffset: 12, sideOffset: 16 } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "119px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "391px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "373px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "397px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 397, 391)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("flips above when there is no room below", async () => {
     const result = await popupCase({ frame: bottom })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "115px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "395px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 395)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a long list scrolls", async () => {
@@ -682,66 +548,29 @@ describe("combobox popup", () => {
       items: manyItems
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "430px" is "51px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a limit", async () => {
     const result = await popupCase({ items: manyItems, root: { limit: 7 }, props: { limit: 7 } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "594px" is "215px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a disabled item", async () => {
     const result = await popupCase({ items: withDisabled })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("classes on every part", async () => {
     const result = await popupCase({
       itemClass: "gap-4 px-4",
-      options: { class: "rounded-xl" },
       parts: { list: "gap-2", empty: "py-6" },
-      popup: { className: "rounded-xl" }
+      popupClass: "rounded-xl"
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "462px" is "83px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the message's class, with no match", async () => {
@@ -751,16 +580,7 @@ describe("combobox popup", () => {
       props: { inputValue: "zzz" }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "762px" is "383px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("highlighted with the keyboard", async () => {
@@ -774,16 +594,7 @@ describe("combobox popup", () => {
       }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("highlighted with the mouse", async () => {
@@ -797,18 +608,8 @@ describe("combobox popup", () => {
       }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
-
 
   interface Group {
     readonly value: string
@@ -824,23 +625,25 @@ describe("combobox popup", () => {
   const groupCase = (separated: boolean, classes: { readonly label?: string; readonly group?: string }) =>
     parity({
       reference: (
-        <CossCombobox items={groups} open>
-          <CossComboboxInput aria-label="Search tags" placeholder="e.g. feature" showTrigger={false} />
-          <CossComboboxPopup>
-            <CossComboboxEmpty>No tags found.</CossComboboxEmpty>
-            <CossComboboxList>
-              {(group: Group) => (
-                <Fragment key={group.value}>
-                  <CossComboboxGroup className={classes.group} items={group.items}>
-                    <CossComboboxGroupLabel className={classes.label}>{group.value}</CossComboboxGroupLabel>
-                    <CossComboboxCollection>{cossItem}</CossComboboxCollection>
-                  </CossComboboxGroup>
-                  {separated && group.value !== "Team" && <CossComboboxSeparator className="my-2" />}
-                </Fragment>
-              )}
-            </CossComboboxList>
-          </CossComboboxPopup>
-        </CossCombobox>
+        <div>
+          <CossCombobox items={groups} open>
+            <CossComboboxInput aria-label="Search tags" placeholder="e.g. feature" showTrigger={false} />
+            <CossComboboxPopup>
+              <CossComboboxEmpty>No tags found.</CossComboboxEmpty>
+              <CossComboboxList>
+                {(group: Group) => (
+                  <Fragment key={group.value}>
+                    <CossComboboxGroup className={classes.group} items={group.items}>
+                      <CossComboboxGroupLabel className={classes.label}>{group.value}</CossComboboxGroupLabel>
+                      <CossComboboxCollection>{cossItem}</CossComboboxCollection>
+                    </CossComboboxGroup>
+                    {separated && group.value !== "Team" && <CossComboboxSeparator className="my-2" />}
+                  </Fragment>
+                )}
+              </CossComboboxList>
+            </CossComboboxPopup>
+          </CossCombobox>
+        </div>
       ),
       effect: (h) =>
         Combobox(h, {
@@ -852,7 +655,7 @@ describe("combobox popup", () => {
                 "aria-label": "Search tags",
                 placeholder: "e.g. feature"
               }),
-              ComboboxPopup(h, combobox)?.children(
+              ComboboxPopup(h, combobox).children(
                 ComboboxEmpty(h, combobox).children("No tags found."),
                 ComboboxList(h, combobox, {
                   children: combobox.groups.flatMap((group) => [
@@ -865,60 +668,41 @@ describe("combobox popup", () => {
                 })
               )
             )
-        }),
-      interact: unmarked,
-      scope: scopeOf("combobox-input-group"),
-      remove
+        })
     })
 
   it("groups with labels and separators", async () => {
     const result = await groupCase(true, {})
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "476px" is "441px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "35px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "2px" is "-3px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("groups without separators, with classes", async () => {
     const result = await groupCase(false, { group: "pb-2", label: "py-3" })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "438px" is "403px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "35px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "2px" is "-3px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("rows of a grid, with a status", async () => {
     const rows = [["1", "2", "3"], ["4", "5", "6"]]
     const result = await parity({
       reference: (
-        <CossCombobox grid items={rows.flat()} open>
-          <CossComboboxInput aria-label="Search" showTrigger={false} />
-          <CossComboboxPopup>
-            <CossComboboxStatus className="py-1">6 found</CossComboboxStatus>
-            <CossComboboxStatus />
-            <CossComboboxList>
-              {rows.map((row, index) => (
-                <CossComboboxRow className={index === 0 ? "flex gap-1" : undefined} key={index}>
-                  {row.map((value) => <CossComboboxItem key={value} value={value}>{value}</CossComboboxItem>)}
-                </CossComboboxRow>
-              ))}
-            </CossComboboxList>
-          </CossComboboxPopup>
-        </CossCombobox>
+        <div>
+          <CossCombobox grid items={rows.flat()} open>
+            <CossComboboxInput aria-label="Search" showTrigger={false} />
+            <CossComboboxPopup>
+              <CossComboboxStatus className="py-1">6 found</CossComboboxStatus>
+              <CossComboboxStatus />
+              <CossComboboxList>
+                {rows.map((row, index) => (
+                  <CossComboboxRow className={index === 0 ? "flex gap-1" : undefined} key={index}>
+                    {row.map((value) => <CossComboboxItem key={value} value={value}>{value}</CossComboboxItem>)}
+                  </CossComboboxRow>
+                ))}
+              </CossComboboxList>
+            </CossComboboxPopup>
+          </CossCombobox>
+        </div>
       ),
       effect: (h) =>
         Combobox(h, {
@@ -934,7 +718,7 @@ describe("combobox popup", () => {
           view: (combobox) =>
             h.div(
               ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Search"),
-              ComboboxPopup(h, combobox)?.children(
+              ComboboxPopup(h, combobox).children(
                 ComboboxStatus(h, combobox, { class: "py-1" }).children("6 found"),
                 ComboboxStatus(h, combobox),
                 ComboboxList(h, combobox, {
@@ -946,26 +730,14 @@ describe("combobox popup", () => {
                 })
               )
             )
-        }),
-      interact: unmarked,
-      scope: scopeOf("combobox-input-group"),
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "654px" is "619px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "35px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "2px" is "-3px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
-  // The addon and what Base UI draws between it and the input while the popup is open: coss's
-  // `has-[+[data-size=sm]]` stops applying to the addon then.
+  // While the popup is open, the reference has a hidden node between the addon and the input, so the addon's
+  // `has-[+[data-size=sm]]` stops applying.
   const openInput = (size: "sm" | "default" | "lg") =>
     parity({
       reference: (
@@ -990,7 +762,7 @@ describe("combobox popup", () => {
                 "aria-label",
                 "Search"
               ),
-              ComboboxPopup(h, combobox)?.children(
+              ComboboxPopup(h, combobox).children(
                 ComboboxList(h, combobox, {
                   children: combobox.items.map((item) =>
                     ComboboxItem(h, combobox, { value: item.value }).children(item.label)
@@ -998,66 +770,38 @@ describe("combobox popup", () => {
                 })
               )
             )
-        }),
-      interact: unmarked,
-      scope: scopeOf("combobox-input-group"),
-      remove
+        })
     })
 
   it("open, small, with a start addon", async () => {
     const result = await openInput("sm")
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "133px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "377px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 377)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open, default size, with a start addon", async () => {
     const result = await openInput("default")
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "379px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open, large, with a start addon", async () => {
     const result = await openInput("lg")
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "129px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "381px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "770px" is "385px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 381)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open with its trigger and a clear button", async () => {
     const result = await parity({
       reference: (
-        <CossCombobox defaultValue={apple} items={items} open>
-          <CossComboboxInput showClear />
-          <CossComboboxPopup>
-            <CossComboboxList>{cossItem}</CossComboboxList>
-          </CossComboboxPopup>
-        </CossCombobox>
+        <div>
+          <CossCombobox defaultValue={apple} items={items} open>
+            <CossComboboxInput showClear />
+            <CossComboboxPopup>
+              <CossComboboxList>{cossItem}</CossComboboxList>
+            </CossComboboxPopup>
+          </CossCombobox>
+        </div>
       ),
       effect: (h) =>
         Combobox(h, {
@@ -1066,65 +810,14 @@ describe("combobox popup", () => {
           view: (combobox) =>
             h.div(
               ComboboxInput(h, combobox, { showClear: true }),
-              ComboboxPopup(h, combobox)?.children(ComboboxList(h, combobox, { children: drawItems(h, combobox) }))
+              ComboboxPopup(h, combobox).children(ComboboxList(h, combobox, { children: drawItems(h, combobox) }))
             )
-        }),
-      scope: scopeOf("combobox-input-group"),
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "475px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "35px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "2px" is "-3px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
-  // Neither is displayed. Base UI places the hidden positioner already, the kit once it opens.
-  it("kept in the page while closed", async () => {
-    const result = await parity({
-      reference: (
-        <CossCombobox items={items}>
-          <CossComboboxInput showTrigger={false} />
-          <CossComboboxPopup portalProps={{ keepMounted: true }}>
-            <CossComboboxStatus>10 items</CossComboboxStatus>
-          </CossComboboxPopup>
-        </CossCombobox>
-      ),
-      effect: (h) =>
-        Combobox(h, {
-          props: { ...comboboxDefaults, items, inputValue: "", open: false, value: null },
-          onEmit: ignore,
-          view: (combobox) =>
-            h.div(
-              ComboboxInput(h, combobox, { showTrigger: false }),
-              ComboboxPopup(h, combobox, { portalProps: { keepMounted: true } })?.children(
-                ComboboxStatus(h, combobox).children("10 items")
-              )
-            )
-        }),
-      interact: unmarked,
-      scope: scopeOf("combobox-input-group"),
-      remove
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: block-size, height, inline-size, width "auto" is "fit-content"",
-        "div[2] > combobox-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
-        "div[2] > combobox-positioner: opacity "0" is "1"",
-        "div[2] > combobox-positioner: pointer-events "none" is "auto"",
-        "div[2] > combobox-positioner: position "fixed" is "absolute"",
-        "div[2] > combobox-positioner: --transform-origin "1px -4px" is undefined",
-        "div[2] > combobox-positioner > span: transform-origin "1px -4px" is "50% 50%"",
-      ]
-    `)
-  })
 })
 
 describe("combobox chips", () => {
@@ -1227,15 +920,13 @@ describe("combobox chips", () => {
                     placeholder: combobox.selectedItems.length > 0 ? undefined : "Select a item..."
                   })
                 ),
-              ComboboxPopup(h, combobox)?.children(
+              ComboboxPopup(h, combobox).children(
                 ComboboxEmpty(h, combobox).children("No items found."),
                 ComboboxList(h, combobox, { children: drawItems(h, combobox) })
               )
             )
         }),
-      interact: c.interact,
-      scope: c.open === true ? scopeOf("combobox-chips") : undefined,
-      remove
+      interact: c.interact
     })
 
   it("two chips", async () => {
@@ -1359,6 +1050,35 @@ describe("combobox chips", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("named, none, with an addon", async () => {
+    const result = await chipsCase({ selected: [], addon: true, form: { name: "items", required: false } })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("named, small, with an addon and chips that wrap", async () => {
+    const result = await chipsCase({
+      selected: items,
+      addon: true,
+      form: { name: "items", required: false },
+      size: "sm",
+      width: "w-56 p-4"
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("invalid, in the dark theme", async () => {
+    document.documentElement.classList.add("dark")
+    try {
+      const result = await chipsCase({ selected: [apple], invalid: true })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    } finally {
+      document.documentElement.classList.remove("dark")
+    }
+  })
+
   it("classes on every part", async () => {
     const result = await chipsCase({
       selected: [apple, strawberry],
@@ -1370,7 +1090,6 @@ describe("combobox chips", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
-
 
   // As coss's form with several items.
   const chipsFieldCase = (selected: ReadonlyArray<Item>, invalid: boolean) =>
@@ -1426,8 +1145,7 @@ describe("combobox chips", () => {
                   FieldError(h, field)?.children("Please select at least one item.")
                 )
             })
-        }),
-      remove
+        })
     })
 
   it("in a field, none", async () => {
@@ -1454,19 +1172,21 @@ describe("combobox chips", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("open, small and named", async () => {
+    const result = await chipsCase({
+      selected: [apple, strawberry],
+      form: { name: "items", required: true },
+      open: true,
+      size: "sm"
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("open: placed against the frame around the chips", async () => {
     const result = await chipsCase({ selected: [apple, strawberry], open: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "458px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "52px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "992px" is "976px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 })
 
@@ -1535,6 +1255,7 @@ describe("combobox with its input in the popup", () => {
             items,
             multiple: c.multiple !== undefined,
             open: c.open,
+            placeholder: c.look === "select" ? "Select a fruit" : undefined,
             value: c.multiple?.map((item) => item.value) ?? c.value?.value ?? null
           },
           onEmit: ignore,
@@ -1549,9 +1270,9 @@ describe("combobox with its input in the popup", () => {
                   variant: "outline"
                 }).children(ComboboxValue(h, combobox), ChevronsUpDownIcon(h, { class: "-me-1!" }))
                 : SelectButton(h, { element: ComboboxTrigger(h, combobox) }).children(
-                  ComboboxValue(h, combobox, { placeholder: "Select a fruit" })
+                  ComboboxValue(h, combobox)
                 ),
-              ComboboxPopup(h, combobox)?.attr("aria-label", "Select a fruit").children(
+              ComboboxPopup(h, combobox).attr("aria-label", "Select a fruit").children(
                 h.div.class("border-b p-2").children(
                   ComboboxInput(h, combobox, {
                     class: "rounded-md before:rounded-[calc(var(--radius-md)-1px)]",
@@ -1563,9 +1284,7 @@ describe("combobox with its input in the popup", () => {
                 ComboboxList(h, combobox, { children: drawItems(h, combobox) })
               )
             )
-        }),
-      scope: c.open ? scopeOf("combobox-trigger") : undefined,
-      remove
+        })
     })
 
   it("a button that shows the value", async () => {
@@ -1595,35 +1314,15 @@ describe("combobox with its input in the popup", () => {
   it("open", async () => {
     const result = await pickerCase({ look: "button", open: true, value: apple })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "461px" is "409px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "52px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "992px" is "976px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open, from a select button", async () => {
     const result = await pickerCase({ look: "select", open: true })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "461px" is "409px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "52px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "992px" is "976px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
-  // The kit draws the hidden inputs in a span around the button. The port draws them in the button: a part is one
-  // element, and the button stays the child of its container, as coss's is.
   it("named, without a look", async () => {
     const result = await pickerCase({ form: { name: "item" }, look: "plain", open: false, value: apple })
     expect(result.pixels).toEqual([])
@@ -1651,16 +1350,7 @@ describe("combobox with its input in the popup", () => {
   it("named and required, open", async () => {
     const result = await pickerCase({ form: { name: "item", required: true }, look: "select", open: true, value: apple })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: bottom, inset-block-end "461px" is "409px"",
-        "div[2] > combobox-positioner: inset-block-start, top "0px" is "52px"",
-        "div[2] > combobox-positioner: inset-inline-end, right "992px" is "976px"",
-        "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
-        "div[2] > combobox-positioner: overlay "none" is "auto"",
-        "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   const fieldPickerCase = (invalid: boolean, disabled: boolean) =>
@@ -1689,6 +1379,7 @@ describe("combobox with its input in the popup", () => {
                 items,
                 name: "item",
                 open: false,
+                placeholder: "Select a fruit",
                 required: true,
                 value: null
               },
@@ -1697,7 +1388,7 @@ describe("combobox with its input in the popup", () => {
                 FieldRoot(h, field).children(
                   FieldLabel(h, field).children("Fruit"),
                   SelectButton(h, { element: ComboboxTrigger(h, combobox, { element: field.control(h.button) }) })
-                    .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" })),
+                    .children(ComboboxValue(h, combobox)),
                   FieldError(h, field)?.children("Please select a fruit.")
                 )
             })
@@ -1719,164 +1410,6 @@ describe("combobox with its input in the popup", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
-})
-
-type FieldLook = "input" | "chips" | "picker"
-
-const FieldMessage = UiSchema.TaggedEnum({ RequestedOpenFruits: {}, RequestedCloseFruits: {} })
-
-// The effect side of a click on a field's label: a component of its own keeps the open state, as the reference does.
-const FruitField = Html.component({
-  name: "FruitField",
-  props: Schema.Struct({ look: Schema.Literals(["input", "chips", "picker"]) }),
-  model: Schema.Struct({ open: Schema.Boolean }),
-  message: FieldMessage
-}).make({
-  init: () => ({ open: false }),
-  update: {
-    RequestedOpenFruits: ($) => $.evolve({ open: true }),
-    RequestedCloseFruits: ($) => $.evolve({ open: false })
-  },
-  view: (html, model) => {
-    const h = html as unknown as Html.H<never>
-    const { look } = html.props
-    return Field(html, {
-      props: { id: "fruit" },
-      view: (field) =>
-        Combobox(html, {
-          props: {
-            ...comboboxDefaults,
-            id: "fruit",
-            inputInPopup: look === "picker",
-            inputValue: "",
-            items,
-            multiple: look === "chips",
-            open: model.open,
-            value: look === "chips" ? [] : null
-          },
-          onEmit: {
-            ...ignore,
-            RequestedOpen: () => FieldMessage.RequestedOpenFruits(),
-            RequestedClose: () => FieldMessage.RequestedCloseFruits()
-          },
-          view: (combobox) =>
-            field.focusWithin(FieldRoot(h, field)).children(
-              FieldLabel(h, field).children("Fruit"),
-              look === "picker"
-                ? SelectButton(h, { element: ComboboxTrigger(h, combobox, { element: field.member(h.button) }) })
-                  .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" }))
-                : look === "chips"
-                ? ComboboxChips(h, combobox).children(
-                  ComboboxChipsInput(h, combobox, { element: field.control(h.input) })
-                )
-                : ComboboxInput(h, combobox, { element: field.control(h.input) }),
-              ComboboxPopup(h, combobox)?.children(
-                look === "picker" && ComboboxInput(h, combobox, { showTrigger: false }),
-                ComboboxList(h, combobox, { children: drawItems(h, combobox) })
-              )
-            )
-        })
-    })
-  }
-})
-
-describe("a click on a field's label", () => {
-  const labelClick = async (look: FieldLook) => {
-    const focused: Array<Array<string | undefined>> = []
-    const listening = new AbortController()
-    document.addEventListener("focusin", (event) => {
-      focused.at(-1)?.push((event.target as HTMLElement).dataset["slot"])
-    }, { capture: true, signal: listening.signal })
-    const list = (
-      <CossComboboxPopup>
-        {look === "picker" && <CossComboboxInput showTrigger={false} />}
-        <CossComboboxList>{cossItem}</CossComboboxList>
-      </CossComboboxPopup>
-    )
-    const result = await parity({
-      reference: (
-        <CossField>
-          <CossFieldLabel>Fruit</CossFieldLabel>
-          <CossCombobox items={items} multiple={look === "chips"}>
-            {look === "picker"
-              ? (
-                <CossComboboxTrigger render={<CossSelectButton />}>
-                  <CossComboboxValue placeholder="Select a fruit" />
-                </CossComboboxTrigger>
-              )
-              : look === "chips"
-              ? <CossComboboxChips><CossComboboxChipsInput /></CossComboboxChips>
-              : <CossComboboxInput />}
-            {list}
-          </CossCombobox>
-        </CossField>
-      ),
-      effect: (h) => FruitField(h, { props: { look } }),
-      interact: async (body) => {
-        focused.push([])
-        await userEvent.click(body.querySelector<HTMLElement>("[data-slot=field-label]")!)
-      }
-    })
-    listening.abort()
-    const outcome = (html: string, slots: ReadonlyArray<string | undefined> | undefined) => ({
-      focused: slots?.at(-1),
-      open: html.includes("data-slot=\"combobox-popup\"")
-    })
-    return {
-      reference: outcome(result.referenceHtml, focused[0]),
-      effect: outcome(result.effectHtml, focused[1])
-    }
-  }
-
-  it("focuses an input, and leaves its options closed", async () => {
-    const { effect, reference } = await labelClick("input")
-    expect(reference).toEqual({ focused: "combobox-input", open: false })
-    expect(effect).toEqual(reference)
-  })
-
-  it("focuses the input of the chips, and leaves its options closed", async () => {
-    const { effect, reference } = await labelClick("chips")
-    expect(reference).toEqual({ focused: "combobox-chips-input", open: false })
-    expect(effect).toEqual(reference)
-  })
-
-  it("opens a popup with the input in it, and focuses that input", async () => {
-    const { effect, reference } = await labelClick("picker")
-    expect(reference).toEqual({ focused: "combobox-input", open: true })
-    expect(effect).toEqual(reference)
-  })
-})
-
-it("comboboxFilter matches as useComboboxFilter does", () => {
-  const texts = ["Crème brûlée", "creme", "Résumé", "Zürich", "Ångström", "Hello, world", ""]
-  const queries = ["", "c", "CREME", "É", "lée", "zur", "o, w", "ld", "xyz", "a longer query than any text"]
-  const cases = [
-    {},
-    { sensitivity: "accent" },
-    { sensitivity: "variant" },
-    { locale: "sv" },
-    { value: "Crème" },
-    { value: "creme" },
-    { value: null },
-    { multiple: true, value: "Crème" }
-  ] as const
-  for (const options of cases) {
-    const port = comboboxFilter(options)
-    const calls = (["contains", "startsWith", "endsWith"] as const).flatMap((method) =>
-      texts.flatMap((text) => queries.map((query) => [method, text, query] as const))
-    )
-    const expected: Array<unknown> = []
-    const Probe = () => {
-      const reference = useComboboxFilter(options)
-      for (const [method, text, query] of calls) expected.push([method, text, query, reference[method](text, query)])
-      return null
-    }
-    const root = createRoot(document.createElement("div"))
-    flushSync(() => root.render(<Probe />))
-    root.unmount()
-    expect(expected).toHaveLength(calls.length)
-    expect(calls.map(([method, text, query]) => [method, text, query, port[method](text, query)])).toEqual(expected)
-  }
 })
 
 it("combobox, inline: the list without a popup", async () => {
@@ -1913,7 +1446,7 @@ describe("combobox inside a styled ancestor", () => {
   it("the popup takes none of its text styles", async () => {
     const result = await parity({
       reference: (
-        <div className="flex h-[45rem] items-center px-96">
+        <div className={`flex h-[45rem] items-center px-96 ${styledAncestor}`}>
           <CossCombobox items={items} limit={3} open defaultValue={apple}>
             <CossComboboxInput aria-label="Select an item" showTrigger={false} />
             <CossComboboxPopup>
@@ -1929,13 +1462,12 @@ describe("combobox inside a styled ancestor", () => {
       ),
       effect: (h) =>
         Combobox(h, {
-          props: { ...comboboxDefaults, open: true, items, limit: 3, inputValue: "", value: "apple" },
+          props: { ...comboboxDefaults, open: true, items, limit: 3, inputValue: "Apple", value: "apple" },
           onEmit: ignore,
           view: (combobox) =>
-            h.div.class(styledAncestor).children(
-              h.div.class("flex h-[45rem] items-center px-96").children(
+            h.div.class(`flex h-[45rem] items-center px-96 ${styledAncestor}`).children(
                 ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Select an item"),
-                ComboboxPopup(h, combobox)?.children(
+                ComboboxPopup(h, combobox).children(
                   "Plain text",
                   ComboboxEmpty(h, combobox).children("No items found."),
                   ComboboxList(h, combobox, {
@@ -1945,14 +1477,31 @@ describe("combobox inside a styled ancestor", () => {
                   }),
                   ComboboxStatus(h, combobox).children("3 shown")
                 )
-              )
             )
-        }),
-      interact: unmarked,
-      // The box around the popup is what a plain element of the positioner is.
-      scope: ["[data-slot=combobox-positioner] > span"],
-      remove
+        })
     })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+})
+
+describe("combobox in the dark theme", () => {
+  beforeEach(() => document.documentElement.classList.add("dark"))
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it("closed, with an addon, a trigger and a value to clear", async () => {
+    const result = await inputCase({
+      reference: { showClear: true, startAddon: <CossSearchIcon /> },
+      effect: (h) => ({ showClear: true, startAddon: SearchIcon(h) }),
+      root: { defaultValue: apple },
+      props: { inputValue: "Apple", value: "apple" }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("open, with a selected item", async () => {
+    const result = await popupCase({ root: { defaultValue: banana }, props: { inputValue: "Banana", value: "banana" } })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

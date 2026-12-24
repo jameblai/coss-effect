@@ -1,11 +1,13 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
+import { Popover } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { SearchIcon, XIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from "#ui/input-group"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -49,6 +51,18 @@ const Example = Html.component({
           InputGroupText(h).children(`${model.note.length}/280`)
         )
       ),
+      InputGroup(h).attr("id", "url").children(
+        InputGroupInput(h).attr("aria-label", "Url"),
+        Popover(h, {
+          props: { ...popoverDefaults, open: true },
+          onEmit: () => undefined,
+          view: (popover) =>
+            InputGroupAddon(h, { align: "inline-end" }).children(
+              Button(h, { element: PopoverTrigger(h, popover), size: "icon-xs" }).attr("aria-label", "About"),
+              PopoverPopup(h, popover)?.children(h.p.attr("id", "about").children("Your site's address"))
+            )
+        })
+      ),
       h.output.children(String(model.cleared))
     )
 })
@@ -89,6 +103,12 @@ describe("input-group", () => {
     expect(document.activeElement).toBe(note())
     await userEvent.keyboard("hello")
     await expect.poll(() => document.querySelector("#note [data-slot=input-group-addon] span")!.textContent).toBe("5/280")
+  })
+
+  it("leaves a press in an addon's popup alone", async () => {
+    mounted = await mount(Example)
+    await userEvent.click(document.querySelector("#about")!)
+    expect(document.activeElement).not.toBe(document.querySelector("#url input"))
   })
 
   it("leaves a press on an addon's button to the button", async () => {

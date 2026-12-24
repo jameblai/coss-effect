@@ -1,11 +1,6 @@
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import {
-  Button as KitButton,
-  type ButtonElement,
-  makeAutocompleteFilter,
-  type PopoverProps
-} from "effect/ui/kit"
+import { Button as KitButton, makeAutocompleteFilter, type PopoverProps } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import {
   type ComposerItemValue,
@@ -22,7 +17,7 @@ import {
   type RenderComposerToken
 } from "#lib/composer-editor"
 import { type Styleable, styled } from "#lib/element"
-import { popupInBodyStyle } from "#lib/popup"
+import { popupInBody } from "#lib/popup"
 import { ScrollArea } from "#ui/scroll-area"
 
 /**
@@ -173,12 +168,8 @@ export const Composer = <Msg, C extends View.Children<Msg> = []>(
               .attrs({ type: "hidden", name: options.name, value: getComposerText(composer.value) })
               .disabled(composer.disabled),
           h.span
-            .attrs({
-              role: "status",
-              "aria-atomic": "true",
-              style:
-                "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap"
-            })
+            .class("sr-only")
+            .attr("role", "status")
             .children(composer.suggestionCount > 0 ? announce(composer.suggestionCount) : "")
         )
     }
@@ -256,13 +247,7 @@ export const ComposerToken = <Msg, C extends View.Children<Msg> = []>(
       "wrap-break-word inline cursor-default align-baseline font-normal text-primary data-[variant=default]:font-medium data-[variant=chip]:box-decoration-clone data-[variant=chip]:rounded-md data-[variant=chip]:bg-accent data-[variant=chip]:px-1.5 data-[variant=chip]:py-px data-[variant=chip]:text-accent-foreground [&_[data-slot=composer-token-icon]:empty]:hidden [&_[data-slot=composer-token-icon]>svg]:size-3.5",
       options.class
     ))
-    .attrs({
-      contenteditable: "false",
-      "data-kind": token.kind,
-      "data-slot": "composer-token",
-      "data-type": token.type,
-      "data-variant": variant
-    })
+    .attrs({ "data-slot": "composer-token", "data-variant": variant })
     .children(
       variant === "chip" && icon !== undefined &&
         h.span
@@ -278,14 +263,12 @@ export const ComposerToken = <Msg, C extends View.Children<Msg> = []>(
 
 /** The options of a `ComposerPopup`. */
 export interface ComposerPopupProps<Msg, C extends View.Children<Msg>>
-  extends ClassOption, Pick<PopoverProps, "side" | "align" | "sideOffset" | "alignOffset" | "anchor">
+  extends ClassOption, Pick<PopoverProps, "side" | "align" | "sideOffset" | "alignOffset" | "anchor" | "keepMounted">
 {
   /** The caller's `h.div` for the popup, to give it attributes such as `aria-busy`. */
   readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
   /** Classes for the box that places the popup. */
   readonly positionerClass?: string | undefined
-  /** `keepMounted: true` keeps the popup in the page, hidden, while it is closed. */
-  readonly portalProps?: { readonly keepMounted?: boolean | undefined } | undefined
   readonly children?: C | undefined
 }
 
@@ -293,7 +276,8 @@ export interface ComposerPopupProps<Msg, C extends View.Children<Msg>>
  * The box the suggestions show in, as wide as the composer and above it. It
  * opens by itself while the caret is in a query that has suggestions. `side`
  * is `"top"`, `align` `"start"` and `sideOffset` `4` unless set, and `anchor`
- * the composer's frame.
+ * the composer's frame. `keepMounted` keeps it in the page, hidden, while it
+ * is closed.
  */
 export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
   h: Html.H<Msg>,
@@ -305,7 +289,7 @@ export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
     props: {
       rootId: composer.rootId,
       open: composer.open,
-      keepMounted: options.portalProps?.keepMounted,
+      keepMounted: options.keepMounted,
       anchor: options.anchor,
       side: options.side ?? "top",
       align: options.align ?? "start",
@@ -314,14 +298,9 @@ export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
       collisionAvoidance: { fallbackAxisSide: "none" }
     },
     view: (popover) =>
-      popover.portal(h.div)?.children(
+      popover.portal(h.div.class(popupInBody))?.children(
         popover
-          .positioner(
-            h.div
-              .class(cn("z-50 w-(--anchor-width)", options.positionerClass))
-              .attrs({ "data-slot": "composer-positioner", hidden: popover.mounted ? undefined : "" })
-              .style(popupInBodyStyle)
-          )
+          .positioner(styled(h.div, "composer-positioner", "z-50 w-(--anchor-width)", options.positionerClass))
           .children(
             popover
               .popup(
@@ -330,7 +309,7 @@ export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
                   "composer-popup",
                   "relative flex max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) flex-col rounded-lg border bg-popover not-dark:bg-clip-padding text-popover-foreground shadow-lg/5 outline-none transition-opacity before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:invisible data-starting-style:opacity-0 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
                   options.class
-                ).forward((popup) => popup.attr("role", "presentation"))
+                )
               )
               .children(options.children ?? [])
           )
@@ -379,21 +358,18 @@ export const ComposerList = <Msg, Item extends View.Children<Msg>[number] = neve
  * click, which it does by returning a message with `preventDefault`:
  * `.on("click", ({ shift }) => shift ? Message.ClickedToKeepOpen() : undefined, { preventDefault: true })`.
  */
-export const ComposerItem = <Msg, R = never>(
+export const ComposerItem = <Msg>(
   h: Html.H<Msg>,
   composer: ComposerParts,
   options: ClassOption & {
-    /** The caller's `h.button`. */
-    readonly element?: ButtonElement<Msg, R> | undefined
     readonly value?: ComposerItemValue | undefined
     readonly disabled?: boolean | undefined
   } = {}
-): ButtonElement<Msg, R> => {
+) => {
   const { value } = options
-  const element: ButtonElement<Msg, R> = options.element ?? (value === undefined ? h.button : h.button.key(value.id))
   return composer.item(
     styled(
-      element,
+      value === undefined ? h.button : h.button.key(value.id),
       "composer-item",
       "flex min-h-8 w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-start text-base outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm",
       options.class
@@ -405,7 +381,8 @@ export const ComposerItem = <Msg, R = never>(
 
 /**
  * A line of text in the popup, such as "Searching…", that is also read out.
- * Pass `element` to draw it as another tag: `ComposerStatus(h, { element: h.p })`.
+ * Pass `element` to draw it as another tag, `ComposerStatus(h, { element: h.p })`,
+ * and chain `.attr("role", "alert")` for one that interrupts what is being read.
  */
 export function ComposerStatus<Msg>(h: Html.H<Msg>, options?: ClassOption): ReturnType<Html.H<Msg>["div"]["attr"]>
 export function ComposerStatus<Msg, E extends Styleable>(
@@ -416,14 +393,12 @@ export function ComposerStatus<Msg>(
   h: Html.H<Msg>,
   options: ClassOption & { readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined } = {}
 ): unknown {
-  const element = options.element ?? h.div
-  const status = styled(
-    element,
+  return styled(
+    options.element ?? h.div,
     "composer-status",
     "px-3 py-2 font-medium text-muted-foreground text-xs empty:m-0 empty:p-0",
     options.class
-  )
-  return element.elementAttrs["role"] === undefined ? status.attr("role", "status") : status
+  ).attr("role", "status")
 }
 
 /**
@@ -456,7 +431,7 @@ export const ComposerActionGroup = <Msg>(
         : "in-[[data-layout=adaptive]:not([data-multiline])]:col-start-3 in-[[data-layout=adaptive]:not([data-multiline])]:ms-2 ms-auto justify-end",
       options.class
     ))
-    .attrs({ "data-align": align, "data-slot": "composer-action-group" })
+    .attr("data-slot", "composer-action-group")
 }
 
 /**
@@ -464,26 +439,23 @@ export const ComposerActionGroup = <Msg>(
  * look, pass it to `Button`:
  * `Button(h, { element: ComposerSubmit(h, composer), size: "icon" }).attr("aria-label", "Send message")`.
  */
-export const ComposerSubmit = <Msg, R = never>(
+export const ComposerSubmit = <Msg>(
   h: Html.H<Msg>,
   composer: ComposerParts,
   options: ClassOption & {
-    /** The caller's `h.button`. */
-    readonly element?: ButtonElement<Msg, R> | undefined
     /** This button's own state. To stop Enter from submitting too, set `submitDisabled` on the `Composer`. */
     readonly disabled?: boolean | undefined
     /** Keeps the disabled button in the tab order. */
     readonly focusableWhenDisabled?: boolean | undefined
   } = {}
-): ButtonElement<Msg, R> => {
-  const disabled = options.disabled ?? !composer.canSubmit
-  const element: ButtonElement<Msg, R> = options.element ?? h.button
-  const button = styled(element, "composer-submit", options.class)
-  return KitButton(h, {
-    element: disabled ? button : composer.submit(button),
-    props: { disabled, focusableWhenDisabled: disabled ? options.focusableWhenDisabled : undefined }
+) =>
+  KitButton(h, {
+    element: composer.submit(styled(h.button, "composer-submit", options.class)),
+    props: {
+      disabled: options.disabled ?? !composer.canSubmit,
+      focusableWhenDisabled: options.focusableWhenDisabled
+    }
   })
-}
 
 /** The matchers the composer filters with, which ignore case and accents, for a trigger's own `filter`. */
 export const useComposerFilter = makeAutocompleteFilter

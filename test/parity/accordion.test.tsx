@@ -14,7 +14,7 @@ import {
 } from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
 import { Accordion, AccordionItem, Tooltip } from "effect/ui/kit"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { AccordionContent, AccordionItemRoot, AccordionPanel, AccordionRoot, AccordionTrigger } from "#ui/accordion"
 import { Button } from "#ui/button"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
@@ -78,6 +78,10 @@ const effectFaq = (h: Html.H<never>, faq: EffectFaq) =>
         )
       )
   })
+
+/** Draws a case in the dark theme. */
+const inTheDark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
 
 describe("accordion", () => {
   it("one item open by default", async () => {
@@ -336,6 +340,25 @@ describe("accordion", () => {
       interact: (body) => {
         body.querySelector<HTMLElement>("[data-slot=accordion-trigger]")!.focus({ focusVisible: true } as FocusOptions)
       }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("one item open, in the dark theme", async () => {
+    inTheDark()
+    const result = await parity({
+      reference: (
+        <CossAccordion className="w-full" defaultValue={["3"]}>
+          {items.map((item) => (
+            <CossAccordionItem key={item.id} value={item.id}>
+              <CossAccordionTrigger>{item.title}</CossAccordionTrigger>
+              <CossAccordionPanel>{item.content}</CossAccordionPanel>
+            </CossAccordionItem>
+          ))}
+        </CossAccordion>
+      ),
+      effect: (h) => effectFaq(h, { value: ["3"] })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

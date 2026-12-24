@@ -4,7 +4,7 @@ import { Html } from "effect/ui/html"
 import { Field, OTPField } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { FieldError, FieldLabel, FieldRoot } from "#ui/field"
+import { FieldError, FieldLegend, FieldRoot } from "#ui/field"
 import { OTPFieldInput, OTPFieldRoot, OTPFieldSeparator } from "#ui/otp-field"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -35,12 +35,12 @@ const Example = Html.component({
     return h.form.class("flex flex-col gap-6 p-10").children(
       h.output.children(`completed ${model.completions}, rejected ${model.rejections}`),
       Field(h, {
-        props: { id: "code", invalid },
+        props: { invalid },
         view: (field) =>
           FieldRoot(h, field).children(
-            FieldLabel(h, field).children("Verification code"),
+            FieldLegend(h, field).children("Verification code"),
             OTPField(h, {
-              props: { id: "code", value: model.code, length: 6, name: "code" },
+              props: { value: model.code, length: 6, name: "code", disabled: field.disabled },
               onEmit: {
                 Updated: ({ value }) => Message.UpdatedCode({ value }),
                 Completed: ({ value }) => Message.CompletedCode({ value }),
@@ -50,7 +50,7 @@ const Example = Html.component({
                 const slots = (from: number, to: number) =>
                   Array.from({ length: to - from }, (_, offset) =>
                     OTPFieldInput(h, otpField, { index: from + offset, element: field.member(h.input) }))
-                return OTPFieldRoot(h, otpField, { element: field.focusWithin(h.div) }).children(
+                return OTPFieldRoot(h, otpField, { element: field.group(h.div) }).children(
                   slots(0, 3),
                   OTPFieldSeparator(h),
                   slots(3, 6)
@@ -219,12 +219,10 @@ describe("otp-field", () => {
     await expect.poll(focusedSlot).toBe(3)
   })
 
-  it("a press on a later slot goes to the first empty one, and one on the label to the first", async () => {
+  it("a press on a later slot goes to the first empty one", async () => {
     await typed("12")
     await userEvent.click(slots()[5]!)
     await expect.poll(focusedSlot).toBe(2)
-    await userEvent.click(document.querySelector("[data-slot=field-label]")!)
-    await expect.poll(focusedSlot).toBe(0)
   })
 
   it("rings the focused slot above its neighbours", async () => {
@@ -235,7 +233,7 @@ describe("otp-field", () => {
     expect(getComputedStyle(slots()[2]!).boxShadow).not.toContain("0px 0px 0px 3px")
   })
 
-  it("names each slot by the field's label and its position", async () => {
+  it("names each slot by the field's legend and its position", async () => {
     mounted = await mount(Example)
     const nameOf = (slot: HTMLElement) =>
       slot.getAttribute("aria-labelledby")!.split(" ").map((id) => {

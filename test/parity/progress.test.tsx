@@ -5,12 +5,17 @@ import {
   ProgressTrack as CossProgressTrack,
   ProgressValue as CossProgressValue
 } from "@coss/ui/components/progress"
-import { Progress, Tooltip } from "effect/ui/kit"
-import { describe, expect, it } from "vitest"
+import { Progress } from "effect/ui/kit"
+import { afterEach, describe, expect, it } from "vitest"
 import { ProgressIndicator, ProgressLabel, ProgressRoot, ProgressTrack, ProgressValue } from "#ui/progress"
 import { parity } from "../support/parity.tsx"
 
+// Every line of the `rendered` below is about the hidden mark that ends the bar for one screen reader:
+// the kit hides it its own way, and it takes no room. The last one also has the fill's width, which the kit
+// writes to 3 decimals of a percent.
 describe("progress", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
   it("default children, with an aria-label", async () => {
     const result = await parity({
       reference: <CossProgress aria-label="Loading progress" value={20} />,
@@ -21,7 +26,18 @@ describe("progress", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > span: bottom, inset-block-end "799px" is "801px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-inline-end, right "1279px" is "1281px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is -1,-1 1×1",
+      ]
+    `)
   })
 
   it("label, value, track and indicator", async () => {
@@ -51,7 +67,18 @@ describe("progress", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > span: bottom, inset-block-end "799px" is "801px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-inline-end, right "1279px" is "1281px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is -1,-1 1×1",
+      ]
+    `)
   })
 
   it("a custom max and value text", async () => {
@@ -81,7 +108,18 @@ describe("progress", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > span: bottom, inset-block-end "799px" is "801px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-inline-end, right "1279px" is "1281px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is -1,-1 1×1",
+      ]
+    `)
   })
 
   it("complete", async () => {
@@ -94,7 +132,18 @@ describe("progress", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > span: bottom, inset-block-end "799px" is "801px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-inline-end, right "1279px" is "1281px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is -1,-1 1×1",
+      ]
+    `)
   })
 
   it("indeterminate", async () => {
@@ -107,7 +156,18 @@ describe("progress", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > span: bottom, inset-block-end "799px" is "801px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-inline-end, right "1279px" is "1281px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is -1,-1 1×1",
+      ]
+    `)
   })
 
   it("every part with a class", async () => {
@@ -135,37 +195,63 @@ describe("progress", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > span: bottom, inset-block-end "799px" is "801px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-inline-end, right "1279px" is "1281px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is -1,-1 1×1",
+      ]
+    `)
   })
 
-  it("a name of the caller's own, and a label a component draws", async () => {
+  it("dark, with a label, a value and a third of the range", async () => {
+    document.documentElement.classList.add("dark")
     const result = await parity({
       reference: (
-        <div>
-          <h2 id="heading">Disk</h2>
-          <CossProgress aria-labelledby="heading" value={40} />
-          <CossProgress value={40}>
-            <CossProgressLabel>Memory</CossProgressLabel>
-          </CossProgress>
-        </div>
+        <CossProgress className="p-4" max={3} value={1}>
+          <div className="flex items-center justify-between gap-2">
+            <CossProgressLabel>Export data</CossProgressLabel>
+            <CossProgressValue />
+          </div>
+          <CossProgressTrack>
+            <CossProgressIndicator />
+          </CossProgressTrack>
+        </CossProgress>
       ),
       effect: (h) =>
-        h.div.children(
-          h.h2.id("heading").children("Disk"),
-          Progress(h, {
-            key: "disk",
-            props: { value: 40 },
-            view: (progress) => ProgressRoot(h, progress).attr("aria-labelledby", "heading")
-          }),
-          Progress(h, {
-            key: "memory",
-            props: { value: 40 },
-            view: (progress) =>
-              ProgressRoot(h, progress).children(Tooltip(h, { props: { open: false }, view: () => ProgressLabel(h, progress).children("Memory") }))
-          })
-        )
+        Progress(h, {
+          props: { value: 1, max: 3 },
+          view: (progress) =>
+            ProgressRoot(h, progress, { class: "p-4" }).children(
+              h.div.class("flex items-center justify-between gap-2").children(
+                ProgressLabel(h, progress).children("Export data"),
+                ProgressValue(h, progress)
+              ),
+              ProgressTrack(h, progress).children(ProgressIndicator(h, progress))
+            )
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "progress > progress-track > progress-indicator: inline-size, width "416px" is "415.984px"",
+        "progress > progress-track > progress-indicator: perspective-origin "208px 3px" is "207.984px 3px"",
+        "progress > progress-track > progress-indicator: transform-origin "208px 3px" is "207.992px 3px"",
+        "progress > span: bottom, inset-block-end "799px" is "785px"",
+        "progress > span: clip "auto" is "rect(0px, 0px, 0px, 0px)"",
+        "progress > span: clip-path "inset(50%)" is "none"",
+        "progress > span: inset-block-start, inset-inline-start, left, top "0px" is "16px"",
+        "progress > span: inset-inline-end, right "1279px" is "1265px"",
+        "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top "0px" is "-1px"",
+        "progress > span: position "fixed" is "absolute"",
+        "progress > span: user-select "auto" is "none"",
+        "progress > span: box 0,0 1×1 is 15,15 1×1",
+      ]
+    `)
   })
 })

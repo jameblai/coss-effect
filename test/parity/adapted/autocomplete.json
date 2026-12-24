@@ -1,0 +1,4 @@
+{
+  "bottom": "nothing: it is the kit's own default side",
+  "autocomplete-positioner": "nothing: the kit draws the positioner beside the input, where coss's selectors for sibling slots would count it"
+}

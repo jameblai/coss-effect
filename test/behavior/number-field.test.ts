@@ -57,10 +57,10 @@ const Example = Html.component({
         },
         view: (numberField) =>
           NumberFieldRoot(h, numberField).attr("id", "quantity-field").children(
-            NumberFieldScrubArea(h, numberField, { label: "Quantity" }),
+            NumberFieldScrubArea(h, numberField, { label: "Quantity", for: "quantity" }),
             NumberFieldGroup(h, numberField).children(
               NumberFieldDecrement(h, numberField),
-              NumberFieldInput(h, numberField),
+              NumberFieldInput(h, numberField, { element: h.input.attr("id", "quantity") }),
               NumberFieldIncrement(h, numberField)
             )
           )
@@ -79,6 +79,7 @@ const Example = Html.component({
           )
       }),
       Field(h, {
+        props: { id: "seats" },
         view: (field) =>
           FieldRoot(h, field).children(
             FieldLabel(h, field).children("Seats"),
@@ -86,9 +87,10 @@ const Example = Html.component({
               props: { value: model.seats, disabled: field.disabled },
               onEmit: { Updated: ({ value }) => Message.UpdatedSeats({ value }), Committed: () => undefined },
               view: (numberField) =>
-                NumberFieldRoot(h, numberField, { element: field.root(h.div), size: "lg" }).attr("id", "seats-field")
+                NumberFieldRoot(h, numberField, { size: "lg" }).attr("id", "seats-field")
                   .children(
                     NumberFieldScrubArea(h, numberField, {
+                      for: "seats",
                       label: "Drag",
                       direction: "vertical",
                       pixelSensitivity: 5
@@ -108,10 +110,10 @@ const Example = Html.component({
         onEmit: { Updated: ({ value }) => Message.UpdatedLocked({ value }), Committed: () => undefined },
         view: (numberField) =>
           NumberFieldRoot(h, numberField).attr("id", "locked-field").children(
-            NumberFieldScrubArea(h, numberField, { label: "Locked" }),
+            NumberFieldScrubArea(h, numberField, { label: "Locked", for: "locked" }),
             NumberFieldGroup(h, numberField).children(
               NumberFieldDecrement(h, numberField),
-              NumberFieldInput(h, numberField),
+              NumberFieldInput(h, numberField, { element: h.input.attr("id", "locked") }),
               NumberFieldIncrement(h, numberField)
             )
           )
@@ -207,7 +209,7 @@ describe("number-field", () => {
     await userEvent.keyboard("{End}")
     await expect.poll(() => input("quantity").value).toBe("20")
     await expect.poll(() => part("quantity", "increment").getAttribute("aria-disabled")).toBe("true")
-    expect(part("quantity", "decrement").getAttribute("aria-disabled")).toBe("false")
+    expect(part("quantity", "decrement").getAttribute("aria-disabled")).toBeNull()
     await userEvent.click(part("quantity", "increment"), { force: true })
     await mounted.settle()
     expect(input("quantity").value).toBe("20")
@@ -264,11 +266,10 @@ describe("number-field", () => {
     await expect.poll(() => input("price").value).toBe("$1,999.00")
   })
 
-  it("the scrub area's label names the input and focuses it, whatever id the input has", async () => {
+  it("the scrub area's label names the input and focuses it, alone and in a field", async () => {
     mounted = await mount(Example)
     for (const field of ["quantity", "seats"] as const) {
       const label = part(field, "scrub-area").querySelector("label")!
-      expect(label.htmlFor).toBe(input(field).id)
       expect(label.control).toBe(input(field))
       await userEvent.click(label)
       await expect.poll(() => document.activeElement).toBe(input(field))
@@ -323,7 +324,6 @@ describe("number-field", () => {
 
   it("a disabled button does nothing while the other one steps", async () => {
     mounted = await mount(Example)
-    expect(part<HTMLButtonElement>("seats", "decrement").disabled).toBe(true)
     await userEvent.click(part("seats", "decrement"), { force: true })
     await userEvent.click(part("seats", "increment"))
     await expect.poll(() => input("seats").value).toBe("1")

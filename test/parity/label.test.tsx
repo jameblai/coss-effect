@@ -1,5 +1,4 @@
 import { Label as CossLabel } from "@coss/ui/components/label"
-import type { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
 import { page } from "vitest/browser"
 import { Label } from "#ui/label"
@@ -82,11 +81,4 @@ describe("label", () => {
       expect(result.rendered).toEqual([])
     })
   }
-
-  it("is a plain builder: its text is chained, not passed in a call", () => {
-    const called = (h: Html.H<never>) =>
-      // @ts-expect-error
-      Label(h)("Email")
-    expect(called).toBeTypeOf("function")
-  })
 })

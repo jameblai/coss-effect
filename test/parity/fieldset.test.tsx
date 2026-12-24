@@ -111,24 +111,4 @@ describe("fieldset", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
-
-  it("both parts on an element of the caller's", async () => {
-    const result = await parity({
-      reference: (
-        <CossFieldset className="gap-2" render={<fieldset className="p-2" />}>
-          <CossFieldsetLegend render={<h2 className="mb-1" />}>Frameworks</CossFieldsetLegend>
-        </CossFieldset>
-      ),
-      effect: (h) =>
-        Fieldset(h, {
-          props: {},
-          view: (fieldset) =>
-            FieldsetRoot(h, fieldset, { class: "gap-2", element: h.fieldset.class("p-2") }).children(
-              FieldsetLegend(h, fieldset, { element: h.h2.class("mb-1") }).children("Frameworks")
-            )
-        })
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
 })

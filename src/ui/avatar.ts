@@ -1,4 +1,4 @@
-import { type Component, View } from "effect/ui"
+import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Avatar, AvatarSpan } from "effect/ui/kit"
 import { cn } from "#lib/cn"
@@ -39,7 +39,7 @@ export function AvatarRoot<Msg>(
   avatar: AvatarParts,
   options: ClassOption & { readonly element?: Styleable | undefined } = {}
 ): unknown {
-  // The kit's root part takes a `<span>` only, and adds nothing to it.
+  // The kit's root part is a `<span>`: another tag is drawn in its place.
   return options.element === undefined
     ? avatar.root(styled(h.span, "avatar", root, options.class))
     : styled(options.element, "avatar", root, options.class)
@@ -75,7 +75,8 @@ export interface AvatarGroupOptions extends ClassOption {
 
 /**
  * A row of avatars, each one overlapping the next and cut out where it
- * does. Size them all with `--avatar-size` in `class`:
+ * does. Size them all with `--avatar-size` in `class`, as a chained `.style`
+ * would replace the picture of the cut-outs:
  * `AvatarGroup(h, { class: "[--avatar-size:--spacing(6)]" }).children(...)`.
  * The cut-outs go by siblings, so each avatar is a child of the group itself:
  * one tooltip for all of them goes around the group, with its popup in what
@@ -104,27 +105,18 @@ export const AvatarGroup = <Msg>(h: Html.H<Msg>, options: AvatarGroupOptions = {
       options.class
     ))
     .attr("data-slot", "avatar-group")
-    .attr("data-topmost", topmost)
-    // The caller's own inline styles stay, after this one.
-    .forward((node) =>
-      node.attr(
-        "style",
-        [`--avatar-group-cut-image:${AVATAR_GROUP_CUT}`, node.elementAttrs["style"]].filter(Boolean).join(";")
-      )
-    )
+    .style({ "--avatar-group-cut-image": AVATAR_GROUP_CUT })
 }
 
 /**
  * The avatar at the end of a group that counts the ones left out. Chain the
- * count: `AvatarGroupCount(h).children("+2")`.
+ * count: `AvatarGroupCount(h).children("+2")`. `class` goes on the frame, and
+ * what is chained on the text inside it.
  */
 export const AvatarGroupCount = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.span
-    .class(cn(root, "text-muted-foreground", options.class))
-    .attr("data-slot", "avatar-group-count")
-    // The frame is what the caller chains on: the count goes in a fallback inside it.
-    // Typed as needing nothing, as the caller's children are counted where they are given.
-    .forward((frame): View.Element<Msg> => {
-      const count = h.span.class(fallback).attr("data-slot", "avatar-fallback").children(frame.content ?? [])
-      return { ...View.build(frame, []), children: [View.build(count, [])] } as View.Element<Msg, any> as View.Element<Msg>
-    })
+    .class(fallback)
+    .attr("data-slot", "avatar-fallback")
+    .forward((count) =>
+      h.span.class(cn(root, "text-muted-foreground", options.class)).attr("data-slot", "avatar-group-count").children(count)
+    )

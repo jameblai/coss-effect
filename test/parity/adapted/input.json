@@ -1,0 +1,3 @@
+{
+  "text-muted-foreground file:me-3 file:bg-transparent file:font-medium file:text-foreground file:text-sm": "The same with [[type=file]]:text-muted-foreground at the end, on every input: the caller chains the type on the result, so a selector tells a file input apart. The file: classes match nothing else."
+}

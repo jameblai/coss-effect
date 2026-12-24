@@ -13,7 +13,8 @@ import type { Html } from "effect/ui/html"
 import { ToggleGroup, type ToggleGroupProps, Tooltip } from "effect/ui/kit"
 import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
 import type { ReactNode } from "react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { type ToggleGroupContext, ToggleGroupItem, ToggleGroupRoot, ToggleGroupSeparator } from "#ui/toggle-group"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
@@ -41,7 +42,7 @@ const marks = [
 
 interface Case {
   /** Props of the coss `ToggleGroup`, beside its children. */
-  readonly reference: Record<string, unknown>
+  readonly reference: Readonly<Record<string, unknown>>
   /** The kit's props, beside `items`. */
   readonly props: Omit<ToggleGroupProps, "items">
   readonly look?: ToggleGroupContext
@@ -49,6 +50,7 @@ interface Case {
   readonly disabledItem?: string
   /** A separator between the items, with its orientation. */
   readonly separator?: "horizontal" | "vertical" | "default"
+  readonly interact?: (body: HTMLElement) => Promise<void>
 }
 
 const referenceOf = (c: Case): ReactNode => (
@@ -90,7 +92,11 @@ const effectOf = (c: Case) => (h: Html.H<never>) =>
       )
   })
 
-const compare = (c: Case) => parity({ reference: referenceOf(c), effect: effectOf(c) })
+const compare = (c: Case) => parity({ reference: referenceOf(c), effect: effectOf(c), interact: c.interact })
+
+/** Draws a case in the dark theme. */
+const inTheDark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
 
 describe("toggle-group", () => {
   it("default, one pressed", async () => {
@@ -285,16 +291,18 @@ describe("toggle-group", () => {
   const withTooltips = (look: ToggleGroupContext, open?: string) => ({
     reference: (
       <CossTooltipProvider>
-        <CossToggleGroup defaultValue={["bold"]} multiple variant={look.variant}>
-          {marks.map((mark) => (
-            <CossTooltip key={mark.value} open={mark.value === open}>
-              <CossTooltipTrigger render={<CossToggleGroupItem aria-label={mark.label} value={mark.value} />}>
-                {mark.cossIcon}
-              </CossTooltipTrigger>
-              <CossTooltipPopup align="start">{mark.label}</CossTooltipPopup>
-            </CossTooltip>
-          ))}
-        </CossToggleGroup>
+        <div className="flex h-96 items-center">
+          <CossToggleGroup defaultValue={["bold"]} multiple variant={look.variant}>
+            {marks.map((mark) => (
+              <CossTooltip key={mark.value} open={mark.value === open}>
+                <CossTooltipTrigger render={<CossToggleGroupItem aria-label={mark.label} value={mark.value} />}>
+                  {mark.cossIcon}
+                </CossTooltipTrigger>
+                <CossTooltipPopup align="start">{mark.label}</CossTooltipPopup>
+              </CossTooltip>
+            ))}
+          </CossToggleGroup>
+        </div>
       </CossTooltipProvider>
     ),
     effect: (h: Html.H<never>) =>
@@ -302,7 +310,7 @@ describe("toggle-group", () => {
         props: { open: open !== undefined, triggerId: open, align: "start", ...tooltipDefaults },
         onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
         view: (tooltip) =>
-          h.div.class("contents").children(
+          h.div.class("flex h-96 items-center").children(
             ToggleGroup(h, {
               props: { value: ["bold"], multiple: true, items: marks.map(({ value }) => ({ value })) },
               onEmit: () => undefined,
@@ -325,7 +333,7 @@ describe("toggle-group", () => {
   })
 
   it.each(["default", "outline"] as const)("%s items as tooltip triggers", async (variant) => {
-    const result = await parity({ ...withTooltips({ variant }), unwrap: { effect: ["#root > div"] } })
+    const result = await parity(withTooltips({ variant }))
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -333,8 +341,53 @@ describe("toggle-group", () => {
   it("outline items as tooltip triggers, one tooltip open", async () => {
     const result = await parity({
       ...withTooltips({ variant: "outline" }, "italic"),
-      scope: ["[data-slot=toggle-group]", "[data-slot=tooltip-popup]"]
+      // The popup is compared in the tooltip's own test: here its picture is enough.
+      scope: "[data-slot=toggle-group]"
     })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  const dividedOutline = {
+    reference: { value: ["bold"], variant: "outline" },
+    props: { value: ["bold"] },
+    look: { variant: "outline" },
+    separator: "default"
+  } as const
+
+  it("outline with separators, in the dark theme", async () => {
+    inTheDark()
+    const result = await compare(dividedOutline)
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  // The rules beside a hovered item take its colour, before it and after it.
+  it("outline with separators, in the dark theme, the last item hovered", async () => {
+    inTheDark()
+    const result = await compare({
+      ...dividedOutline,
+      interact: (body) => userEvent.hover(body.querySelector("[aria-label=\"Toggle underline\"]")!)
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("vertical outline, in the dark theme, the first item hovered", async () => {
+    inTheDark()
+    const result = await compare({
+      reference: { value: [], orientation: "vertical", variant: "outline" },
+      props: { value: [], orientation: "vertical" },
+      look: { variant: "outline" },
+      separator: "horizontal",
+      interact: (body) => userEvent.hover(body.querySelector("[aria-label=\"Toggle bold\"]")!)
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("outline, an item focused from the keyboard, its ring over its neighbours", async () => {
+    const result = await compare({ ...dividedOutline, interact: () => userEvent.keyboard("{Tab}{ArrowRight}") })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

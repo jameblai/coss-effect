@@ -8,7 +8,8 @@ import {
 import { ChevronDownIcon as CossChevronDownIcon } from "lucide-react"
 import type { Html } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { ChevronDownIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { CollapsibleContent, CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
@@ -60,6 +61,10 @@ const recoveryKeys = (
         )
       )
   })
+
+/** Draws a case in the dark theme. */
+const inTheDark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
 
 describe("collapsible", () => {
   it("closed", async () => {
@@ -129,6 +134,26 @@ describe("collapsible", () => {
               )
             )
         })
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("open, in the dark theme", async () => {
+    inTheDark()
+    const result = await parity({
+      reference: <CossRecoveryKeys open />,
+      effect: (h) => recoveryKeys(h, { open: true })
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("trigger focused from the keyboard", async () => {
+    const result = await parity({
+      reference: <CossRecoveryKeys />,
+      effect: (h) => recoveryKeys(h, { open: false }),
+      interact: () => userEvent.keyboard("{Tab}")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

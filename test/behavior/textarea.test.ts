@@ -34,8 +34,9 @@ const Example = Html.component({
       h.button.attr("id", "clear").on("click", Message.ClickedClear()).children("Clear"),
       h.output.children(`${model.message.length}`),
       h.button.attr("id", "lock").on("click", Message.ToggledLocked()).children("Lock"),
-      // Uncontrolled, and reports each edit.
-      Textarea(h, { onUpdate: ({ value }) => Message.UpdatedDraftTextarea({ value }) })
+      // Without a value: keeps what the user types.
+      Textarea(h)
+        .on("input", ({ value }) => Message.UpdatedDraftTextarea({ value }))
         .attrs({ id: "draft", "aria-label": "Draft" }),
       h.p.attr("id", "draft-length").children(String(model.draft.length))
     )
@@ -69,7 +70,6 @@ describe("textarea", () => {
     mounted = await mount(Example)
     await userEvent.click(document.querySelector("#lock")!)
     await expect.poll(() => textarea().disabled).toBe(true)
-    expect(textarea().hasAttribute("data-disabled")).toBe(true)
     expect(getComputedStyle(textarea().parentElement!).opacity).toBe("0.64")
 
     await userEvent.click(document.querySelector("#lock")!)
@@ -78,7 +78,7 @@ describe("textarea", () => {
     await expect.poll(() => document.querySelector("output")!.textContent).toBe("2")
   })
 
-  it("keeps and sends what is typed when it has no value", async () => {
+  it("keeps what is typed when it has no value", async () => {
     mounted = await mount(Example)
     const draft = document.querySelector<HTMLTextAreaElement>("#draft")!
     await userEvent.type(draft, "hello")

@@ -26,17 +26,16 @@ import {
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { Spinner as CossSpinner } from "@coss/ui/components/spinner"
 import type { Html } from "effect/ui/html"
-import { Autocomplete, type AutocompleteProps, Field } from "effect/ui/kit"
+import { Autocomplete, type AutocompleteProps, Field, makeAutocompleteFilter } from "effect/ui/kit"
 import { MapPinIcon as CossMapPinIcon, SearchIcon as CossSearchIcon } from "lucide-react"
 import { type ComponentProps, Fragment } from "react"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon, SearchIcon } from "#lib/icons"
 import {
   AutocompleteClear,
   autocompleteDefaults,
   AutocompleteEmpty,
-  autocompleteFilter,
   AutocompleteGroup,
   AutocompleteGroupLabel,
   AutocompleteInput,
@@ -44,7 +43,6 @@ import {
   AutocompleteItem,
   AutocompleteList,
   AutocompletePopup,
-  type AutocompletePopupOptions,
   AutocompleteRow,
   AutocompleteSeparator,
   AutocompleteStatus,
@@ -97,20 +95,9 @@ const MapPinIcon = <Msg,>(h: Html.H<Msg>) =>
     ["circle", { cx: "12", cy: "10", r: "3" }]
   ])
 
-// Base UI moves the positioner to a portal at the end of <body>. The kit shows it as a popover, in place. Hence what
-// every open popup pins, on the positioner alone: `popover`, `overlay`, the reset of the look a browser gives a popover,
-// and placement with `inset` where Base UI writes a `transform`. The popup's box is equal.
-const scope = ["[data-slot=autocomplete-input-group]", "[data-slot=autocomplete-positioner]"]
-
-// The visually hidden button that closes the popup for a screen reader, at its end: Base UI draws it after the
-// popup, the kit after the box around it. Base UI draws another one before the input while the popup is open: the
-// port has an empty element there, `aria-hidden`, since the kit's one button is enough.
-const dismiss = "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]"
-const remove = { reference: [dismiss], effect: [dismiss] }
-
-// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+// A styled heading, cell or addon around the autocomplete: none of it may reach the popup.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 interface CossRootProps {
   readonly autoHighlight?: boolean | "always"
@@ -156,7 +143,7 @@ const inputCase = (c: InputCase) =>
               "aria-label": "Search items",
               placeholder: "Search items…"
             }),
-            AutocompletePopup(h, autocomplete)?.children(
+            AutocompletePopup(h, autocomplete).children(
               AutocompleteEmpty(h, autocomplete).children("No items found.")
             )
           )
@@ -168,7 +155,7 @@ interface PopupCase {
   readonly items?: ReadonlyArray<Item>
   /** coss's `AutocompletePopup` props. */
   readonly popup?: ComponentProps<typeof CossAutocompletePopup>
-  readonly options?: AutocompletePopupOptions<never>
+  readonly popupClass?: string
   readonly root?: CossRootProps
   readonly props?: Partial<AutocompleteProps>
   readonly itemClass?: string
@@ -184,7 +171,7 @@ const popupCase = (c: PopupCase = {}) =>
       <div className={c.frame ?? "flex h-[45rem] items-center px-96"}>
         <CossAutocomplete items={c.items ?? items} open {...c.root}>
           <CossAutocompleteInput aria-label="Search items" placeholder="Search items…" />
-          <CossAutocompletePopup {...c.popup}>
+          <CossAutocompletePopup {...c.popup} className={c.popupClass}>
             <CossAutocompleteEmpty className={c.parts?.empty}>No items found.</CossAutocompleteEmpty>
             <CossAutocompleteList className={c.parts?.list}>
               {(item: Item) => (
@@ -204,7 +191,7 @@ const popupCase = (c: PopupCase = {}) =>
         view: (autocomplete) =>
           h.div.class(c.frame ?? "flex h-[45rem] items-center px-96").children(
             AutocompleteInput(h, autocomplete).attrs({ "aria-label": "Search items", placeholder: "Search items…" }),
-            AutocompletePopup(h, autocomplete, c.options)?.children(
+            AutocompletePopup(h, autocomplete, { class: c.popupClass }).children(
               AutocompleteEmpty(h, autocomplete, { class: c.parts?.empty }).children("No items found."),
               AutocompleteList(h, autocomplete, {
                 class: c.parts?.list,
@@ -215,19 +202,10 @@ const popupCase = (c: PopupCase = {}) =>
             )
           )
       }),
-    interact: async (body) => {
-      await unmarked(body)
-      await c.interact?.(body)
-    },
-    scope,
-    remove
+    interact: c.interact
   })
 
 const inputOf = (body: HTMLElement) => body.querySelector<HTMLInputElement>("[data-slot=autocomplete-input]")!
-
-// Base UI marks a live region's first text with an invisible word joiner for 200ms, so it is announced.
-const unmarked = (body: HTMLElement) =>
-  vi.waitFor(() => expect(body.textContent).not.toContain("\u2060"))
 
 const pressKeys = (keys: string, highlighted: string) => async (body: HTMLElement) => {
   inputOf(body).focus()
@@ -237,7 +215,6 @@ const pressKeys = (keys: string, highlighted: string) => async (body: HTMLElemen
   )
 }
 
-// The `aria-label`s are the kit's names for buttons that hold only an icon.
 describe("autocomplete input", () => {
   const same = (name: string, c: InputCase) =>
     it(name, async () => {
@@ -387,7 +364,7 @@ describe("autocomplete input", () => {
   it("with a label", async () => {
     const result = await parity({
       reference: (
-        <CossAutocomplete items={items}>
+<CossAutocomplete items={items}>
           <div className="flex flex-col items-start gap-2">
             <CossLabel htmlFor="fruits">Fruits</CossLabel>
             <CossAutocompleteInput id="fruits" placeholder="Search items…" />
@@ -477,7 +454,7 @@ describe("autocomplete input", () => {
   it("trigger, clear button and value on their own", async () => {
     const result = await parity({
       reference: (
-        <CossAutocomplete items={items} value="Apple">
+<CossAutocomplete items={items} value="Apple">
           <div className="relative flex h-10 w-80 gap-2">
             <CossAutocompleteInput />
             <CossAutocompleteTrigger className="px-2" render={<CossButton variant="outline" />}>
@@ -515,159 +492,69 @@ describe("autocomplete popup", () => {
   it("open: every item", async () => {
     const result = await popupCase()
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   const top = "flex h-[45rem] items-end px-96"
   it("filtered by the text", async () => {
     const result = await popupCase({ root: { value: "ap" }, props: { value: "ap" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "706px" is "326px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a filter of its own", async () => {
-    const startsWith = autocompleteFilter({ sensitivity: "base" }).startsWith
+    const startsWith = makeAutocompleteFilter().startsWith
     const result = await popupCase({
       root: { filter: (item, query) => useAutocompleteFilter({ sensitivity: "base" }).startsWith((item as Item).label, query), value: "p" },
       props: { filteredItems: items.filter((item) => startsWith(item.label, "p")), value: "p" }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "706px" is "326px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
   it("no match: the empty message", async () => {
     const result = await popupCase({ root: { value: "zzz" }, props: { value: "zzz" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "762px" is "382px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("above, start", async () => {
     const result = await popupCase({ popup: { side: "top" }, props: { side: "top" }, frame: top })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "116px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "394px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 394)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("above, end", async () => {
     const result = await popupCase({ popup: { align: "end", side: "top" }, props: { align: "end", side: "top" }, frame: top })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "116px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "394px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 394)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("below, center", async () => {
     const result = await popupCase({ popup: { align: "center" }, props: { align: "center" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("below, end, wider than the input", async () => {
     const result = await popupCase({
-      popup: { align: "end", className: "w-[40rem]" },
+      popup: { align: "end" },
+      popupClass: "w-[40rem]",
       props: { align: "end" },
-      options: { class: "w-[40rem]" }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "640px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "256px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 256, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("left", async () => {
     const result = await popupCase({ popup: { side: "left" }, props: { side: "left" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "166px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "344px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "900px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "-132px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, -132, 344)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("right, center", async () => {
     const result = await popupCase({ popup: { align: "center", side: "right" }, props: { align: "center", side: "right" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "295px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "215px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "-132px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "900px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 900, 215)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("offsets", async () => {
@@ -676,31 +563,13 @@ describe("autocomplete popup", () => {
       props: { alignOffset: 12, sideOffset: 16 }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "118px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "392px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "372px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "396px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 396, 392)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("flips above when there is no room below", async () => {
     const result = await popupCase({ frame: top })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "116px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "394px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 394)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a long list scrolls", async () => {
@@ -708,31 +577,13 @@ describe("autocomplete popup", () => {
       items: manyItems
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "430px" is "50px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a limit", async () => {
     const result = await popupCase({ items: manyItems, root: { limit: 7 }, props: { limit: 7 } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "594px" is "214px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a disabled item", async () => {
@@ -741,36 +592,17 @@ describe("autocomplete popup", () => {
       props: { items: items.map((item) => ({ ...item, disabled: item.value === "banana" })) }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("classes on every part", async () => {
     const result = await popupCase({
       itemClass: "gap-4 px-4",
-      options: { class: "rounded-xl" },
       parts: { list: "gap-2", empty: "py-6" },
-      popup: { className: "rounded-xl" }
+      popupClass: "rounded-xl"
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "462px" is "82px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the message's class, with no match", async () => {
@@ -780,32 +612,14 @@ describe("autocomplete popup", () => {
       props: { value: "zzz" }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "762px" is "382px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
 
   it("highlighted with the keyboard", async () => {
     const result = await popupCase({ interact: pressKeys("{ArrowDown}{ArrowDown}", "Banana") })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("highlighted with the mouse", async () => {
@@ -819,31 +633,13 @@ describe("autocomplete popup", () => {
       }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("autoHighlight always: the first item is highlighted", async () => {
     const result = await popupCase({ root: { autoHighlight: "always" }, props: { autoHighlight: "always" } })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   interface Group {
@@ -891,7 +687,7 @@ describe("autocomplete popup", () => {
         view: (autocomplete) =>
           h.div(
             AutocompleteInput(h, autocomplete).attrs({ "aria-label": "Search tags", placeholder: "e.g. feature" }),
-            AutocompletePopup(h, autocomplete)?.children(
+            AutocompletePopup(h, autocomplete).children(
               AutocompleteEmpty(h, autocomplete).children("No tags found."),
               AutocompleteList(h, autocomplete, {
                 children: autocomplete.groups.flatMap((entry) => [
@@ -913,61 +709,39 @@ describe("autocomplete popup", () => {
   it("groups with labels and separators", async () => {
     const result = await parity({
       reference: separate.reference("", undefined, undefined),
-      effect: (h) => separate.effect(h, "", undefined, undefined),
-      interact: unmarked,
-      scope,
-      remove
+      effect: (h) => separate.effect(h, "", undefined, undefined)
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "492px" is "456px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("groups without separators, with classes", async () => {
     const result = await parity({
       reference: separate.reference(undefined, "py-3", "pb-2"),
-      effect: (h) => separate.effect(h, undefined, "py-3", "pb-2"),
-      interact: unmarked,
-      scope,
-      remove
+      effect: (h) => separate.effect(h, undefined, "py-3", "pb-2")
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "438px" is "402px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("rows of a grid", async () => {
     const rows = [["1", "2", "3"], ["4", "5", "6"]]
     const result = await parity({
       reference: (
-        <CossAutocomplete grid items={rows.flat()} open>
-          <CossAutocompleteInput aria-label="Search" />
-          <CossAutocompletePopup>
-            <CossAutocompleteList>
-              {rows.map((row, index) => (
-                <CossAutocompleteRow className={index === 0 ? "flex gap-1" : undefined} key={index}>
-                  {row.map((value) => <CossAutocompleteItem key={value} value={value}>{value}</CossAutocompleteItem>)}
-                </CossAutocompleteRow>
-              ))}
-            </CossAutocompleteList>
-          </CossAutocompletePopup>
-        </CossAutocomplete>
+        <div>
+          <CossAutocomplete grid items={rows.flat()} open>
+            <CossAutocompleteInput aria-label="Search" />
+            <CossAutocompletePopup>
+              <CossAutocompleteList>
+                {rows.map((row, index) => (
+                  <CossAutocompleteRow className={index === 0 ? "flex gap-1" : undefined} key={index}>
+                    {row.map((value) => <CossAutocompleteItem key={value} value={value}>{value}</CossAutocompleteItem>)}
+                  </CossAutocompleteRow>
+                ))}
+              </CossAutocompleteList>
+            </CossAutocompletePopup>
+          </CossAutocomplete>
+        </div>
       ),
       effect: (h) =>
         Autocomplete(h, {
@@ -982,7 +756,7 @@ describe("autocomplete popup", () => {
           view: (autocomplete) =>
             h.div(
               AutocompleteInput(h, autocomplete).attr("aria-label", "Search"),
-              AutocompletePopup(h, autocomplete)?.children(
+              AutocompletePopup(h, autocomplete).children(
                 AutocompleteList(h, autocomplete, {
                   children: autocomplete.groups.flatMap((group) => group.rows).map((row, index) =>
                     AutocompleteRow(h, autocomplete, { class: index === 0 ? "flex gap-1" : undefined }).children(
@@ -994,37 +768,27 @@ describe("autocomplete popup", () => {
                 })
               )
             )
-        }),
-      interact: unmarked,
-      scope,
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "678px" is "642px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a status under the list, as with a limit", async () => {
     const result = await parity({
       reference: (
-        <CossAutocomplete items={manyItems} limit={7} open>
-          <CossAutocompleteInput placeholder="e.g. feature" />
-          <CossAutocompletePopup>
-            <CossAutocompleteEmpty>No tags found.</CossAutocompleteEmpty>
-            <CossAutocompleteList>
-              {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
-            </CossAutocompleteList>
-            <CossAutocompleteStatus>+23 more (keep typing to narrow down)</CossAutocompleteStatus>
-          </CossAutocompletePopup>
-        </CossAutocomplete>
+        <div>
+          <CossAutocomplete items={manyItems} limit={7} open>
+            <CossAutocompleteInput placeholder="e.g. feature" />
+            <CossAutocompletePopup>
+              <CossAutocompleteEmpty>No tags found.</CossAutocompleteEmpty>
+              <CossAutocompleteList>
+                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+              </CossAutocompleteList>
+              <CossAutocompleteStatus>+23 more (keep typing to narrow down)</CossAutocompleteStatus>
+            </CossAutocompletePopup>
+          </CossAutocomplete>
+        </div>
       ),
       effect: (h) =>
         Autocomplete(h, {
@@ -1033,7 +797,7 @@ describe("autocomplete popup", () => {
           view: (autocomplete) =>
             h.div(
               AutocompleteInput(h, autocomplete).attr("placeholder", "e.g. feature"),
-              AutocompletePopup(h, autocomplete)?.children(
+              AutocompletePopup(h, autocomplete).children(
                 AutocompleteEmpty(h, autocomplete).children("No tags found."),
                 AutocompleteList(h, autocomplete, {
                   children: autocomplete.items.map((item) =>
@@ -1043,22 +807,10 @@ describe("autocomplete popup", () => {
                 AutocompleteStatus(h, autocomplete).children("+23 more (keep typing to narrow down)")
               )
             )
-        }),
-      interact: unmarked,
-      scope,
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "562px" is "526px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("searching: a status with a spinner, and rich items", async () => {
@@ -1068,33 +820,35 @@ describe("autocomplete popup", () => {
     ]
     const result = await parity({
       reference: (
-        <CossAutocomplete
-          filter={null}
-          items={movies}
-          itemToStringValue={(movie) => movie.title}
-          open
-          value="godfather"
-        >
-          <CossAutocompleteInput placeholder="e.g. Pulp Fiction or 1994" startAddon={<CossMapPinIcon />} />
-          <CossAutocompletePopup aria-busy className="max-w-(--anchor-width) *:min-w-0">
-            <CossAutocompleteStatus className="text-muted-foreground">
-              <span className="flex items-center justify-between gap-2 text-muted-foreground">
-                Searching...
-                <CossSpinner className="size-4.5 sm:size-4" />
-              </span>
-            </CossAutocompleteStatus>
-            <CossAutocompleteList>
-              {(movie: (typeof movies)[number]) => (
-                <CossAutocompleteItem key={movie.id} value={movie}>
-                  <div className="flex w-full flex-col gap-1">
-                    <div className="font-medium">{movie.title}</div>
-                    <div className="text-muted-foreground text-xs">{movie.year}</div>
-                  </div>
-                </CossAutocompleteItem>
-              )}
-            </CossAutocompleteList>
-          </CossAutocompletePopup>
-        </CossAutocomplete>
+        <div>
+          <CossAutocomplete
+            filter={null}
+            items={movies}
+            itemToStringValue={(movie) => movie.title}
+            open
+            value="godfather"
+          >
+            <CossAutocompleteInput placeholder="e.g. Pulp Fiction or 1994" startAddon={<CossMapPinIcon />} />
+            <CossAutocompletePopup aria-busy className="max-w-(--anchor-width) *:min-w-0">
+              <CossAutocompleteStatus className="text-muted-foreground">
+                <span className="flex items-center justify-between gap-2 text-muted-foreground">
+                  Searching...
+                  <CossSpinner className="size-4.5 sm:size-4" />
+                </span>
+              </CossAutocompleteStatus>
+              <CossAutocompleteList>
+                {(movie: (typeof movies)[number]) => (
+                  <CossAutocompleteItem key={movie.id} value={movie}>
+                    <div className="flex w-full flex-col gap-1">
+                      <div className="font-medium">{movie.title}</div>
+                      <div className="text-muted-foreground text-xs">{movie.year}</div>
+                    </div>
+                  </CossAutocompleteItem>
+                )}
+              </CossAutocompleteList>
+            </CossAutocompletePopup>
+          </CossAutocomplete>
+        </div>
       ),
       effect: (h) =>
         Autocomplete(h, {
@@ -1113,7 +867,7 @@ describe("autocomplete popup", () => {
                 "e.g. Pulp Fiction or 1994"
               ),
               AutocompletePopup(h, autocomplete, { class: "max-w-(--anchor-width) *:min-w-0" })
-                ?.attr("aria-busy", "true")
+                .attr("aria-busy", "true")
                 .children(
                   AutocompleteStatus(h, autocomplete, { class: "text-muted-foreground" }).children(
                     h.span.class("flex items-center justify-between gap-2 text-muted-foreground").children(
@@ -1133,36 +887,26 @@ describe("autocomplete popup", () => {
                   })
                 )
             )
-        }),
-      interact: unmarked,
-      scope,
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "662px" is "626px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("an empty status takes no room", async () => {
     const result = await parity({
       reference: (
-        <CossAutocomplete items={items} open>
-          <CossAutocompleteInput />
-          <CossAutocompletePopup>
-            <CossAutocompleteStatus />
-            <CossAutocompleteList>
-              {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
-            </CossAutocompleteList>
-          </CossAutocompletePopup>
-        </CossAutocomplete>
+        <div>
+          <CossAutocomplete items={items} open>
+            <CossAutocompleteInput />
+            <CossAutocompletePopup>
+              <CossAutocompleteStatus />
+              <CossAutocompleteList>
+                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+              </CossAutocompleteList>
+            </CossAutocompletePopup>
+          </CossAutocomplete>
+        </div>
       ),
       effect: (h) =>
         Autocomplete(h, {
@@ -1171,7 +915,7 @@ describe("autocomplete popup", () => {
           view: (autocomplete) =>
             h.div(
               AutocompleteInput(h, autocomplete),
-              AutocompletePopup(h, autocomplete)?.children(
+              AutocompletePopup(h, autocomplete).children(
                 AutocompleteStatus(h, autocomplete),
                 AutocompleteList(h, autocomplete, {
                   children: autocomplete.items.map((item) =>
@@ -1180,26 +924,14 @@ describe("autocomplete popup", () => {
                 })
               )
             )
-        }),
-      interact: unmarked,
-      scope,
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "474px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
-  // The addon and what Base UI draws between it and the input while the popup is open: coss's
-  // `has-[+[data-size=sm]]` stops applying to the addon then.
+  // While the popup is open, the reference has a hidden node between the addon and the input, so the addon's
+  // `has-[+[data-size=sm]]` stops applying.
   const openInput = (size: "sm" | "default" | "lg") =>
     parity({
       reference: (
@@ -1224,7 +956,7 @@ describe("autocomplete popup", () => {
                 "aria-label",
                 "Search"
               ),
-              AutocompletePopup(h, autocomplete)?.children(
+              AutocompletePopup(h, autocomplete).children(
                 AutocompleteList(h, autocomplete, {
                   children: autocomplete.items.map((item) =>
                     AutocompleteItem(h, autocomplete, { value: item.value }).children(item.label)
@@ -1232,66 +964,38 @@ describe("autocomplete popup", () => {
                 })
               )
             )
-        }),
-      interact: unmarked,
-      scope: scope,
-      remove
+        })
     })
 
   it("open, small, with a start addon", async () => {
     const result = await openInput("sm")
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "132px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "378px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 378)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open, default size, with a start addon", async () => {
     const result = await openInput("default")
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "380px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open, large, with a start addon", async () => {
     const result = await openInput("lg")
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "128px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "382px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "768px" is "384px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 382)" is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("open with a trigger and a clear button", async () => {
     const result = await parity({
       reference: (
-        <CossAutocomplete items={items} open value="ap">
-          <CossAutocompleteInput showClear showTrigger />
-          <CossAutocompletePopup>
-            <CossAutocompleteEmpty>None</CossAutocompleteEmpty>
-          </CossAutocompletePopup>
-        </CossAutocomplete>
+        <div>
+          <CossAutocomplete items={items} open value="ap">
+            <CossAutocompleteInput showClear showTrigger />
+            <CossAutocompletePopup>
+              <CossAutocompleteEmpty>None</CossAutocompleteEmpty>
+            </CossAutocompletePopup>
+          </CossAutocomplete>
+        </div>
       ),
       effect: (h) =>
         Autocomplete(h, {
@@ -1300,71 +1004,18 @@ describe("autocomplete popup", () => {
           view: (autocomplete) =>
             h.div(
               AutocompleteInput(h, autocomplete, { showClear: true, showTrigger: true }),
-              AutocompletePopup(h, autocomplete)?.children(AutocompleteEmpty(h, autocomplete).children("None"))
+              AutocompletePopup(h, autocomplete).children(AutocompleteEmpty(h, autocomplete).children("None"))
             )
-        }),
-      interact: unmarked,
-      scope,
-      remove
+        })
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: bottom, inset-block-end "798px" is "762px"",
-        "div[2] > autocomplete-positioner: inset-block-start, top "0px" is "36px"",
-        "div[2] > autocomplete-positioner: inset-inline-end, right "0px" is "-5px"",
-        "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
-        "div[2] > autocomplete-positioner: overlay "none" is "auto"",
-        "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-  })
-
-  // Neither is displayed. Base UI places the hidden positioner already, the kit once it opens.
-  it("kept in the page while closed", async () => {
-    const result = await parity({
-      reference: (
-        <CossAutocomplete items={items}>
-          <CossAutocompleteInput />
-          <CossAutocompletePopup portalProps={{ keepMounted: true }}>
-            <CossAutocompleteStatus>10 items</CossAutocompleteStatus>
-          </CossAutocompletePopup>
-        </CossAutocomplete>
-      ),
-      effect: (h) =>
-        Autocomplete(h, {
-          props: { ...autocompleteDefaults, items, open: false, value: "" },
-          onEmit: ignore,
-          view: (autocomplete) =>
-            h.div(
-              AutocompleteInput(h, autocomplete),
-              AutocompletePopup(h, autocomplete, { portalProps: { keepMounted: true } })?.children(
-                AutocompleteStatus(h, autocomplete).children("10 items")
-              )
-            )
-        }),
-      interact: unmarked,
-      scope,
-      remove
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > autocomplete-positioner: block-size, height, inline-size, width "auto" is "fit-content"",
-        "div[2] > autocomplete-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
-        "div[2] > autocomplete-positioner: opacity "0" is "1"",
-        "div[2] > autocomplete-positioner: pointer-events "none" is "auto"",
-        "div[2] > autocomplete-positioner: position "fixed" is "absolute"",
-        "div[2] > autocomplete-positioner: --transform-origin "1px -4px" is undefined",
-        "div[2] > autocomplete-positioner > span: transform-origin "1px -4px" is "50% 50%"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("inline: the list without a popup", async () => {
     const result = await parity({
       reference: (
-        <CossAutocomplete autoHighlight="always" inline items={items} open>
+<CossAutocomplete autoHighlight="always" inline items={items} open>
           <div className="w-80 rounded-xl border">
             <CossAutocompleteInput aria-label="Search" />
             <CossAutocompleteList>
@@ -1393,28 +1044,11 @@ describe("autocomplete popup", () => {
   })
 })
 
-it("autocompleteFilter matches as useAutocompleteFilter does", () => {
-  const texts = ["Crème brûlée", "creme", "Résumé", "resume", "Zürich", "Ångström", "Hello, world", ""]
-  const queries = ["", "c", "CREME", "crème", "É", "lée", "zur", "ang", "o, w", "ld", "xyz", "a longer query than any text"]
-  for (const options of [{}, { sensitivity: "base" }, { sensitivity: "accent" }, { sensitivity: "variant" }, { locale: "sv" }] as const) {
-    const port = autocompleteFilter(options)
-    const reference = useAutocompleteFilter(options)
-    for (const method of ["contains", "startsWith", "endsWith"] as const) {
-      for (const text of texts) {
-        for (const query of queries) {
-          expect([options, method, text, query, port[method](text, query)])
-            .toEqual([options, method, text, query, reference[method](text, query)])
-        }
-      }
-    }
-  }
-})
-
 describe("autocomplete inside a styled ancestor", () => {
   it("the popup takes none of its text styles", async () => {
     const result = await parity({
       reference: (
-        <div className="flex h-[45rem] items-center px-96">
+        <div className={`flex h-[45rem] items-center px-96 ${styledAncestor}`}>
           <CossAutocomplete items={items} limit={3} open>
             <CossAutocompleteInput aria-label="Search items" />
             <CossAutocompletePopup>
@@ -1433,10 +1067,9 @@ describe("autocomplete inside a styled ancestor", () => {
           props: { ...autocompleteDefaults, open: true, items, limit: 3, value: "" },
           onEmit: ignore,
           view: (autocomplete) =>
-            h.div.class(styledAncestor).children(
-              h.div.class("flex h-[45rem] items-center px-96").children(
+            h.div.class(`flex h-[45rem] items-center px-96 ${styledAncestor}`).children(
                 AutocompleteInput(h, autocomplete).attr("aria-label", "Search items"),
-                AutocompletePopup(h, autocomplete)?.children(
+                AutocompletePopup(h, autocomplete).children(
                   "Plain text",
                   AutocompleteEmpty(h, autocomplete).children("No items found."),
                   AutocompleteList(h, autocomplete, {
@@ -1446,14 +1079,31 @@ describe("autocomplete inside a styled ancestor", () => {
                   }),
                   AutocompleteStatus(h, autocomplete).children("3 shown")
                 )
-              )
             )
-        }),
-      interact: unmarked,
-      // The box around the popup is what a plain element of the positioner is.
-      scope: ["[data-slot=autocomplete-positioner] > span"],
-      remove
+        })
     })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+})
+
+describe("autocomplete in the dark theme", () => {
+  beforeEach(() => document.documentElement.classList.add("dark"))
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it("closed, with an addon, a trigger and text to clear", async () => {
+    const result = await inputCase({
+      reference: { showClear: true, showTrigger: true, startAddon: <CossSearchIcon /> },
+      effect: (h) => ({ showClear: true, showTrigger: true, startAddon: SearchIcon(h) }),
+      root: { value: "Apple" },
+      props: { value: "Apple" }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("open, with a highlighted item", async () => {
+    const result = await popupCase({ interact: pressKeys("{ArrowDown}{ArrowDown}", "Banana") })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

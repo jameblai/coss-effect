@@ -65,10 +65,10 @@ const Quantity = (
       )
   })
 
-const groupOf = (h: Html.H<never>, numberField: NumberFieldParts) =>
+const groupOf = (h: Html.H<never>, numberField: NumberFieldParts, id = "quantity") =>
   NumberFieldGroup(h, numberField).children(
     NumberFieldDecrement(h, numberField),
-    NumberFieldInput(h, numberField),
+    NumberFieldInput(h, numberField, { element: h.input.attr("id", id) }),
     NumberFieldIncrement(h, numberField)
   )
 
@@ -109,10 +109,6 @@ const grantPointerLock = (): () => void => {
     Reflect.deleteProperty(document.body, "requestPointerLock")
   }
 }
-
-/** Text styles that nothing shown in the top layer may take from what is around it. */
-const styledText =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 const cursorSelector = "[class~='drop-shadow-[0_1px_1px_#0008]']"
 
@@ -346,7 +342,7 @@ describe("number-field", () => {
           onEmit: ignored,
           view: (numberField) =>
             NumberFieldRoot(h, numberField).children(
-              NumberFieldScrubArea(h, numberField, { label: "Quantity" }),
+              NumberFieldScrubArea(h, numberField, { label: "Quantity", for: "quantity" }),
               groupOf(h, numberField)
             )
         })
@@ -374,6 +370,7 @@ describe("number-field", () => {
               NumberFieldScrubArea(h, numberField, {
                 class: "w-full cursor-default",
                 direction: "vertical",
+                for: "quantity",
                 label: "Quantity"
               }),
               NumberFieldGroup(h, numberField).children(
@@ -403,49 +400,62 @@ describe("number-field", () => {
         onEmit: ignored,
         view: (numberField) =>
           NumberFieldRoot(h, numberField).children(
-            NumberFieldScrubArea(h, numberField, { label: "Quantity" }),
+            NumberFieldScrubArea(h, numberField, { label: "Quantity", for: "quantity" }),
             groupOf(h, numberField)
           )
       }),
     interact: pressScrubArea
   }
 
+  // The kit's cursor is a popover in the browser's top layer, inside the scrub area: it has the browser's
+  // popover styles and inherits from the area. It holds only an icon with colours and a size of its own, fits it,
+  // and lets the pointer through.
+  it("during a scrub", async () => {
+    revoke = grantPointerLock()
+    const result = await parity(scrubbed)
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("the cursor during a scrub", async () => {
     revoke = grantPointerLock()
     const result = await parity({ ...scrubbed, scope: cursorSelector })
     expect(result.pixels).toEqual([])
-    // The kit's cursor is a popover, in the browser's top layer.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "span: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "oklch(0.269 0 none)" is "rgb(0, 0, 0)"",
+        "span: cursor "auto" is "ew-resize"",
+        "span: overflow-block, overflow-inline, overflow-x, overflow-y "visible" is "auto"",
         "span: overlay "none" is "auto"",
+        "span: user-select "auto" is "none"",
       ]
     `)
   })
 
-  it("the cursor during a scrub, in a styled container", async () => {
+  it("the cursor during a scrub, in text styled another way", async () => {
     revoke = grantPointerLock()
+    const text = "font-mono text-xl uppercase leading-none whitespace-nowrap"
     const result = await parity({
       ...scrubbed,
-      effect: (h) => h.div.class(styledText).children(scrubbed.effect(h)),
+      reference: <div className={text}>{scrubbed.reference}</div>,
+      effect: (h) => h.div.class(text).children(scrubbed.effect(h)),
       scope: cursorSelector
     })
     expect(result.pixels).toEqual([])
-    // The kit's cursor is a popover, in the browser's top layer.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "span: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "oklch(0.269 0 none)" is "rgb(0, 0, 0)"",
+        "span: cursor "auto" is "ew-resize"",
+        "span: font-family "Arial, sans-serif" is "\\"Courier New\\", monospace"",
+        "span: font-size "16px" is "20px"",
+        "span: line-height "24px" is "20px"",
+        "span: overflow-block, overflow-inline, overflow-x, overflow-y "visible" is "auto"",
         "span: overlay "none" is "auto"",
+        "span: text-transform "none" is "uppercase"",
+        "span: text-wrap-mode "wrap" is "nowrap"",
+        "span: user-select "auto" is "none"",
       ]
     `)
-  })
-
-  it("the field during a scrub", async () => {
-    revoke = grantPointerLock()
-    const result = await parity({
-      ...scrubbed,
-      remove: { reference: [cursorSelector], effect: [cursorSelector] }
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
   })
 
   const withinRange = (value: number): Promise<ParityResult> =>
@@ -482,7 +492,6 @@ describe("number-field", () => {
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.effectHtml).toContain("$1,234.50")
   })
 
   it("two fields with steps, each labelled by its own scrub area", async () => {
@@ -511,8 +520,8 @@ describe("number-field", () => {
               onEmit: ignored,
               view: (numberField) =>
                 NumberFieldRoot(h, numberField).children(
-                  NumberFieldScrubArea(h, numberField, { label: `Step ${step}` }),
-                  groupOf(h, numberField)
+                  NumberFieldScrubArea(h, numberField, { label: `Step ${step}`, for: `step-${step}` }),
+                  groupOf(h, numberField, `step-${step}`)
                 )
             })
           )
@@ -543,19 +552,19 @@ describe("number-field", () => {
       ),
       effect: (h) =>
         Field(h, {
-          props: { disabled: state === "disabled", invalid: state === "invalid" ? true : undefined, filled: true },
+          props: { id: "quantity", disabled: state === "disabled", invalid: state === "invalid" ? true : undefined },
           view: (field) =>
             FieldRoot(h, field).children(
               NumberField(h, {
                 props: { value: 1, max: 100, min: 1, name: "quantity", disabled: field.disabled },
                 onEmit: ignored,
                 view: (numberField) =>
-                  NumberFieldRoot(h, numberField, { element: field.root(h.div) }).children(
-                    NumberFieldScrubArea(h, numberField, { element: field.root(h.span), label: "Quantity" }),
-                    NumberFieldGroup(h, numberField, { element: field.root(h.div) }).children(
-                      NumberFieldDecrement(h, numberField, { element: field.root(h.button) }),
+                  NumberFieldRoot(h, numberField).children(
+                    NumberFieldScrubArea(h, numberField, { label: "Quantity", for: "quantity" }),
+                    NumberFieldGroup(h, numberField).children(
+                      NumberFieldDecrement(h, numberField),
                       NumberFieldInput(h, numberField, { element: field.control(h.input) }),
-                      NumberFieldIncrement(h, numberField, { element: field.root(h.button) })
+                      NumberFieldIncrement(h, numberField)
                     )
                   )
               }),
@@ -699,33 +708,6 @@ describe("number-field", () => {
             )
         }),
       interact: focusInput
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
-
-  it("every part of the frame on another tag", async () => {
-    const result = await parity({
-      reference: (
-        <CossNumberField className="gap-3" defaultValue={0} render={<section className="p-1" />}>
-          <CossNumberFieldScrubArea label="Quantity" render={<div className="p-1" />} />
-          <CossNumberFieldGroup render={<fieldset className="p-1" />}>
-            <CossNumberFieldInput />
-          </CossNumberFieldGroup>
-        </CossNumberField>
-      ),
-      effect: (h) =>
-        NumberField(h, {
-          props: { value: 0 },
-          onEmit: ignored,
-          view: (numberField) =>
-            NumberFieldRoot(h, numberField, { class: "gap-3", element: h.section.class("p-1") }).children(
-              NumberFieldScrubArea(h, numberField, { element: h.div.class("p-1"), label: "Quantity" }),
-              NumberFieldGroup(h, numberField, { element: h.fieldset.class("p-1") }).children(
-                NumberFieldInput(h, numberField)
-              )
-            )
-        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

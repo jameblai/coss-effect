@@ -1,16 +1,10 @@
-import { Effect } from "effect"
-import { Component, Mount, type View } from "effect/ui"
+import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import {
-  type Dialog,
-  DialogTrigger,
-  type DialogTriggerElement,
-  type DialogTriggerPress
-} from "effect/ui/kit"
+import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { SearchIcon } from "#lib/icons"
-import { popupInBodyStyle } from "#lib/popup"
+import { popupInBody } from "#lib/popup"
 import {
   AutocompleteEmpty,
   AutocompleteGroup,
@@ -41,7 +35,8 @@ export type CommandParts = AutocompleteParts
  * leaves Escape to the dialog around the palette.
  *
  * In the view, map over `command.items` or `command.groups`: they hold the
- * commands that match the text. `autocompleteFilter` helps a filter of your own.
+ * commands that match the text. The kit's `makeAutocompleteFilter` matches for
+ * a filter of your own.
  */
 export const commandDefaults = { autoHighlight: "always", inline: true, keepHighlight: true, open: false } as const
 
@@ -49,64 +44,26 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
-// A closed dialog that stays mounted hides its layers too.
-const hiddenWhile = (dialog: CommandDialogParts): "" | undefined => dialog.mounted ? undefined : ""
-
-type ButtonBuilder<Msg> = ReturnType<Html.H<Msg>["button"]["attr"]>
-
-/** The layer above the page that holds the palette. `CommandDialogPopup` draws it. `undefined` while the dialog is closed. */
-export const CommandDialogPortal = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
-  dialog.portal(h.div.style(popupInBodyStyle))
-
-/** What the trigger is drawn from: a dialog's parts, or a `CommandCreateHandle` for a dialog drawn elsewhere. */
-export interface CommandDialogTriggerParts<Msg> {
-  readonly trigger: (element: DialogTriggerElement<Msg>) => DialogTriggerElement<Msg>
-}
-
 /**
- * Stands in for a dialog's parts in `CommandDialogTrigger`, for a palette
- * drawn somewhere else in the page. Give the dialog the same `id`:
- * `CommandDialogTrigger(h, CommandCreateHandle(h, { id: "palette", open: model.open, onPress: Message.RequestedOpenPalette() }))`.
+ * The layer above the page that holds the palette. `CommandDialogPopup` draws
+ * it. `undefined` while the dialog is closed, unless the kit `Dialog`'s
+ * `keepMounted` prop keeps it in the document.
  */
-export const CommandCreateHandle = <Msg>(
-  h: Html.H<Msg>,
-  options: {
-    /** The dialog's `id` prop. */
-    readonly id: string
-    /** Whether the dialog is open for this trigger. */
-    readonly open: boolean
-    /** What a press sends. Store the press's `method` as the dialog's `openMethod`, so an open by touch is treated as one. */
-    readonly onPress: NoInfer<Msg> | ((press: DialogTriggerPress) => NoInfer<Msg>)
-  }
-): CommandDialogTriggerParts<Msg> => ({
-  trigger: (element) =>
-    DialogTrigger(h, {
-      element,
-      props: { open: options.open, popupId: options.id },
-      onPress: options.onPress
-    })
-})
-
-/** The options of `CommandDialogTrigger`. */
-export interface CommandDialogTriggerOptions<Msg> extends ClassOption {
-  /** The caller's `h.button`, with an `id` when the dialog has several triggers. `h.button` when left out. */
-  readonly element?: ButtonBuilder<Msg> | undefined
-}
+export const CommandDialogPortal = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
+  dialog.portal(h.div.class(popupInBody))
 
 /**
  * The button that opens the palette. To give it a look, pass it to `Button`:
  * `Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children("Search")`.
+ * To open the palette from another part of the page, pass `Button` the kit's
+ * own `DialogTrigger` instead, with the dialog's `id` as its `popupId`.
  *
- * Some containers' classes go by their direct children, such as an
- * `InputGroupAddon`'s and a `CardFooter`'s. Return the container itself from
- * the dialog's `view`, with no element of your own around the button and the popup:
- * `view: (dialog) => CardFooter(h).children(Button(h, { element: CommandDialogTrigger(h, dialog) }), CommandDialogPopup(h, dialog)?.children(...))`.
+ * In a container styled by its direct children, such as `CardFooter`, call
+ * `Dialog` around the container and return it from the `view`, with the
+ * trigger and the popup as its children.
  */
-export const CommandDialogTrigger = <Msg>(
-  h: Html.H<Msg>,
-  dialog: CommandDialogTriggerParts<Msg>,
-  options: CommandDialogTriggerOptions<Msg> = {}
-) => dialog.trigger(styled(options.element ?? h.button, "command-dialog-trigger", options.class))
+export const CommandDialogTrigger = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
+  dialog.trigger(h.button.attr("data-slot", "command-dialog-trigger"))
 
 /** The layer that dims and blurs the page. `CommandDialogPopup` draws it. `undefined` in a nested dialog. */
 export const CommandDialogBackdrop = <Msg>(
@@ -117,10 +74,10 @@ export const CommandDialogBackdrop = <Msg>(
   dialog.backdrop(
     h.div
       .class(cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
         options.class
       ))
-      .attrs({ "data-slot": "command-dialog-backdrop", hidden: hiddenWhile(dialog) })
+      .attr("data-slot", "command-dialog-backdrop")
   )
 
 /** The layer that places the palette on the screen. `CommandDialogPopup` draws it. */
@@ -135,7 +92,7 @@ export const CommandDialogViewport = <Msg>(
         "fixed inset-0 z-50 flex flex-col items-center px-4 py-[max(--spacing(4),4vh)] sm:py-[10vh]",
         options.class
       ))
-      .attrs({ "data-slot": "command-dialog-viewport", hidden: hiddenWhile(dialog) })
+      .attr("data-slot", "command-dialog-viewport")
   )
 
 /**
@@ -156,10 +113,10 @@ export const CommandDialogPopup = <Msg>(
     .popup(
       h.div
         .class(cn(
-          "relative row-start-2 flex max-h-105 min-h-0 w-full min-w-0 max-w-xl -translate-y-[calc(1.25rem*var(--nested-dialogs))] scale-[calc(1-0.1*var(--nested-dialogs))] flex-col rounded-2xl border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-0.1*var(--nested-dialogs))] shadow-lg/5 outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 **:data-[slot=scroll-area-viewport]:data-has-overflow-y:pe-1 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+          "relative row-start-2 flex max-h-105 min-h-0 w-full min-w-0 max-w-xl -translate-y-[calc(1.25rem*var(--nested-dialogs))] scale-[calc(1-0.1*var(--nested-dialogs))] flex-col rounded-2xl border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-0.1*var(--nested-dialogs))] shadow-lg/5 outline-none transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] data-nested:data-ending-style:translate-y-8 data-nested:data-starting-style:translate-y-8 data-nested-dialog-open:origin-top data-ending-style:scale-98 data-starting-style:scale-98 data-ending-style:opacity-0 data-starting-style:opacity-0 not-data-nested:**:data-[slot=scroll-area-viewport]:not-in-data-nested:data-has-overflow-y:pe-1 data-nested:**:data-[slot=scroll-area-viewport]:data-has-overflow-y:pe-1 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
           options.class
         ))
-        .attrs({ "data-slot": "command-dialog-popup", hidden: hiddenWhile(dialog) })
+        .attr("data-slot", "command-dialog-popup")
     )
     // The popup is what the caller chains children on: its layers go around it once it is built.
     .forward((popup) =>
@@ -171,58 +128,29 @@ export const CommandDialogPopup = <Msg>(
 }
 
 /**
- * Focuses the input as it appears in the page or in a dialog already open. A
- * dialog that is opening finds it by its `autofocus` instead, after noting
- * what had focus, to give it back on close.
- */
-const FocusCommandInput = Mount.make("CommandInput.focus", {}, (input: HTMLInputElement) =>
-  Effect.sync(() => {
-    if (input.closest("[data-starting-style]") === null) input.focus()
-    return Component.noop
-  }))
-
-/** The options of `CommandInput`. */
-export interface CommandInputOptions<Msg, R = never> extends AutocompleteInputOptions<Msg, R> {
-  /** Focuses the input when it appears, and each time the dialog around it opens. On unless `false`. */
-  readonly autoFocus?: boolean | undefined
-}
-
-/**
  * The palette's search input, large and without a frame. Chain the native
  * attributes on the result, which is the `<input>`:
  * `CommandInput(h, command).attr("placeholder", "Search for commands...")`.
- * It draws a search icon unless given another `startAddon`.
+ * It draws a search icon unless given another `startAddon`. It has the
+ * `autofocus` attribute, so the dialog around it focuses it as it opens:
+ * chain `.attr("autofocus", undefined)` to leave the focus where it is.
  */
 export const CommandInput = <Msg, R = never>(
   h: Html.H<Msg>,
   command: CommandParts,
-  options: CommandInputOptions<Msg, R> = {}
-) => {
-  const { autoFocus, ...input } = options
-  // The palette always shows its list, which the kit only marks for a popup's `open`.
-  const shown = { "data-popup-open": "", "data-pressed": "" }
-  const parts = {
-    ...command,
-    clear: ((options) => command.clear(options)?.attr("data-popup-open", "")) as CommandParts["clear"],
-    inputGroup: ((element) => command.inputGroup(element).attrs(shown)) as CommandParts["inputGroup"],
-    trigger: ((element) => command.trigger(element).attrs({ ...shown, "aria-expanded": "true" })) as CommandParts["trigger"]
-  }
-  return AutocompleteInput(h, parts, {
-    ...input,
-    size: input.size ?? "lg",
-    startAddon: input.startAddon ?? SearchIcon(h),
+  options: AutocompleteInputOptions<Msg, R> = {}
+) =>
+  AutocompleteInput(h, command, {
+    ...options,
+    size: options.size ?? "lg",
+    startAddon: options.startAddon ?? SearchIcon(h),
     class: cn(
       "border-transparent! bg-transparent! shadow-none before:hidden has-focus-visible:ring-0",
-      input.class
+      options.class
     )
   })
-    .attrs(shown)
-    .forward((node) =>
-      h.div.class("px-2.5 py-1.5").children(
-        autoFocus === false ? node : node.attr("autofocus", "").onMount(FocusCommandInput())
-      )
-    )
-}
+    .attr("autofocus", "")
+    .forward((input) => h.div.class("px-2.5 py-1.5").children(input))
 
 /**
  * The scrolling list of commands. Draw `command.groups`, or `command.items`
@@ -282,12 +210,12 @@ export const CommandItem = <Msg>(
   h: Html.H<Msg>,
   command: CommandParts,
   options: ClassOption & { readonly value: string }
-) => {
-  const item = AutocompleteItem(h, command, { class: cn("py-1.5", options.class), value: options.value })
-    .attr("data-slot", "command-item")
-  // A disabled palette still shows its commands, dimmed. The kit only marks the ones disabled on their own.
-  return command.disabled ? item.attrs({ "aria-disabled": "true", "data-disabled": "" }) : item
-}
+) =>
+  AutocompleteItem(h, command, {
+    // The kit marks the commands disabled on their own, not those of a disabled palette, which still shows them.
+    class: cn("py-1.5", command.disabled && "pointer-events-none opacity-64", options.class),
+    value: options.value
+  }).attr("data-slot", "command-item")
 
 /** The line after a group. The last one in the list is hidden. */
 export const CommandSeparator = <Msg>(h: Html.H<Msg>, command: CommandParts, options: ClassOption = {}) =>

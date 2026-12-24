@@ -79,7 +79,9 @@ const Options = {
   submitOnEmptySuggestions: Schema.optional(Schema.Boolean),
   loading: Schema.optional(Schema.Boolean),
   required: Schema.optional(Schema.Boolean),
-  clears: Schema.optional(Schema.Boolean)
+  clears: Schema.optional(Schema.Boolean),
+  /** Keeps the disabled send button in the tab order. */
+  focusableSend: Schema.optional(Schema.Boolean)
 }
 
 const Chat = Html.component({
@@ -178,7 +180,7 @@ const Chat = Html.component({
             : undefined
         }),
         ComposerPopup(h, composer, {
-          portalProps: { keepMounted: props.keepMounted },
+          keepMounted: props.keepMounted,
           children: [
             composer.status === "loading" && ComposerStatus(h).children("Searching…"),
             ComposerList(h, composer, {
@@ -196,7 +198,8 @@ const Chat = Html.component({
               .children("Reset")
           ),
           ComposerActionGroup(h, { align: "end" }).children(
-            Button(h, { element: ComposerSubmit(h, composer) }).children("Send")
+            Button(h, { element: ComposerSubmit(h, composer, { focusableWhenDisabled: props.focusableSend }) })
+              .children("Send")
           )
         )
       ]
@@ -222,6 +225,8 @@ const $ = <E extends HTMLElement = HTMLElement>(selector: string) => document.qu
 const input = () => $("[data-slot=composer-input]")!
 const frame = () => $("[data-slot=composer]")!
 const popup = () => $("[data-slot=composer-popup]")
+/** Whether the user sees the popup: one that is closing is out of sight before it is out of the page. */
+const popupShown = () => popup()?.checkVisibility({ visibilityProperty: true }) === true
 const send = () => $<HTMLButtonElement>("[data-slot=composer-submit]")!
 const items = () =>
   Array.from(document.querySelectorAll("[data-slot=composer-item]")).map((item) => item.textContent)
@@ -347,6 +352,9 @@ describe("composer", { timeout: 60_000 }, () => {
       expect(box.bottom).toBeCloseTo(anchor.top - 4, 0)
     })
     expect(input().getAttribute("aria-controls")).toBe($("[role=listbox]")!.id)
+    expect($("[role=listbox]")!.ariaLabel).toBe("Suggestions")
+    // The input leads a screen reader to the list, not to a dialog around it.
+    expect($("[data-slot=composer] [role=dialog]")).toBeNull()
     const active = () => document.getElementById(input().getAttribute("aria-activedescendant")!)?.textContent
     expect(active()).toBe("Alex Morgan")
     expect($("[data-slot=composer] > [role=status]")!.textContent).toBe(
@@ -363,7 +371,7 @@ describe("composer", { timeout: 60_000 }, () => {
     await until(() => expect(highlighted()).toBe("Sam Rivera"))
 
     await userEvent.keyboard("{Enter}")
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
     await until(() => expect(edits().at(-1)).toBe("edit selection: Hi @Sam Rivera "))
     const token = $("[data-composer-token]")!
     expect(token.dataset).toMatchObject({ id: "sam", kind: "person", label: "Sam Rivera", trigger: "@" })
@@ -382,12 +390,12 @@ describe("composer", { timeout: 60_000 }, () => {
   it("picks with the mouse, and highlights what it is over", async () => {
     await start()
     await type("@")
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await userEvent.hover($("[data-slot=composer-item]:last-child")!)
     await until(() => expect(highlighted()).toBe("Design team"))
     await userEvent.click($("[data-slot=composer-item]:last-child")!)
     await until(() => expect(draft()).toBe("@Design team "))
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
     expect(document.activeElement).toBe(input())
   })
 
@@ -400,7 +408,7 @@ describe("composer", { timeout: 60_000 }, () => {
     await until(() => expect($("[data-slot=composer] > [role=status]")!.textContent).toMatch(/^3 suggestions/))
     await userEvent.click(last())
     await until(() => expect(draft()).toBe("@Design team "))
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
 
     await type("@")
     await until(() => expect(highlighted()).toBe("Alex Morgan"))
@@ -433,16 +441,17 @@ describe("composer", { timeout: 60_000 }, () => {
     await until(() => expect(items()).toHaveLength(4))
     await userEvent.click($("[data-slot=composer-item]:last-child")!)
     await until(() => expect(draft()).toBe("@Sam Rivera @Alex Morgan @Design team "))
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
   })
 
   it("keeps a closed popup in the page, out of sight, with `keepMounted`", async () => {
     await start({ keepMounted: true })
     for (const name of ["Alex Morgan", "Sam Rivera"]) {
-      expect(popup()!.checkVisibility()).toBe(false)
+      expect(popup()).not.toBeNull()
+      expect(popupShown()).toBe(false)
       expect($("[data-slot=composer] > [role=status]")!.textContent).toBe("")
       await type("@")
-      await until(() => expect(popup()!.checkVisibility()).toBe(true))
+      await until(() => expect(popupShown()).toBe(true))
       await until(() => expect(highlighted()).toBe("Alex Morgan"))
       await until(() =>
         expect(popup()!.getBoundingClientRect().bottom).toBeCloseTo(frame().getBoundingClientRect().top - 4, 0)
@@ -451,7 +460,7 @@ describe("composer", { timeout: 60_000 }, () => {
       await until(() => expect(highlighted()).toBe(name))
       await userEvent.keyboard("{Enter}")
       await until(() => expect(draft()).toContain(`@${name} `))
-      await until(() => expect(popup()!.checkVisibility()).toBe(false))
+      await until(() => expect(popupShown()).toBe(false))
     }
   })
 
@@ -459,21 +468,25 @@ describe("composer", { timeout: 60_000 }, () => {
     await start()
     await type("@sam")
     await until(() => expect(items()).toEqual(["Sam Rivera", "Samira Costa"]))
+    const sam = $("[data-slot=composer-item]")!
     // A space keeps the list while a name goes on.
     await userEvent.keyboard(" ")
     await until(() => expect(draft()).toBe("@sam "))
     await mounted!.settle()
-    expect(popup()).not.toBeNull()
+    expect(popupShown()).toBe(true)
     await userEvent.keyboard("riv")
     await until(() => expect(items()).toEqual(["Sam Rivera"]))
     await until(() => expect(highlighted()).toBe("Sam Rivera"))
-    await userEvent.keyboard("era ")
-    await until(() => expect(popup()).toBeNull())
-    // The trigger's own filter: only names that start with the query.
+    await userEvent.keyboard("{Backspace>7/}")
+    await until(() => expect(items()).toHaveLength(4))
+    // An item keeps its element while others come and go around it.
+    expect($("[data-slot=composer-item]:nth-child(2)")).toBe(sam)
+    await userEvent.keyboard("sam rivera ")
+    await until(() => expect(popupShown()).toBe(false))
+    // The trigger's own filter: only names that start with the query. "#" alone opens the popup for a moment.
     await userEvent.keyboard(" #riv")
     await until(() => expect(log().at(-1)).toBe("query: #riv"))
-    // "#" alone opened it for a moment.
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
     await userEvent.keyboard("{Backspace>3/}des")
     await until(() => expect(items()).toEqual(["Design team"]))
   })
@@ -481,24 +494,43 @@ describe("composer", { timeout: 60_000 }, () => {
   it("closes for Escape, Tab, a press outside and a click on the input", async () => {
     await start()
     await type("@sa")
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await userEvent.keyboard("{Escape}")
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
     expect(draft()).toBe("@sa")
     // The same query stays closed, and another one opens.
     await userEvent.keyboard("{Shift}")
     await mounted!.settle()
-    expect(popup()).toBeNull()
+    expect(popupShown()).toBe(false)
     await userEvent.keyboard("m")
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await userEvent.click($("output")!, { position: { x: 2, y: 2 } })
-    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(popupShown()).toBe(false))
 
     await userEvent.click(input())
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await userEvent.keyboard("{Tab}")
-    await until(() => expect(popup()).toBeNull())
-    expect(document.activeElement).not.toBe(input())
+    await until(() => expect(popupShown()).toBe(false))
+    // The suggestions are no tab stops.
+    expect(document.activeElement).toBe($("[aria-label='Mention someone']"))
+  })
+
+  it("tells a screen reader what the input is", async () => {
+    await start()
+    const aria = () => {
+      const { ariaAutoComplete, ariaDisabled, ariaHasPopup, ariaMultiLine, ariaPlaceholder, ariaReadOnly, role } = input()
+      return { ariaAutoComplete, ariaDisabled, ariaHasPopup, ariaMultiLine, ariaPlaceholder, ariaReadOnly, role }
+    }
+    const textbox = { ariaMultiLine: "true", ariaPlaceholder: "Write a message…", role: "textbox" }
+    const suggests = { ariaAutoComplete: "list", ariaHasPopup: "listbox" }
+    const silent = { ariaAutoComplete: null, ariaHasPopup: null }
+    expect(aria()).toEqual({ ...textbox, ...suggests, ariaDisabled: null, ariaReadOnly: null })
+    await mounted!.unmount()
+    await start({ readOnly: true })
+    expect(aria()).toEqual({ ...textbox, ...silent, ariaDisabled: null, ariaReadOnly: "true" })
+    await mounted!.unmount()
+    await start({ disabled: true })
+    expect(aria()).toEqual({ ...textbox, ...silent, ariaDisabled: "true", ariaReadOnly: null })
   })
 
   it("reports an action, or takes it as a token", async () => {
@@ -509,7 +541,7 @@ describe("composer", { timeout: 60_000 }, () => {
     expect($("[data-composer-token]")).toBeNull()
     // `showEmpty` keeps the popup with nothing to pick, and Enter does nothing.
     await userEvent.keyboard("/zzz")
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await until(() => expect(items()).toEqual([]))
     await until(() => expect(draft()).toBe("Please /zzz"))
     await userEvent.keyboard("{Enter}")
@@ -530,7 +562,7 @@ describe("composer", { timeout: 60_000 }, () => {
   it("shows a status while the items load", async () => {
     await start({ loading: true })
     await type("@al")
-    await until(() => expect($("[data-slot=composer-status]")?.textContent).toBe("Searching…"))
+    await until(() => expect($("[data-slot=composer-status][role=status]")?.textContent).toBe("Searching…"))
     expect(items()).toEqual([])
     await userEvent.keyboard("{Enter}")
     await mounted!.settle()
@@ -610,7 +642,7 @@ describe("composer", { timeout: 60_000 }, () => {
     await userEvent.click($("[aria-label='Mention someone']")!)
     await until(() => expect(draft()).toBe("Hello @ World"))
     expect(caret()).toBe("Hello @")
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await userEvent.keyboard("al{Enter}")
     await until(() => expect(draft()).toBe("Hello @Alex Morgan World"))
   })
@@ -621,7 +653,7 @@ describe("composer", { timeout: 60_000 }, () => {
     await until(() => expect(log()).toContain("shift enter"))
     await mounted!.settle()
     expect(draft()).toBe("@sa")
-    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popupShown()).toBe(true))
     await userEvent.keyboard("{Enter}")
     await until(() => expect(draft()).toBe("@Sam Rivera "))
   })
@@ -807,12 +839,26 @@ describe("composer", { timeout: 60_000 }, () => {
     await until(() => expect(log()).toEqual(["submit: "]))
   })
 
+  it("submits by a button that can be focused while disabled", async () => {
+    await start({ focusableSend: true })
+    send().focus()
+    expect(document.activeElement).toBe(send())
+    await userEvent.keyboard("{Enter}")
+    await mounted!.settle()
+    expect(log()).toEqual([])
+    await type("hello")
+    await until(() => expect(send().hasAttribute("data-disabled")).toBe(false))
+    send().focus()
+    await userEvent.keyboard("{Enter}")
+    await until(() => expect(log().at(-1)).toBe("submit: hello"))
+  })
+
   it("moves the actions below an adaptive draft that needs a second line", async () => {
     await start({ layout: "adaptive" })
     await type("one")
     await until(() => expect(draft()).toBe("one"))
     await mounted!.settle()
-    const actions = () => $("[data-slot=composer-action-group][data-align=end]")!.getBoundingClientRect()
+    const actions = () => $("[data-slot=composer-action-group]:last-child")!.getBoundingClientRect()
     expect(frame().hasAttribute("data-multiline")).toBe(false)
     expect(actions().left).toBeGreaterThanOrEqual(input().getBoundingClientRect().right)
     await userEvent.keyboard("{Shift>}{Enter}{/Shift}two")
@@ -895,43 +941,19 @@ describe("composer", { timeout: 60_000 }, () => {
   it("fades the popup in, and takes it away at once", async () => {
     await start({}, true)
     input().focus()
-    const seen: Array<string> = []
-    const observer = new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of Array.from(record.addedNodes)) {
-          const added = node instanceof Element ? node.querySelector("[data-slot=composer-popup]") : null
-          if (added !== null) {
-            seen.push(added.hasAttribute("data-starting-style") ? "starting" : "shown", getComputedStyle(added).opacity)
-          }
-        }
-        const target = record.target as Element
-        if (record.type === "attributes" && target.hasAttribute("data-ending-style")) {
-          seen.push(`ending ${getComputedStyle(target).visibility}`)
-        }
-      }
-    })
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-ending-style"],
-      childList: true,
-      subtree: true
-    })
-    const ran = new Set<string>()
+    const ran: Array<string> = []
     const onRun = (event: TransitionEvent) => {
-      if (event.target === popup()) ran.add(event.propertyName)
+      if (event.target === popup()) ran.push(event.propertyName)
     }
     document.addEventListener("transitionrun", onRun)
     await userEvent.keyboard("@")
-    await until(() => expect(popup()).not.toBeNull())
-    expect(seen).toEqual(["starting", "0"])
-    await until(() => expect(popup()!.hasAttribute("data-starting-style")).toBe(false))
-    expect(popup()!.hasAttribute("data-open")).toBe(true)
-    await until(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
-    expect([...ran]).toEqual(["opacity"])
-    document.removeEventListener("transitionrun", onRun)
+    await until(() => expect(ran).toEqual(["opacity"]))
+    await until(() => expect(popup()!.getAnimations()).toEqual([]))
+    expect(getComputedStyle(popup()!).opacity).toBe("1")
     await userEvent.keyboard("{Escape}")
     await until(() => expect(popup()).toBeNull())
-    expect(seen.slice(2)).toEqual(["ending hidden"])
-    observer.disconnect()
+    // It is hidden from its first frame of closing, so there is nothing to fade out.
+    expect(ran).toEqual(["opacity"])
+    document.removeEventListener("transitionrun", onRun)
   })
 })
