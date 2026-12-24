@@ -52,9 +52,8 @@ describe("frame", () => {
           FrameFooter(h).children(h.p.class("text-muted-foreground text-sm").children("Footer"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("separated panels", async () => {
@@ -83,9 +82,8 @@ describe("frame", () => {
           FramePanel(h).children(section(h, "Separated panel"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("stacked panel with a separator", async () => {
@@ -120,9 +118,8 @@ describe("frame", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("classes on every part", async () => {
@@ -147,8 +144,7 @@ describe("frame", () => {
           FrameFooter(h, { class: "px-2" }).children("Footer")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

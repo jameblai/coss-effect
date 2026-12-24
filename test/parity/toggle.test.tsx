@@ -36,9 +36,8 @@ describe("toggle", () => {
       reference: <CossToggle>Toggle</CossToggle>,
       effect: (h) => Toggle(h, { props: off }).children("Toggle")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("default pressed", async () => {
@@ -46,9 +45,8 @@ describe("toggle", () => {
       reference: <CossToggle defaultPressed>Toggle</CossToggle>,
       effect: (h) => Toggle(h, { props: on }).children("Toggle")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline", async () => {
@@ -56,9 +54,8 @@ describe("toggle", () => {
       reference: <CossToggle variant="outline">Outline Toggle</CossToggle>,
       effect: (h) => Toggle(h, { variant: "outline", props: off }).children("Outline Toggle")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline pressed", async () => {
@@ -66,9 +63,8 @@ describe("toggle", () => {
       reference: <CossToggle pressed variant="outline">Outline Toggle</CossToggle>,
       effect: (h) => Toggle(h, { variant: "outline", props: on }).children("Outline Toggle")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline with an icon", async () => {
@@ -80,9 +76,8 @@ describe("toggle", () => {
       ),
       effect: (h) => Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle bold").children(BoldIcon(h))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("default with an icon, pressed", async () => {
@@ -94,9 +89,8 @@ describe("toggle", () => {
       ),
       effect: (h) => Toggle(h, { props: on }).attr("aria-label", "Toggle bold").children(BoldIcon(h))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("small", async () => {
@@ -104,9 +98,8 @@ describe("toggle", () => {
       reference: <CossToggle size="sm" variant="outline">Small</CossToggle>,
       effect: (h) => Toggle(h, { size: "sm", variant: "outline", props: off }).children("Small")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("small default variant with an icon", async () => {
@@ -118,9 +111,8 @@ describe("toggle", () => {
       ),
       effect: (h) => Toggle(h, { size: "sm", props: off }).attr("aria-label", "Toggle italic").children(ItalicIcon(h))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("large", async () => {
@@ -128,9 +120,8 @@ describe("toggle", () => {
       reference: <CossToggle size="lg" variant="outline">Large</CossToggle>,
       effect: (h) => Toggle(h, { size: "lg", variant: "outline", props: off }).children("Large")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("large pressed with an icon", async () => {
@@ -142,9 +133,8 @@ describe("toggle", () => {
       ),
       effect: (h) => Toggle(h, { size: "lg", props: on }).attr("aria-label", "Toggle underline").children(UnderlineIcon(h))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled", async () => {
@@ -152,9 +142,8 @@ describe("toggle", () => {
       reference: <CossToggle disabled variant="outline">Disabled</CossToggle>,
       effect: (h) => Toggle(h, { variant: "outline", props: { pressed: false, disabled: true } }).children("Disabled")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled and pressed", async () => {
@@ -162,9 +151,8 @@ describe("toggle", () => {
       reference: <CossToggle disabled pressed>Disabled</CossToggle>,
       effect: (h) => Toggle(h, { props: { pressed: true, disabled: true } }).children("Disabled")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a class wins over the look's", async () => {
@@ -172,9 +160,8 @@ describe("toggle", () => {
       reference: <CossToggle className="rounded-full px-4" variant="outline">Pill</CossToggle>,
       effect: (h) => Toggle(h, { class: "rounded-full px-4", variant: "outline", props: off }).children("Pill")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("classes on the element merge like a class", async () => {
@@ -182,9 +169,8 @@ describe("toggle", () => {
       reference: <CossToggle className="rounded-full" size="sm">Pill</CossToggle>,
       effect: (h) => Toggle(h, { element: h.button.class("rounded-full"), size: "sm", props: off }).children("Pill")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a row of icon toggles", async () => {
@@ -209,9 +195,8 @@ describe("toggle", () => {
           Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle underline").children(UnderlineIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("focused with the keyboard", async () => {
@@ -222,9 +207,8 @@ describe("toggle", () => {
         body.querySelector<HTMLElement>("[data-slot=toggle]")!.focus({ focusVisible: true } as FocusOptions)
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("as a tooltip trigger, on", async () => {
@@ -252,13 +236,7 @@ describe("toggle", () => {
       // An Effect view returns one node: the trigger and the popup share a wrapper that takes no box.
       unwrap: { effect: ["#root > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-        "tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 })

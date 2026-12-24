@@ -3,7 +3,7 @@ import type { Html } from "effect/ui/html"
 import type { ButtonElement, InputElement, NumberField } from "effect/ui/kit"
 import { type Styleable, styled } from "#lib/element"
 import { MinusIcon, PlusIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { Label } from "#ui/label"
 
 /** What a kit `NumberField`'s `view` closure receives. */
@@ -202,7 +202,7 @@ export const NumberFieldScrubArea = <Msg, E extends Styleable = ElementOf<Msg, "
       h.span
         .class("drop-shadow-[0_1px_1px_#0008] filter")
         // Clears what a browser gives a popover too.
-        .style({ ...popupInBody, background: "transparent", color: "inherit", overflow: "visible" })
+        .style({ ...popupInBodyStyle, background: "transparent", color: "inherit", overflow: "visible" })
     )
     ?.attr("role", "presentation")
     .children(CursorGrowIcon(h))

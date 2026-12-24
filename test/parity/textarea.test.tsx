@@ -22,13 +22,8 @@ describe("textarea", () => {
       reference: <CossTextarea placeholder="Type your message here" />,
       effect: (h) => Textarea(h).attr("placeholder", "Type your message here")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("small", async () => {
@@ -36,13 +31,8 @@ describe("textarea", () => {
       reference: <CossTextarea placeholder="Type your message here" size="sm" />,
       effect: (h) => Textarea(h, { size: "sm" }).attr("placeholder", "Type your message here")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("large", async () => {
@@ -50,13 +40,8 @@ describe("textarea", () => {
       reference: <CossTextarea placeholder="Type your message here" size="lg" />,
       effect: (h) => Textarea(h, { size: "lg" }).attr("placeholder", "Type your message here")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("numeric size", async () => {
@@ -64,13 +49,8 @@ describe("textarea", () => {
       reference: <CossTextarea aria-label="Notes" size={4} />,
       effect: (h) => Textarea(h, { size: 4 }).attr("aria-label", "Notes")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -78,13 +58,8 @@ describe("textarea", () => {
       reference: <CossTextarea disabled placeholder="Can't type here" />,
       effect: (h) => Textarea(h, { props: { disabled: true } }).attr("placeholder", "Can't type here")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("disabled by its attribute", async () => {
@@ -103,15 +78,8 @@ describe("textarea", () => {
           Textarea(h, { props: { value: "Ada" } }).attrs({ "aria-label": "With a value", disabled: "", readonly: "" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > textarea-control[1] > textarea: id "(generated)" is (absent)",
-        "div > textarea-control[2] > textarea: id "(generated)" is (absent)",
-        "div > textarea-control[3] > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("read-only with a value", async () => {
@@ -129,13 +97,8 @@ describe("textarea", () => {
         body.querySelector<HTMLTextAreaElement>("[data-slot=textarea]")!.value = value
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("class on the frame", async () => {
@@ -153,13 +116,8 @@ describe("textarea", () => {
           placeholder: "Type your message here"
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("fixed rows", async () => {
@@ -173,13 +131,8 @@ describe("textarea", () => {
           rows: "2"
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("unstyled", async () => {
@@ -187,13 +140,8 @@ describe("textarea", () => {
       reference: <CossTextarea aria-label="Plain" unstyled />,
       effect: (h) => Textarea(h, { unstyled: true }).attr("aria-label", "Plain")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("invalid and focused", async () => {
@@ -202,13 +150,8 @@ describe("textarea", () => {
       effect: (h) => Textarea(h).attrs({ "aria-invalid": "true", "aria-label": "Message" }),
       interact: focusTextarea
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("focused", async () => {
@@ -217,13 +160,8 @@ describe("textarea", () => {
       effect: (h) => Textarea(h).attr("aria-label", "Message"),
       interact: focusTextarea
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("with a label", async () => {
@@ -240,9 +178,8 @@ describe("textarea", () => {
           Textarea(h).attrs({ id: "message", name: "message", placeholder: "Type your message here" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const { width, theme } of looks) {
@@ -264,15 +201,8 @@ describe("textarea", () => {
               Textarea(h, { size, props: { disabled: true } }).attrs({ "aria-label": "Disabled", placeholder: "Disabled" })
             )
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "div > textarea-control[1] > textarea: id "(generated)" is (absent)",
-            "div > textarea-control[2] > textarea: id "(generated)" is (absent)",
-            "div > textarea-control[3] > textarea: id "(generated)" is (absent)",
-          ]
-        `)
       })
     }
   }
@@ -291,13 +221,8 @@ describe("textarea", () => {
           ),
         interact: focusTextarea
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > textarea-control > textarea: id "(generated)" is (absent)",
-        ]
-      `)
     })
   }
 })

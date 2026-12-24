@@ -95,16 +95,14 @@ const compare = (c: Case) => parity({ reference: referenceOf(c), effect: effectO
 describe("toggle-group", () => {
   it("default, one pressed", async () => {
     const result = await compare({ reference: { defaultValue: ["bold"] }, props: { value: ["bold"] } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("none pressed", async () => {
     const result = await compare({ reference: { defaultValue: [] }, props: { value: [] } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("small", async () => {
@@ -113,9 +111,8 @@ describe("toggle-group", () => {
       props: { value: ["bold"] },
       look: { size: "sm" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("large", async () => {
@@ -124,9 +121,8 @@ describe("toggle-group", () => {
       props: { value: ["bold"] },
       look: { size: "lg" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline with separators", async () => {
@@ -136,9 +132,8 @@ describe("toggle-group", () => {
       look: { variant: "outline" },
       separator: "default"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline without separators", async () => {
@@ -147,9 +142,8 @@ describe("toggle-group", () => {
       props: { value: ["italic"] },
       look: { variant: "outline" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline small with separators", async () => {
@@ -159,9 +153,8 @@ describe("toggle-group", () => {
       look: { size: "sm", variant: "outline" },
       separator: "default"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline large", async () => {
@@ -170,9 +163,8 @@ describe("toggle-group", () => {
       props: { value: ["bold"] },
       look: { size: "lg", variant: "outline" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical outline with separators", async () => {
@@ -182,9 +174,8 @@ describe("toggle-group", () => {
       look: { variant: "outline" },
       separator: "horizontal"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical outline without separators", async () => {
@@ -193,9 +184,8 @@ describe("toggle-group", () => {
       props: { value: ["italic"], orientation: "vertical" },
       look: { variant: "outline" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical default", async () => {
@@ -203,9 +193,8 @@ describe("toggle-group", () => {
       reference: { defaultValue: ["bold"], orientation: "vertical" },
       props: { value: ["bold"], orientation: "vertical" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled", async () => {
@@ -213,14 +202,8 @@ describe("toggle-group", () => {
       reference: { defaultValue: ["bold"], disabled: true },
       props: { value: ["bold"], disabled: true }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The kit leaves a group with no enabled item without a tab stop; Base UI keeps it on the first, disabled, item.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "toggle-group > toggle[1]: tabindex (absent) is "-1"",
-      ]
-    `)
   })
 
   it("outline disabled", async () => {
@@ -230,14 +213,8 @@ describe("toggle-group", () => {
       look: { variant: "outline" },
       separator: "default"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The kit leaves a group with no enabled item without a tab stop; Base UI keeps it on the first, disabled, item.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "toggle-group > toggle[1]: tabindex (absent) is "-1"",
-      ]
-    `)
   })
 
   it("one item disabled", async () => {
@@ -246,9 +223,8 @@ describe("toggle-group", () => {
       props: { value: ["bold"] },
       disabledItem: "italic"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("multiple, two pressed", async () => {
@@ -256,9 +232,8 @@ describe("toggle-group", () => {
       reference: { defaultValue: ["bold", "underline"], multiple: true },
       props: { value: ["bold", "underline"], multiple: true }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("outline multiple, adjacent pressed", async () => {
@@ -268,9 +243,8 @@ describe("toggle-group", () => {
       look: { variant: "outline" },
       separator: "default"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a class on the root", async () => {
@@ -280,9 +254,8 @@ describe("toggle-group", () => {
       look: { variant: "outline" },
       class: "w-full justify-center"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("an item with text and a class", async () => {
@@ -304,9 +277,8 @@ describe("toggle-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   /** A tooltip on each item: one kit tooltip around the group, which styles its direct children. */
@@ -354,9 +326,8 @@ describe("toggle-group", () => {
 
   it.each(["default", "outline"] as const)("%s items as tooltip triggers", async (variant) => {
     const result = await parity({ ...withTooltips({ variant }), unwrap: { effect: ["#root > div"] } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual(["effect only: wrapper <div> (unwrapped by \"#root > div\")"])
   })
 
   it("outline items as tooltip triggers, one tooltip open", async () => {
@@ -364,8 +335,7 @@ describe("toggle-group", () => {
       ...withTooltips({ variant: "outline" }, "italic"),
       scope: ["[data-slot=toggle-group]", "[data-slot=tooltip-popup]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 })

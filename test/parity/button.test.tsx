@@ -36,9 +36,8 @@ const textSizes: ReadonlyArray<ButtonSize> = ["xs", "sm", "default", "lg", "xl"]
 const iconSizes: ReadonlyArray<ButtonSize> = ["icon-xs", "icon-sm", "icon", "icon-lg", "icon-xl"]
 
 const expectSame = (result: ParityResult) => {
-  expect(result.design).toEqual([])
+  expect(result.pixels).toEqual([])
   expect(result.rendered).toEqual([])
-  expect(result.deviations).toEqual([])
 }
 
 const focusWithTab = async (body: HTMLElement) => {

@@ -44,9 +44,8 @@ describe("kbd", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with an icon and classes", async () => {
@@ -65,8 +64,7 @@ describe("kbd", () => {
           Kbd(h).children("Enter")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

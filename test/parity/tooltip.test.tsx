@@ -123,13 +123,8 @@ describe("tooltip", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a bare trigger, with a type of its own or without", async () => {
@@ -162,19 +157,13 @@ describe("tooltip", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "div > tooltip-trigger[2]: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("open, on top by default", async () => {
     const result = await openCase({})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's positioner is a popover in the top layer, its `sideOffset` is padding inside it (so the popup is
     // held that far from its edge), and it snaps `left` and `top` to whole pixels.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -193,27 +182,11 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 607.38,151 65.25×16 is 608,151 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "146px auto auto 599px"",
-        "div[2] > tooltip-positioner: style left "598.375px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "146px" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "4px"",
-      ]
-    `)
   })
 
   it("bottom", async () => {
     const result = await openCase({ popup: { side: "bottom" }, props: { side: "bottom" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -230,26 +203,11 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 607.38,217 65.25×16 is 608,217 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "208px auto auto 599px"",
-        "div[2] > tooltip-positioner: style left "598.375px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-top (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "212px" is (absent)",
-      ]
-    `)
   })
 
   it("left", async () => {
     const result = await openCase({ popup: { side: "left" }, props: { side: "left" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -266,27 +224,11 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 518.17,184 65.25×16 is 518,184 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "179px auto auto 509px"",
-        "div[2] > tooltip-positioner: style left "509.172px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-right (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "179px" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style right "0px" is "4px"",
-      ]
-    `)
   })
 
   it("right", async () => {
     const result = await openCase({ popup: { side: "right" }, props: { side: "right" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -302,26 +244,11 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 696.58,184 65.25×16 is 697,184 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "179px auto auto 684px"",
-        "div[2] > tooltip-positioner: style left "687.578px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "179px" is (absent)",
-      ]
-    `)
   })
 
   it("top, aligned to the start", async () => {
     const result = await openCase({ popup: { align: "start" }, props: { align: "start" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset and popover.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -339,22 +266,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 605.42,151 65.25×16 is 605,151 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "146px auto auto 596px"",
-        "div[2] > tooltip-positioner: style left "596.422px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "146px" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "4px"",
-      ]
-    `)
   })
 
   it("bottom, aligned to the end, with a larger offset", async () => {
@@ -362,7 +273,7 @@ describe("tooltip", () => {
       popup: { align: "end", side: "bottom", sideOffset: 8 },
       props: { align: "end", side: "bottom", sideOffset: 8 }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset and popover.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -379,26 +290,11 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 609.33,221 65.25×16 is 610,221 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "208px auto auto 601px"",
-        "div[2] > tooltip-positioner: style left "600.328px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-top (absent) is "8px"",
-        "div[2] > tooltip-positioner: style top "216px" is (absent)",
-      ]
-    `)
   })
 
   it("right, aligned to the start", async () => {
     const result = await openCase({ popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset and popover.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -414,21 +310,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 696.58,181 65.25×16 is 697,181 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "176px auto auto 684px"",
-        "div[2] > tooltip-positioner: style left "687.578px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "176px" is (absent)",
-      ]
-    `)
   })
 
   it("a class on the popup, a long label", async () => {
@@ -438,7 +319,7 @@ describe("tooltip", () => {
       options: { class: "max-w-40" },
       text: "Share this page to your favourite social media"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -452,21 +333,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: box 687.58,171 160×42 is 688,171 160×42",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 688.58,172 158×40 is 689,172 158×40",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 696.58,176 142×32 is 697,176 142×32",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "171px auto auto 684px"",
-        "div[2] > tooltip-positioner: style left "687.578px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "171px" is (absent)",
       ]
     `)
   })
@@ -493,7 +359,7 @@ describe("tooltip", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -509,22 +375,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: box 590.5,150 99×26 is 591,150 99×26",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 591.5,151 97×24 is 592,151 97×24",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 599.5,155 81×16 is 600,155 81×16",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "150px auto auto 591px"",
-        "div[2] > tooltip-positioner: style left "590.5px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "150px" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "4px"",
       ]
     `)
   })
@@ -551,7 +401,7 @@ describe("tooltip", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Both hide it: Base UI parks a closed positioner, transparent, at the corner, the kit's closed popover has no box.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -559,22 +409,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
         "div[2] > tooltip-positioner: opacity "0" is "1"",
         "div[2] > tooltip-positioner: position "fixed" is "absolute"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "auto"",
-        "div[2] > tooltip-positioner: style left "0px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style opacity "0" is (absent)",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style position "fixed" is "absolute"",
-        "div[2] > tooltip-positioner: style top "0px" is (absent)",
       ]
     `)
   })
@@ -636,18 +470,8 @@ describe("tooltip", () => {
       // Placement is compared in the cases above.
       remove: { reference: ["[data-base-ui-portal]"], effect: ["[data-slot=tooltip-positioner]"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <div> (removed by "[data-base-ui-portal]")",
-        "effect only: <div data-slot="tooltip-positioner" data-open data-side="top" data-align="center" role="presentation" popover="manual"> (removed by "[data-slot=tooltip-positioner]")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "div > toggle-group > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "div > toggle-group > tooltip-trigger[2]: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("one popup for several triggers, on the side", async () => {
@@ -718,7 +542,7 @@ describe("tooltip", () => {
         ),
       scope: ["[data-slot=group]", "[data-slot=tooltip-positioner]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -733,20 +557,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: box 660,195.5 103.34×26 is 660,196 103.34×26",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 661,196.5 101.34×24 is 661,197 101.34×24",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 669,200.5 85.34×16 is 669,201 85.34×16",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "196px auto auto 656px"",
-        "div[2] > tooltip-positioner: style left "660px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "195.5px" is (absent)",
       ]
     `)
   })
@@ -772,7 +582,7 @@ describe("tooltip", () => {
       },
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -790,22 +600,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 607.38,151 65.25×16 is 608,151 65.25×16",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "146px auto auto 599px"",
-        "div[2] > tooltip-positioner: style left "598.375px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "146px" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "4px"",
-      ]
-    `)
   })
 
   it("the popup's own attributes and style", async () => {
@@ -813,7 +607,7 @@ describe("tooltip", () => {
       popup: { "aria-label": "Hint", id: "hint", style: { maxWidth: "5rem" } },
       element: (h) => h.div.attrs({ "aria-label": "Hint", id: "hint" }).style({ maxWidth: "5rem" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -824,22 +618,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner: perspective-origin, transform-origin "40px 21px" is "40px 23px"",
         "div[2] > tooltip-positioner: box 600,130 80×42 is 600,130 80×46",
         "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "4px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner: popover (absent) is "manual"",
-        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-        "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > tooltip-positioner: style inset (absent) is "130px auto auto 600px"",
-        "div[2] > tooltip-positioner: style left "600px" is (absent)",
-        "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-        "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-        "div[2] > tooltip-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > tooltip-positioner: style top "130px" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "4px"",
       ]
     `)
   })
@@ -869,12 +647,7 @@ describe("tooltip", () => {
         }),
       scope: ["[data-slot=tooltip-trigger]", "[data-slot=tooltip-popup]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 })

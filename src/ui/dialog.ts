@@ -10,7 +10,7 @@ import {
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { Button } from "#ui/button"
 import { ScrollArea } from "#ui/scroll-area"
 
@@ -96,7 +96,7 @@ export const DialogCreateHandle = <Msg>(
  * element takes: put a mount of your own on the viewport or the popup.
  */
 export const DialogPortal = <Msg>(h: Html.H<Msg>, dialog: DialogParts) =>
-  dialog.portal(h.div.style(popupInBody).onMount(SkipScrollAreasOnOpen()))
+  dialog.portal(h.div.style(popupInBodyStyle).onMount(SkipScrollAreasOnOpen()))
 
 /**
  * The button that opens the dialog. To give it a look, pass it to `Button`:

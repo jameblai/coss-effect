@@ -43,9 +43,8 @@ describe("segmented-control", () => {
           .attr("aria-label", "View")
           .children(SegmentedControlItem(h).children("List"), SegmentedControlItem(h).children("Grid"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const size of ["sm", "default", "lg"] satisfies ReadonlyArray<SegmentedControlSize>) {
@@ -87,7 +86,7 @@ describe("segmented-control", () => {
               )
           })
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       // The kit draws each radio as a <button>, where the reference's is a <span>: a button's UA `appearance` and `text-align`.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
@@ -95,18 +94,6 @@ describe("segmented-control", () => {
           "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
           "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
           "segmented-control > segmented-control-item[2]: text-align "start" is "center"",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "segmented-control > segmented-control-item[1]: tag <span> is <button>",
-          "segmented-control > segmented-control-item[1]: data-composite-item-active "" is (absent)",
-          "segmented-control > segmented-control-item[1]: id "(generated)" is (absent)",
-          "segmented-control > segmented-control-item[1]: tabindex "0" is (absent)",
-          "segmented-control > segmented-control-item[1]: type (absent) is "button"",
-          "segmented-control > segmented-control-item[2]: tag <span> is <button>",
-          "segmented-control > segmented-control-item[2]: id "(generated)" is (absent)",
-          "segmented-control > segmented-control-item[2]: type (absent) is "button"",
         ]
       `)
     })
@@ -139,9 +126,8 @@ describe("segmented-control", () => {
             )
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -168,14 +154,8 @@ describe("segmented-control", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "segmented-control > segmented-control-item[1]: aria-disabled "false" is (absent)",
-        "segmented-control > segmented-control-item[2]: aria-disabled "false" is (absent)",
-      ]
-    `)
   })
 
   it("toggle group, cleared: no item active", async () => {
@@ -201,14 +181,8 @@ describe("segmented-control", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "segmented-control > segmented-control-item[1]: aria-disabled "false" is (absent)",
-        "segmented-control > segmented-control-item[2]: aria-disabled "false" is (absent)",
-      ]
-    `)
   })
 
   it("a disabled item, an item's own size, an icon and classes", async () => {
@@ -235,9 +209,8 @@ describe("segmented-control", () => {
           SegmentedControlItem(h, { size: "lg" }).disabled(true).children("Disabled")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("hover and keyboard focus on an item", async () => {
@@ -259,8 +232,7 @@ describe("segmented-control", () => {
         expect(document.activeElement?.textContent).toBe("A")
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

@@ -247,7 +247,7 @@ describe("sidebar", () => {
         for (const open of [true, false]) {
           it(`${side}, ${variant}, ${collapsible}, ${open ? "expanded" : "collapsed"}`, async () => {
             const result = await parity(shell({ side, variant, collapsible }, open))
-            expect(result.design).toEqual([])
+            expect(result.pixels).toEqual([])
             expect(result.rendered).toEqual([])
             // The kit's `<input>` has no generated id, and its scroll area hides the scrollbars inline.
             if (collapsible === "none") expect(result.deviations).toMatchInlineSnapshot(`
@@ -271,27 +271,14 @@ describe("sidebar", () => {
   it("the options left out, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
     const result = await parity(shell({}))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("a menu taller than the screen", async () => {
     const result = await parity(shell({}, true, 8))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("collapsed by a press on the trigger", async () => {
@@ -302,14 +289,8 @@ describe("sidebar", () => {
         await until(body, () => expect(slot(body, "sidebar").dataset["state"]).toBe("collapsed"))
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("the rail hovered", async () => {
@@ -317,36 +298,23 @@ describe("sidebar", () => {
       ...shell({}),
       interact: (body) => userEvent.hover(slot(body, "sidebar-rail"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   describe("on a narrow screen", () => {
     it("closed", async () => {
       await page.viewport(400, 800)
       const result = await parity(shell({}))
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
 
     it("a sidebar that never collapses stays in the page", async () => {
       await page.viewport(400, 800)
       const result = await parity(shell({ collapsible: "none" }))
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "sidebar-wrapper > sidebar > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-          "sidebar-wrapper > sidebar > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     // The sheet replaces the sidebar up to 799px, past the `md` breakpoint.
@@ -362,17 +330,8 @@ describe("sidebar", () => {
           // Base UI moves the sheet to a portal at the end of <body>. The kit shows it in the top layer, in place.
           scope: ["[data-slot=sheet-backdrop]", "[data-slot=sheet-viewport]", "[data-slot=sidebar-inset]"]
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-            "div[2] > sheet-viewport > sidebar: aria-modal (absent) is "true"",
-            "div[2] > sheet-viewport > sidebar > div > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-            "div[2] > sheet-viewport > sidebar > div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-            "sidebar-wrapper > sidebar-inset: aria-hidden (absent) is "true"",
-          ]
-        `)
       })
     }
   })
@@ -413,9 +372,8 @@ describe("sidebar", () => {
                 ),
               open
             ))
-            expect(result.design).toEqual([])
+            expect(result.pixels).toEqual([])
             expect(result.rendered).toEqual([])
-            expect(result.deviations).toMatchInlineSnapshot(`[]`)
           })
         }
       }
@@ -442,9 +400,8 @@ describe("sidebar", () => {
         ),
         interact: (body) => userEvent.hover(slot(body, "sidebar-menu-button"))
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
 
     for (const part of ["sidebar-menu-button", "sidebar-menu-action", "sidebar-group-action", "sidebar-menu-sub-button"]) {
@@ -455,14 +412,8 @@ describe("sidebar", () => {
           // The menu button's tooltip opens too: "menu button tooltip" compares it.
           scope: "[data-slot=sidebar-inner]"
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-            "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ]
-        `)
       })
     }
 
@@ -483,9 +434,8 @@ describe("sidebar", () => {
             SidebarMenuItem(h).children(SidebarMenuSkeleton(h, { class: "px-4", showIcon: true }))
           )
       ))
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
 
     it("rows that open a menu and a collapsible sub-menu", async () => {
@@ -552,9 +502,8 @@ describe("sidebar", () => {
             )
           )
       ))
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   })
 
@@ -597,7 +546,7 @@ describe("sidebar", () => {
 
     it("shown beside a collapsed sidebar", async () => {
       const result = await tooltipCase("Search", false)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       // The kit's positioner is a popover in the top layer, placed with `inset`, and its `sideOffset` is padding
       // inside it.
       expect(result.rendered).toMatchInlineSnapshot(`
@@ -611,25 +560,11 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner: box 36,5 57.3×26 is 32,5 61.3×26",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > tooltip-positioner: popover (absent) is "manual"",
-          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-          "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-          "div[2] > tooltip-positioner: style inset (absent) is "5px auto auto 32px"",
-          "div[2] > tooltip-positioner: style left "36px" is (absent)",
-          "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-          "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-          "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-          "div[2] > tooltip-positioner: style top "5px" is (absent)",
-        ]
-      `)
     })
 
     it("hidden beside an expanded one", async () => {
       const result = await tooltipCase("Search", true)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       // The kit's positioner is a popover in the top layer, placed with `inset`, and its `sideOffset` is padding
       // inside it.
       expect(result.rendered).toMatchInlineSnapshot(`
@@ -643,22 +578,6 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner: box 259,16 0×0 is 255,16 4×0",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > tooltip-positioner: popover (absent) is "manual"",
-          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > tooltip-positioner: style --positioner-height "0px" is "auto"",
-          "div[2] > tooltip-positioner: style --positioner-width "0px" is "auto"",
-          "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-          "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-          "div[2] > tooltip-positioner: style inset (absent) is "16px auto auto 255px"",
-          "div[2] > tooltip-positioner: style left "259px" is (absent)",
-          "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-          "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-          "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-          "div[2] > tooltip-positioner: style top "16px" is (absent)",
-        ]
-      `)
     })
 
     it("placed and styled by the caller, shown beside an expanded sidebar", async () => {
@@ -670,7 +589,7 @@ describe("sidebar", () => {
         sideOffset: 10,
         hidden: false
       }, true)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       // The kit's positioner is a popover in the top layer, placed with `inset`, and its `sideOffset` is padding
       // inside it.
       expect(result.rendered).toMatchInlineSnapshot(`
@@ -688,20 +607,6 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 167.89,47 78.09×16 is 168,47 78.09×16",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > tooltip-positioner: popover (absent) is "manual"",
-          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-          "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-          "div[2] > tooltip-positioner: style inset (absent) is "32px auto auto 159px"",
-          "div[2] > tooltip-positioner: style left "158.906px" is (absent)",
-          "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-          "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-          "div[2] > tooltip-positioner: style padding-top (absent) is "10px"",
-          "div[2] > tooltip-positioner: style top "42px" is (absent)",
-        ]
-      `)
     })
 
     it("in styled text, whose styles stop at the popup", async () => {
@@ -717,9 +622,8 @@ describe("sidebar", () => {
         interact: showTooltip,
         scope: "[data-slot=tooltip-popup]"
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
 
     it("with a shortcut in it, and attributes of its own", async () => {
@@ -740,7 +644,7 @@ describe("sidebar", () => {
           "data-testid": "search-tooltip"
         } as never
       )
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       for (const html of [result.referenceHtml, result.effectHtml]) {
         expect(html).toContain('data-testid="search-tooltip"')
         expect(html).toContain('data-slot="kbd"')
@@ -755,20 +659,6 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner: perspective-origin "42.6406px 15px" is "44.6406px 15px"",
           "div[2] > tooltip-positioner: transform-origin "42.6484px 15px" is "44.6484px 15px"",
           "div[2] > tooltip-positioner: box 36,5 85.3×30 is 32,5 89.3×30",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > tooltip-positioner: popover (absent) is "manual"",
-          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
-          "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
-          "div[2] > tooltip-positioner: style inset (absent) is "5px auto auto 32px"",
-          "div[2] > tooltip-positioner: style left "36px" is (absent)",
-          "div[2] > tooltip-positioner: style margin (absent) is "0px"",
-          "div[2] > tooltip-positioner: style overflow (absent) is "visible"",
-          "div[2] > tooltip-positioner: style padding-left (absent) is "4px"",
-          "div[2] > tooltip-positioner: style top "5px" is (absent)",
         ]
       `)
     })
@@ -883,13 +773,7 @@ describe("sidebar", () => {
           ]
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > input-control > sidebar-input: id "(generated)" is (absent)",
-        "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 })

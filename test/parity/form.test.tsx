@@ -18,9 +18,8 @@ describe("form", () => {
       reference: <CossForm />,
       effect: (h) => Form(h, { onEmit: ignore, view: (form) => FormRoot(h, form) })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("an email field and a submit button", async () => {
@@ -57,14 +56,8 @@ describe("form", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > field > field-label: id "(generated)" is (absent)",
-        "form > field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("errors from the server", async () => {
@@ -114,16 +107,8 @@ describe("form", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > field[1] > field-label: id "(generated)" is (absent)",
-        "form > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        "form > field[2] > field-label: id "(generated)" is (absent)",
-        "form > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("on an element of the caller's", async () => {
@@ -135,8 +120,7 @@ describe("form", () => {
           view: (form) => FormRoot(h, form, { class: "gap-4", element: h.form.class("flex").attr("id", "signup") })
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

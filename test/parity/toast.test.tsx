@@ -171,7 +171,7 @@ const hoverFront = async (body: HTMLElement) => {
  * - The kit's viewport is a popover in the top layer (`popover`, `overlay`),
  *   so the port undoes the box a browser gives one (`background`, `color`,
  *   `overflow` and the two sides the classes leave alone) and the text styles
- *   of the element it is drawn in (`popupInBody`).
+ *   of the element it is drawn in (`popupInBodyStyle`).
  * - The kit keeps its live region for urgent toasts in the viewport.
  * - The kit writes a swipe's movement on a toast only while it is swiped, so
  *   the viewport holds the resting `0px` that the classes read.
@@ -187,32 +187,17 @@ describe("toast: stacked", () => {
 
   it("no toasts", async () => {
     const result = await stacked({ posts: [] })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal: id "(generated)" is (absent)",
-        "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
-        "toast-portal > toast-viewport: style background (absent) is "none"",
-        "toast-portal > toast-viewport: style color (absent) is "inherit"",
-        "toast-portal > toast-viewport: style left (absent) is "auto"",
-        "toast-portal > toast-viewport: style overflow (absent) is "visible"",
-        "toast-portal > toast-viewport: style top (absent) is "auto"",
       ]
     `)
   })
 
   it("a title and a description, at the bottom right by default", async () => {
     const result = await stacked({ posts: [event] })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -224,7 +209,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -243,7 +228,7 @@ describe("toast: stacked", () => {
 
   it("top-left: three toasts stacked, then expanded", async () => {
     const collapsed = await stacked({ posts: three, options: { position: "top-left" } })
-    expect(collapsed.design).toEqual([])
+    expect(collapsed.pixels).toEqual([])
     expect(distinct(collapsed.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -255,7 +240,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -270,7 +255,7 @@ describe("toast: stacked", () => {
     `)
     const expanded = await stacked({ posts: three, options: { position: "top-left" }, then: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
-    expect(expanded.design).toEqual([])
+    expect(expanded.pixels).toEqual([])
     expect(distinct(expanded.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -282,7 +267,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -299,7 +284,7 @@ describe("toast: stacked", () => {
 
   it("top-center: three toasts stacked, then expanded", async () => {
     const collapsed = await stacked({ posts: three, options: { position: "top-center" } })
-    expect(collapsed.design).toEqual([])
+    expect(collapsed.pixels).toEqual([])
     expect(distinct(collapsed.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -311,7 +296,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -326,7 +311,7 @@ describe("toast: stacked", () => {
     `)
     const expanded = await stacked({ posts: three, options: { position: "top-center" }, then: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
-    expect(expanded.design).toEqual([])
+    expect(expanded.pixels).toEqual([])
     expect(distinct(expanded.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -338,7 +323,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -355,7 +340,7 @@ describe("toast: stacked", () => {
 
   it("top-right: three toasts stacked, then expanded", async () => {
     const collapsed = await stacked({ posts: three, options: { position: "top-right" } })
-    expect(collapsed.design).toEqual([])
+    expect(collapsed.pixels).toEqual([])
     expect(distinct(collapsed.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -367,7 +352,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -382,7 +367,7 @@ describe("toast: stacked", () => {
     `)
     const expanded = await stacked({ posts: three, options: { position: "top-right" }, then: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
-    expect(expanded.design).toEqual([])
+    expect(expanded.pixels).toEqual([])
     expect(distinct(expanded.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -394,7 +379,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -411,7 +396,7 @@ describe("toast: stacked", () => {
 
   it("bottom-left: three toasts stacked, then expanded", async () => {
     const collapsed = await stacked({ posts: three, options: { position: "bottom-left" } })
-    expect(collapsed.design).toEqual([])
+    expect(collapsed.pixels).toEqual([])
     expect(distinct(collapsed.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -423,7 +408,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -438,7 +423,7 @@ describe("toast: stacked", () => {
     `)
     const expanded = await stacked({ posts: three, options: { position: "bottom-left" }, then: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
-    expect(expanded.design).toEqual([])
+    expect(expanded.pixels).toEqual([])
     expect(distinct(expanded.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -450,7 +435,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -467,7 +452,7 @@ describe("toast: stacked", () => {
 
   it("bottom-center: three toasts stacked, then expanded", async () => {
     const collapsed = await stacked({ posts: three, options: { position: "bottom-center" } })
-    expect(collapsed.design).toEqual([])
+    expect(collapsed.pixels).toEqual([])
     expect(distinct(collapsed.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -479,7 +464,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -494,7 +479,7 @@ describe("toast: stacked", () => {
     `)
     const expanded = await stacked({ posts: three, options: { position: "bottom-center" }, then: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
-    expect(expanded.design).toEqual([])
+    expect(expanded.pixels).toEqual([])
     expect(distinct(expanded.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -506,7 +491,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -523,7 +508,7 @@ describe("toast: stacked", () => {
 
   it("bottom-right: three toasts stacked, then expanded", async () => {
     const collapsed = await stacked({ posts: three, options: { position: "bottom-right" } })
-    expect(collapsed.design).toEqual([])
+    expect(collapsed.pixels).toEqual([])
     expect(distinct(collapsed.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -535,7 +520,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -550,7 +535,7 @@ describe("toast: stacked", () => {
     `)
     const expanded = await stacked({ posts: three, options: { position: "bottom-right" }, then: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
-    expect(expanded.design).toEqual([])
+    expect(expanded.pixels).toEqual([])
     expect(distinct(expanded.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -562,7 +547,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -581,7 +566,7 @@ describe("toast: stacked", () => {
     it(`type ${type}`, async () => {
       const result = await stacked({ posts: [{ ...event, type }] })
       expect(result.referenceHtml.includes("toast-icon")).toBe(type !== "custom")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(distinct(result.rendered)).toMatchInlineSnapshot(`
         [
           "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -593,7 +578,7 @@ describe("toast: stacked", () => {
           "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
           "toast-portal: id "(generated)" is (absent)",
           "toast-portal > toast-viewport: popover (absent) is "manual"",
-          "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+          "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
           "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
           "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
           "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -620,7 +605,7 @@ describe("toast: stacked", () => {
       }]
     })
     expect(result.referenceHtml).toContain("Undo")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -632,7 +617,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -649,55 +634,19 @@ describe("toast: stacked", () => {
 
   it("a title alone, and a description alone", async () => {
     const title = await stacked({ posts: [{ id: "a", title: "Saved" }] })
-    expect(title.design).toEqual([])
+    expect(title.pixels).toEqual([])
     expect(title.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
         "toast-portal > toast-viewport > div: touch-action "auto" is "none"",
       ]
     `)
-    expect(title.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal: id "(generated)" is (absent)",
-        "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
-        "toast-portal > toast-viewport: style background (absent) is "none"",
-        "toast-portal > toast-viewport: style color (absent) is "inherit"",
-        "toast-portal > toast-viewport: style left (absent) is "auto"",
-        "toast-portal > toast-viewport: style overflow (absent) is "visible"",
-        "toast-portal > toast-viewport: style top (absent) is "auto"",
-        "toast-portal > toast-viewport > div: style --toast-swipe-movement-x "0px" is (absent)",
-        "toast-portal > toast-viewport > div: style --toast-swipe-movement-y "0px" is (absent)",
-        "toast-portal > toast-viewport > div: style touch-action (absent) is "none"",
-      ]
-    `)
     const description = await stacked({ posts: [{ id: "a", description: "Your draft was updated." }] })
-    expect(description.design).toEqual([])
+    expect(description.pixels).toEqual([])
     expect(description.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
         "toast-portal > toast-viewport > div: touch-action "auto" is "none"",
-      ]
-    `)
-    expect(description.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal: id "(generated)" is (absent)",
-        "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
-        "toast-portal > toast-viewport: style background (absent) is "none"",
-        "toast-portal > toast-viewport: style color (absent) is "inherit"",
-        "toast-portal > toast-viewport: style left (absent) is "auto"",
-        "toast-portal > toast-viewport: style overflow (absent) is "visible"",
-        "toast-portal > toast-viewport: style top (absent) is "auto"",
-        "toast-portal > toast-viewport > div: style --toast-swipe-movement-x "0px" is (absent)",
-        "toast-portal > toast-viewport > div: style --toast-swipe-movement-y "0px" is (absent)",
-        "toast-portal > toast-viewport > div: style touch-action (absent) is "none"",
       ]
     `)
   })
@@ -706,7 +655,7 @@ describe("toast: stacked", () => {
     const posts = ["one", "two", "three", "four", "five"].map((id) => ({ id, title: `Toast ${id}` }))
     const three = await stacked({ posts })
     expect(three.referenceHtml.match(/ data-limited=""/g)).toHaveLength(2)
-    expect(three.design).toEqual([])
+    expect(three.pixels).toEqual([])
     expect(distinct(three.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -718,7 +667,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -733,7 +682,7 @@ describe("toast: stacked", () => {
     `)
     const one = await stacked({ posts, options: { limit: 1 }, then: hoverFront })
     expect(one.referenceHtml.match(/ data-limited=""/g)).toHaveLength(4)
-    expect(one.design).toEqual([])
+    expect(one.pixels).toEqual([])
     expect(distinct(one.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -745,7 +694,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -768,7 +717,7 @@ describe("toast: stacked", () => {
     ].map((description, index) => ({ id: `toast-${index}`, title: `Toast ${index + 1} created`, description }))
     for (const then of [undefined, hoverFront]) {
       const result = await stacked({ posts, ...(then && { then }) })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(distinct(result.rendered)).toMatchInlineSnapshot(`
         [
           "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -780,7 +729,7 @@ describe("toast: stacked", () => {
           "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
           "toast-portal: id "(generated)" is (absent)",
           "toast-portal > toast-viewport: popover (absent) is "manual"",
-          "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+          "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
           "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
           "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
           "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -801,7 +750,7 @@ describe("toast: stacked", () => {
       for (const count of [2, 3]) {
         const result = await stacked({ posts: Array.from({ length: count }, () => ({ ...event, type })) })
         expect(result.referenceHtml).toContain(`animate-toast-${type}-${count === 2 ? "odd" : "even"}`)
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(distinct(result.rendered)).toMatchInlineSnapshot(`
           [
             "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -813,7 +762,7 @@ describe("toast: stacked", () => {
             "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
             "toast-portal: id "(generated)" is (absent)",
             "toast-portal > toast-viewport: popover (absent) is "manual"",
-            "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+            "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
             "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
             "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
             "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -836,7 +785,7 @@ describe("toast: stacked", () => {
     })
     expect(updated.referenceHtml).toContain("Download started")
     expect(updated.referenceHtml).not.toContain("Cancel")
-    expect(updated.design).toEqual([])
+    expect(updated.pixels).toEqual([])
     expect(distinct(updated.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -848,7 +797,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -866,7 +815,7 @@ describe("toast: stacked", () => {
   it("closed: the rest move up", async () => {
     const result = await stacked({ posts: [event, { id: "second", title: "Second" }, { close: "second" }] })
     expect(result.referenceHtml).not.toContain("Second")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -878,7 +827,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -897,7 +846,7 @@ describe("toast: stacked", () => {
     const posts = [{ ...event, type: "success", actionProps: { children: "Undo" } }]
     const result = await stacked({ posts, around: styledText })
     expect(result.effectHtml).toContain(styledText)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual((await stacked({ posts })).rendered)
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
@@ -923,7 +872,7 @@ describe("toast: stacked", () => {
       scope: "[data-slot=toast-viewport]",
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -934,28 +883,7 @@ describe("toast: stacked", () => {
       [
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
-        "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
-        "toast-portal > toast-viewport: style background (absent) is "none"",
-        "toast-portal > toast-viewport: style color (absent) is "inherit"",
-        "toast-portal > toast-viewport: style left (absent) is "auto"",
-        "toast-portal > toast-viewport: style overflow (absent) is "visible"",
-        "toast-portal > toast-viewport: style top (absent) is "auto"",
-        "toast-portal > toast-viewport > div: aria-hidden "true" is (absent)",
-        "toast-portal > toast-viewport > div: aria-live (absent) is "off"",
-        "toast-portal > toast-viewport > div: style --toast-swipe-movement-x "0px" is (absent)",
-        "toast-portal > toast-viewport > div: style --toast-swipe-movement-y "0px" is (absent)",
-        "toast-portal > toast-viewport > div: style touch-action (absent) is "none"",
-      ]
-    `)
-    // Outside its focused viewport, the reference hides an urgent toast from screen readers and announces a copy
-    // of it. The kit announces a copy too, and keeps the toast itself readable.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -979,7 +907,7 @@ describe("toast: stacked", () => {
     })
     expect(result.referenceHtml).toContain("event-toast")
     expect(result.referenceHtml).toContain("isolate")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -991,7 +919,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -1009,7 +937,7 @@ describe("toast: stacked", () => {
   it("on a small screen, and in the dark theme", async () => {
     await page.viewport(375, 700)
     const small = await stacked({ posts: [event, { ...event, id: "again", type: "warning" }] })
-    expect(small.design).toEqual([])
+    expect(small.pixels).toEqual([])
     expect(distinct(small.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -1021,7 +949,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -1036,7 +964,7 @@ describe("toast: stacked", () => {
     `)
     document.documentElement.classList.add("dark")
     const dark = await stacked({ posts: [event, { ...event, id: "again", type: "error" }] })
-    expect(dark.design).toEqual([])
+    expect(dark.pixels).toEqual([])
     expect(distinct(dark.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal > toast-viewport: overlay "none" is "auto"",
@@ -1048,7 +976,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
-        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -1111,7 +1039,7 @@ const anchored = (
 describe("toast: anchored", () => {
   it("no toasts, and a toast without an anchor", async () => {
     const empty = await anchored([])
-    expect(empty.design).toEqual([])
+    expect(empty.pixels).toEqual([])
     expect(empty.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1121,24 +1049,9 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored: box 0,384 1280×0 is 0,0 1280×0",
       ]
     `)
-    expect(empty.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-      ]
-    `)
     const adrift = await anchored([{ id: "adrift", title: "No anchor" }])
     expect(adrift.referenceHtml).not.toContain("No anchor")
-    expect(adrift.design).toEqual([])
+    expect(adrift.pixels).toEqual([])
     expect(adrift.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1146,21 +1059,6 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored: overlay "none" is "auto"",
         "toast-portal-anchored > toast-viewport-anchored: position "static" is "absolute"",
         "toast-portal-anchored > toast-viewport-anchored: box 0,384 1280×0 is 0,0 1280×0",
-      ]
-    `)
-    expect(adrift.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
       ]
     `)
   })
@@ -1175,7 +1073,7 @@ describe("toast: anchored", () => {
       positionerProps: { anchor: "anchor" }
     }])
     expect(result.referenceHtml).not.toContain("Not shown")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1195,7 +1093,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1220,7 +1118,7 @@ describe("toast: anchored", () => {
       type: "error",
       positionerProps: { anchor: "anchor", sideOffset: 4 }
     }])
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1240,7 +1138,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1267,7 +1165,7 @@ describe("toast: anchored", () => {
 
   it("top start, 6px away, with an action", async () => {
     const result = await placed("top", "start")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1282,31 +1180,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 116)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "116px auto auto 620px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(620px, 116px)" is (absent)",
-      ]
-    `)
   })
 
   it("top center, 6px away, with an action", async () => {
     const result = await placed("top", "center")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1322,32 +1200,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --transform-origin "79.50000000000006px calc(100% + 6px)" is "79.5px calc(100% + 6px)"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style --transform-origin "79.50000000000006px calc(100% + 6px)" is "79.5px calc(100% + 6px)"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "116px auto auto 561px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(561px, 116px)" is (absent)",
-      ]
-    `)
   })
 
   it("top end, 6px away, with an action", async () => {
     const result = await placed("top", "end")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1362,31 +1219,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 501, 116)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "116px auto auto 501px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(501px, 116px)" is (absent)",
-      ]
-    `)
   })
 
   it("bottom start, 6px away, with an action", async () => {
     const result = await placed("bottom", "start")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1401,31 +1238,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 218)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "218px auto auto 620px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(620px, 218px)" is (absent)",
-      ]
-    `)
   })
 
   it("bottom center, 6px away, with an action", async () => {
     const result = await placed("bottom", "center")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1441,32 +1258,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --transform-origin "79.50000000000006px -6px" is "79.5px -6px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style --transform-origin "79.50000000000006px -6px" is "79.5px -6px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "218px auto auto 561px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(561px, 218px)" is (absent)",
-      ]
-    `)
   })
 
   it("bottom end, 6px away, with an action", async () => {
     const result = await placed("bottom", "end")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1481,31 +1277,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 501, 218)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "218px auto auto 501px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(501px, 218px)" is (absent)",
-      ]
-    `)
   })
 
   it("left start, 6px away, with an action", async () => {
     const result = await placed("left", "start")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1520,31 +1296,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 455, 172)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "172px auto auto 455px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(455px, 172px)" is (absent)",
-      ]
-    `)
   })
 
   it("left center, 6px away, with an action", async () => {
     const result = await placed("left", "center")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1559,31 +1315,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 455, 167)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "167px auto auto 455px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(455px, 167px)" is (absent)",
-      ]
-    `)
   })
 
   it("left end, 6px away, with an action", async () => {
     const result = await placed("left", "end")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1598,31 +1334,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 455, 162)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "162px auto auto 455px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(455px, 162px)" is (absent)",
-      ]
-    `)
   })
 
   it("right start, 6px away, with an action", async () => {
     const result = await placed("right", "start")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1637,31 +1353,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 666, 172)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "172px auto auto 666px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(666px, 172px)" is (absent)",
-      ]
-    `)
   })
 
   it("right center, 6px away, with an action", async () => {
     const result = await placed("right", "center")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1676,31 +1372,11 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 666, 167)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "167px auto auto 666px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(666px, 167px)" is (absent)",
-      ]
-    `)
   })
 
   it("right end, 6px away, with an action", async () => {
     const result = await placed("right", "end")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1715,33 +1391,13 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 666, 162)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-        "toast-portal-anchored: id "(generated)" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-        "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-        "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-        "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-        "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-        "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "162px auto auto 666px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(666px, 162px)" is (absent)",
-      ]
-    `)
   })
 
   for (const type of ["success", "error", "info", "warning", "loading"]) {
     it(`type ${type}`, async () => {
       const result = await anchored([{ id: "a", title: "Status", type, positionerProps: { anchor: "anchor" } }])
       expect(result.referenceHtml).toContain("toast-icon")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toMatchInlineSnapshot(`
         [
           "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1757,27 +1413,6 @@ describe("toast: anchored", () => {
           "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --transform-origin "48.49999999999997px calc(100% + 4px)" is "48.5px calc(100% + 4px)"",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
-          "toast-portal-anchored: id "(generated)" is (absent)",
-          "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-          "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
-          "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
-          "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
-          "toast-portal-anchored > toast-viewport-anchored: style inset (absent) is "0px 0px auto"",
-          "toast-portal-anchored > toast-viewport-anchored: style overflow (absent) is "visible"",
-          "toast-portal-anchored > toast-viewport-anchored: style position (absent) is "absolute"",
-          "toast-portal-anchored > toast-viewport-anchored: style width (absent) is "auto"",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style --transform-origin "48.49999999999997px calc(100% + 4px)" is "48.5px calc(100% + 4px)"",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style inset (absent) is "122px auto auto 592px"",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style left "0px" is (absent)",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style margin (absent) is "0px"",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style top "0px" is (absent)",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner: style transform "translate(592px, 122px)" is (absent)",
-        ]
-      `)
     })
   }
 
@@ -1791,7 +1426,7 @@ describe("toast: anchored", () => {
       const posts = [{ ...toast, positionerProps: { anchor: "anchor", align: "start" as const } }]
       const result = await anchored(posts, {}, undefined, styledText)
       expect(result.effectHtml).toContain(styledText)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual((await anchored(posts)).rendered)
       expect(result.rendered.filter((line) => /font|line-height|letter|text|white|cursor|user-select|box/.test(line)))
         .toEqual([expect.stringContaining("toast-viewport-anchored: box ")])
@@ -1811,7 +1446,7 @@ describe("toast: anchored", () => {
       { id: "a", title: "Above again", data: { tooltipStyle: true }, positionerProps: { anchor: "anchor", align: "start" } }
     ], { portalProps: { "data-testid": "portal" } })
     expect(result.referenceHtml).toContain("animate-toast-success-odd")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(distinct(result.rendered)).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: bottom, inset-block-end "auto" is "800px"",
@@ -1835,7 +1470,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
-        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBodyStyle)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",

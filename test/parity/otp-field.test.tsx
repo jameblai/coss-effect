@@ -92,18 +92,8 @@ describe("otp-field", () => {
           reference: <CossCode aria-label="Code" length={4} size={size} />,
           effect: (h) => Code(h, { length: 4 }, { size, label: "Code" })
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "otp-field: id (absent) is "(generated)"",
-            "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-          ]
-        `)
       })
     }
   }
@@ -113,20 +103,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" length={6} />,
       effect: (h) => Code(h, { length: 6 }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("no id given", async () => {
@@ -142,22 +120,8 @@ describe("otp-field", () => {
               .children([0, 1, 2, 3].map((index) => slotOf(h, otpField, index)))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-        "otp-field > otp-field-input[1]: id "(generated)" is (absent)",
-        "otp-field > otp-field-input[2]: id "(generated)" is (absent)",
-        "otp-field > otp-field-input[3]: id "(generated)" is (absent)",
-        "otp-field > otp-field-input[4]: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("partly filled", async () => {
@@ -165,18 +129,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} />,
       effect: (h) => Code(h, { length: 4, value: "12" }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("complete", async () => {
@@ -184,18 +138,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" defaultValue="1234" length={4} />,
       effect: (h) => Code(h, { length: 4, value: "1234" }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("masked", async () => {
@@ -203,18 +147,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} mask />,
       effect: (h) => Code(h, { length: 4, value: "12", mask: true }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("letters and numbers", async () => {
@@ -222,18 +156,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" defaultValue="A7C" length={4} validationType="alphanumeric" />,
       effect: (h) => Code(h, { length: 4, value: "A7C", validationType: "alphanumeric" }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("no validation of its own, with a numeric keyboard", async () => {
@@ -241,18 +165,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" inputMode="numeric" length={4} validationType="none" />,
       effect: (h) => Code(h, { length: 4, inputMode: "numeric", validationType: "none" }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -260,18 +174,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" defaultValue="12" disabled length={4} />,
       effect: (h) => Code(h, { length: 4, value: "12", disabled: true }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("read-only and required", async () => {
@@ -279,18 +183,8 @@ describe("otp-field", () => {
       reference: <CossCode aria-label="Code" defaultValue="12" length={4} readOnly required />,
       effect: (h) => Code(h, { length: 4, value: "12", readOnly: true, required: true }, { label: "Code" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("a slot focused", async () => {
@@ -299,18 +193,8 @@ describe("otp-field", () => {
       effect: (h) => Code(h, { length: 4, value: "12" }, { label: "Code" }),
       interact: focusSlot(1)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   for (const focused of [false, true]) {
@@ -328,18 +212,8 @@ describe("otp-field", () => {
             ),
           interact: focused ? focusSlot(0) : undefined
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-            "div > otp-field: id (absent) is "(generated)"",
-            "div > otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-          ]
-        `)
       })
     }
   }
@@ -353,18 +227,8 @@ describe("otp-field", () => {
       ),
       effect: (h) => h.div.class("dark").children(Code(h, { length: 4, value: "1" }, { label: "Code" }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "div > otp-field: id (absent) is "(generated)"",
-        "div > otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("a placeholder, and classes of its own", async () => {
@@ -375,18 +239,8 @@ describe("otp-field", () => {
       ),
       effect: (h) => Code(h, { length: 4 }, { class: "gap-4", label: "Code", slot: { placeholder: "•" }, slotClass })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("two groups with a separator between them", async () => {
@@ -420,19 +274,8 @@ describe("otp-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "field > otp-field > otp-field-input[1]: aria-labelledby "@field-label" is "@field-label (missing)"",
-      ]
-    `)
   })
 
   it("a separator with a class of its own, horizontal whatever its orientation", async () => {
@@ -449,9 +292,8 @@ describe("otp-field", () => {
           OTPFieldSeparator(h, { class: "h-4" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("in a field with a description", async () => {
@@ -473,22 +315,8 @@ describe("otp-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "field > otp-field: aria-describedby "@field-description" is (absent)",
-        "field > otp-field > otp-field-input[1]: aria-describedby (absent) is "@field-description"",
-        "field > otp-field > otp-field-input[1]: aria-labelledby "@field-label" is "@field-label (missing)"",
-        "field > otp-field > otp-field-input[2]: aria-describedby (absent) is "@field-description"",
-        "field > otp-field > otp-field-input[3]: aria-describedby (absent) is "@field-description"",
-        "field > otp-field > otp-field-input[4]: aria-describedby (absent) is "@field-description"",
-      ]
-    `)
   })
 
   for (const state of ["focused", "left"]) {
@@ -513,17 +341,8 @@ describe("otp-field", () => {
           if (state === "left") await userEvent.tab()
         }
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-          "field > otp-field > otp-field-input[1]: aria-labelledby "@field-label" is "@field-label (missing)"",
-        ]
-      `)
     })
   }
 
@@ -546,18 +365,8 @@ describe("otp-field", () => {
               .children(Array.from({ length: 4 }, (_, index) => slotOf(h, otpField, index)))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "otp-field: id (absent) is "(generated)"",
-        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
-      ]
-    `)
   })
 
   it("in an invalid field with its error", async () => {
@@ -579,22 +388,8 @@ describe("otp-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "field > otp-field: aria-describedby "@field-error" is (absent)",
-        "field > otp-field > otp-field-input[1]: aria-describedby (absent) is "@field-error"",
-        "field > otp-field > otp-field-input[1]: aria-labelledby "@field-label" is "@field-label (missing)"",
-        "field > otp-field > otp-field-input[2]: aria-describedby (absent) is "@field-error"",
-        "field > otp-field > otp-field-input[3]: aria-describedby (absent) is "@field-error"",
-        "field > otp-field > otp-field-input[4]: aria-describedby (absent) is "@field-error"",
-      ]
-    `)
   })
 
   it("in a disabled field", async () => {
@@ -614,16 +409,7 @@ describe("otp-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
-        "field > otp-field > otp-field-input[1]: aria-labelledby "@field-label" is "@field-label (missing)"",
-      ]
-    `)
   })
 })

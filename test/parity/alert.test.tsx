@@ -30,9 +30,8 @@ describe("alert", () => {
           AlertDescription(h).children(h.p.children("Describe what can be done about it here."))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with icon", async () => {
@@ -51,9 +50,8 @@ describe("alert", () => {
           AlertDescription(h).children("Describe what can be done about it here.")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const withAction = async () =>
@@ -88,16 +86,14 @@ describe("alert", () => {
     it("wide screen", async () => {
       await page.viewport(1024, 768)
       const result = await withAction()
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
     it("small screen", async () => {
       await page.viewport(400, 768)
       const result = await withAction()
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   })
 
@@ -119,9 +115,8 @@ describe("alert", () => {
           AlertAction(h).children(Button(h, { size: "xs" }).children("Ok"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const cases = [
@@ -148,9 +143,8 @@ describe("alert", () => {
             AlertDescription(h).children("Describe what can be done about it here.")
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -172,8 +166,7 @@ describe("alert", () => {
           AlertAction(h, { class: "gap-2" }).children(Button(h, { size: "xs" }).children("Ok"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

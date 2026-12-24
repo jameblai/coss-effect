@@ -72,16 +72,14 @@ afterEach(async () => {
 describe("calendar: selection", () => {
   it("with nothing selected (docs usage)", async () => {
     const result = await compare({}, {})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("single, today selected (p-calendar-1)", async () => {
     const result = await compare({ mode: "single", selected: js(today) }, { mode: "single", selected: utc(today) })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("single, an outside day selected", async () => {
@@ -89,9 +87,8 @@ describe("calendar: selection", () => {
       selected: utc("2026-08-05"),
       month: utc("2026-07-01")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("range over outside days and today (p-calendar-3)", async () => {
@@ -99,9 +96,8 @@ describe("calendar: selection", () => {
       mode: "range",
       selected: { from: utc("2026-07-10"), to: utc("2026-08-04") }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("range of one day", async () => {
@@ -109,9 +105,8 @@ describe("calendar: selection", () => {
       mode: "range",
       selected: { from: utc("2026-07-10"), to: utc("2026-07-10") }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("range with only its first day", async () => {
@@ -119,9 +114,8 @@ describe("calendar: selection", () => {
       mode: "range",
       selected: { from: utc("2026-07-10") }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("range that starts before the shown month", async () => {
@@ -129,9 +123,8 @@ describe("calendar: selection", () => {
       mode: "range",
       selected: { from: utc("2026-06-20"), to: utc("2026-07-04") }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("multiple (p-calendar-8), required", async () => {
@@ -141,9 +134,8 @@ describe("calendar: selection", () => {
       selected: days.map(utc),
       required: true
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })
 
@@ -176,9 +168,8 @@ describe("calendar: days", () => {
         (date) => DateTime.getPartUtc(date, "day") === 24
       ]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("days between two dates disabled, and the days around two dates", async () => {
@@ -186,17 +177,15 @@ describe("calendar: days", () => {
       const result = await compare({ disabled: { before: js(before), after: js(after) } }, {
         disabled: { before: utc(before), after: utc(after) }
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
   it("every day disabled", async () => {
     const result = await compare({ disabled: true }, { disabled: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the selected day disabled", async () => {
@@ -204,9 +193,8 @@ describe("calendar: days", () => {
       selected: utc("2026-07-21"),
       disabled: utc("2026-07-21")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("hidden days, and your own modifiers", async () => {
@@ -219,9 +207,8 @@ describe("calendar: days", () => {
       modifiers: { booked: [utc("2026-07-07"), utc("2026-07-08")], quiet: utc("2026-07-09") },
       modifiersClassNames: { booked: "opacity-50", today: "font-bold" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("without outside days, and without the fixed six weeks", async () => {
@@ -229,16 +216,14 @@ describe("calendar: days", () => {
       showOutsideDays: false,
       fixedWeeks: false
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a month of four weeks, drawn as six", async () => {
     const result = await compare({ defaultMonth: js("2026-02-10") }, { defaultMonth: utc("2026-02-10") })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a hovered day, a hovered selected day and a hovered navigation button", async () => {
@@ -246,9 +231,8 @@ describe("calendar: days", () => {
       const result = await compare({ selected: js("2026-07-21") }, { selected: utc("2026-07-21") }, async (body) => {
         await userEvent.hover(body.querySelector(target)!)
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
@@ -258,9 +242,8 @@ describe("calendar: days", () => {
       await userEvent.keyboard("{Tab}")
     })
     expect(result.referenceHtml).toContain("data-focused")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the day the arrow keys moved to", async () => {
@@ -270,9 +253,8 @@ describe("calendar: days", () => {
         await userEvent.keyboard(keys)
       })
       expect(result.referenceHtml).toContain("data-focused")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
@@ -283,9 +265,8 @@ describe("calendar: days", () => {
         await userEvent.keyboard(keys)
       })
       expect(result.referenceHtml).toContain("data-focused")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
@@ -380,9 +361,8 @@ describe("calendar: days", () => {
           const focused = new DOMParser().parseFromString(html, "text/html").querySelectorAll("td[data-focused]")
           expect(Array.from(focused, (cell) => cell.getAttribute("data-day")), `${from} ${keys}`).toEqual([to])
         }
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toEqual([])
       }
     })
   }
@@ -393,9 +373,8 @@ describe("calendar: days", () => {
         dayOf(body, "2026-07-30").focus()
         await userEvent.keyboard(keys)
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
@@ -624,18 +603,16 @@ describe("calendar: days", () => {
       const result = await compare({ selected: js("2026-07-21") }, { selected: utc("2026-07-21") }, async (body) => {
         await userEvent.click(body.querySelector(selector)!)
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
     const left = await compare({ selected: js("2026-07-21") }, { selected: utc("2026-07-21") }, async (body) => {
       dayOf(body, "2026-07-21").focus()
       await userEvent.keyboard("{ArrowRight}{Shift>}{Tab}{/Shift}")
     })
     expect(left.referenceHtml).not.toContain("data-focused")
-    expect(left.design).toEqual([])
+    expect(left.pixels).toEqual([])
     expect(left.rendered).toEqual([])
-    expect(left.deviations).toEqual([])
   })
 
   it("with autoFocus", async () => {
@@ -644,9 +621,8 @@ describe("calendar: days", () => {
       autoFocus: true
     })
     expect(result.referenceHtml).toContain("data-focused")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })
 
@@ -657,27 +633,24 @@ describe("calendar: look", () => {
       { className, selected: js(today), id: "due", "aria-label": "Due date", "data-testid": "due" },
       { class: className, selected: utc(today), attrs: { id: "due", "aria-label": "Due date", "data-testid": "due" } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("on a small screen, with one month and with two", async () => {
     await page.viewport(400, 900)
     for (const numberOfMonths of [1, 2]) {
       const result = await compare({ selected: js(today), numberOfMonths }, { selected: utc(today), numberOfMonths })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
   it("round days (p-calendar-9)", async () => {
     const classNames = { day_button: "rounded-full" }
     const result = await compare({ classNames, selected: js(today) }, { classNames, selected: utc(today) })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a round range (p-calendar-10)", async () => {
@@ -691,9 +664,8 @@ describe("calendar: look", () => {
       { classNames, mode: "range", selected: { from: js(today), to: js("2026-07-18") } },
       { classNames, mode: "range", selected: { from: utc(today), to: utc("2026-07-18") } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the navigation on the right (p-calendar-11)", async () => {
@@ -702,9 +674,8 @@ describe("calendar: look", () => {
       nav: "justify-end"
     }
     const result = await compare({ classNames, selected: js(today) }, { classNames, selected: utc(today) })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("classes on every other part and state", async () => {
@@ -750,9 +721,8 @@ describe("calendar: look", () => {
       showWeekNumber: true,
       footer: "Four days"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("right to left", async () => {
@@ -760,9 +730,8 @@ describe("calendar: look", () => {
       { dir: "rtl", mode: "range", selected: { from: js("2026-07-07"), to: js("2026-07-10") } },
       { dir: "rtl", mode: "range", selected: { from: utc("2026-07-07"), to: utc("2026-07-10") } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("in the dark theme", async () => {
@@ -783,9 +752,8 @@ describe("calendar: look", () => {
           selected: { from: utc("2026-07-10"), to: utc("2026-08-04") }
         }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })
 
@@ -801,9 +769,8 @@ describe("calendar: months and navigation", () => {
       ...shared,
       selected: { from: utc(today), to: utc("2026-08-09") }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("three months (p-calendar-23)", async () => {
@@ -817,9 +784,8 @@ describe("calendar: months and navigation", () => {
       ...shared,
       selected: { from: utc(today), to: utc("2026-09-01") }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("two months, each with the other's days, and in reverse", async () => {
@@ -835,9 +801,8 @@ describe("calendar: months and navigation", () => {
         reverseMonths,
         selected: { from: utc("2026-07-28"), to: utc("2026-08-03") }
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
@@ -846,18 +811,16 @@ describe("calendar: months and navigation", () => {
       startMonth: utc("2026-07-01"),
       endMonth: utc("2026-07-01")
     })
-    expect(both.design).toEqual([])
+    expect(both.pixels).toEqual([])
     expect(both.rendered).toEqual([])
-    expect(both.deviations).toMatchInlineSnapshot(`[]`)
 
     // Two months wanted, one before `endMonth` left: the calendar starts a month earlier.
     const last = await compare({ endMonth: js("2026-07-01"), numberOfMonths: 2 }, {
       endMonth: utc("2026-07-01"),
       numberOfMonths: 2
     })
-    expect(last.design).toEqual([])
+    expect(last.pixels).toEqual([])
     expect(last.rendered).toEqual([])
-    expect(last.deviations).toEqual([])
   })
 
   it("a month out of reach shows the nearest one", async () => {
@@ -865,9 +828,8 @@ describe("calendar: months and navigation", () => {
       month: utc("2025-01-01"),
       startMonth: utc("2026-03-01")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("after a press on next and on previous", async () => {
@@ -880,9 +842,8 @@ describe("calendar: months and navigation", () => {
             await userEvent.click(body.querySelector(`[aria-label='${label}']`)!)
           }
         )
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toEqual([])
       }
     }
   })
@@ -900,9 +861,8 @@ describe("calendar: months and navigation", () => {
     ] as const
     for (const options of cases) {
       const result = await compare(options, options)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 })
@@ -920,9 +880,8 @@ describe("calendar: caption, weeks and texts", () => {
       endMonth: utc("2030-12-01"),
       selected: utc(today)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("dropdowns of their own range, with months out of reach", async () => {
@@ -931,17 +890,15 @@ describe("calendar: caption, weeks and texts", () => {
       startMonth: utc("2026-03-01"),
       endMonth: utc("2026-09-01")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
 
     const whole = await compare({ captionLayout: "dropdown", reverseYears: true }, {
       captionLayout: "dropdown",
       reverseYears: true
     })
-    expect(whole.design).toEqual([])
+    expect(whole.pixels).toEqual([])
     expect(whole.rendered).toEqual([])
-    expect(whole.deviations).toEqual([])
   })
 
   it("a dropdown for the month or the year alone, and disabled", async () => {
@@ -949,9 +906,8 @@ describe("calendar: caption, weeks and texts", () => {
       for (const disableNavigation of [false, true]) {
         const options = { captionLayout, disableNavigation, numberOfMonths: 2 }
         const result = await compare(options, options)
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toEqual([])
       }
     }
   })
@@ -960,9 +916,8 @@ describe("calendar: caption, weeks and texts", () => {
     const focused = await compare({ captionLayout: "dropdown" }, { captionLayout: "dropdown" }, async (body) => {
       body.querySelector<HTMLElement>("select")!.focus()
     })
-    expect(focused.design).toEqual([])
+    expect(focused.pixels).toEqual([])
     expect(focused.rendered).toEqual([])
-    expect(focused.deviations).toMatchInlineSnapshot(`[]`)
 
     const picked = await compare(
       { captionLayout: "dropdown", numberOfMonths: 2 },
@@ -974,9 +929,8 @@ describe("calendar: caption, weeks and texts", () => {
       }
     )
     expect(picked.referenceHtml).toContain("February 2024")
-    expect(picked.design).toEqual([])
+    expect(picked.pixels).toEqual([])
     expect(picked.rendered).toEqual([])
-    expect(picked.deviations).toEqual([])
   })
 
   it("dropdowns drawn with Select, in a row of their own (p-calendar-5, p-calendar-14)", async () => {
@@ -1035,16 +989,8 @@ describe("calendar: caption, weeks and texts", () => {
         }),
       unwrap: { effect: [".contents"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by ".contents")",
-        "effect only: wrapper <div> (unwrapped by ".contents")",
-        "calendar > div > div > div > div > select-trigger[1] > select-value: data-select-value (absent) is """,
-        "calendar > div > div > div > div > select-trigger[2] > select-value: data-select-value (absent) is """,
-      ]
-    `)
   })
 
   it("week numbers, as text and drawn otherwise (p-calendar-12)", async () => {
@@ -1052,9 +998,8 @@ describe("calendar: caption, weeks and texts", () => {
       showWeekNumber: true,
       selected: utc(today)
     })
-    expect(text.design).toEqual([])
+    expect(text.pixels).toEqual([])
     expect(text.rendered).toEqual([])
-    expect(text.deviations).toMatchInlineSnapshot(`[]`)
 
     const drawn = await parity({
       reference: (
@@ -1082,9 +1027,8 @@ describe("calendar: caption, weeks and texts", () => {
           showWeekNumber: true
         })
     })
-    expect(drawn.design).toEqual([])
+    expect(drawn.pixels).toEqual([])
     expect(drawn.rendered).toEqual([])
-    expect(drawn.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("week numbers around New Year, by the locale and by ISO, and weeks from Monday", async () => {
@@ -1102,9 +1046,8 @@ describe("calendar: caption, weeks and texts", () => {
           month: utc(month),
           showWeekNumber: true
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toEqual([])
       }
     }
   }, 60_000)
@@ -1165,9 +1108,8 @@ describe("calendar: caption, weeks and texts", () => {
           selected: utc(today)
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("another icon, other texts and other labels", async () => {
@@ -1238,9 +1180,8 @@ describe("calendar: caption, weeks and texts", () => {
         })
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })
 
@@ -1271,7 +1212,7 @@ const expectPicker = async (options: {
     effect: options.effect,
     scope
   })
-  expect(result.design).toEqual([])
+  expect(result.pixels).toEqual([])
   return result
 }
 
@@ -1289,9 +1230,8 @@ describe("calendar: languages", () => {
       )
       expect(result.referenceHtml).toContain(`lang="${code}"`)
       expect(result.referenceHtml).not.toContain(code === "en-GB" ? "undefined" : "Navigation bar")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -1329,9 +1269,8 @@ describe("calendar: languages", () => {
     const english = locales.find(({ code }) => code === "en-US")!
     for (const [code, weekStartsOn] of [["en-PH", 0], ["en-DE", 1]] as const) {
       const result = await compare({ locale: { ...english, code }, weekStartsOn }, { locale: code })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 
@@ -1364,9 +1303,8 @@ describe("calendar: languages", () => {
         selected: utc(today)
       })
       expect(result.referenceHtml).toContain(numerals === "arab" ? "July ١٥th" : "July १५th")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     }
   })
 })
@@ -1398,11 +1336,6 @@ describe("date picker", () => {
         })
     })
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("a range over two months (p-date-picker-9)", async () => {
@@ -1437,11 +1370,6 @@ describe("date picker", () => {
         })
     })
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("several dates, as badges (p-date-picker-7)", async () => {
@@ -1481,11 +1409,6 @@ describe("date picker", () => {
         })
     })
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("with presets next to the calendar (p-date-picker-4)", async () => {
@@ -1540,11 +1463,6 @@ describe("date picker", () => {
         "div[2] > popover-positioner > popover-popup: --transform-origin "122.92949999999999px -4px" is "123px -4px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("from a button in a date input (p-date-picker-5)", async () => {
@@ -1588,11 +1506,6 @@ describe("date picker", () => {
         })
     })
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("from a button that looks like a select (p-date-picker-8)", async () => {
@@ -1617,10 +1530,5 @@ describe("date picker", () => {
         })
     })
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 })

@@ -2,7 +2,7 @@ import { type Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Menu } from "effect/ui/kit"
 import { styled } from "#lib/element"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 
 type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
 
@@ -88,7 +88,7 @@ export const menuPopup = <Msg>(
             })
             // The positioner is a popover: undo the colours and the scrolling a browser gives one. Text of the
             // caller's own in the popup takes the page's colour, not that of what is around the trigger.
-            .style({ ...popupInBody, backgroundColor: "transparent", color: "var(--foreground)", overflow: "visible" })
+            .style({ ...popupInBodyStyle, backgroundColor: "transparent", color: "var(--foreground)", overflow: "visible" })
         )
         .children(popup)
     )

@@ -133,17 +133,8 @@ describe("slider", () => {
       reference: <CossSlider defaultValue={50} getAriaLabel={() => "Value"} />,
       effect: (h) => Slider(h, { props: { value: 50 }, getAriaLabel: () => "Value" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-      ]
-    `)
   })
 
   it("at the ends", async () => {
@@ -160,22 +151,8 @@ describe("slider", () => {
           Slider(h, { key: "high", props: { value: 100 }, getAriaLabel: () => "High" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1]: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "0%"",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div[1] > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "0%"",
-        "div > div[2]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "100%"",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div[2] > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "100%"",
-      ]
-    `)
   })
 
   it("a label row with the value", async () => {
@@ -200,17 +177,8 @@ describe("slider", () => {
           ]
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-      ]
-    `)
   })
 
   it("in a field, named by its label", async () => {
@@ -242,20 +210,8 @@ describe("slider", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > div: aria-labelledby "@field-label" is (absent)",
-        "field > div: id "(generated)" is (absent)",
-        "field > div > div > field-label: id "(generated)" is (absent)",
-        "field > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "field > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "field > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "field > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-        "field > div > slider-control > slider-track > slider-thumb > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("children beside the track, as in a grid", async () => {
@@ -288,17 +244,8 @@ describe("slider", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "25%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "25%"",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -306,17 +253,8 @@ describe("slider", () => {
       reference: <CossSlider defaultValue={50} disabled />,
       effect: (h) => Slider(h, { props: { value: 50, disabled: true } })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-      ]
-    `)
   })
 
   it("min, max and step", async () => {
@@ -325,17 +263,8 @@ describe("slider", () => {
       effect: (h) =>
         Slider(h, { props: { value: 15, min: 5, max: 35, step: 5 }, getAriaLabel: () => "Storage size in GB" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "33.333%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "33.333%"",
-      ]
-    `)
   })
 
   it("range", async () => {
@@ -343,19 +272,8 @@ describe("slider", () => {
       reference: <CossSlider defaultValue={[25, 75]} getAriaLabel={rangeLabel} />,
       effect: (h) => Slider(h, { props: { value: [25, 75] }, getAriaLabel: rangeLabel })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "25%"",
-        "div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "25%"",
-        "div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "75%"",
-      ]
-    `)
   })
 
   it("range with a name, a class and the value", async () => {
@@ -381,19 +299,8 @@ describe("slider", () => {
           children: (slider) => [SliderValue(h, slider)]
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "84.211%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "15.789%"",
-        "div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "15.789%"",
-        "div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "100%"",
-      ]
-    `)
   })
 
   it("three thumbs", async () => {
@@ -401,21 +308,8 @@ describe("slider", () => {
       reference: <CossSlider defaultValue={[20, 50, 80]} getAriaLabel={(index) => `Value ${index + 1}`} />,
       effect: (h) => Slider(h, { props: { value: [20, 50, 80] }, getAriaLabel: (index) => `Value ${index + 1}` })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "60%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "20%"",
-        "div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "20%"",
-        "div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "50%"",
-        "div > slider-control > slider-track > slider-thumb[3]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[3]: style --slider-thumb-position (absent) is "80%"",
-      ]
-    `)
   })
 
   it("vertical", async () => {
@@ -423,17 +317,8 @@ describe("slider", () => {
       reference: <CossSlider defaultValue={50} getAriaLabel={() => "Value"} orientation="vertical" />,
       effect: (h) => Slider(h, { props: { value: 50, orientation: "vertical" }, getAriaLabel: () => "Value" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-      ]
-    `)
   })
 
   it("vertical range", async () => {
@@ -448,19 +333,8 @@ describe("slider", () => {
           Slider(h, { props: { value: [25, 75], orientation: "vertical" }, getAriaLabel: rangeLabel })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "25%"",
-        "div > div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "25%"",
-        "div > div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "75%"",
-      ]
-    `)
   })
 
   it("vertical, below zero", async () => {
@@ -491,27 +365,8 @@ describe("slider", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1]: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "70%"",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div[1] > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "70%"",
-        "div > div[2]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "40%"",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div[2] > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "40%"",
-        "div > div[3]: id "(generated)" is (absent)",
-        "div > div[3] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "20%"",
-        "div > div[3] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div[3] > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div[3] > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "20%"",
-      ]
-    `)
   })
 
   it("right to left", async () => {
@@ -526,19 +381,8 @@ describe("slider", () => {
       effect: (h) =>
         h.div.attr("dir", "rtl").children(Slider(h, { props: { value: [20, 60] }, getAriaLabel: rangeLabel }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "40%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "40%"",
-        "div > div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "80%"",
-        "div > div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "40%"",
-      ]
-    `)
   })
 
   it("right to left, a thumb at each end", async () => {
@@ -553,19 +397,8 @@ describe("slider", () => {
       effect: (h) =>
         h.div.attr("dir", "rtl").children(Slider(h, { props: { value: [0, 100] }, getAriaLabel: rangeLabel }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "100%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "100%"",
-        "div > div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "0%"",
-      ]
-    `)
   })
 
   it("right to left, one thumb", async () => {
@@ -580,17 +413,8 @@ describe("slider", () => {
       effect: (h) =>
         h.div.attr("dir", "rtl").children(Slider(h, { props: { value: 30 }, getAriaLabel: rangeLabel }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "30%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "70%"",
-        "div > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "70%"",
-      ]
-    `)
   })
 
   it("vertical, right to left", async () => {
@@ -607,19 +431,8 @@ describe("slider", () => {
           Slider(h, { props: { value: [20, 60], orientation: "vertical" }, getAriaLabel: rangeLabel })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "40%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "20%"",
-        "div > div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "20%"",
-        "div > div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "60%"",
-      ]
-    `)
   })
 
   it("a thumb focused from the keyboard", async () => {
@@ -631,19 +444,8 @@ describe("slider", () => {
         Slider(h, { props: { value: [25, 75] }, getAriaLabel: rangeLabel }),
       interact: () => userEvent.keyboard("{Tab}")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "25%"",
-        "div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "25%"",
-        "div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "75%"",
-      ]
-    `)
   })
 
   it("thumbs together, the first one used last", async () => {
@@ -659,19 +461,8 @@ describe("slider", () => {
         input.blur()
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "0%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "50%"",
-        "div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "50%"",
-        "div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "50%"",
-      ]
-    `)
   })
 
   it("a thumb held by the pointer", async () => {
@@ -683,26 +474,13 @@ describe("slider", () => {
         Slider(h, { props: { value: [25, 75] }, getAriaLabel: rangeLabel }),
       interact: holdThumb
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit maps the pointer over the control's content box: while it is down, the port insets that box
     // by half a thumb and the track back out by as much. The boxes are the same.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > slider-control: padding-inline-end, padding-inline-start, padding-left, padding-right "0px" is "8px"",
         "div > slider-control > slider-track: margin-inline-end, margin-inline-start, margin-left, margin-right "0px" is "-8px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control: style padding-inline (absent) is "8px"",
-        "div > slider-control > slider-track: style margin-inline (absent) is "-8px"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "25%"",
-        "div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "25%"",
-        "div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "75%"",
       ]
     `)
   })
@@ -716,7 +494,7 @@ describe("slider", () => {
     // Both sides took the drag.
     expect(result.referenceHtml).toContain('aria-valuenow="100"')
     expect(result.effectHtml).toContain('aria-valuenow="100"')
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The inset content box of a held control, as above.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -724,19 +502,6 @@ describe("slider", () => {
         "div > slider-control > slider-track: margin-inline-end, margin-inline-start, margin-left, margin-right "0px" is "-8px"",
         "div > slider-control > slider-track > slider-indicator: --start-position "94.54545432871039%" is "94.54545324498956%"",
         "div > slider-control > slider-track > slider-thumb: --position "94.54545432871039%" is "94.54545324498956%"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: id "(generated)" is (absent)",
-        "div > slider-control: style padding-inline (absent) is "8px"",
-        "div > slider-control > slider-track: style margin-inline (absent) is "-8px"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "100%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-indicator: style --start-position "94.54545432871039%" is "94.54545324498956%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --position "94.54545432871039%" is "94.54545324498956%"",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "100%"",
       ]
     `)
   })
@@ -779,24 +544,8 @@ describe("slider", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1]: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "61.725%"",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div[1] > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "61.725%"",
-        "div > div[2]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "45%"",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "20%"",
-        "div > div[2] > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "20%"",
-        "div > div[2] > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "65%"",
-      ]
-    `)
   })
 
   it("attributes and a class on the root", async () => {
@@ -811,16 +560,8 @@ describe("slider", () => {
           props: { value: 50 }
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-      ]
-    `)
   })
 
   it("with collision rules: none and swap", async () => {
@@ -837,26 +578,8 @@ describe("slider", () => {
           Slider(h, { key: "swap", props: { value: [25, 75], thumbCollisionBehavior: "swap" }, getAriaLabel: rangeLabel })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1]: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > div[1] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "25%"",
-        "div > div[1] > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "25%"",
-        "div > div[1] > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div[1] > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "75%"",
-        "div > div[2]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "div > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "25%"",
-        "div > div[2] > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "25%"",
-        "div > div[2] > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div[2] > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "75%"",
-      ]
-    `)
   })
 
   it("beside a number field", async () => {
@@ -873,17 +596,8 @@ describe("slider", () => {
           NumberInput(h, { class: "w-12", label: "Enter slider value", max: 150, min: 0, value: 25 })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "16.667%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "16.667%"",
-      ]
-    `)
   })
 
   it("a range between two number fields", async () => {
@@ -902,19 +616,8 @@ describe("slider", () => {
           NumberInput(h, { class: "w-10", label: "Maximum value", max: 50, min: 0, value: 20 })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "40%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "0%"",
-        "div > div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "40%"",
-      ]
-    `)
   })
 
   it("vertical, over a number field", async () => {
@@ -931,17 +634,8 @@ describe("slider", () => {
           NumberInput(h, { class: "w-16", label: "Enter slider value", max: 100, min: 0, value: 25 })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "25%"",
-        "div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "div > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "div > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "25%"",
-      ]
-    `)
   })
 
   it("labelled rows with number fields, in a fieldset", async () => {
@@ -983,27 +677,8 @@ describe("slider", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "fieldset > div > div[1] > div: id "(generated)" is (absent)",
-        "fieldset > div > div[1] > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "40%"",
-        "fieldset > div > div[1] > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "fieldset > div > div[1] > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "fieldset > div > div[1] > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "40%"",
-        "fieldset > div > div[2] > div: id "(generated)" is (absent)",
-        "fieldset > div > div[2] > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "70%"",
-        "fieldset > div > div[2] > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "fieldset > div > div[2] > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "fieldset > div > div[2] > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "70%"",
-        "fieldset > div > div[3] > div: id "(generated)" is (absent)",
-        "fieldset > div > div[3] > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "60%"",
-        "fieldset > div > div[3] > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "fieldset > div > div[3] > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "fieldset > div > div[3] > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "60%"",
-      ]
-    `)
   })
 
   it("between two buttons, in a field", async () => {
@@ -1041,20 +716,8 @@ describe("slider", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > div > div: aria-labelledby "@field-label" is (absent)",
-        "field > div > div: id "(generated)" is (absent)",
-        "field > div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "50%"",
-        "field > div > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "field > div > div > slider-control > slider-track > slider-thumb: id "(generated)" is (absent)",
-        "field > div > div > slider-control > slider-track > slider-thumb: style --slider-thumb-position (absent) is "50%"",
-        "field > div > div > slider-control > slider-track > slider-thumb > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("a range in a fieldset, its values in the legend", async () => {
@@ -1087,19 +750,8 @@ describe("slider", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "fieldset > div: id "(generated)" is (absent)",
-        "fieldset > div > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "100%"",
-        "fieldset > div > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "0%"",
-        "fieldset > div > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "fieldset > div > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "0%"",
-        "fieldset > div > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "fieldset > div > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "100%"",
-      ]
-    `)
   })
 
   it("a range under a histogram, over two inputs", async () => {
@@ -1167,18 +819,7 @@ describe("slider", () => {
           Button(h, { class: "w-full", variant: "outline" }).children("Show 95 items")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > div[2]: id "(generated)" is (absent)",
-        "div > div[1] > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-size (absent) is "70.732%"",
-        "div > div[1] > div[2] > slider-control > slider-track > slider-indicator: style --slider-indicator-start (absent) is "14.634%"",
-        "div > div[1] > div[2] > slider-control > slider-track > slider-thumb[1]: id "(generated)" is (absent)",
-        "div > div[1] > div[2] > slider-control > slider-track > slider-thumb[1]: style --slider-thumb-position (absent) is "14.634%"",
-        "div > div[1] > div[2] > slider-control > slider-track > slider-thumb[2]: id "(generated)" is (absent)",
-        "div > div[1] > div[2] > slider-control > slider-track > slider-thumb[2]: style --slider-thumb-position (absent) is "85.366%"",
-      ]
-    `)
   })
 })

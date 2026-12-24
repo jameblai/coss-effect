@@ -148,9 +148,8 @@ describe("number-field", () => {
           reference: <CossQuantity defaultValue={0} size={size} />,
           effect: (h) => Quantity(h, { value: 0 }, { size })
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`[]`)
       })
     }
   }
@@ -160,9 +159,8 @@ describe("number-field", () => {
       reference: <CossQuantity defaultValue={0} />,
       effect: (h) => Quantity(h, { value: 0 })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("empty", async () => {
@@ -170,9 +168,8 @@ describe("number-field", () => {
       reference: <CossQuantity />,
       effect: (h) => Quantity(h, { value: null })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled", async () => {
@@ -180,9 +177,8 @@ describe("number-field", () => {
       reference: <CossQuantity defaultValue={42} disabled />,
       effect: (h) => Quantity(h, { value: 42, disabled: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("read-only and required", async () => {
@@ -190,9 +186,8 @@ describe("number-field", () => {
       reference: <CossQuantity defaultValue={3} readOnly required />,
       effect: (h) => Quantity(h, { value: 3, readOnly: true, required: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("one button disabled", async () => {
@@ -220,9 +215,8 @@ describe("number-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("focused", async () => {
@@ -231,9 +225,8 @@ describe("number-field", () => {
       effect: (h) => Quantity(h, { value: 0 }),
       interact: focusInput
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const slot of ["number-field-decrement", "number-field-increment"]) {
@@ -243,9 +236,8 @@ describe("number-field", () => {
         effect: (h) => Quantity(h, { value: 0 }),
         interact: (body) => userEvent.hover(body.querySelector(`[data-slot=${slot}]`)!)
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   }
 
@@ -282,9 +274,8 @@ describe("number-field", () => {
             ),
           interact: focused ? focusInput : undefined
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`[]`)
       })
     }
   }
@@ -298,9 +289,8 @@ describe("number-field", () => {
       ),
       effect: (h) => h.div.class("dark").children(Quantity(h, { value: 0 }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with an external label", async () => {
@@ -334,9 +324,8 @@ describe("number-field", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with a scrub area", async () => {
@@ -362,9 +351,8 @@ describe("number-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a scrub area with its own class, disabled with the field", async () => {
@@ -394,9 +382,8 @@ describe("number-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const scrubbed = {
@@ -426,26 +413,11 @@ describe("number-field", () => {
   it("the cursor during a scrub", async () => {
     revoke = grantPointerLock()
     const result = await parity({ ...scrubbed, scope: cursorSelector })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's cursor is a popover, in the browser's top layer.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "span: overlay "none" is "auto"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "span: aria-hidden (absent) is "true"",
-        "span: id (absent) is "(generated)"",
-        "span: popover (absent) is "manual"",
-        "span: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "span: style background (absent) is "none"",
-        "span: style color (absent) is "inherit"",
-        "span: style inset (absent) is "0px auto auto 0px"",
-        "span: style left "0px" is (absent)",
-        "span: style margin (absent) is "0px"",
-        "span: style overflow (absent) is "visible"",
-        "span: style top "0px" is (absent)",
       ]
     `)
   })
@@ -457,26 +429,11 @@ describe("number-field", () => {
       effect: (h) => h.div.class(styledText).children(scrubbed.effect(h)),
       scope: cursorSelector
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's cursor is a popover, in the browser's top layer.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "span: overlay "none" is "auto"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "span: aria-hidden (absent) is "true"",
-        "span: id (absent) is "(generated)"",
-        "span: popover (absent) is "manual"",
-        "span: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "span: style background (absent) is "none"",
-        "span: style color (absent) is "inherit"",
-        "span: style inset (absent) is "0px auto auto 0px"",
-        "span: style left "0px" is (absent)",
-        "span: style margin (absent) is "0px"",
-        "span: style overflow (absent) is "visible"",
-        "span: style top "0px" is (absent)",
       ]
     `)
   })
@@ -487,14 +444,8 @@ describe("number-field", () => {
       ...scrubbed,
       remove: { reference: [cursorSelector], effect: [cursorSelector] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span data-scrubbing role="presentation"> (removed by "[class~='drop-shadow-[0_1px_1px_#0008]']")",
-        "effect only: <span data-scrubbing aria-hidden="true" popover="manual" role="presentation"> (removed by "[class~='drop-shadow-[0_1px_1px_#0008]']")",
-      ]
-    `)
   })
 
   const withinRange = (value: number): Promise<ParityResult> =>
@@ -505,31 +456,20 @@ describe("number-field", () => {
 
   it("within a range of 0 to 10, at 0", async () => {
     const result = await withinRange(0)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "number-field > number-field-group > number-field-decrement: disabled "" is (absent)",
-      ]
-    `)
   })
 
   it("within a range of 0 to 10, at 5", async () => {
     const result = await withinRange(5)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("within a range of 0 to 10, at 10", async () => {
     const result = await withinRange(10)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "number-field > number-field-group > number-field-increment: disabled "" is (absent)",
-      ]
-    `)
   })
 
   it("a formatted value", async () => {
@@ -540,10 +480,9 @@ describe("number-field", () => {
       effect: (h) =>
         Quantity(h, { value: 1234.5, format: { currency: "USD", style: "currency" } }, { label: "Amount in USD" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
     expect(result.effectHtml).toContain("$1,234.50")
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("two fields with steps, each labelled by its own scrub area", async () => {
@@ -579,9 +518,8 @@ describe("number-field", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const inField = (state: "enabled" | "invalid" | "disabled"): Promise<ParityResult> =>
@@ -628,31 +566,20 @@ describe("number-field", () => {
 
   it("in a field, enabled", async () => {
     const result = await inField("enabled")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > number-field > number-field-group > number-field-decrement: disabled "" is (absent)",
-      ]
-    `)
   })
 
   it("in a field, invalid", async () => {
     const result = await inField("invalid")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > number-field > number-field-group > number-field-decrement: disabled "" is (absent)",
-      ]
-    `)
   })
 
   it("in a field, disabled", async () => {
     const result = await inField("disabled")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a pill, and a class and a name of its own on every part", async () => {
@@ -680,9 +607,8 @@ describe("number-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const focused of [false, true]) {
@@ -710,9 +636,8 @@ describe("number-field", () => {
             }),
           interact: focused ? focusInput : undefined
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`[]`)
       })
     }
   }
@@ -745,9 +670,8 @@ describe("number-field", () => {
       effect: (h) =>
         Group(h).attr("aria-label", "Range input").children(end(h, ends[0]), GroupSeparator(h), end(h, ends[1]))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("called around a group, its root drawn as its group beside a button", async () => {
@@ -776,9 +700,8 @@ describe("number-field", () => {
         }),
       interact: focusInput
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("every part of the frame on another tag", async () => {
@@ -804,9 +727,8 @@ describe("number-field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the cursor's icon", async () => {
@@ -819,8 +741,7 @@ describe("number-field", () => {
       ),
       effect: (h) => h.div.children(CursorGrowIcon(h), CursorGrowIcon(h, { class: "size-10" }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

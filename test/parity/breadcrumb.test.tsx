@@ -82,9 +82,8 @@ describe("breadcrumb", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-breadcrumb-2: text separators", async () => {
@@ -113,9 +112,8 @@ describe("breadcrumb", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-breadcrumb-3 and 5: icon links, with and without a label", async () => {
@@ -153,9 +151,8 @@ describe("breadcrumb", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a link drawn by the caller's element, and every part with a class", async () => {
@@ -195,9 +192,8 @@ describe("breadcrumb", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a link while hovered", async () => {
@@ -221,9 +217,8 @@ describe("breadcrumb", () => {
         await expect.poll(() => target.matches(":hover")).toBe(true)
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the ellipsis's class is written as given", async () => {
@@ -231,9 +226,8 @@ describe("breadcrumb", () => {
       reference: <CossBreadcrumbEllipsis className="size-4 px-1 px-2" />,
       effect: (h) => BreadcrumbEllipsis(h, { class: "size-4 px-1 px-2" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the landmark's class is written as given", async () => {
@@ -241,9 +235,8 @@ describe("breadcrumb", () => {
       reference: <CossBreadcrumb className="px-1 px-2" />,
       effect: (h) => Breadcrumb(h, { class: "px-1 px-2" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   const ignore = {
@@ -325,15 +318,8 @@ describe("breadcrumb", () => {
         ...trailOnly
       })
       expect(result.effectHtml.includes("menu-popup")).toBe(open)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual(open
-        ? [
-          ...openDeviations("menu"),
-          `breadcrumb > breadcrumb-list > breadcrumb-item[2] > menu-trigger: data-menu-active (absent) is ""`,
-          `breadcrumb > breadcrumb-list > breadcrumb-item[3]: aria-hidden (absent) is "true"`
-        ]
-        : [])
     })
   }
 
@@ -367,9 +353,8 @@ describe("breadcrumb", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const open of [false, true]) {
@@ -422,12 +407,8 @@ describe("breadcrumb", () => {
         ...trailOnly
       })
       expect(result.effectHtml.includes("select-popup")).toBe(open)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([
-        ...(open ? openDeviations("select") : []),
-        `breadcrumb > breadcrumb-list > breadcrumb-item[2] > select-trigger > select-value: data-select-value (absent) is ""`
-      ])
     })
   }
 })

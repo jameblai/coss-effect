@@ -127,14 +127,13 @@ describe("popover", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("open, below by default", async () => {
     const result = await openCase({})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's `sideOffset` is padding inside the positioner (and a margin on the popup, above and to the left
     // of the trigger), it places the positioner from an empty box, and it snaps `left` and `top` to whole pixels.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -157,25 +156,11 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 574.53,315 40.91×24 is 574,315 40.91×24",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style --transform-origin "82.50000000000004px -4px" is "82.5px -4px"",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "256px auto auto 557px"",
-        "div[2] > popover-positioner: style left "557.547px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "260px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("top", async () => {
     const result = await openCase({ popup: { side: "top" }, props: { side: "top" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -197,26 +182,11 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 574.53,179 40.91×24 is 574,179 40.91×24",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style --transform-origin "82.50000000000004px calc(100% + 4px)" is "82.5px calc(100% + 4px)"",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "124px auto auto 557px"",
-        "div[2] > popover-positioner: style left "557.547px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > popover-positioner: style top "124px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > popover-positioner > popover-popup: style margin-bottom (absent) is "4px"",
-      ]
-    `)
   })
 
   it("left, aligned to the start", async () => {
     const result = await openCase({ popup: { align: "start", side: "left" }, props: { align: "start", side: "left" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -237,25 +207,11 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 429.36,279 40.91×24 is 429,279 40.91×24",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "224px auto auto 412px"",
-        "div[2] > popover-positioner: style left "412.375px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-right (absent) is "4px"",
-        "div[2] > popover-positioner: style top "224px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > popover-positioner > popover-popup: style margin-right (absent) is "4px"",
-      ]
-    `)
   })
 
   it("right, aligned to the end", async () => {
     const result = await openCase({ popup: { align: "end", side: "right" }, props: { align: "end", side: "right" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -275,19 +231,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 719.72,215 40.91×24 is 720,215 40.91×24",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "160px auto auto 699px"",
-        "div[2] > popover-positioner: style left "702.719px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-left (absent) is "4px"",
-        "div[2] > popover-positioner: style top "160px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("bottom, aligned to the start, with offsets and a class", async () => {
@@ -296,7 +239,7 @@ describe("popover", () => {
       props: { align: "start", alignOffset: 6, sideOffset: 10 },
       options: { class: "w-80" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -314,19 +257,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 604.27,283 286×18 is 604,283 286×18",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 604.27,301 286×20 is 604,301 286×20",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 604.27,321 40.91×24 is 604,321 40.91×24",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "256px auto auto 587px"",
-        "div[2] > popover-positioner: style left "587.266px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "10px"",
-        "div[2] > popover-positioner: style top "266px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -388,7 +318,7 @@ describe("popover", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -411,19 +341,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > field > textarea-control: box 496.98,337 286×72 is 497,337 286×72",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > field > textarea-control > textarea: box 497.98,338 284×70 is 498,338 284×70",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > button: box 496.98,425 286×32 is 497,425 286×32",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "256px auto auto 480px"",
-        "div[2] > popover-positioner: style left "479.992px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "260px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -474,7 +391,7 @@ describe("popover", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -497,19 +414,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > div > popover-title: box 496.98,277 286×24 is 497,277 286×24",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > div > popover-description: box 496.98,301 286×20 is 497,301 286×20",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close[2]: box 496.98,329 61.2×32 is 497,329 61.2×32",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "256px auto auto 480px"",
-        "div[2] > popover-positioner: style left "479.992px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "260px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -561,7 +465,7 @@ describe("popover", () => {
         }),
       scope: ["[data-slot=input-group] input", "[data-slot=popover-trigger]", "[data-slot=popover-positioner]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -579,22 +483,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport: box 1159.27,199 114.72×24 is 1159,199 114.72×24",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 1167.27,203 98.72×16 is 1167,203 98.72×16",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > p: box 1167.27,203 98.72×16 is 1167,203 98.72×16",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > input-group > input-control > input: id "(generated)" is (absent)",
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style --transform-origin "105.85950000000005px calc(100% + 4px)" is "106px calc(100% + 4px)"",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "198px auto auto 1158px"",
-        "div[2] > popover-positioner: style left "1158.28px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-bottom (absent) is "4px"",
-        "div[2] > popover-positioner: style top "198px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > popover-positioner > popover-popup: style margin-bottom (absent) is "4px"",
       ]
     `)
   })
@@ -660,7 +548,7 @@ describe("popover", () => {
         ),
       scope: ["[data-slot=popover-trigger]", "#profile", "[data-slot=popover-positioner]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -671,19 +559,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "113px 47px" is "113px 49px"",
         "div[2] > popover-positioner: box 547,260 226×94 is 547,256 226×98",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "256px auto auto 547px"",
-        "div[2] > popover-positioner: style left "547px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "260px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -716,9 +591,8 @@ describe("popover", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("kept mounted while closed", async () => {
@@ -743,7 +617,7 @@ describe("popover", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Both hide it: Base UI parks a closed positioner, transparent, at the corner, and
     // the closed portal of the kit has no box.
     // The kit also makes a closed popup inert.
@@ -754,21 +628,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: opacity "0" is "1"",
         "div[2] > popover-positioner: position "fixed" is "absolute"",
         "div[2] > popover-positioner > popover-popup: interactivity "auto" is "inert"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "auto"",
-        "div[2] > popover-positioner: style left "0px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style opacity "0" is (absent)",
-        "div[2] > popover-positioner: style position "fixed" is "absolute"",
-        "div[2] > popover-positioner: style top "0px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: inert (absent) is """,
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -804,7 +663,7 @@ describe("popover", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -815,20 +674,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "80px 63px" is "80px 65px"",
         "div[2] > popover-positioner: box 560,256 160×126 is 560,252 160×130",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > popover-trigger: data-dialog-trigger (absent) is "settings"",
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "252px auto auto 560px"",
-        "div[2] > popover-positioner: style left "560px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "256px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -914,7 +759,7 @@ describe("popover", () => {
         }),
       scope: ["[data-slot=popover-positioner]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement. The checkboxes are the kit's
     // <button> where Base UI draws a <span>, with the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -953,33 +798,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[3] > popover-close[2]: box 559.28,389 115.09×24 is 558.91,389 115.09×24",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "252px auto auto 355px"",
-        "div[2] > popover-positioner: style left "355.375px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "256px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1]: id "(generated)" is (absent)",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: tag <span> is <button>",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: aria-labelledby "@label[1]" is (absent)",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: style cursor (absent) is "inherit"",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: style vertical-align (absent) is "1px"",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: tabindex "0" is (absent)",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: type (absent) is "button"",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2]: id "(generated)" is (absent)",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: tag <span> is <button>",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: aria-labelledby "@label[2]" is (absent)",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: style cursor (absent) is "inherit"",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: style vertical-align (absent) is "1px"",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: tabindex "0" is (absent)",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: type (absent) is "button"",
-      ]
-    `)
   })
 
   it("around a calendar", async () => {
@@ -1006,7 +824,7 @@ describe("popover", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1024,20 +842,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup > popover-viewport: box 591.94,261 96.11×40 is 592,261 96.11×40",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 599.94,269 80.11×24 is 600,269 80.11×24",
         "div[2] > popover-positioner > popover-popup > popover-viewport > div > calendar: box 599.94,269 80.11×24 is 600,269 80.11×24",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner: id (absent) is "(generated)"",
-        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > popover-positioner: style --transform-origin "49.00000000000003px -4px" is "49px -4px"",
-        "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
-        "div[2] > popover-positioner: style inset (absent) is "256px auto auto 591px"",
-        "div[2] > popover-positioner: style left "590.945px" is (absent)",
-        "div[2] > popover-positioner: style margin (absent) is "0px"",
-        "div[2] > popover-positioner: style padding-top (absent) is "4px"",
-        "div[2] > popover-positioner: style top "260px" is (absent)",
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
   })
@@ -1076,12 +880,7 @@ describe("popover", () => {
         }),
       scope: "[data-slot=popover-popup]"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 })

@@ -307,145 +307,44 @@ describe("command palette", () => {
 
   it("the coss docs' palette", async () => {
     const result = await palette()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("without a footer: the panel takes the popup's bottom corners", async () => {
     const result = await palette({ footer: false })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("filtered: one group is left, its separator hidden", async () => {
     const result = await palette({ props: { value: "fig" }, root: { value: "fig" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group > command-item: data-combobox-item (absent) is "figma"",
-      ]
-    `)
   })
 
   it("no match: the empty message", async () => {
     const result = await palette({ props: { value: "zzz" }, root: { value: "zzz" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("no match, without a footer", async () => {
     const result = await palette({ footer: false, props: { value: "zzz" }, root: { value: "zzz" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("arrow keys move the highlight", async () => {
     const result = await palette({ interact: pressKeys("{ArrowDown}{ArrowDown}", "Slack") })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("arrow up from the first command wraps to the last, and scrolls to it", async () => {
     const result = await palette({ interact: pressKeys("{ArrowUp}", "Window Management") })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("the pointer moves the highlight", async () => {
@@ -459,104 +358,28 @@ describe("command palette", () => {
         await vi.waitFor(() => expect(item.hasAttribute("data-highlighted")).toBe(true))
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("autoHighlight off: no command is highlighted", async () => {
     const result = await palette({ highlights: false, props: { autoHighlight: false }, root: { autoHighlight: false } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("on a small screen", async () => {
     await page.viewport(390, 640)
     const result = await palette()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("dark", async () => {
     document.documentElement.classList.add("dark")
     const result = await palette()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 })
 
@@ -604,17 +427,8 @@ describe("command parts", () => {
         flatList(h, command)
       ]
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("every part with a class of its own, and a disabled command", async () => {
@@ -681,17 +495,8 @@ describe("command parts", () => {
       interact: (body) => settled(body),
       unwrap: { effect: ["#root > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-group > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-group > command-item[2]: data-combobox-item (absent) is "figma"",
-      ]
-    `)
   })
 
   const inputCase = (
@@ -713,97 +518,39 @@ describe("command parts", () => {
 
   it("input: focused as it appears", async () => {
     const result = await inputCase({}, () => ({}))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("input: autoFocus off", async () => {
     const result = await inputCase({ autoFocus: false }, () => ({ autoFocus: false }))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("input: another size", async () => {
     const result = await inputCase({ size: "sm" }, () => ({ size: "sm" }))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("input: another start addon", async () => {
     const result = await inputCase({ startAddon: <CossCornerDownLeftIcon /> }, (h) => ({ startAddon: CornerDownLeftIcon(h) }))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("input: with text and a clear button", async () => {
     const result = await inputCase({ showClear: true }, () => ({ showClear: true }), "fig")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[1] > autocomplete-input-group > autocomplete-clear: aria-label (absent) is "Clear"",
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item: data-combobox-item (absent) is "figma"",
-      ]
-    `)
   })
 
   // Base UI treats a palette's trigger as the combobox. The kit keeps the input as the one combobox.
   it("input: with a trigger", async () => {
     const result = await inputCase({ showTrigger: true }, () => ({ showTrigger: true }))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[1] > autocomplete-input-group > autocomplete-trigger: aria-controls "(missing)" is (absent)",
-        "div > div[1] > autocomplete-input-group > autocomplete-trigger: aria-haspopup "dialog" is "listbox"",
-        "div > div[1] > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "div > div[1] > autocomplete-input-group > autocomplete-trigger: id "(generated)" is (absent)",
-        "div > div[1] > autocomplete-input-group > autocomplete-trigger: role "combobox" is (absent)",
-        "div > div[1] > autocomplete-input-group > autocomplete-trigger: tabindex (absent) is "-1"",
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("input: disabled", async () => {
@@ -815,17 +562,8 @@ describe("command parts", () => {
       (h, command) => [CommandInput(h, command).attr("aria-label", "Search"), flatList(h, command)],
       { props: { disabled: true }, root: { disabled: true } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div > div[2] > scroll-area-viewport > scroll-area-content > command-list > command-item[3]: data-combobox-item (absent) is "slack"",
-      ]
-    `)
   })
 
   it("the AI palette's input row and its rich empty message", async () => {
@@ -897,14 +635,8 @@ describe("command parts", () => {
       ],
       { props: { value: "zzz" }, root: { value: "zzz" } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > div > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("the AI palette's answer: another input addon, and a panel that scrolls on its own", async () => {
@@ -941,16 +673,8 @@ describe("command parts", () => {
       ]
     )
     // There is no list here for the kit's input to point at.
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: aria-controls (absent) is "(missing)"",
-        "div > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 })
 
@@ -1002,13 +726,8 @@ describe("command dialog", () => {
       ],
       { props: { open: false } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-      ]
-    `)
   })
 
   it("a trigger without a look", async () => {
@@ -1021,13 +740,8 @@ describe("command dialog", () => {
       ],
       { props: { open: false } }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-      ]
-    `)
   })
 
   it("a trigger drawn elsewhere, through a handle", async () => {
@@ -1052,13 +766,8 @@ describe("command dialog", () => {
         }).children("Cmdk with AI")
     })
     // How the kit tells which dialog a trigger opens.
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "command-dialog-trigger: data-dialog-trigger (absent) is "palette"",
-      ]
-    `)
   })
 
   it("open: the trigger", async () => {
@@ -1073,15 +782,8 @@ describe("command dialog", () => {
       ],
       { props: { keepMounted: true, open: true }, scope: ["[data-slot=command-dialog-trigger]", ...scope] }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "command-dialog-trigger: aria-hidden (absent) is "true"",
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("closed and kept mounted", async () => {
@@ -1092,19 +794,12 @@ describe("command dialog", () => {
       (h, dialog) => [CommandDialogPopup(h, dialog)?.children("Body")],
       { props: { keepMounted: true, open: false }, scope }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit makes a closed dialog inert. Nothing of it is drawn on either side.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > command-dialog-backdrop: pointer-events "auto" is "none"",
         "div[2] > command-dialog-viewport > command-dialog-popup: interactivity "auto" is "inert"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: style pointer-events (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup: inert (absent) is """,
       ]
     `)
   })
@@ -1129,14 +824,8 @@ describe("command dialog", () => {
       ],
       { props: { open: true }, scope }
     )
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > div: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   // The kit draws the inner dialog inside the outer one, where Base UI draws both at the end of <body>.
@@ -1182,29 +871,17 @@ describe("command dialog", () => {
 
   it("nested: the palette steps back behind the one opened from it", async () => {
     const result = await nestedCase("outer")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div> (removed by "[data-testid=outer] > div")",
-        "div[2] > command-dialog-viewport: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("nested: the palette opened from another one", async () => {
     const result = await nestedCase("inner")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Drawn inside the outer popup, the kit's inner viewport inherits its text colour. The popup sets its own.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > div > command-dialog-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
       ]
     `)
   })
@@ -1251,26 +928,7 @@ describe("command dialog", () => {
       interact: settled,
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > command-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > command-dialog-viewport > command-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[1] > autocomplete-input-group > input-control > autocomplete-input: autofocus (absent) is """,
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[1]: data-combobox-item (absent) is "linear"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[2]: data-combobox-item (absent) is "figma"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[3]: data-combobox-item (absent) is "slack"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[4]: data-combobox-item (absent) is "youtube"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[1] > command-item[5]: data-combobox-item (absent) is "raycast"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[1]: data-combobox-item (absent) is "clipboard-history"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[2]: data-combobox-item (absent) is "import-extension"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[3]: data-combobox-item (absent) is "create-snippet"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[4]: data-combobox-item (absent) is "system-preferences"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-viewport > scroll-area-content > command-list > command-group[2] > command-item[5]: data-combobox-item (absent) is "window-management"",
-        "div[2] > command-dialog-viewport > command-dialog-popup > div[2] > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 })

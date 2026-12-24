@@ -309,9 +309,8 @@ describe("context-menu", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("Tab goes past the area, which shows no focus ring", async () => {
@@ -342,9 +341,8 @@ describe("context-menu", () => {
         expect(document.activeElement).toBe(body.querySelector("#after"))
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("closed and kept mounted: the popup is there, hidden", async () => {
@@ -369,7 +367,7 @@ describe("context-menu", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Not displayed on either side: Base UI hides its positioner with `hidden`, the kit with a closed popover too.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -379,30 +377,11 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: position "fixed" is "absolute"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "auto"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style opacity "0" is (absent)",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style position "fixed" is "absolute"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("open below the pointer by default", async () => {
     const result = await openMenu(profile)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -414,28 +393,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 576, 292)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 576px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(576px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("with offsets and a width of its own", async () => {
@@ -445,7 +402,7 @@ describe("context-menu", () => {
       props: { align: "start", alignOffset: 6, sideOffset: 10 },
       options: { class: "w-56" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -455,28 +412,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "646px"",
         "div[2] > context-menu-positioner: overlay "none" is "auto"",
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 646, 298)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "298px auto auto 646px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(646px, 298px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
       ]
     `)
   })
@@ -600,7 +535,7 @@ describe("context-menu", () => {
 
   it("on the top, aligned to the start", async () => {
     const result = await openMenu({ ...profile, popup: { align: "start", side: "top" }, props: { align: "start", side: "top" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -612,33 +547,11 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 190)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "190px auto auto 640px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(640px, 190px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("on the bottom, aligned to the start", async () => {
     const result = await openMenu({ ...profile, popup: { align: "start", side: "bottom" }, props: { align: "start", side: "bottom" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -650,33 +563,11 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 640px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(640px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("on the bottom, aligned to the end", async () => {
     const result = await openMenu({ ...profile, popup: { align: "end", side: "bottom" }, props: { align: "end", side: "bottom" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -688,33 +579,11 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 512, 292)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 512px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(512px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("on the left, aligned to the end", async () => {
     const result = await openMenu({ ...profile, popup: { align: "end", side: "left" }, props: { align: "end", side: "left" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -726,33 +595,11 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 508, 194)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "194px auto auto 508px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(508px, 194px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("on the right, aligned to the start", async () => {
     const result = await openMenu({ ...profile, popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -764,34 +611,12 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 644, 288)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "288px auto auto 644px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(644px, 288px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "settings"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[3]: data-menu-item (absent) is "log-out"",
-      ]
-    `)
   })
 
   it("every kind of item", async () => {
     await page.viewport(1280, 1400)
     const result = await openMenu(player)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -803,45 +628,12 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 640px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(640px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[1]: data-menu-item (absent) is "play"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[2]: data-menu-item (absent) is "pause"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[3]: data-menu-item (absent) is "previous"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[4]: data-menu-item (absent) is "next"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[1]: data-menu-item (absent) is "shuffle"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: data-menu-item (absent) is "repeat"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[3]: data-menu-item (absent) is "enhanced"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[1]: data-menu-item (absent) is "artist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[2]: data-menu-item (absent) is "album"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[3]: data-menu-item (absent) is "title"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: data-menu-item (absent) is "auto-save"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "playlist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: data-menu-item (absent) is "delete"",
-      ]
-    `)
   })
 
   it("every kind of item on a small screen, too tall for it", async () => {
     await page.viewport(400, 700)
     const result = await openMenu(player)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -853,39 +645,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 200, 168)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "168px auto auto 200px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(200px, 168px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[1]: data-menu-item (absent) is "play"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[2]: data-menu-item (absent) is "pause"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[3]: data-menu-item (absent) is "previous"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[4]: data-menu-item (absent) is "next"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[1]: data-menu-item (absent) is "shuffle"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: data-menu-item (absent) is "repeat"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[3]: data-menu-item (absent) is "enhanced"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[1]: data-menu-item (absent) is "artist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[2]: data-menu-item (absent) is "album"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[3]: data-menu-item (absent) is "title"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: data-menu-item (absent) is "auto-save"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "playlist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: data-menu-item (absent) is "delete"",
-      ]
-    `)
   })
 
   it("every kind of item, dark and right to left", async () => {
@@ -893,7 +652,7 @@ describe("context-menu", () => {
     document.documentElement.dir = "rtl"
     document.documentElement.classList.add("dark")
     const result = await openMenu({ ...player, popup: {}, props: {}, options: {} })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -903,39 +662,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: inset-inline-start, right "1121.5px" is "560.5px"",
         "div[2] > context-menu-positioner: overlay "none" is "auto"",
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 561, 292)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 561px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(561px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[1]: data-menu-item (absent) is "play"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[2]: data-menu-item (absent) is "pause"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[3]: data-menu-item (absent) is "previous"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[4]: data-menu-item (absent) is "next"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[1]: data-menu-item (absent) is "shuffle"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: data-menu-item (absent) is "repeat"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[3]: data-menu-item (absent) is "enhanced"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[1]: data-menu-item (absent) is "artist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[2]: data-menu-item (absent) is "album"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[3]: data-menu-item (absent) is "title"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: data-menu-item (absent) is "auto-save"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "playlist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: data-menu-item (absent) is "delete"",
       ]
     `)
   })
@@ -965,7 +691,7 @@ describe("context-menu", () => {
         ContextMenuCheckboxItem(h, menu, { value: "beta", variant: "switch" }).children("Beta")
       ]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -975,29 +701,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
         "div[2] > context-menu-positioner: overlay "none" is "auto"",
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 640px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(640px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[1]: data-menu-item (absent) is "auto-save"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: data-menu-item (absent) is "notifications"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[3]: data-menu-item (absent) is "dark-mode"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: data-menu-item (absent) is "beta"",
       ]
     `)
   })
@@ -1063,7 +766,7 @@ describe("context-menu", () => {
         })
       ]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1073,31 +776,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "640px"",
         "div[2] > context-menu-positioner: overlay "none" is "auto"",
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 640, 292)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 640px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(640px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-link-item[1]: data-menu-item (absent) is "docs"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-link-item[2]: data-menu-item (absent) is "particles"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-link-item[3]: data-menu-item (absent) is "delete-link"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group > context-menu-item[1]: data-menu-item (absent) is "edit"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group > context-menu-item[2]: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "more"",
       ]
     `)
   })
@@ -1131,7 +809,7 @@ describe("context-menu", () => {
           })
         )]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner: bottom, inset-block-end "678px" is "386px"",
@@ -1140,28 +818,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner: inset-inline-start, left "0px" is "576px"",
         "div[2] > context-menu-positioner: overlay "none" is "auto"",
         "div[2] > context-menu-positioner: transform "matrix(1, 0, 0, 1, 576, 292)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 576px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(576px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group > context-menu-item: data-menu-item (absent) is "profile"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group > context-menu-link-item: data-menu-item (absent) is "docs"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group > context-menu-sub-trigger: data-menu-item (absent) is "more"",
       ]
     `)
   })
@@ -1189,102 +845,66 @@ describe("context-menu", () => {
 
   it("the highlighted item", async () => {
     const result = await highlighted("Next")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[4]: outline-width "1px" is "3px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[1] > context-menu-item[4]: data-menu-item (absent) is "next"",
-      ]
-    `)
   })
 
   it("the highlighted checkbox item", async () => {
     const result = await highlighted("Repeat")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: outline-width "1px" is "3px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[2]: data-menu-item (absent) is "repeat"",
-      ]
-    `)
   })
 
   it("the highlighted switch", async () => {
     const result = await highlighted("Auto save")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: outline-width "1px" is "3px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item[4]: data-menu-item (absent) is "auto-save"",
-      ]
-    `)
   })
 
   it("the highlighted radio item", async () => {
     const result = await highlighted("Artist")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[1]: outline-width "1px" is "3px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-group[2] > context-menu-radio-group > context-menu-radio-item[1]: data-menu-item (absent) is "artist"",
-      ]
-    `)
   })
 
   it("the highlighted submenu trigger", async () => {
     const result = await highlighted("Add to Playlist")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "playlist"",
-      ]
-    `)
   })
 
   it("the highlighted destructive item", async () => {
     const result = await highlighted("Delete")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // `outline-style` is `none` on both: only which one the browser counts as `:focus-visible` differs.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: outline-width "1px" is "3px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: data-menu-item (absent) is "delete"",
       ]
     `)
   })
@@ -1297,7 +917,7 @@ describe("context-menu", () => {
       unwrap: { effect: ["[data-sub]"] },
       remove: { reference: [portalMarker], effect: [subPositioner] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, and the undrawn outline of the item that `:focus-visible` matches.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1312,39 +932,6 @@ describe("context-menu", () => {
         "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: outline-width "1px" is "3px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]")",
-        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]")",
-        "effect only: <div data-nested data-slot="context-menu-positioner" data-open data-side="inline-end" data-align="start" role="presentation" popover="manual"> (removed by "[data-slot=context-menu-positioner]:has(> [data-slot=context-menu-sub-content])")",
-        "effect only: <div data-nested data-slot="context-menu-positioner" data-open data-side="inline-end" data-align="start" role="presentation" popover="manual"> (removed by "[data-slot=context-menu-positioner]:has(> [data-slot=context-menu-sub-content])")",
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div > context-menu-trigger: aria-hidden (absent) is "true"",
-        "div > context-menu-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > context-menu-positioner: style --transform-origin "70.00000000000006px -4px" is "70px -4px"",
-        "div[2] > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > context-menu-positioner: style inset (absent) is "292px auto auto 570px"",
-        "div[2] > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > context-menu-positioner: style transform "translate(570px, 292px)" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup: prop:focused (absent) is "true"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[1]: data-menu-item (absent) is "one"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: aria-controls "@context-menu-sub-content" is "(missing)"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-highlighted "" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "playlist"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: prop:focused "true" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item[2]: data-menu-item (absent) is "two"",
-      ]
-    `)
   })
 
   it("two levels of submenus: the second popup", async () => {
@@ -1353,7 +940,7 @@ describe("context-menu", () => {
       unwrap: { effect: ["[data-sub]"] },
       remove: { reference: [portalMarker], effect: [`${subPositioner} ${subPositioner}`] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1365,46 +952,13 @@ describe("context-menu", () => {
         "div[2] > div > context-menu-positioner: transform "matrix(1, 0, 0, 1, 705, 320)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]")",
-        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]")",
-        "effect only: <div data-nested data-slot="context-menu-positioner" data-open data-side="inline-end" data-align="start" role="presentation" popover="manual"> (removed by "[data-slot=context-menu-positioner]:has(> [data-slot=context-menu-sub-content]) [data-slot=context-menu-positioner]:has(> [data-slot=context-menu-sub-content])")",
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > div > context-menu-positioner: popover (absent) is "manual"",
-        "div[2] > div > context-menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > div > context-menu-positioner: style background-color (absent) is "transparent"",
-        "div[2] > div > context-menu-positioner: style color (absent) is "var(--foreground)"",
-        "div[2] > div > context-menu-positioner: style inset (absent) is "320px auto auto 705px"",
-        "div[2] > div > context-menu-positioner: style left "0px" is (absent)",
-        "div[2] > div > context-menu-positioner: style margin (absent) is "0px"",
-        "div[2] > div > context-menu-positioner: style overflow (absent) is "visible"",
-        "div[2] > div > context-menu-positioner: style top "0px" is (absent)",
-        "div[2] > div > context-menu-positioner: style transform "translate(705px, 320px)" is (absent)",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content: data-menu-popup (absent) is """,
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[1]: data-menu-item (absent) is "jazz"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-sub-trigger: aria-controls "@context-menu-sub-content" is "(missing)"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-sub-trigger: data-menu-active (absent) is """,
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-sub-trigger: data-menu-item (absent) is "rock"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[2]: data-menu-item (absent) is "pop"",
-      ]
-    `)
   })
 
   it("two levels of submenus: the third popup", async () => {
     const result = await nestedMenu({ scope: "[data-slot=context-menu-sub-content].w-40" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > div > context-menu-positioner > context-menu-sub-content: data-menu-popup (absent) is """,
-        "div[2] > div > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[1]: data-menu-item (absent) is "hard-rock"",
-        "div[2] > div > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[2]: data-menu-item (absent) is "soft-rock"",
-        "div[2] > div > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[3]: data-menu-item (absent) is "metal"",
-      ]
-    `)
   })
 
   const submenu = (
@@ -1443,47 +997,23 @@ describe("context-menu", () => {
   it("a submenu aligned to the center", async () => {
     // coss drops its -5px `alignOffset` when a submenu is centred.
     const result = await submenu("center", {}, { alignOffset: 0 })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > context-menu-positioner > context-menu-sub-content: data-menu-popup (absent) is """,
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[1]: data-menu-item (absent) is "jazz"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[2]: data-menu-item (absent) is "rock"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[3]: data-menu-item (absent) is "pop"",
-      ]
-    `)
   })
 
   it("a submenu aligned to the end", async () => {
     const result = await submenu("end", {})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > context-menu-positioner > context-menu-sub-content: data-menu-popup (absent) is """,
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[1]: data-menu-item (absent) is "jazz"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[2]: data-menu-item (absent) is "rock"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[3]: data-menu-item (absent) is "pop"",
-      ]
-    `)
   })
 
   it("a submenu with offsets", async () => {
     const result = await submenu("start", { alignOffset: 3, sideOffset: 6 })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > context-menu-positioner > context-menu-sub-content: data-menu-popup (absent) is """,
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[1]: data-menu-item (absent) is "jazz"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[2]: data-menu-item (absent) is "rock"",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item[3]: data-menu-item (absent) is "pop"",
-      ]
-    `)
   })
 
   // Each popup on its own: the kit draws the submenu's inside the menu's.
@@ -1563,22 +1093,8 @@ describe("context-menu", () => {
 
   it("inside a styled ancestor: the popup takes none of its text styles", async () => {
     const result = await insideStyledAncestor("popup")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]")",
-        "effect only: <div data-nested data-slot="context-menu-positioner" data-open data-side="inline-end" data-align="start" role="presentation" popover="manual"> (removed by "[data-sub] > [data-slot=context-menu-positioner]")",
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > context-menu-positioner > context-menu-popup: data-instant "click" is (absent)",
-        "div[2] > context-menu-positioner > context-menu-popup: data-menu-popup (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-item: data-menu-item (absent) is "copy"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-checkbox-item: data-menu-item (absent) is "rulers"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: aria-controls "@context-menu-sub-content" is "(missing)"",
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-active (absent) is """,
-        "div[2] > context-menu-positioner > context-menu-popup > div > context-menu-sub-trigger: data-menu-item (absent) is "playlist"",
-      ]
-    `)
   })
 
   // The popup has no colour class: text that isn't an item's or a label's is drawn in what the popup inherits.
@@ -1586,22 +1102,14 @@ describe("context-menu", () => {
     it(`inside a styled ancestor, dark: plain text in the ${which} has the page's colour`, async () => {
       document.documentElement.classList.add("dark")
       const result = await insideStyledAncestor(which)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
     })
   }
 
   it("inside a styled ancestor: the submenu's popup takes none of its text styles", async () => {
     const result = await insideStyledAncestor("sub-content")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=context-menu-sub-trigger] ~ span[aria-owns]")",
-        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
-        "div[2] > div > context-menu-positioner > context-menu-sub-content: data-menu-popup (absent) is """,
-        "div[2] > div > context-menu-positioner > context-menu-sub-content > div > context-menu-item: data-menu-item (absent) is "jazz"",
-      ]
-    `)
   })
 })

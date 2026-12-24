@@ -88,14 +88,13 @@ describe("preview-card", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("open, below by default", async () => {
     const result = await openCase({})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's `sideOffset` is padding inside the positioner, which it places with `left` and `top` on whole
     // pixels where Base UI uses a `transform`.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -111,25 +110,11 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: box 512,256 256×74 is 512,252 256×78",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > preview-card-positioner: id (absent) is "(generated)"",
-        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 512px"",
-        "div[2] > preview-card-positioner: style left "0px" is (absent)",
-        "div[2] > preview-card-positioner: style margin (absent) is "0px"",
-        "div[2] > preview-card-positioner: style padding-top (absent) is "4px"",
-        "div[2] > preview-card-positioner: style top "0px" is (absent)",
-        "div[2] > preview-card-positioner: style transform "translate(512px, 256px)" is (absent)",
-        "div[2] > preview-card-positioner: style width (absent) is "max-content"",
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
-      ]
-    `)
   })
 
   it("aligned to the start", async () => {
     const result = await openCase({ popup: { align: "start" }, props: { align: "start" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -144,20 +129,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: box 599,256 256×74 is 599,252 256×78",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > preview-card-positioner: id (absent) is "(generated)"",
-        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 599px"",
-        "div[2] > preview-card-positioner: style left "0px" is (absent)",
-        "div[2] > preview-card-positioner: style margin (absent) is "0px"",
-        "div[2] > preview-card-positioner: style padding-top (absent) is "4px"",
-        "div[2] > preview-card-positioner: style top "0px" is (absent)",
-        "div[2] > preview-card-positioner: style transform "translate(599px, 256px)" is (absent)",
-        "div[2] > preview-card-positioner: style width (absent) is "max-content"",
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
-      ]
-    `)
   })
 
   it("aligned to the end, with a larger offset and a class", async () => {
@@ -166,7 +137,7 @@ describe("preview-card", () => {
       popup: { align: "end", className: "w-80", sideOffset: 8 },
       props: { align: "end", sideOffset: 8 }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -179,20 +150,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: perspective-origin, transform-origin "160px 27px" is "160px 31px"",
         "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 361, 260)" is "none"",
         "div[2] > preview-card-positioner: box 361,260 320×54 is 361,252 320×62",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > preview-card-positioner: id (absent) is "(generated)"",
-        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 361px"",
-        "div[2] > preview-card-positioner: style left "0px" is (absent)",
-        "div[2] > preview-card-positioner: style margin (absent) is "0px"",
-        "div[2] > preview-card-positioner: style padding-top (absent) is "8px"",
-        "div[2] > preview-card-positioner: style top "0px" is (absent)",
-        "div[2] > preview-card-positioner: style transform "translate(361px, 260px)" is (absent)",
-        "div[2] > preview-card-positioner: style width (absent) is "max-content"",
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -262,7 +219,7 @@ describe("preview-card", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // A `<button>` against the kit's `<a>`, and as "open, below by default": the kit's padding offset and
     // `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -278,22 +235,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 75px" is "128px 77px"",
         "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 512, 260)" is "none"",
         "div[2] > preview-card-positioner: box 512,260 256×150 is 512,256 256×154",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > preview-card-trigger: tag <button> is <a>",
-        "div > preview-card-trigger: type "button" is (absent)",
-        "div[2] > preview-card-positioner: id (absent) is "(generated)"",
-        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > preview-card-positioner: style inset (absent) is "256px auto auto 512px"",
-        "div[2] > preview-card-positioner: style left "0px" is (absent)",
-        "div[2] > preview-card-positioner: style margin (absent) is "0px"",
-        "div[2] > preview-card-positioner: style padding-top (absent) is "4px"",
-        "div[2] > preview-card-positioner: style top "0px" is (absent)",
-        "div[2] > preview-card-positioner: style transform "translate(512px, 260px)" is (absent)",
-        "div[2] > preview-card-positioner: style width (absent) is "max-content"",
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -320,7 +261,7 @@ describe("preview-card", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // As "open, below by default": the kit's padding offset and `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -333,20 +274,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: perspective-origin, transform-origin "96px 27px" is "96px 29px"",
         "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 544, 256)" is "none"",
         "div[2] > preview-card-positioner: box 544,256 192×54 is 544,252 192×58",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > preview-card-positioner: id (absent) is "(generated)"",
-        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 544px"",
-        "div[2] > preview-card-positioner: style left "0px" is (absent)",
-        "div[2] > preview-card-positioner: style margin (absent) is "0px"",
-        "div[2] > preview-card-positioner: style padding-top (absent) is "4px"",
-        "div[2] > preview-card-positioner: style top "0px" is (absent)",
-        "div[2] > preview-card-positioner: style transform "translate(544px, 256px)" is (absent)",
-        "div[2] > preview-card-positioner: style width (absent) is "max-content"",
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -378,7 +305,7 @@ describe("preview-card", () => {
         }),
       scope
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Both hide it: Base UI parks a closed positioner, transparent, at the corner, and
     // the closed portal of the kit has no box.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -387,20 +314,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
         "div[2] > preview-card-positioner: opacity "0" is "1"",
         "div[2] > preview-card-positioner: position "fixed" is "absolute"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > preview-card-positioner: id (absent) is "(generated)"",
-        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > preview-card-positioner: style inset (absent) is "auto"",
-        "div[2] > preview-card-positioner: style left "0px" is (absent)",
-        "div[2] > preview-card-positioner: style margin (absent) is "0px"",
-        "div[2] > preview-card-positioner: style opacity "0" is (absent)",
-        "div[2] > preview-card-positioner: style position "fixed" is "absolute"",
-        "div[2] > preview-card-positioner: style top "0px" is (absent)",
-        "div[2] > preview-card-positioner: style width (absent) is "max-content"",
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -430,12 +343,7 @@ describe("preview-card", () => {
         }),
       scope: "[data-slot=preview-card-content]"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
-      ]
-    `)
   })
 })

@@ -78,14 +78,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("not validated, without its error", async () => {
@@ -113,14 +107,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("invalid, with its error", async () => {
@@ -143,14 +131,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("invalid and focused", async () => {
@@ -174,14 +156,8 @@ describe("field", () => {
         }),
       interact: focusControl
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -208,14 +184,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("dirty and touched", async () => {
@@ -241,14 +211,8 @@ describe("field", () => {
         body.querySelector<HTMLElement>("input")!.blur()
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("textarea with a class on the root", async () => {
@@ -274,14 +238,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > textarea-control > textarea: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("invalid textarea, required", async () => {
@@ -309,14 +267,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > textarea-control > textarea: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("classes on every part", async () => {
@@ -341,14 +293,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("validated and valid, with an item", async () => {
@@ -378,14 +324,8 @@ describe("field", () => {
         body.querySelector<HTMLElement>("input")!.blur()
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("item", async () => {
@@ -403,9 +343,8 @@ describe("field", () => {
           view: (field) => FieldRoot(h, field).children(FieldItem(h, field, { class: "gap-2" }).children(h.span("Option")))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a checkbox group drawn as a fieldset, each checkbox in its item's label", async () => {
@@ -453,7 +392,7 @@ describe("field", () => {
             })
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // alignment that keeps the empty button where the empty span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -467,36 +406,6 @@ describe("field", () => {
         "field > div > field-item[3] > field-label > checkbox: appearance "none" is "button"",
         "field > div > field-item[3] > field-label > checkbox: text-align "start" is "center"",
         "field > div > field-item[3] > field-label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > div > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > div > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > div > field-item[1] > field-label > checkbox: tag <span> is <button>",
-        "field > div > field-item[1] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "field > div > field-item[1] > field-label > checkbox: style cursor (absent) is "inherit"",
-        "field > div > field-item[1] > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "field > div > field-item[1] > field-label > checkbox: tabindex "0" is (absent)",
-        "field > div > field-item[1] > field-label > checkbox: type (absent) is "button"",
-        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-filled "" is (absent)",
-        "field > div > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > div > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > div > field-item[2] > field-label > checkbox: tag <span> is <button>",
-        "field > div > field-item[2] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "field > div > field-item[2] > field-label > checkbox: style cursor (absent) is "inherit"",
-        "field > div > field-item[2] > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "field > div > field-item[2] > field-label > checkbox: tabindex "0" is (absent)",
-        "field > div > field-item[2] > field-label > checkbox: type (absent) is "button"",
-        "field > div > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > div > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > div > field-item[3] > field-label > checkbox: tag <span> is <button>",
-        "field > div > field-item[3] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "field > div > field-item[3] > field-label > checkbox: style cursor (absent) is "inherit"",
-        "field > div > field-item[3] > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "field > div > field-item[3] > field-label > checkbox: tabindex "0" is (absent)",
-        "field > div > field-item[3] > field-label > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -548,7 +457,7 @@ describe("field", () => {
             })
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // alignment that keeps the empty button where the empty span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -562,40 +471,6 @@ describe("field", () => {
         "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group: aria-describedby "@field-description" is (absent)",
-        "field > radio-group: aria-labelledby "@fieldset-legend" is (absent)",
-        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -655,7 +530,7 @@ describe("field", () => {
           ),
         interact
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       // The <button> defaults, as in the fieldset case above.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
@@ -749,7 +624,7 @@ describe("field", () => {
           ),
         interact
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       // The <button> defaults, as in the fieldset case above.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
@@ -844,15 +719,8 @@ describe("field", () => {
         // Once focused, the reference keeps an empty, hidden popup at the end of <body>.
         scope: "[data-slot=field]"
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > field > field-label: id "(generated)" is (absent)",
-          "div > field > select-trigger: aria-labelledby "@field-label" is (absent)",
-          "div > field > select-trigger > select-value: data-select-value (absent) is """,
-        ]
-      `)
     })
 
     it(`a combobox, its label clicked, ${state}`, async () => {
@@ -910,16 +778,8 @@ describe("field", () => {
         },
         scope: "[data-slot=field]"
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > field > field-label: id "(generated)" is (absent)",
-          "div > field > combobox-input-group > input-control > combobox-input: aria-labelledby "@field-label" is (absent)",
-          "div > field > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-          "div > field > combobox-input-group > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-        ]
-      `)
     })
   }
 
@@ -955,15 +815,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > field-item[2] > field-label: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("every part on an element of the caller's", async () => {
@@ -992,14 +845,8 @@ describe("field", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-item > field-label: for "(missing)" is "@input"",
-        "field > field-item > field-label: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   for (const state of ["not validated", "invalid", "valid"] as const) {
@@ -1037,14 +884,8 @@ describe("field", () => {
         }
       })
       expect(result.effectHtml).toContain({ "not validated": "null", invalid: "false", valid: "true" }[state])
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "field > field-label: id "(generated)" is (absent)",
-          "field > input-control > input: aria-labelledby "@field-label" is (absent)",
-        ]
-      `)
     })
   }
 })

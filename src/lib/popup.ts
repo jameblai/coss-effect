@@ -1,14 +1,8 @@
 /**
- * Inline declarations for the element that shows a popup in the top layer
- * (a positioner, a dialog's portal). The popup stays where it is drawn in
- * the document, so it would take the text styles of whatever is around its
- * trigger: a table cell's `whitespace-nowrap`, an addon's `cursor-text`, a
- * heading's size and weight. These give it what a child of `<body>` has
- * instead, but for the font family, which a stylesheet's theme decides and
- * an inline style can't name. Spread them into the element's `style`, before
- * anything of the popup's own: `.style({ ...popupInBody, overflow: "visible" })`.
+ * The same as `popupInBody`, as inline declarations: what the ports wrote
+ * before the classes. To be removed once no port spreads it.
  */
-export const popupInBody = {
+export const popupInBodyStyle = {
   borderCollapse: "separate",
   borderSpacing: "0",
   captionSide: "top",

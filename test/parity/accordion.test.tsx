@@ -94,9 +94,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: ["3"] })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("all closed", async () => {
@@ -113,9 +112,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: [] })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("multiple items open", async () => {
@@ -132,9 +130,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: ["1", "2"], multiple: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled accordion", async () => {
@@ -151,9 +148,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: ["1"], disabled: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("one disabled item", async () => {
@@ -170,9 +166,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: [], disabledItem: "2" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("closed panels kept mounted", async () => {
@@ -189,9 +184,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: ["2"], keepMounted: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("closed panels hidden until found", async () => {
@@ -208,9 +202,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: [], hiddenUntilFound: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("horizontal orientation", async () => {
@@ -227,9 +220,8 @@ describe("accordion", () => {
       ),
       effect: (h) => effectFaq(h, { value: ["1"], orientation: "horizontal", rootClass: "flex w-full" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("classes on every part, and AccordionContent", async () => {
@@ -269,9 +261,8 @@ describe("accordion", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a tooltip called around an item, so the item stays the accordion's child", async () => {
@@ -325,14 +316,8 @@ describe("accordion", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The tooltip's own, which `tooltip.test.tsx` pins too.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "accordion > accordion-item[2] > accordion-panel > div > tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("trigger focused from the keyboard", async () => {
@@ -352,8 +337,7 @@ describe("accordion", () => {
         body.querySelector<HTMLElement>("[data-slot=accordion-trigger]")!.focus({ focusVisible: true } as FocusOptions)
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

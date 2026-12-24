@@ -19,9 +19,8 @@ describe("label", () => {
       effect: (h) =>
         h.div.class("flex flex-col gap-2").children(Label(h).attr("for", "email").children("Email"), h.input.attr("id", "email"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with a required mark", async () => {
@@ -34,9 +33,8 @@ describe("label", () => {
       effect: (h) =>
         Label(h).attr("for", "message").children("Message ", h.span.class("text-destructive").children("*"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("drawn as a span, with a class", async () => {
@@ -55,9 +53,8 @@ describe("label", () => {
           Label(h, { class: "font-normal text-muted-foreground", element: h.span }).children("Optional")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a class on the element and the option", async () => {
@@ -66,9 +63,8 @@ describe("label", () => {
       effect: (h) =>
         Label(h, { class: "text-foreground", element: h.span.class("cursor-pointer") }).children("Name")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const theme of ["light", "dark"]) {
@@ -82,9 +78,8 @@ describe("label", () => {
         ),
         effect: (h) => h.div.class(theme).children(Label(h).attr("for", "email").children("Email"))
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   }
 

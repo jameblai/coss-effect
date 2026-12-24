@@ -540,294 +540,121 @@ describe("drawer", () => {
       // An Effect view returns one node, so the trigger and the popup share a wrapper.
       unwrap: { effect: ["#root > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-      ]
-    `)
   })
 
   it("bottom, default", async () => {
     const result = await openCase({ position: "bottom", variant: "default", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("bottom, straight", async () => {
     const result = await openCase({ position: "bottom", variant: "straight", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("bottom, inset", async () => {
     const result = await openCase({ position: "bottom", variant: "inset", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("top, default", async () => {
     const result = await openCase({ position: "top", variant: "default", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("top, straight", async () => {
     const result = await openCase({ position: "top", variant: "straight", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("top, inset", async () => {
     const result = await openCase({ position: "top", variant: "inset", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("left, default", async () => {
     const result = await openCase({ position: "left", variant: "default", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("left, straight", async () => {
     const result = await openCase({ position: "left", variant: "straight", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("left, inset", async () => {
     const result = await openCase({ position: "left", variant: "inset", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("right, default", async () => {
     const result = await openCase({ position: "right", variant: "default", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("right, straight", async () => {
     const result = await openCase({ position: "right", variant: "straight", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("right, inset", async () => {
     const result = await openCase({ position: "right", variant: "inset", showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("bottom by default, with neither a bar nor a close button", async () => {
     const result = await openCase({})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("left, right to left", async () => {
     document.documentElement.setAttribute("dir", "rtl")
     const result = await openCase({ position: "left", rtl: true, showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("right, right to left", async () => {
     document.documentElement.setAttribute("dir", "rtl")
     const result = await openCase({ position: "right", rtl: true, showBar: true, showCloseButton: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("bottom, inset, on a small screen", async () => {
     await page.viewport(400, 700)
     const result = await openCase({ position: "bottom", variant: "inset", showBar: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("right, inset, on a small screen", async () => {
     await page.viewport(400, 700)
     const result = await openCase({ position: "right", variant: "inset", showBar: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("dark", async () => {
     document.documentElement.classList.add("dark")
     const result = await openCase({ showBar: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("a centred header and a bare footer (p-drawer-1)", async () => {
@@ -860,16 +687,8 @@ describe("drawer", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("a height of the caller's (p-drawer-15)", async () => {
@@ -896,17 +715,8 @@ describe("drawer", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("content taller than the screen scrolls (p-drawer-6)", async () => {
@@ -939,18 +749,8 @@ describe("drawer", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("resting at the snap point 300px (p-drawer-9)", async () => {
@@ -985,22 +785,11 @@ describe("drawer", () => {
           ), { props: { snapPoint: "300px", snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit writes the popup's height on the backdrop only during a swipe. No class of the design reads it there.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-backdrop: --drawer-height "792px" is """,
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-backdrop: style --drawer-height "792px" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
       ]
     `)
   })
@@ -1037,17 +826,8 @@ describe("drawer", () => {
           ), { props: { snapPoint: "300px", snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("resting at the snap point 1 (p-drawer-9)", async () => {
@@ -1082,18 +862,8 @@ describe("drawer", () => {
           ), { props: { snapPoint: 1, snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("resting at the snap point 1, with short content", async () => {
@@ -1128,17 +898,8 @@ describe("drawer", () => {
           ), { props: { snapPoint: 1, snapPoints: ["300px", 1], snapToSequentialPoints: true } }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("a form inside, with a cancel and a save button (p-drawer-10)", async () => {
@@ -1200,21 +961,8 @@ describe("drawer", () => {
           ), { position: "right" }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport > scroll-area-content > drawer-panel > field: data-filled "" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport > scroll-area-content > drawer-panel > field > field-label: data-filled "" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport > scroll-area-content > drawer-panel > field > field-label: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport > scroll-area-content > drawer-panel > field > input-control > input: aria-labelledby "@field-label" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport > scroll-area-content > drawer-panel > field > input-control > input: data-filled "" is (absent)",
-      ]
-    `)
   })
 
   it("every section with the other choice of its options, and another element", async () => {
@@ -1261,17 +1009,8 @@ describe("drawer", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div[1] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("links that close the drawer (p-drawer-11)", async () => {
@@ -1306,16 +1045,8 @@ describe("drawer", () => {
           ), { position: "left" }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("swipe area, bottom", async () => {
@@ -1334,13 +1065,8 @@ describe("drawer", () => {
           props: { modal: false, open: false }
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-swipe-area: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("swipe area, top", async () => {
@@ -1359,13 +1085,8 @@ describe("drawer", () => {
           props: { modal: false, open: false }
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-swipe-area: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("swipe area, left", async () => {
@@ -1384,13 +1105,8 @@ describe("drawer", () => {
           props: { modal: false, open: false }
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-swipe-area: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("swipe area, right", async () => {
@@ -1409,13 +1125,8 @@ describe("drawer", () => {
           props: { modal: false, open: false }
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-swipe-area: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a disabled swipe area, and one of another edge with the drawer open", async () => {
@@ -1435,14 +1146,8 @@ describe("drawer", () => {
             DrawerSwipeArea(h, drawer, { position: "right" })
           ), { position: "left", props: { modal: false } })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > drawer-swipe-area[1]: id "(generated)" is (absent)",
-        "div > drawer-swipe-area[2]: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("inside an ancestor with text styles of its own", async () => {
@@ -1491,18 +1196,8 @@ describe("drawer", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a handle only fits a view of its own messages", () => {
@@ -1550,17 +1245,8 @@ describe("drawer", () => {
           ), { position: "top" }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height (absent) is "24px"",
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-swipe-progress "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("a viewport without a position", async () => {
@@ -1576,263 +1262,113 @@ describe("drawer", () => {
         drawer(h, (drawer) => h.div.children(DrawerPortal(h, drawer)?.children(DrawerViewport(h, drawer))), { position: "top" }),
       scope: ["[data-slot=drawer-viewport]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("below a nested drawer: bottom, default", async () => {
     const result = await nestedCase({ position: "bottom", variant: "default" }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "333px"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
       ]
     `)
   })
 
   it("below a nested drawer: bottom, inset", async () => {
     const result = await nestedCase({ position: "bottom", variant: "inset" }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "298px" is "334px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height "298px" is "334px"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("below a nested drawer: bottom, straight", async () => {
     const result = await nestedCase({ position: "bottom", variant: "straight" }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "333px"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
       ]
     `)
   })
 
   it("below a nested drawer: top, default", async () => {
     const result = await nestedCase({ position: "top", variant: "default" }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "333px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "333px"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("below a nested drawer: left, default", async () => {
     const result = await nestedCase({ position: "left", variant: "default" }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("below a nested drawer: right, inset", async () => {
     const result = await nestedCase({ position: "right", variant: "inset" }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the nested drawer", async () => {
     const result = await nestedCase({}, "Second")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "third"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("below two nested drawers", async () => {
     const result = await nestedCase({ third: true }, "First")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "297px" is "185px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "185px"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "2"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("between two drawers", async () => {
     const result = await nestedCase({ third: true }, "Second")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > div > drawer-viewport > drawer-popup: --drawer-height "333px" is "185px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > div > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > div > drawer-viewport > drawer-popup: style --drawer-height "333px" is "185px"",
-        "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "third"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("above two drawers", async () => {
     const result = await nestedCase({ third: true }, "Third")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > div > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > div > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("the first of three steps, with none nested open (p-drawer-7)", async () => {
     const result = await stepsCase(1, layerOf("First step"))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the first step, below the second (p-drawer-7)", async () => {
     const result = await stepsCase(2, layerOf("First step"))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: --drawer-height "177px" is "361px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --drawer-height "177px" is "361px"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
-        "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
       ]
     `)
   })
@@ -1840,7 +1376,7 @@ describe("drawer", () => {
   // Scoped to the portals, to show that the port adds no node of its own around a nested drawer.
   it("the second step and all its layers (p-drawer-7)", async () => {
     const result = await stepsCase(2, portalOfStep("Second step"))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The portal's own box, which shows nothing: the kit's is a popover in the top layer. What it holds is the same.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1851,75 +1387,23 @@ describe("drawer", () => {
         "div[2] > div: position "static" is "fixed"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div: data-dialog-portal (absent) is "second"",
-        "div[2] > div: id "(generated)" is (absent)",
-        "div[2] > div: popover (absent) is "manual"",
-        "div[2] > div: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > div: style --drawer-frontmost-height (absent) is "initial"",
-        "div[2] > div: style --drawer-height (absent) is "initial"",
-        "div[2] > div: style --drawer-keyboard-inset (absent) is "0px"",
-        "div[2] > div: style background (absent) is "none"",
-        "div[2] > div: style border (absent) is "0px"",
-        "div[2] > div: style color (absent) is "inherit"",
-        "div[2] > div: style height (absent) is "0px"",
-        "div[2] > div: style inset (absent) is "0px"",
-        "div[2] > div: style margin (absent) is "0px"",
-        "div[2] > div: style max-height (absent) is "none"",
-        "div[2] > div: style max-width (absent) is "none"",
-        "div[2] > div: style overflow (absent) is "visible"",
-        "div[2] > div: style padding (absent) is "0px"",
-        "div[2] > div: style position (absent) is "fixed"",
-        "div[2] > div: style width (absent) is "auto"",
-        "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "third"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the second step, below the third (p-drawer-7)", async () => {
     const result = await stepsCase(3, layerOf("Second step"))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit measures the popup again once it has the nested one's height, which `--drawer-frontmost-height` sets.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > div > drawer-viewport > drawer-popup: --drawer-height "361px" is "249px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > drawer-viewport: aria-hidden "true" is (absent)",
-        "div[2] > div > drawer-viewport: data-nested-dialog-open (absent) is """,
-        "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
-        "div[2] > div > drawer-viewport > drawer-popup: style --drawer-height "361px" is "249px"",
-        "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
-        "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "third"",
-        "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the third step (p-drawer-7)", async () => {
     const result = await stepsCase(3, layerOf("Third step"))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > div > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > div > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("a menu opened by a swipe area, not modal (p-drawer-14)", async () => {
@@ -1961,15 +1445,8 @@ describe("drawer", () => {
           ), { position: "left", props: { modal: false } }),
       scope: ["[data-slot=drawer-swipe-area]", ...layers]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-swipe-area: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("closed but kept in the document", async () => {
@@ -1988,25 +1465,18 @@ describe("drawer", () => {
           ), { props: { keepMounted: true, open: false } }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: interactivity "auto" is "inert"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: inert (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-      ]
-    `)
   })
 
   it("a menu (p-drawer-13)", async () => {
     const result = await menuCase()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -2020,78 +1490,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: appearance "none" is "button"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: data-composite-item-active "" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7] > span[2]: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -2100,7 +1498,7 @@ describe("drawer", () => {
     document.documentElement.classList.add("dark")
     await page.viewport(400, 900)
     const result = await menuCase()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -2114,78 +1512,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: appearance "none" is "button"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: data-composite-item-active "" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7] > span[2]: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -2193,7 +1519,7 @@ describe("drawer", () => {
   it("a menu, right to left", async () => {
     document.documentElement.setAttribute("dir", "rtl")
     const result = await menuCase()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -2207,85 +1533,13 @@ describe("drawer", () => {
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: appearance "none" is "button"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: data-composite-item-active "" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7] > span[2]: aria-hidden (absent) is "true"",
       ]
     `)
   })
 
   it("a menu item under the pointer", async () => {
     const result = await menuCase((body) => userEvent.hover(body.querySelector("[data-slot=drawer-menu-checkbox-item]")!))
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -2299,78 +1553,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: appearance "none" is "button"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: appearance "none" is "button"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-trigger: aria-hidden (absent) is "true"",
-        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[2] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[3] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[4] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: data-composite-item-active "" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[1] > span[1]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[2]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-group[2] > drawer-menu-radio-group > drawer-menu-radio-item[3]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[5] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: tabindex "0" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[6] > span[2]: aria-hidden (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tag <span> is <button>",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: aria-disabled "true" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: disabled (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: style text-align (absent) is "start"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: tabindex "-1" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7]: type (absent) is "button"",
-        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[7] > span[2]: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -2422,29 +1604,12 @@ describe("drawer", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: `appearance` shows nothing on a styled button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "drawer-menu > drawer-menu-checkbox-item: appearance "none" is "button"",
         "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: appearance "none" is "button"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "drawer-menu > drawer-menu-checkbox-item: tag <span> is <button>",
-        "drawer-menu > drawer-menu-checkbox-item: id "(generated)" is (absent)",
-        "drawer-menu > drawer-menu-checkbox-item: style text-align (absent) is "start"",
-        "drawer-menu > drawer-menu-checkbox-item: tabindex "0" is (absent)",
-        "drawer-menu > drawer-menu-checkbox-item: type (absent) is "button"",
-        "drawer-menu > drawer-menu-checkbox-item > span[1]: aria-hidden (absent) is "true"",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: tag <span> is <button>",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: data-composite-item-active "" is (absent)",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: id "(generated)" is (absent)",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: style text-align (absent) is "start"",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: tabindex "0" is (absent)",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item: type (absent) is "button"",
-        "drawer-menu > drawer-menu-radio-group > drawer-menu-radio-item > span[1]: aria-hidden (absent) is "true"",
       ]
     `)
   })

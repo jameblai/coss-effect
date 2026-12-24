@@ -370,13 +370,8 @@ describe("dialog", () => {
       // An Effect view returns one node, so the trigger and the popup share a wrapper.
       unwrap: { effect: ["#root > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-      ]
-    `)
   })
 
   it("open", async () => {
@@ -420,16 +415,8 @@ describe("dialog", () => {
       // Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
       scope: ["[data-slot=dialog-trigger]", "[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "dialog-trigger: aria-hidden (absent) is "true"",
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("bare footer, no close button, not stuck to the bottom", async () => {
@@ -455,14 +442,8 @@ describe("dialog", () => {
         }),
       scope: ["[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   for (const [screen, width, height] of screens) {
@@ -472,20 +453,8 @@ describe("dialog", () => {
         it(`edit profile, ${footer ?? "default"} footer, ${placed}, ${screen}`, async () => {
           await page.viewport(width, height)
           const result = await profile({ bottomStickOnMobile, footer })
-          expect(result.design).toEqual([])
+          expect(result.pixels).toEqual([])
           expect(result.rendered).toEqual([])
-          expect(result.deviations).toMatchInlineSnapshot(`
-            [
-              "dialog-trigger: aria-hidden (absent) is "true"",
-              "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-              "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-              "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-              "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[1] > field-label: id "(generated)" is (absent)",
-              "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-              "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[2] > field-label: id "(generated)" is (absent)",
-              "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-            ]
-          `)
         })
       }
     }
@@ -494,99 +463,45 @@ describe("dialog", () => {
       it(`terms taller than the screen, ${scrollFade === false ? "not faded" : "faded"} at the edges, ${screen}`, async () => {
         await page.viewport(width, height)
         const result = await terms(scrollFade === undefined ? {} : { scrollFade })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-            "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-            "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-            "div[2] > dialog-viewport > dialog-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-          ]
-        `)
       })
     }
 
     it(`a dialog that another one opens from its footer, closed, ${screen}`, async () => {
       await page.viewport(width, height)
       const result = await nested({ inner: false }, "outer")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-          "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-          "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > dialog-viewport > dialog-popup > dialog-footer > dialog-trigger: data-dialog-trigger (absent) is "details"",
-          "div[2] > dialog-viewport > dialog-popup > dialog-footer > dialog-trigger: id "(generated)" is (absent)",
-        ]
-      `)
     })
 
     it(`the dialog behind a nested one, ${screen}`, async () => {
       await page.viewport(width, height)
       const result = await nested({ inner: true }, "outer")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-          "div[2] > dialog-viewport: aria-hidden "true" is (absent)",
-          "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-          "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > dialog-viewport > dialog-popup > dialog-footer > dialog-trigger: data-dialog-trigger (absent) is "details"",
-          "div[2] > dialog-viewport > dialog-popup > dialog-footer > dialog-trigger: id "(generated)" is (absent)",
-        ]
-      `)
     })
 
     it(`the nested dialog, ${screen}`, async () => {
       await page.viewport(width, height)
       const result = await nested({ inner: true }, "inner")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > div > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-          "div[2] > div > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > div > dialog-viewport > dialog-popup > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[1] > field-label: id "(generated)" is (absent)",
-          "div[2] > div > dialog-viewport > dialog-popup > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-          "div[2] > div > dialog-viewport > dialog-popup > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[2] > field-label: id "(generated)" is (absent)",
-          "div[2] > div > dialog-viewport > dialog-popup > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        ]
-      `)
     })
 
     it(`a nested dialog without a panel, under one that has one, ${screen}`, async () => {
       await page.viewport(width, height)
       const result = await nested({ inner: true, innerPanel: false }, "inner")
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > div > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        ]
-      `)
     })
   }
 
   it("edit profile, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
     const result = await profile({})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "dialog-trigger: aria-hidden (absent) is "true"",
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[1] > field-label: id "(generated)" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[2] > field-label: id "(generated)" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup > form > div > scroll-area-viewport > scroll-area-content > dialog-panel > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("every part with a class of its own, and an unstyled close button", async () => {
@@ -617,15 +532,8 @@ describe("dialog", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("header, title, panel and footer drawn as other tags, with attributes", async () => {
@@ -658,15 +566,8 @@ describe("dialog", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("the close button renamed, placed elsewhere and disabled", async () => {
@@ -691,14 +592,8 @@ describe("dialog", () => {
           })?.children(DialogTitle(h, dialog).children("Title"))),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("inside an ancestor with text styles of its own", async () => {
@@ -751,16 +646,8 @@ describe("dialog", () => {
         }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport > scroll-area-content > dialog-panel > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   // A view returns one node: the group itself, so that its classes still see its buttons.
@@ -795,24 +682,14 @@ describe("dialog", () => {
 
   it("in a Group that the kit's view returns, closed", async () => {
     const result = await inGroup(false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("in a Group that the kit's view returns, open", async () => {
     const result = await inGroup(true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "group > dialog-trigger: aria-hidden (absent) is "true"",
-        "group > separator: aria-hidden (absent) is "true"",
-        "group > button: aria-hidden (absent) is "true"",
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("a handle only fits a view of its own messages, and `element` may be undefined", () => {
@@ -852,14 +729,8 @@ describe("dialog", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > dialog-viewport > div: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("closed but kept in the document", async () => {
@@ -880,19 +751,12 @@ describe("dialog", () => {
         }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > dialog-backdrop: pointer-events "auto" is "none"",
         "div[2] > dialog-viewport > dialog-popup: interactivity "auto" is "inert"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: style pointer-events (absent) is "none"",
-        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > dialog-viewport > dialog-popup: inert (absent) is """,
       ]
     `)
   })

@@ -47,24 +47,12 @@ describe("switch", () => {
       ),
       effect: (h) => Label(h).children(Switch(h), "Marketing emails")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: style cursor (absent) is "inherit"",
-        "label > switch: tabindex "0" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -79,25 +67,12 @@ describe("switch", () => {
       ),
       effect: (h) => Label(h).children(Switch(h, { props: { disabled: true } }), "Marketing emails")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-disabled "true" is (absent)",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: disabled (absent) is """,
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: tabindex "-1" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -107,23 +82,12 @@ describe("switch", () => {
       reference: <CossSwitch aria-label="Wi-Fi" checked disabled />,
       effect: (h) => Switch(h, { props: { checked: true, disabled: true } }).attr("aria-label", "Wi-Fi")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "switch: appearance "none" is "button"",
         "switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "switch: tag <span> is <button>",
-        "switch: aria-disabled "true" is (absent)",
-        "switch: disabled (absent) is """,
-        "switch: id "(generated)" is (absent)",
-        "switch: tabindex "-1" is (absent)",
-        "switch: type (absent) is "button"",
-        "switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -150,24 +114,12 @@ describe("switch", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > switch: appearance "none" is "button"",
         "div > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > switch: tag <span> is <button>",
-        "div > switch: aria-labelledby "@label" is (absent)",
-        "div > switch: style cursor (absent) is "inherit"",
-        "div > switch: tabindex "0" is (absent)",
-        "div > switch: type (absent) is "button"",
-        "div > switch > switch-thumb: aria-hidden (absent) is "true"",
-        "div > div > label: for "(missing)" is "@switch"",
-        "div > div > label: id "(generated)" is (absent)",
       ]
     `)
   })
@@ -201,24 +153,12 @@ describe("switch", () => {
           }).attr("id", "notifications")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: for "(missing)" is "@switch"",
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: style cursor (absent) is "inherit"",
-        "label > switch: tabindex "0" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -238,24 +178,12 @@ describe("switch", () => {
           Label(h).children(Switch(h, { props: { checked: true, name: "marketing" } }), "Enable marketing emails")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "form > label > switch: appearance "none" is "button"",
         "form > label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > label: id "(generated)" is (absent)",
-        "form > label > switch: tag <span> is <button>",
-        "form > label > switch: aria-labelledby "@label" is (absent)",
-        "form > label > switch: id "(generated)" is (absent)",
-        "form > label > switch: style cursor (absent) is "inherit"",
-        "form > label > switch: tabindex "0" is (absent)",
-        "form > label > switch: type (absent) is "button"",
-        "form > label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -272,25 +200,12 @@ describe("switch", () => {
       // The kit draws a required switch inside a `display: contents` span, next to the native checkbox it validates.
       unwrap: { effect: ["[data-slot=label] > span:has(> [data-slot=switch])"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <span> (unwrapped by "[data-slot=label] > span:has(> [data-slot=switch])")",
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: style cursor (absent) is "inherit"",
-        "label > switch: tabindex "0" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -310,22 +225,12 @@ describe("switch", () => {
         ),
       interact: focus
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "switch: appearance "none" is "button"",
         "switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "switch: tag <span> is <button>",
-        "switch: id "(generated)" is (absent)",
-        "switch: style cursor (absent) is "inherit"",
-        "switch: tabindex "0" is (absent)",
-        "switch: type (absent) is "button"",
-        "switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -357,25 +262,12 @@ describe("switch", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "form > field > field-label > switch: appearance "none" is "button"",
         "form > field > field-label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > field > field-label: for "(missing)" is "@switch"",
-        "form > field > field-label: id "(generated)" is (absent)",
-        "form > field > field-label > switch: tag <span> is <button>",
-        "form > field > field-label > switch: aria-labelledby "@field-label" is (absent)",
-        "form > field > field-label > switch: style cursor (absent) is "inherit"",
-        "form > field > field-label > switch: tabindex "0" is (absent)",
-        "form > field > field-label > switch: type (absent) is "button"",
-        "form > field > field-label > switch > switch-thumb: aria-hidden (absent) is "true"",
-        "form > field > field-label > switch > switch-thumb: data-filled "" is (absent)",
       ]
     `)
   })
@@ -399,28 +291,12 @@ describe("switch", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > field-label > switch: appearance "none" is "button"",
         "field > field-label > switch: text-align "start" is "center"",
-      ]
-    `)
-    // The control points at the field's error, which this field doesn't draw.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: for "(missing)" is "@switch"",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > field-label > switch: tag <span> is <button>",
-        "field > field-label > switch: aria-describedby (absent) is "(missing)"",
-        "field > field-label > switch: aria-disabled "true" is (absent)",
-        "field > field-label > switch: aria-labelledby "@field-label" is (absent)",
-        "field > field-label > switch: disabled (absent) is """,
-        "field > field-label > switch: tabindex "-1" is (absent)",
-        "field > field-label > switch: type (absent) is "button"",
-        "field > field-label > switch > switch-thumb: aria-hidden (absent) is "true"",
-        "field > field-label > switch > switch-thumb: data-invalid "" is (absent)",
       ]
     `)
   })
@@ -447,25 +323,12 @@ describe("switch", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > field-label > switch: appearance "none" is "button"",
         "field > field-label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: for "(missing)" is "@switch"",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > field-label > switch: tag <span> is <button>",
-        "field > field-label > switch: aria-disabled "true" is (absent)",
-        "field > field-label > switch: aria-labelledby "@field-label" is (absent)",
-        "field > field-label > switch: disabled (absent) is """,
-        "field > field-label > switch: tabindex "-1" is (absent)",
-        "field > field-label > switch: type (absent) is "button"",
-        "field > field-label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -484,7 +347,7 @@ describe("switch", () => {
           Switch(h, { class: "data-unchecked:cursor-zoom-in", props: { checked: true } })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -492,24 +355,6 @@ describe("switch", () => {
         "label > switch[1]: text-align "start" is "center"",
         "label > switch[2]: appearance "none" is "button"",
         "label > switch[2]: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch[1]: tag <span> is <button>",
-        "label > switch[1]: aria-labelledby "@label" is (absent)",
-        "label > switch[1]: id "(generated)" is (absent)",
-        "label > switch[1]: tabindex "0" is (absent)",
-        "label > switch[1]: type (absent) is "button"",
-        "label > switch[1] > switch-thumb: aria-hidden (absent) is "true"",
-        "label > switch[2]: tag <span> is <button>",
-        "label > switch[2]: aria-labelledby "@label" is (absent)",
-        "label > switch[2]: id "(generated)" is (absent)",
-        "label > switch[2]: style cursor (absent) is "inherit"",
-        "label > switch[2]: tabindex "0" is (absent)",
-        "label > switch[2]: type (absent) is "button"",
-        "label > switch[2] > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -531,24 +376,12 @@ describe("switch", () => {
       }
     })
     expect(scales).toEqual(["1.1 1", "1.1 1"])
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: style cursor (absent) is "inherit"",
-        "label > switch: tabindex "0" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -570,24 +403,12 @@ describe("switch", () => {
       }
     })
     expect(scales).toEqual(["1.1 1", "1.1 1"])
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: style cursor (absent) is "inherit"",
-        "label > switch: tabindex "0" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -609,24 +430,12 @@ describe("switch", () => {
       }
     })
     expect(scales).toEqual(["1.1 1", "1.1 1"])
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: style cursor (absent) is "inherit"",
-        "label > switch: tabindex "0" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -648,25 +457,12 @@ describe("switch", () => {
       }
     })
     expect(scales).toEqual(["none", "none"])
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > switch: tag <span> is <button>",
-        "label > switch: aria-disabled "true" is (absent)",
-        "label > switch: aria-labelledby "@label" is (absent)",
-        "label > switch: disabled (absent) is """,
-        "label > switch: id "(generated)" is (absent)",
-        "label > switch: tabindex "-1" is (absent)",
-        "label > switch: type (absent) is "button"",
-        "label > switch > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })

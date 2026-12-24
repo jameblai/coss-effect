@@ -2,7 +2,7 @@ import type { Html } from "effect/ui/html"
 import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import {
   DialogCreateHandle,
   type DialogHandleOptions,
@@ -39,7 +39,7 @@ export const AlertDialogCreateHandle = <Msg>(
  * the popup.
  */
 export const AlertDialogPortal = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.portal(h.div.style(popupInBody).onMount(SkipScrollAreasOnOpen()))
+  alertDialog.portal(h.div.style(popupInBodyStyle).onMount(SkipScrollAreasOnOpen()))
 
 /**
  * The button that opens the alert dialog. To give it a look, pass it to `Button`:

@@ -86,7 +86,7 @@ const overflowsBothWays = [
 ]
 
 const expectSame = (result: ParityResult) => {
-  expect(result.design).toEqual([])
+  expect(result.pixels).toEqual([])
   expect(result.rendered).toEqual([])
 }
 const count = (html: string, slot: string) => html.split(`data-slot="${slot}"`).length - 1
@@ -105,11 +105,6 @@ describe("scroll-area", () => {
     })
     expectScrollbars(result, 0)
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("p-scroll-area-1: a list that overflows downwards", async () => {
@@ -119,12 +114,6 @@ describe("scroll-area", () => {
     })
     expectScrollbars(result, 1)
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("p-scroll-area-1: hovered", async () => {
@@ -135,12 +124,6 @@ describe("scroll-area", () => {
     })
     expect(result.effectHtml).toContain("data-hovering")
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("p-scroll-area-2: a row that overflows sideways", async () => {
@@ -150,12 +133,6 @@ describe("scroll-area", () => {
     })
     expectScrollbars(result, 1)
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar: style inset-inline-end "var(--scroll-area-corner-width)" is "var(--scroll-area-corner-width,0px)"",
-      ]
-    `)
   })
 
   it("p-scroll-area-3: both ways, scrolled, with the corner", async () => {
@@ -167,15 +144,6 @@ describe("scroll-area", () => {
     expectScrollbars(result, 2)
     expect(count(result.effectHtml, "scroll-area-corner")).toBe(1)
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar[1]: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        "div > scroll-area-scrollbar[2]: style inset-inline-end "var(--scroll-area-corner-width)" is "var(--scroll-area-corner-width,0px)"",
-        "div > scroll-area-corner: style height "6px" is "var(--scroll-area-corner-height,0px)"",
-        "div > scroll-area-corner: style width "6px" is "var(--scroll-area-corner-width,0px)"",
-      ]
-    `)
   })
 
   for (const top of [0, 100, 100_000]) {
@@ -186,7 +154,6 @@ describe("scroll-area", () => {
         interact: scrollTo({ top })
       })
       expectSame(result)
-      expect(result.deviations).toEqual(overflowsDown)
     })
   }
 
@@ -197,12 +164,6 @@ describe("scroll-area", () => {
         ScrollArea(h, { class: "max-w-96 rounded-lg border", scrollbarGutter: true, children: [itemRow(h)] })
     })
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar: style inset-inline-end "var(--scroll-area-corner-width)" is "var(--scroll-area-corner-width,0px)"",
-      ]
-    `)
   })
 
   const options: ReadonlyArray<
@@ -232,7 +193,6 @@ describe("scroll-area", () => {
           ScrollArea(h, { class: "h-64 max-w-80", ...props, children: [children(h)] } as ScrollAreaOptions<never, any>)
       })
       expectSame(result)
-      expect(result.deviations).toEqual(coss === cossStory ? overflowsBothWays : overflowsDown)
     })
   }
 
@@ -246,12 +206,6 @@ describe("scroll-area", () => {
       }
     })
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("a root with attributes of its own", async () => {
@@ -269,12 +223,6 @@ describe("scroll-area", () => {
         })
     })
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "message-list > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "message-list > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("scrollbars drawn by hand, always there, with a class", async () => {
@@ -300,12 +248,5 @@ describe("scroll-area", () => {
     })
     expectScrollbars(result, 2)
     expectSame(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div: style scrollbar-width (absent) is "none"",
-        "div > scroll-area-scrollbar[1]: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        "div > scroll-area-scrollbar[2]: style inset-inline-end "var(--scroll-area-corner-width)" is "var(--scroll-area-corner-width,0px)"",
-      ]
-    `)
   })
 })

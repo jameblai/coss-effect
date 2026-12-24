@@ -4,7 +4,7 @@ import type { Html } from "effect/ui/html"
 import type { Popover } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
-import { placeByTriggerEdge, popupInBody } from "#lib/popup"
+import { placeByTriggerEdge, popupInBodyStyle } from "#lib/popup"
 
 /** What a kit `Popover`'s `view` closure receives. */
 export type PopoverParts = Component.Headless.Parts<typeof Popover>
@@ -114,7 +114,7 @@ export const PopoverPopup = <Msg>(h: Html.H<Msg>, popover: PopoverParts, options
       )
       .attrs({ "data-slot": "popover-positioner", hidden: popover.mounted ? undefined : "" })
       // The measured size is the popup's: the gap, which is padding, comes on top of it.
-      .style({ ...popupInBody, boxSizing: "content-box", pointerEvents: popover.open ? undefined : "none" })
+      .style({ ...popupInBodyStyle, boxSizing: "content-box", pointerEvents: popover.open ? undefined : "none" })
       .onMount(HoldPopoverEdge())
   )
   const popup = popover.popup(

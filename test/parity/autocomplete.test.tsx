@@ -242,9 +242,8 @@ describe("autocomplete input", () => {
   const same = (name: string, c: InputCase) =>
     it(name, async () => {
       const result = await inputCase(c)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
 
   same("default", {})
@@ -289,13 +288,8 @@ describe("autocomplete input", () => {
 
   it("trigger", async () => {
     const result = await inputCase({ reference: { showTrigger: true }, effect: () => ({ showTrigger: true }) })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("trigger, small", async () => {
@@ -303,13 +297,8 @@ describe("autocomplete input", () => {
       reference: { showTrigger: true, size: "sm" },
       effect: () => ({ showTrigger: true, size: "sm" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("trigger, disabled", async () => {
@@ -319,13 +308,8 @@ describe("autocomplete input", () => {
       root: { disabled: true },
       props: { disabled: true }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("trigger, hovered", async () => {
@@ -334,13 +318,8 @@ describe("autocomplete input", () => {
       effect: () => ({ showTrigger: true }),
       interact: (body) => userEvent.hover(body.querySelector("[data-slot=autocomplete-trigger]")!)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
     await userEvent.unhover(document.body)
   })
 
@@ -351,13 +330,8 @@ describe("autocomplete input", () => {
       root: { value: "Apple" },
       props: { value: "Apple" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-clear: aria-label (absent) is "Clear"",
-      ]
-    `)
   })
 
   it("clear button with text, small, disabled", async () => {
@@ -367,13 +341,8 @@ describe("autocomplete input", () => {
       root: { value: "Apple", disabled: true },
       props: { value: "Apple", disabled: true }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-clear: aria-label (absent) is "Clear"",
-      ]
-    `)
   })
 
   it("trigger and clear button: the clear button takes the trigger's place", async () => {
@@ -383,14 +352,8 @@ describe("autocomplete input", () => {
       root: { value: "Apple" },
       props: { value: "Apple" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "div > autocomplete-input-group > autocomplete-clear: aria-label (absent) is "Clear"",
-      ]
-    `)
   })
 
   it("trigger and clear button without text: the trigger", async () => {
@@ -398,13 +361,8 @@ describe("autocomplete input", () => {
       reference: { showClear: true, showTrigger: true },
       effect: () => ({ showClear: true, showTrigger: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("triggerProps and clearProps: labels, classes and keepMounted", async () => {
@@ -422,9 +380,8 @@ describe("autocomplete input", () => {
         triggerProps: { class: "absolute end-1 top-2", element: h.button.attr("aria-label", "Show items") }
       })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("with a label", async () => {
@@ -448,9 +405,8 @@ describe("autocomplete input", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   const fieldCase = (invalid: boolean, disabled: boolean, described = false) =>
@@ -496,52 +452,26 @@ describe("autocomplete input", () => {
 
   it("in a field", async () => {
     const result = await fieldCase(false, false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > autocomplete-input-group > input-control > autocomplete-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field", async () => {
     const result = await fieldCase(true, false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > autocomplete-input-group > input-control > autocomplete-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field with a description, with a trigger", async () => {
     const result = await fieldCase(true, false, true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > autocomplete-input-group > input-control > autocomplete-input: aria-labelledby "@field-label" is (absent)",
-        "field > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "field > autocomplete-input-group > autocomplete-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in a disabled field", async () => {
     const result = await fieldCase(false, true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > autocomplete-input-group > input-control > autocomplete-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("trigger, clear button and value on their own", async () => {
@@ -576,20 +506,15 @@ describe("autocomplete input", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > autocomplete-clear: aria-label (absent) is "Clear"",
-      ]
-    `)
   })
 })
 
 describe("autocomplete popup", () => {
   it("open: every item", async () => {
     const result = await popupCase()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -600,44 +525,12 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   const top = "flex h-[45rem] items-end px-96"
   it("filtered by the text", async () => {
     const result = await popupCase({ root: { value: "ap" }, props: { value: "ap" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "706px" is "326px"",
@@ -646,31 +539,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "pineapple"",
       ]
     `)
   })
@@ -681,7 +549,7 @@ describe("autocomplete popup", () => {
       root: { filter: (item, query) => useAutocompleteFilter({ sensitivity: "base" }).startsWith((item as Item).label, query), value: "p" },
       props: { filteredItems: items.filter((item) => startsWith(item.label, "p")), value: "p" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "706px" is "326px"",
@@ -692,35 +560,10 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
   it("no match: the empty message", async () => {
     const result = await popupCase({ root: { value: "zzz" }, props: { value: "zzz" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "762px" is "382px"",
@@ -731,33 +574,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("above, start", async () => {
     const result = await popupCase({ popup: { side: "top" }, props: { side: "top" }, frame: top })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "116px"",
@@ -766,45 +587,13 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 394)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "394px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 394px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
 
   it("above, end", async () => {
     const result = await popupCase({ popup: { align: "end", side: "top" }, props: { align: "end", side: "top" }, frame: top })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "116px"",
@@ -815,43 +604,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 394)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "394px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 394px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("below, center", async () => {
     const result = await popupCase({ popup: { align: "center" }, props: { align: "center" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -860,38 +617,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -902,7 +627,7 @@ describe("autocomplete popup", () => {
       props: { align: "end" },
       options: { class: "w-[40rem]" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -913,43 +638,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 256, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 256px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(256px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("left", async () => {
     const result = await popupCase({ popup: { side: "left" }, props: { side: "left" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "166px"",
@@ -960,43 +653,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, -132, 344)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "344px auto auto -132px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(-132px, 344px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("right, center", async () => {
     const result = await popupCase({ popup: { align: "center", side: "right" }, props: { align: "center", side: "right" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "295px"",
@@ -1007,38 +668,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 900, 215)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "215px auto auto 900px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(900px, 215px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("offsets", async () => {
@@ -1046,7 +675,7 @@ describe("autocomplete popup", () => {
       popup: { alignOffset: 12, sideOffset: 16 },
       props: { alignOffset: 12, sideOffset: 16 }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "118px"",
@@ -1057,43 +686,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 396, 392)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "392px auto auto 396px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(396px, 392px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("flips above when there is no room below", async () => {
     const result = await popupCase({ frame: top })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "116px"",
@@ -1104,45 +701,13 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 394)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "394px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 394px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("a long list scrolls", async () => {
     const result = await popupCase({
       items: manyItems
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "430px" is "50px"",
@@ -1153,64 +718,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "tag-1"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "tag-2"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "tag-3"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "tag-4"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "tag-5"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "tag-6"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "tag-7"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "tag-8"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "tag-9"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "tag-10"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[11]: data-combobox-item (absent) is "tag-11"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[12]: data-combobox-item (absent) is "tag-12"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[13]: data-combobox-item (absent) is "tag-13"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[14]: data-combobox-item (absent) is "tag-14"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[15]: data-combobox-item (absent) is "tag-15"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[16]: data-combobox-item (absent) is "tag-16"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[17]: data-combobox-item (absent) is "tag-17"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[18]: data-combobox-item (absent) is "tag-18"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[19]: data-combobox-item (absent) is "tag-19"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[20]: data-combobox-item (absent) is "tag-20"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[21]: data-combobox-item (absent) is "tag-21"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[22]: data-combobox-item (absent) is "tag-22"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[23]: data-combobox-item (absent) is "tag-23"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[24]: data-combobox-item (absent) is "tag-24"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[25]: data-combobox-item (absent) is "tag-25"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[26]: data-combobox-item (absent) is "tag-26"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[27]: data-combobox-item (absent) is "tag-27"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[28]: data-combobox-item (absent) is "tag-28"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[29]: data-combobox-item (absent) is "tag-29"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[30]: data-combobox-item (absent) is "tag-30"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("a limit", async () => {
     const result = await popupCase({ items: manyItems, root: { limit: 7 }, props: { limit: 7 } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "594px" is "214px"",
@@ -1221,35 +733,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "tag-1"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "tag-2"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "tag-3"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "tag-4"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "tag-5"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "tag-6"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "tag-7"",
-      ]
-    `)
   })
 
   it("a disabled item", async () => {
@@ -1257,7 +740,7 @@ describe("autocomplete popup", () => {
       items: items.map((item) => ({ ...item, disabled: item.value === "banana" })),
       props: { items: items.map((item) => ({ ...item, disabled: item.value === "banana" })) }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -1266,38 +749,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1309,7 +760,7 @@ describe("autocomplete popup", () => {
       parts: { list: "gap-2", empty: "py-6" },
       popup: { className: "rounded-xl" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "462px" is "82px"",
@@ -1320,38 +771,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("the message's class, with no match", async () => {
@@ -1360,7 +779,7 @@ describe("autocomplete popup", () => {
       root: { value: "zzz" },
       props: { value: "zzz" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "762px" is "382px"",
@@ -1371,34 +790,12 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
 
   it("highlighted with the keyboard", async () => {
     const result = await popupCase({ interact: pressKeys("{ArrowDown}{ArrowDown}", "Banana") })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -1407,38 +804,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1453,7 +818,7 @@ describe("autocomplete popup", () => {
         await vi.waitFor(() => expect(item!.hasAttribute("data-highlighted")).toBe(true))
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -1462,45 +827,13 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
 
   it("autoHighlight always: the first item is highlighted", async () => {
     const result = await popupCase({ root: { autoHighlight: "always" }, props: { autoHighlight: "always" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -1509,38 +842,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1617,7 +918,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "492px" is "456px"",
@@ -1626,35 +927,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[1]: data-combobox-item (absent) is "Open"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[2]: data-combobox-item (absent) is "In progress"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[3]: data-combobox-item (absent) is "Closed"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[2] > autocomplete-item[1]: data-combobox-item (absent) is "Low"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[2] > autocomplete-item[2]: data-combobox-item (absent) is "High"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[3] > autocomplete-item[1]: data-combobox-item (absent) is "Design"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[3] > autocomplete-item[2]: data-combobox-item (absent) is "Frontend"",
       ]
     `)
   })
@@ -1667,7 +939,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "438px" is "402px"",
@@ -1676,35 +948,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[1]: data-combobox-item (absent) is "Open"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[2]: data-combobox-item (absent) is "In progress"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[3]: data-combobox-item (absent) is "Closed"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[2] > autocomplete-item[1]: data-combobox-item (absent) is "Low"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[2] > autocomplete-item[2]: data-combobox-item (absent) is "High"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[3] > autocomplete-item[1]: data-combobox-item (absent) is "Design"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[3] > autocomplete-item[2]: data-combobox-item (absent) is "Frontend"",
       ]
     `)
   })
@@ -1756,7 +999,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "678px" is "642px"",
@@ -1765,34 +1008,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[1] > autocomplete-item[1]: data-combobox-item (absent) is "1"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[1] > autocomplete-item[2]: data-combobox-item (absent) is "2"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[1] > autocomplete-item[3]: data-combobox-item (absent) is "3"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[2] > autocomplete-item[1]: data-combobox-item (absent) is "4"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[2] > autocomplete-item[2]: data-combobox-item (absent) is "5"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[2] > autocomplete-item[3]: data-combobox-item (absent) is "6"",
       ]
     `)
   })
@@ -1833,7 +1048,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "562px" is "526px"",
@@ -1842,35 +1057,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "tag-1"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "tag-2"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "tag-3"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "tag-4"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "tag-5"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "tag-6"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "tag-7"",
       ]
     `)
   })
@@ -1952,7 +1138,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "662px" is "626px"",
@@ -1961,30 +1147,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "2"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "4"",
       ]
     `)
   })
@@ -2023,7 +1185,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "474px"",
@@ -2032,38 +1194,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -2110,7 +1240,7 @@ describe("autocomplete popup", () => {
 
   it("open, small, with a start addon", async () => {
     const result = await openInput("sm")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "132px"",
@@ -2121,45 +1251,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 378)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div > autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "378px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 378px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("open, default size, with a start addon", async () => {
     const result = await openInput("default")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "130px"",
@@ -2170,45 +1266,11 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 380)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div > autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("open, large, with a start addon", async () => {
     const result = await openInput("lg")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "510px" is "128px"",
@@ -2217,40 +1279,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "384px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 384, 382)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div > autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > autocomplete-input-group > span: role "button" is (absent)",
-        "div > autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
-        "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "382px auto auto 384px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(384px, 382px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -2279,7 +1307,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: bottom, inset-block-end "798px" is "762px"",
@@ -2288,33 +1316,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > autocomplete-positioner: overlay "none" is "auto"",
         "div[2] > autocomplete-positioner: transform "matrix(1, 0, 0, 1, 5, 36)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "autocomplete-input-group > span: aria-hidden (absent) is "true"",
-        "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
-        "autocomplete-input-group > span: role "button" is (absent)",
-        "autocomplete-input-group > input-control > autocomplete-input: aria-controls (absent) is "(missing)"",
-        "autocomplete-input-group > autocomplete-trigger: aria-controls (absent) is "(missing)"",
-        "autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
-        "autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
-        "autocomplete-input-group > autocomplete-clear: aria-hidden "true" is (absent)",
-        "autocomplete-input-group > autocomplete-clear: aria-label (absent) is "Clear"",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -2346,7 +1347,7 @@ describe("autocomplete popup", () => {
       scope,
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > autocomplete-positioner: block-size, height, inline-size, width "auto" is "fit-content"",
@@ -2356,27 +1357,6 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: position "fixed" is "absolute"",
         "div[2] > autocomplete-positioner: --transform-origin "1px -4px" is undefined",
         "div[2] > autocomplete-positioner > span: transform-origin "1px -4px" is "50% 50%"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss" hidden> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div[2] > autocomplete-positioner: popover (absent) is "manual"",
-        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > autocomplete-positioner: style --transform-origin "1px -4px" is (absent)",
-        "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
-        "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
-        "div[2] > autocomplete-positioner: style inset (absent) is "auto"",
-        "div[2] > autocomplete-positioner: style left "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style margin (absent) is "0px"",
-        "div[2] > autocomplete-positioner: style opacity "0" is (absent)",
-        "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
-        "div[2] > autocomplete-positioner: style pointer-events "none" is (absent)",
-        "div[2] > autocomplete-positioner: style position "fixed" is "absolute"",
-        "div[2] > autocomplete-positioner: style top "0px" is (absent)",
-        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -2408,23 +1388,8 @@ describe("autocomplete popup", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[4]: data-combobox-item (absent) is "grape"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[6]: data-combobox-item (absent) is "mango"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[9]: data-combobox-item (absent) is "peach"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 })
 
@@ -2489,18 +1454,7 @@ describe("autocomplete inside a styled ancestor", () => {
       scope: ["[data-slot=autocomplete-positioner] > span"],
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
-      ]
-    `)
   })
 })

@@ -1,9 +1,13 @@
 /**
  * Every string the design's source files contain (class lists, `data-slot`
- * names, attribute values) must appear verbatim in the port of the same name.
- * The Chromium parity tests compare what a case renders; this covers the
- * branches no case reaches. A string a port legitimately spells another way
- * is listed in `elsewhere`, with the reason.
+ * names, attribute values) is in the port of the same name, so a class of a
+ * branch no screenshot reaches isn't lost, and an update of the design shows
+ * up as a list of strings.
+ *
+ * A port is free to spell a class another way where the kit's elements need
+ * it. Each such string is recorded in `adapted/<slug>.json`, as
+ * `{ "<the design's string>": "<what the port writes instead, and why>" }`.
+ * A string a port has no use for at all is in `elsewhere` below.
  */
 import { describe, expect, it } from "vitest"
 
@@ -14,7 +18,9 @@ const reference = import.meta.glob<string>("../../node_modules/@coss/ui/src/comp
 })
 const ports = import.meta.glob<string>("../../src/{ui,lib}/*.ts", { eager: true, import: "default", query: "?raw" })
 
-const slugOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1).replace(/\.tsx?$/, "")
+const adaptedFiles = import.meta.glob<Record<string, string>>("./adapted/*.json", { eager: true, import: "default" })
+
+const slugOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1).replace(/\.(tsx?|json)$/, "")
 
 /** The port of a component: its own file, and the `src/lib` files named after it. */
 const portOf = (slug: string): string | undefined => {
@@ -61,8 +67,10 @@ describe("every string of the design's source is in its port", () => {
     it(slug, () => {
       const port = portOf(slug)
       expect(port, `src/ui/${slug}.ts`).toBeDefined()
+      const adapted = Object.entries(adaptedFiles).find(([path]) => path.endsWith(`/${slug}.json`))?.[1] ?? {}
       const missing = literalsOf(source).filter((literal) => !port!.includes(literal))
-      expect(missing).toEqual(elsewhere[slug] ?? [])
+      // Each one is accounted for: none is lost, and none is recorded that the port still has.
+      expect([...missing].sort()).toEqual([...(elsewhere[slug] ?? []), ...Object.keys(adapted)].sort())
     })
   }
 })

@@ -20,9 +20,8 @@ describe("progress", () => {
           view: (progress) => ProgressRoot(h, progress).attr("aria-label", "Loading progress")
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("label, value, track and indicator", async () => {
@@ -51,9 +50,8 @@ describe("progress", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a custom max and value text", async () => {
@@ -82,9 +80,8 @@ describe("progress", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("complete", async () => {
@@ -96,9 +93,8 @@ describe("progress", () => {
           view: (progress) => ProgressRoot(h, progress).attr("aria-label", "Done")
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("indeterminate", async () => {
@@ -110,9 +106,8 @@ describe("progress", () => {
           view: (progress) => ProgressRoot(h, progress).attr("aria-label", "Waiting")
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("every part with a class", async () => {
@@ -139,9 +134,8 @@ describe("progress", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a name of the caller's own, and a label a component draws", async () => {
@@ -171,8 +165,7 @@ describe("progress", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 })

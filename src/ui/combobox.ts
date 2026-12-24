@@ -5,7 +5,7 @@ import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronsUpDownIcon, XIcon } from "#lib/icons"
 import { OpenFromLabel } from "#lib/open-from-label"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { Input, type InputSize } from "#ui/input"
 import { ScrollArea } from "#ui/scroll-area"
 
@@ -376,7 +376,7 @@ export const ComboboxPopup = <Msg>(
             .class("z-50 select-none")
             .attrs({ "data-slot": "combobox-positioner", hidden: combobox.mounted ? undefined : "" })
             // The positioner is a popover: undo the colours and the scrolling a browser gives one. `select-none` stays.
-            .style({ ...popupInBody, userSelect: "none", backgroundColor: "transparent", color: "inherit", overflow: "visible" })
+            .style({ ...popupInBodyStyle, userSelect: "none", backgroundColor: "transparent", color: "inherit", overflow: "visible" })
         )
         .children(
           h.span

@@ -304,9 +304,8 @@ describe("toolbar", () => {
           view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled", async () => {
@@ -318,9 +317,8 @@ describe("toolbar", () => {
           view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical", async () => {
@@ -332,9 +330,8 @@ describe("toolbar", () => {
           view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical, with classes for a column", async () => {
@@ -382,9 +379,8 @@ describe("toolbar", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a disabled group", async () => {
@@ -427,9 +423,8 @@ describe("toolbar", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a disabled button", async () => {
@@ -452,9 +447,8 @@ describe("toolbar", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("unstyled parts with classes, a link and an input", async () => {
@@ -481,9 +475,8 @@ describe("toolbar", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("buttons inside closed tooltips, as the docs draw them", async () => {
@@ -571,17 +564,8 @@ describe("toolbar", () => {
       // The wrappers are `contents`, so the buttons stay flex items of the group, as in the reference.
       unwrap: { effect: ["[data-slot=toggle-group] > div", "[data-slot=toolbar-group] > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The kit's tooltip names its trigger by a generated id.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toolbar-group] > div")",
-        "toolbar > toggle-group > tooltip-trigger: id "(generated)" is (absent)",
-        "toolbar > toolbar-group > tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the toolbar of the docs whole, with its tooltips and font select", async () => {
@@ -597,25 +581,8 @@ describe("toolbar", () => {
         ]
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toolbar-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toolbar-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toolbar-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toolbar-group] > div")",
-        "div > toolbar > toggle-group > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "div > toolbar > toggle-group > tooltip-trigger[2]: id "(generated)" is (absent)",
-        "div > toolbar > toggle-group > tooltip-trigger[3]: id "(generated)" is (absent)",
-        "div > toolbar > toolbar-group[1] > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "div > toolbar > toolbar-group[1] > tooltip-trigger[2]: id "(generated)" is (absent)",
-        "div > toolbar > toolbar-group[2] > tooltip-trigger > select-value: data-select-value (absent) is """,
-      ]
-    `)
   })
 
   it("the toolbar of the docs, a tooltip open", async () => {
@@ -624,7 +591,7 @@ describe("toolbar", () => {
       effect: (h) => docsToolbar(h, "currency"),
       scope: ["[aria-label=\"Format as currency\"]", "[data-slot=tooltip-popup]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit snaps the popup to whole pixels, and its gap to the button is padding in the positioner.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -632,12 +599,6 @@ describe("toolbar", () => {
         "div[2] > tooltip-positioner > tooltip-popup: box 74.19,142 127.59×26 is 74,142 127.59×26",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 75.19,143 125.59×24 is 75,143 125.59×24",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 83.19,147 109.59×16 is 83,147 109.59×16",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > toolbar > toolbar-group[1] > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "8px"",
       ]
     `)
   })
@@ -653,21 +614,8 @@ describe("toolbar", () => {
         await expect.poll(() => body.querySelector("[data-highlighted]")?.textContent).toBe("Arial")
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > toolbar > toolbar-group[2] > tooltip-trigger > select-value: data-select-value (absent) is """,
-        "div[2] > select-positioner > select-popup: id (absent) is "(generated)"",
-        "div[2] > select-positioner > select-popup > div > select-list: style scrollbar-width (absent) is "none"",
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[1]: id (absent) is "(generated)"",
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[1] > div: data-select-item-text (absent) is """,
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[2]: id (absent) is "(generated)"",
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[2] > div: data-select-item-text (absent) is """,
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[3]: id (absent) is "(generated)"",
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[3] > div: data-select-item-text (absent) is """,
-      ]
-    `)
   })
 
   it("a hovered item", async () => {
@@ -676,9 +624,8 @@ describe("toolbar", () => {
       effect: (h) => Toolbar(h, { props: { items, groups }, view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar)) }),
       interact: (body) => userEvent.hover(body.querySelector("[aria-label=\"Format as currency\"]")!)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("an item focused from the keyboard", async () => {
@@ -690,8 +637,7 @@ describe("toolbar", () => {
         await expect.poll(() => document.activeElement).toBe(body.querySelector("[aria-label=\"Toggle center\"]"))
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

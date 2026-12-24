@@ -9,9 +9,8 @@ describe("skeleton", () => {
       reference: <CossSkeleton className="h-4 w-32" />,
       effect: (h) => Skeleton(h, { class: "h-4 w-32" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("user card placeholder", async () => {
@@ -42,9 +41,8 @@ describe("skeleton", () => {
           Skeleton(h, { class: "h-6 w-17" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("responsive sizes", async () => {
@@ -52,8 +50,7 @@ describe("skeleton", () => {
       reference: <CossSkeleton className="h-7 w-19 sm:h-6 sm:w-17" />,
       effect: (h) => Skeleton(h, { class: "h-7 w-19 sm:h-6 sm:w-17" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

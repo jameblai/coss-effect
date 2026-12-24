@@ -10,7 +10,7 @@ import {
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { SearchIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import {
   AutocompleteEmpty,
   AutocompleteGroup,
@@ -56,7 +56,7 @@ type ButtonBuilder<Msg> = ReturnType<Html.H<Msg>["button"]["attr"]>
 
 /** The layer above the page that holds the palette. `CommandDialogPopup` draws it. `undefined` while the dialog is closed. */
 export const CommandDialogPortal = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
-  dialog.portal(h.div.style(popupInBody))
+  dialog.portal(h.div.style(popupInBodyStyle))
 
 /** What the trigger is drawn from: a dialog's parts, or a `CommandCreateHandle` for a dialog drawn elsewhere. */
 export interface CommandDialogTriggerParts<Msg> {

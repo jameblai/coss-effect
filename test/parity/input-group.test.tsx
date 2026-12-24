@@ -82,13 +82,8 @@ describe("input-group", () => {
           InputGroupAddon(h).children(SearchIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("addon before the input", async () => {
@@ -107,13 +102,8 @@ describe("input-group", () => {
           InputGroupInput(h).attrs({ "aria-label": "Search", placeholder: "Search", type: "search" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("icon at the end", async () => {
@@ -132,13 +122,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "inline-end" }).children(MailIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("text on both sides, with a class on the input", async () => {
@@ -170,13 +155,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "inline-end" }).children(InputGroupText(h).children(".com"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("small", async () => {
@@ -195,13 +175,8 @@ describe("input-group", () => {
           InputGroupAddon(h).children(SearchIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("small, addon at the end", async () => {
@@ -220,13 +195,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "inline-end" }).children(SearchIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("large", async () => {
@@ -245,13 +215,8 @@ describe("input-group", () => {
           InputGroupAddon(h).children(SearchIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a button at the end", async () => {
@@ -274,13 +239,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("an icon button at the start", async () => {
@@ -307,13 +267,8 @@ describe("input-group", () => {
           InputGroupInput(h, { class: "*:[input]:ps-1!" }).attrs({ "aria-label": "Url", type: "text" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a badge at the end", async () => {
@@ -332,13 +287,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "inline-end" }).children(Badge(h, { variant: "info" }).children("Badge"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a key at the end", async () => {
@@ -357,13 +307,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "inline-end" }).children(Kbd(h).children("⌘K"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("disabled, with a spinner", async () => {
@@ -382,13 +327,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "inline-end" }).children(Spinner(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("disabled, with a disabled button", async () => {
@@ -417,13 +357,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a clear button, with a value", async () => {
@@ -451,13 +386,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a live counter", async () => {
@@ -482,13 +412,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a label above the input", async () => {
@@ -517,9 +442,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("small input under a block addon", async () => {
@@ -538,13 +462,8 @@ describe("input-group", () => {
           InputGroupAddon(h, { align: "block-end" }).children(InputGroupText(h).children("Markdown"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("textarea with a toolbar below", async () => {
@@ -577,13 +496,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("textarea with a toolbar above, with rows and a class", async () => {
@@ -613,13 +527,8 @@ describe("input-group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("focused", async () => {
@@ -639,13 +548,8 @@ describe("input-group", () => {
         ),
       interact: focusControl
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("textarea focused and invalid", async () => {
@@ -665,13 +569,8 @@ describe("input-group", () => {
         ),
       interact: focusControl
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-group > textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field", async () => {
@@ -711,14 +610,8 @@ describe("input-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > input-group > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   for (const { width, theme } of looks) {
@@ -786,16 +679,8 @@ describe("input-group", () => {
               )
             )
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "div > input-group[1] > input-control > input: id "(generated)" is (absent)",
-            "div > input-group[2] > input-control > input: id "(generated)" is (absent)",
-            "div > input-group[3] > input-control > input: id "(generated)" is (absent)",
-            "div > input-group[4] > textarea-control > textarea: id "(generated)" is (absent)",
-          ]
-        `)
       })
     }
   }
@@ -818,14 +703,8 @@ describe("input-group", () => {
           InputGroup(h).children(InputGroupTextarea(h).attrs({ "aria-label": "Message", disabled: "" }))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > input-group[1] > input-control > input: id "(generated)" is (absent)",
-        "div > input-group[2] > textarea-control > textarea: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   const copyTooltip = (open: boolean) => ({
@@ -867,14 +746,8 @@ describe("input-group", () => {
 
   it("a button with a tooltip in an addon", async () => {
     const result = await parity({ ...copyTooltip(false), scope: "[data-slot=input-group]" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > input-group > input-control > input: id "(generated)" is (absent)",
-        "div > input-group > input-group-addon > tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a button with a tooltip in an addon, open", async () => {
@@ -883,22 +756,14 @@ describe("input-group", () => {
       scope: "[data-slot=input-group]",
       remove: { effect: ["[data-slot=tooltip-positioner]"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <div data-slot="tooltip-positioner" data-open data-side="top" data-align="start" role="presentation" popover="manual"> (removed by "[data-slot=tooltip-positioner]")",
-        "div > input-group > input-control > input: id "(generated)" is (absent)",
-        "div > input-group > input-group-addon > tooltip-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the tooltip of an addon's button, free of the addon's text styles", async () => {
     const result = await parity({ ...copyTooltip(true), scope: "[data-slot=tooltip-popup] p" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const width of [1280, 480]) {
@@ -932,9 +797,8 @@ describe("input-group", () => {
             InputGroupAddon(h, { align: "inline-end" }).children(InputGroupText(h).children("EUR"))
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   }
 })

@@ -37,9 +37,8 @@ describe("meter", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("default children, with an aria-label", async () => {
@@ -51,9 +50,8 @@ describe("meter", () => {
           view: (meter) => MeterRoot(h, meter).attr("aria-label", "Storage usage")
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a custom max and value text", async () => {
@@ -82,9 +80,8 @@ describe("meter", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a custom min and max", async () => {
@@ -113,9 +110,8 @@ describe("meter", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("every part with a class", async () => {
@@ -142,9 +138,8 @@ describe("meter", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a name of the caller's own, and a label a component draws", async () => {
@@ -174,8 +169,7 @@ describe("meter", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 })

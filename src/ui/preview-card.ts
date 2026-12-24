@@ -2,7 +2,7 @@ import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { PreviewCard } from "effect/ui/kit"
 import { styled, type Styleable } from "#lib/element"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 
 /** What a kit `PreviewCard`'s `view` closure receives. */
 export type PreviewCardParts = Component.Headless.Parts<typeof PreviewCard>
@@ -102,7 +102,7 @@ export const PreviewCardPopup = <Msg>(
               .class("z-50")
               .attrs({ "data-slot": "preview-card-positioner", hidden: previewCard.mounted ? undefined : "" })
               // Sizes the positioner to the card: the kit's portal has no width to shrink it into.
-              .style({ ...popupInBody, width: "max-content", pointerEvents: previewCard.open ? undefined : "none" })
+              .style({ ...popupInBodyStyle, width: "max-content", pointerEvents: previewCard.open ? undefined : "none" })
           )
           .children(popup)
       )

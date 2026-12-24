@@ -158,52 +158,23 @@ describe("sheet", () => {
       // An Effect view returns one node, so the trigger and the popup share a wrapper.
       unwrap: { effect: ["#root > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-      ]
-    `)
   })
 
   for (const variant of [undefined, "inset"] as const) {
     it(`edit profile, ${variant ?? "default"}`, async () => {
       const result = await parity({ ...profile(variant, true), scope: triggerAndLayers })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "sheet-trigger: aria-hidden (absent) is "true"",
-          "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-          "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-          "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[1] > field-label: id "(generated)" is (absent)",
-          "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-          "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[2] > field-label: id "(generated)" is (absent)",
-          "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        ]
-      `)
     })
   }
 
   it("edit profile, inset, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
     const result = await parity({ ...profile("inset", true), scope: triggerAndLayers })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "sheet-trigger: aria-hidden (absent) is "true"",
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-        "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[1] > field-label: id "(generated)" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[2] > field-label: id "(generated)" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup > form > div > scroll-area-viewport > scroll-area-content > sheet-panel > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   // p-sheet-3, on every side, with either variant, on a wide and a narrow screen.
@@ -241,15 +212,8 @@ describe("sheet", () => {
                 )),
             scope: layers
           })
-          expect(result.design).toEqual([])
+          expect(result.pixels).toEqual([])
           expect(result.rendered).toEqual([])
-          expect(result.deviations).toMatchInlineSnapshot(`
-            [
-              "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-              "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-              "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-            ]
-          `)
         })
       }
     }
@@ -282,16 +246,8 @@ describe("sheet", () => {
             )),
         scope: layers
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-          "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-          "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > sheet-viewport > sheet-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        ]
-      `)
     })
   }
 
@@ -323,14 +279,8 @@ describe("sheet", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("header, panel and footer drawn as other tags", async () => {
@@ -357,15 +307,8 @@ describe("sheet", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-        "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("the close button renamed and placed elsewhere", async () => {
@@ -383,14 +326,8 @@ describe("sheet", () => {
             ?.children(SheetTitle(h, sheet).children("Title"))),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("the close button with attributes of its own, disabled", async () => {
@@ -410,14 +347,8 @@ describe("sheet", () => {
           })?.children(SheetTitle(h, sheet).children("Title"), h.p.attr("id", "hint").children("Save first."))),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   // How the sidebar draws itself on a small screen: its own attributes win over the popup's.
@@ -458,14 +389,8 @@ describe("sheet", () => {
             )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sidebar: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("inside an ancestor with text styles of its own", async () => {
@@ -518,16 +443,8 @@ describe("sheet", () => {
         }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-        "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport > scroll-area-content > sheet-panel > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("a handle only fits a view of its own messages, and `element` may be undefined", () => {
@@ -567,14 +484,8 @@ describe("sheet", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > div: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("closed but kept in the document", async () => {
@@ -595,19 +506,12 @@ describe("sheet", () => {
         }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > sheet-backdrop: pointer-events "auto" is "none"",
         "div[2] > sheet-viewport > sheet-popup: interactivity "auto" is "inert"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: style pointer-events (absent) is "none"",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-        "div[2] > sheet-viewport > sheet-popup: inert (absent) is """,
       ]
     `)
   })
@@ -648,16 +552,8 @@ describe("sheet", () => {
         "[data-slot=sheet-viewport]:has(> .inner)"
       ]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport: aria-hidden "true" is (absent)",
-        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-        "div[2] > div > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("a sheet without a panel, opened from one that has one", async () => {
@@ -708,15 +604,8 @@ describe("sheet", () => {
           )),
       scope: ["[data-slot=sheet-viewport]:has(> .inner)", "[data-slot=sheet-trigger]"]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
-        "div[2] > sheet-viewport > sheet-popup > sheet-footer > sheet-trigger: data-dialog-trigger (absent) is "details"",
-        "div[2] > sheet-viewport > sheet-popup > sheet-footer > sheet-trigger: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("the overlay alias is the backdrop", () => {

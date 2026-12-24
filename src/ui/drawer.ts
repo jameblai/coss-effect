@@ -12,7 +12,7 @@ import {
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { ChevronRightIcon, XIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { Button } from "#ui/button"
 import {
   DialogCreateHandle,
@@ -149,7 +149,7 @@ export const DrawerPortal = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: 
   const focuses = drawer.initialFocus(h.div).elementAttrs["autofocus"] !== undefined
   return drawer.portal(
     h.div
-      .style(popupInBody)
+      .style(popupInBodyStyle)
       .onMount(
         options.focusPopup === false || !focuses
           ? SkipScrollAreasOnOpen()
@@ -439,7 +439,7 @@ export const DrawerPopup = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: D
         const { style } = popup.elementAttrs
         const viewport = DrawerViewport(h, drawer, { position, variant })
         return portal.style({
-          ...popupInBody,
+          ...popupInBodyStyle,
           // A drawer drawn inside another's popup would inherit its heights.
           "--drawer-height": "initial",
           "--drawer-frontmost-height": "initial",

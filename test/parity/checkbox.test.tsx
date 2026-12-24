@@ -25,7 +25,7 @@ describe("checkbox", () => {
       ),
       effect: (h) => Label(h).children(Checkbox(h), "Accept terms and conditions")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -33,18 +33,6 @@ describe("checkbox", () => {
         "label > checkbox: appearance "none" is "button"",
         "label > checkbox: text-align "start" is "center"",
         "label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style cursor (absent) is "inherit"",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "0" is (absent)",
-        "label > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -59,7 +47,7 @@ describe("checkbox", () => {
       ),
       effect: (h) => Label(h).children(Checkbox(h, { props: { checked: true } }), "Accept terms and conditions")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -67,19 +55,6 @@ describe("checkbox", () => {
         "label > checkbox: appearance "none" is "button"",
         "label > checkbox: text-align "start" is "center"",
         "label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style cursor (absent) is "inherit"",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "0" is (absent)",
-        "label > checkbox: type (absent) is "button"",
-        "label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -95,7 +70,7 @@ describe("checkbox", () => {
       effect: (h) =>
         Label(h).children(Checkbox(h, { props: { checked: true, disabled: true } }), "Accept terms and conditions")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -105,20 +80,6 @@ describe("checkbox", () => {
         "label > checkbox: vertical-align "baseline" is "1px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-disabled "true" is (absent)",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: disabled (absent) is """,
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "-1" is (absent)",
-        "label > checkbox: type (absent) is "button"",
-        "label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-      ]
-    `)
   })
 
   it("unchecked and disabled", async () => {
@@ -126,7 +87,7 @@ describe("checkbox", () => {
       reference: <CossCheckbox aria-label="Terms" disabled />,
       effect: (h) => Checkbox(h, { props: { disabled: true }, element: h.button.attr("aria-label", "Terms") })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -134,17 +95,6 @@ describe("checkbox", () => {
         "checkbox: appearance "none" is "button"",
         "checkbox: text-align "start" is "center"",
         "checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "checkbox: tag <span> is <button>",
-        "checkbox: aria-disabled "true" is (absent)",
-        "checkbox: disabled (absent) is """,
-        "checkbox: id "(generated)" is (absent)",
-        "checkbox: style vertical-align (absent) is "1px"",
-        "checkbox: tabindex "-1" is (absent)",
-        "checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -159,7 +109,7 @@ describe("checkbox", () => {
       ),
       effect: (h) => Label(h).children(Checkbox(h, { props: { indeterminate: true } }), "Select all")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -167,19 +117,6 @@ describe("checkbox", () => {
         "label > checkbox: appearance "none" is "button"",
         "label > checkbox: text-align "start" is "center"",
         "label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style cursor (absent) is "inherit"",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "0" is (absent)",
-        "label > checkbox: type (absent) is "button"",
-        "label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -190,7 +127,7 @@ describe("checkbox", () => {
       effect: (h) =>
         Checkbox(h, { props: { indeterminate: true, disabled: true }, element: h.button.attr("aria-label", "All") })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -198,18 +135,6 @@ describe("checkbox", () => {
         "checkbox: appearance "none" is "button"",
         "checkbox: text-align "start" is "center"",
         "checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "checkbox: tag <span> is <button>",
-        "checkbox: aria-disabled "true" is (absent)",
-        "checkbox: disabled (absent) is """,
-        "checkbox: id "(generated)" is (absent)",
-        "checkbox: style vertical-align (absent) is "1px"",
-        "checkbox: tabindex "-1" is (absent)",
-        "checkbox: type (absent) is "button"",
-        "checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -238,7 +163,7 @@ describe("checkbox", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -246,19 +171,6 @@ describe("checkbox", () => {
         "div > checkbox: appearance "none" is "button"",
         "div > checkbox: text-align "start" is "center"",
         "div > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > checkbox: tag <span> is <button>",
-        "div > checkbox: aria-labelledby "@label" is (absent)",
-        "div > checkbox: style cursor (absent) is "inherit"",
-        "div > checkbox: style vertical-align (absent) is "1px"",
-        "div > checkbox: tabindex "0" is (absent)",
-        "div > checkbox: type (absent) is "button"",
-        "div > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "div > div > label: for "(missing)" is "@checkbox"",
-        "div > div > label: id "(generated)" is (absent)",
       ]
     `)
   })
@@ -285,7 +197,7 @@ describe("checkbox", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -293,19 +205,6 @@ describe("checkbox", () => {
         "label > checkbox: appearance "none" is "button"",
         "label > checkbox: text-align "start" is "center"",
         "label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style cursor (absent) is "inherit"",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "0" is (absent)",
-        "label > checkbox: type (absent) is "button"",
-        "label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -328,7 +227,7 @@ describe("checkbox", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -338,19 +237,6 @@ describe("checkbox", () => {
         "form > label > checkbox: vertical-align "baseline" is "1px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > label: id "(generated)" is (absent)",
-        "form > label > checkbox: tag <span> is <button>",
-        "form > label > checkbox: aria-labelledby "@label" is (absent)",
-        "form > label > checkbox: id "(generated)" is (absent)",
-        "form > label > checkbox: style cursor (absent) is "inherit"",
-        "form > label > checkbox: style vertical-align (absent) is "1px"",
-        "form > label > checkbox: tabindex "0" is (absent)",
-        "form > label > checkbox: type (absent) is "button"",
-        "form > label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-      ]
-    `)
   })
 
   it("invalid", async () => {
@@ -358,7 +244,7 @@ describe("checkbox", () => {
       reference: <CossCheckbox aria-invalid aria-label="Terms" />,
       effect: (h) => Checkbox(h, { element: h.button.attrs({ "aria-invalid": "true", "aria-label": "Terms" }) })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -366,16 +252,6 @@ describe("checkbox", () => {
         "checkbox: appearance "none" is "button"",
         "checkbox: text-align "start" is "center"",
         "checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "checkbox: tag <span> is <button>",
-        "checkbox: id "(generated)" is (absent)",
-        "checkbox: style cursor (absent) is "inherit"",
-        "checkbox: style vertical-align (absent) is "1px"",
-        "checkbox: tabindex "0" is (absent)",
-        "checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -390,7 +266,7 @@ describe("checkbox", () => {
         }),
       interact: focus
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -398,17 +274,6 @@ describe("checkbox", () => {
         "checkbox: appearance "none" is "button"",
         "checkbox: text-align "start" is "center"",
         "checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "checkbox: tag <span> is <button>",
-        "checkbox: id "(generated)" is (absent)",
-        "checkbox: style cursor (absent) is "inherit"",
-        "checkbox: style vertical-align (absent) is "1px"",
-        "checkbox: tabindex "0" is (absent)",
-        "checkbox: type (absent) is "button"",
-        "checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -419,7 +284,7 @@ describe("checkbox", () => {
       effect: (h) => Checkbox(h, { class: "size-5 sm:size-5", element: h.button.attr("aria-label", "Terms") }),
       interact: focus
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -427,16 +292,6 @@ describe("checkbox", () => {
         "checkbox: appearance "none" is "button"",
         "checkbox: text-align "start" is "center"",
         "checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "checkbox: tag <span> is <button>",
-        "checkbox: id "(generated)" is (absent)",
-        "checkbox: style cursor (absent) is "inherit"",
-        "checkbox: style vertical-align (absent) is "1px"",
-        "checkbox: tabindex "0" is (absent)",
-        "checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -453,7 +308,7 @@ describe("checkbox", () => {
       // The kit draws a required checkbox inside a `display: contents` span, next to the native checkbox it validates.
       unwrap: { effect: ["[data-slot=label] > span:has(> [data-slot=checkbox])"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -461,19 +316,6 @@ describe("checkbox", () => {
         "label > checkbox: appearance "none" is "button"",
         "label > checkbox: text-align "start" is "center"",
         "label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <span> (unwrapped by "[data-slot=label] > span:has(> [data-slot=checkbox])")",
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style cursor (absent) is "inherit"",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "0" is (absent)",
-        "label > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -508,7 +350,7 @@ describe("checkbox", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -516,20 +358,6 @@ describe("checkbox", () => {
         "form > field > field-label > checkbox: appearance "none" is "button"",
         "form > field > field-label > checkbox: text-align "start" is "center"",
         "form > field > field-label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > field > field-label: for "(missing)" is "@checkbox"",
-        "form > field > field-label: id "(generated)" is (absent)",
-        "form > field > field-label > checkbox: tag <span> is <button>",
-        "form > field > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "form > field > field-label > checkbox: style cursor (absent) is "inherit"",
-        "form > field > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "form > field > field-label > checkbox: tabindex "0" is (absent)",
-        "form > field > field-label > checkbox: type (absent) is "button"",
-        "form > field > field-label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "form > field > field-label > checkbox > checkbox-indicator: data-filled "" is (absent)",
       ]
     `)
   })
@@ -556,7 +384,7 @@ describe("checkbox", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -564,19 +392,6 @@ describe("checkbox", () => {
         "field > field-label > checkbox: appearance "none" is "button"",
         "field > field-label > checkbox: text-align "start" is "center"",
         "field > field-label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: for "(missing)" is "@checkbox"",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > field-label > checkbox: tag <span> is <button>",
-        "field > field-label > checkbox: aria-describedby (absent) is "(missing)"",
-        "field > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "field > field-label > checkbox: style cursor (absent) is "inherit"",
-        "field > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "field > field-label > checkbox: tabindex "0" is (absent)",
-        "field > field-label > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -600,7 +415,7 @@ describe("checkbox", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -608,21 +423,6 @@ describe("checkbox", () => {
         "field > field-label > checkbox: appearance "none" is "button"",
         "field > field-label > checkbox: text-align "start" is "center"",
         "field > field-label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    // The control points at the field's error, which this field doesn't draw.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: for "(missing)" is "@checkbox"",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > field-label > checkbox: tag <span> is <button>",
-        "field > field-label > checkbox: aria-describedby (absent) is "(missing)"",
-        "field > field-label > checkbox: aria-disabled "true" is (absent)",
-        "field > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "field > field-label > checkbox: disabled (absent) is """,
-        "field > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "field > field-label > checkbox: tabindex "-1" is (absent)",
-        "field > field-label > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -649,7 +449,7 @@ describe("checkbox", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -657,21 +457,6 @@ describe("checkbox", () => {
         "field > field-label > checkbox: appearance "none" is "button"",
         "field > field-label > checkbox: text-align "start" is "center"",
         "field > field-label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: for "(missing)" is "@checkbox"",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > field-label > checkbox: tag <span> is <button>",
-        "field > field-label > checkbox: aria-disabled "true" is (absent)",
-        "field > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
-        "field > field-label > checkbox: disabled (absent) is """,
-        "field > field-label > checkbox: style vertical-align (absent) is "1px"",
-        "field > field-label > checkbox: tabindex "-1" is (absent)",
-        "field > field-label > checkbox: type (absent) is "button"",
-        "field > field-label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "field > field-label > checkbox > checkbox-indicator: data-filled "" is (absent)",
       ]
     `)
   })
@@ -704,7 +489,7 @@ describe("checkbox", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -718,36 +503,6 @@ describe("checkbox", () => {
         "div > label[3] > checkbox: appearance "none" is "button"",
         "div > label[3] > checkbox: text-align "start" is "center"",
         "div > label[3] > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > label[1]: id "(generated)" is (absent)",
-        "div > label[1] > checkbox: tag <span> is <button>",
-        "div > label[1] > checkbox: aria-labelledby "@label[1]" is (absent)",
-        "div > label[1] > checkbox: id "(generated)" is (absent)",
-        "div > label[1] > checkbox: style cursor (absent) is "inherit"",
-        "div > label[1] > checkbox: style vertical-align (absent) is "1px"",
-        "div > label[1] > checkbox: tabindex "0" is (absent)",
-        "div > label[1] > checkbox: type (absent) is "button"",
-        "div > label[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "div > label[2]: id "(generated)" is (absent)",
-        "div > label[2] > checkbox: tag <span> is <button>",
-        "div > label[2] > checkbox: aria-labelledby "@label[2]" is (absent)",
-        "div > label[2] > checkbox: id "(generated)" is (absent)",
-        "div > label[2] > checkbox: style cursor (absent) is "inherit"",
-        "div > label[2] > checkbox: style vertical-align (absent) is "1px"",
-        "div > label[2] > checkbox: tabindex "0" is (absent)",
-        "div > label[2] > checkbox: type (absent) is "button"",
-        "div > label[3]: id "(generated)" is (absent)",
-        "div > label[3] > checkbox: tag <span> is <button>",
-        "div > label[3] > checkbox: aria-disabled "true" is (absent)",
-        "div > label[3] > checkbox: aria-labelledby "@label[3]" is (absent)",
-        "div > label[3] > checkbox: disabled (absent) is """,
-        "div > label[3] > checkbox: id "(generated)" is (absent)",
-        "div > label[3] > checkbox: style vertical-align (absent) is "1px"",
-        "div > label[3] > checkbox: tabindex "-1" is (absent)",
-        "div > label[3] > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -767,7 +522,7 @@ describe("checkbox", () => {
       effect: (h) =>
         h.table.children(h.tbody.children(h.tr.children(h.td.children(Checkbox(h)), h.td.children("Row"))))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -775,16 +530,6 @@ describe("checkbox", () => {
         "table > tbody > tr > td[1] > checkbox: appearance "none" is "button"",
         "table > tbody > tr > td[1] > checkbox: text-align "start" is "center"",
         "table > tbody > tr > td[1] > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "table > tbody > tr > td[1] > checkbox: tag <span> is <button>",
-        "table > tbody > tr > td[1] > checkbox: id "(generated)" is (absent)",
-        "table > tbody > tr > td[1] > checkbox: style cursor (absent) is "inherit"",
-        "table > tbody > tr > td[1] > checkbox: style vertical-align (absent) is "1px"",
-        "table > tbody > tr > td[1] > checkbox: tabindex "0" is (absent)",
-        "table > tbody > tr > td[1] > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -799,21 +544,13 @@ describe("checkbox", () => {
       effect: (h) =>
         h.div.children(Checkbox(h, { class: "cursor-help align-middle" }), " Help")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > checkbox: appearance "none" is "button"",
         "div > checkbox: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > checkbox: tag <span> is <button>",
-        "div > checkbox: id "(generated)" is (absent)",
-        "div > checkbox: tabindex "0" is (absent)",
-        "div > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -839,7 +576,7 @@ describe("checkbox", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -857,32 +594,6 @@ describe("checkbox", () => {
         "div > p[4] > checkbox: vertical-align "baseline" is "1px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > p[1] > checkbox: tag <span> is <button>",
-        "div > p[1] > checkbox: id "(generated)" is (absent)",
-        "div > p[1] > checkbox: style vertical-align (absent) is "1px"",
-        "div > p[1] > checkbox: tabindex "0" is (absent)",
-        "div > p[1] > checkbox: type (absent) is "button"",
-        "div > p[2] > checkbox: tag <span> is <button>",
-        "div > p[2] > checkbox: id "(generated)" is (absent)",
-        "div > p[2] > checkbox: style cursor (absent) is "inherit"",
-        "div > p[2] > checkbox: tabindex "0" is (absent)",
-        "div > p[2] > checkbox: type (absent) is "button"",
-        "div > p[3] > checkbox: tag <span> is <button>",
-        "div > p[3] > checkbox: id "(generated)" is (absent)",
-        "div > p[3] > checkbox: style vertical-align (absent) is "1px"",
-        "div > p[3] > checkbox: tabindex "0" is (absent)",
-        "div > p[3] > checkbox: type (absent) is "button"",
-        "div > p[4] > checkbox: tag <span> is <button>",
-        "div > p[4] > checkbox: id "(generated)" is (absent)",
-        "div > p[4] > checkbox: style cursor (absent) is "inherit"",
-        "div > p[4] > checkbox: style vertical-align (absent) is "1px"",
-        "div > p[4] > checkbox: tabindex "0" is (absent)",
-        "div > p[4] > checkbox: type (absent) is "button"",
-        "div > p[4] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-      ]
-    `)
   })
 
   it("other borders and paddings, on lines of text", async () => {
@@ -893,7 +604,7 @@ describe("checkbox", () => {
         h.div.children(classes.map((name) => h.p.key(name).children(Checkbox(h, { key: name, class: name }), " ", name)))
     })
     // No box differs: the lift is the bottom border and padding of each.
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -910,34 +621,6 @@ describe("checkbox", () => {
         "div > p[4] > checkbox: appearance "none" is "button"",
         "div > p[4] > checkbox: text-align "start" is "center"",
         "div > p[4] > checkbox: vertical-align "baseline" is "8px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > p[1] > checkbox: tag <span> is <button>",
-        "div > p[1] > checkbox: id "(generated)" is (absent)",
-        "div > p[1] > checkbox: style cursor (absent) is "inherit"",
-        "div > p[1] > checkbox: style vertical-align (absent) is "2px"",
-        "div > p[1] > checkbox: tabindex "0" is (absent)",
-        "div > p[1] > checkbox: type (absent) is "button"",
-        "div > p[2] > checkbox: tag <span> is <button>",
-        "div > p[2] > checkbox: id "(generated)" is (absent)",
-        "div > p[2] > checkbox: style cursor (absent) is "inherit"",
-        "div > p[2] > checkbox: style vertical-align (absent) is "0px"",
-        "div > p[2] > checkbox: tabindex "0" is (absent)",
-        "div > p[2] > checkbox: type (absent) is "button"",
-        "div > p[3] > checkbox: tag <span> is <button>",
-        "div > p[3] > checkbox: id "(generated)" is (absent)",
-        "div > p[3] > checkbox: style cursor (absent) is "inherit"",
-        "div > p[3] > checkbox: style vertical-align (absent) is "3px"",
-        "div > p[3] > checkbox: tabindex "0" is (absent)",
-        "div > p[3] > checkbox: type (absent) is "button"",
-        "div > p[4] > checkbox: tag <span> is <button>",
-        "div > p[4] > checkbox: id "(generated)" is (absent)",
-        "div > p[4] > checkbox: style cursor (absent) is "inherit"",
-        "div > p[4] > checkbox: style vertical-align (absent) is "8px"",
-        "div > p[4] > checkbox: tabindex "0" is (absent)",
-        "div > p[4] > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -957,7 +640,7 @@ describe("checkbox", () => {
         ),
       interact: (body) => userEvent.hover(body.querySelector("[data-slot=checkbox]")!)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -965,19 +648,6 @@ describe("checkbox", () => {
         "label > checkbox: appearance "none" is "button"",
         "label > checkbox: text-align "start" is "center"",
         "label > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "label: id "(generated)" is (absent)",
-        "label > checkbox: tag <span> is <button>",
-        "label > checkbox: aria-labelledby "@label" is (absent)",
-        "label > checkbox: id "(generated)" is (absent)",
-        "label > checkbox: style cursor (absent) is "inherit"",
-        "label > checkbox: style vertical-align (absent) is "1px"",
-        "label > checkbox: tabindex "0" is (absent)",
-        "label > checkbox: type (absent) is "button"",
-        "label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })

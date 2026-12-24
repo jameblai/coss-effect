@@ -17,9 +17,8 @@ describe("badge", () => {
       reference: <CossBadge>Badge</CossBadge>,
       effect: (h) => Badge(h).children("Badge")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const variant of variants) {
@@ -28,9 +27,8 @@ describe("badge", () => {
         reference: <CossBadge variant={variant}>Badge</CossBadge>,
         effect: (h) => Badge(h, { variant }).children("Badge")
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -40,9 +38,8 @@ describe("badge", () => {
         reference: <CossBadge size={size}>Badge</CossBadge>,
         effect: (h) => Badge(h, { size }).children("Badge")
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -67,9 +64,8 @@ describe("badge", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with icon", async () => {
@@ -82,9 +78,8 @@ describe("badge", () => {
       ),
       effect: (h) => Badge(h, { variant: "outline" }).children(CheckIcon(h), "Verified")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("as a link", async () => {
@@ -92,9 +87,8 @@ describe("badge", () => {
       reference: <CossBadge render={<a href="/" />}>Badge</CossBadge>,
       effect: (h) => Badge(h, { element: h.a.attr("href", "/") }).children("Badge")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("as a hovered link, outline", async () => {
@@ -107,9 +101,8 @@ describe("badge", () => {
         await expect.poll(() => target.matches(":hover")).toBe(true)
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("as a button with classes on the element and the options", async () => {
@@ -123,9 +116,8 @@ describe("badge", () => {
         Badge(h, { class: "rounded-full", element: h.button.attr("type", "button").class("px-3"), variant: "secondary" })
           .children("Badge")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("an element's own data-slot stays", async () => {
@@ -133,9 +125,8 @@ describe("badge", () => {
       reference: <CossBadge render={<span data-slot="custom" />}>Badge</CossBadge>,
       effect: (h) => Badge(h, { element: h.span.attr("data-slot", "custom") }).children("Badge")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with count (rounded-full)", async () => {
@@ -143,9 +134,8 @@ describe("badge", () => {
       reference: <CossBadge className="rounded-full">7</CossBadge>,
       effect: (h) => Badge(h, { class: "rounded-full" }).children("7")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with a count inside", async () => {
@@ -159,9 +149,8 @@ describe("badge", () => {
       effect: (h) =>
         Badge(h, { variant: "outline" }).children("Notifications", h.span.class("ms-1 font-semibold text-primary").children("5"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("with a status dot", async () => {
@@ -178,9 +167,8 @@ describe("badge", () => {
           "Paid"
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("removable", async () => {
@@ -201,9 +189,8 @@ describe("badge", () => {
           h.button.attrs({ "aria-label": "Remove badge", type: "button" }).class(buttonClass).children(XIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("every size on a small screen", async () => {
@@ -222,9 +209,8 @@ describe("badge", () => {
       effect: (h) =>
         h.div.children(sizes.map((size) => Badge(h, { size, variant: "outline" }).children(XIcon(h), "Verified")))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("badgeVariants on another element, with classes that conflict", async () => {
@@ -240,9 +226,8 @@ describe("badge", () => {
           .class(badgeVariants({ class: "h-8 rounded-full", size: "sm", variant: "outline" }))
           .children("Badge")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("badgeVariants gives the same string", () => {

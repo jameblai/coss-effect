@@ -65,9 +65,8 @@ describe("pagination", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   for (const size of ["icon-sm", "icon-lg", "sm", "default", "lg"] as const) {
@@ -93,9 +92,8 @@ describe("pagination", () => {
             PaginationItem(h).children(PaginationLink(h, { isActive: true, size }).attr("href", "#2").children("2"))
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -127,9 +125,8 @@ describe("pagination", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-pagination-2: outline buttons, the first disabled", async () => {
@@ -160,9 +157,8 @@ describe("pagination", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-pagination-3: previous and next drawn as small outline buttons", async () => {
@@ -200,9 +196,8 @@ describe("pagination", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a link drawn by the caller's element keeps its own classes", async () => {
@@ -219,9 +214,8 @@ describe("pagination", () => {
           isActive: true
         }).children("4")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a link while hovered", async () => {
@@ -234,9 +228,8 @@ describe("pagination", () => {
         await expect.poll(() => target.matches(":hover")).toBe(true)
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("an element's class is joined with the link's as given", async () => {
@@ -249,9 +242,8 @@ describe("pagination", () => {
       effect: (h) =>
         PaginationLink(h, { class: "px-1 px-2", element: h.button.attr("type", "button").class("py-1 py-2") }).children("1")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("an element's own attributes stay", async () => {
@@ -273,9 +265,8 @@ describe("pagination", () => {
           PaginationNext(h).attrs({ "aria-label": "Forward", href: "#3" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("on a small screen: previous and next are square, without their words", async () => {
@@ -309,8 +300,7 @@ describe("pagination", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

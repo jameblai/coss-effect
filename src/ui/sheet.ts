@@ -4,7 +4,7 @@ import type { Dialog, DialogTriggerElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { Button } from "#ui/button"
 import { type DialogTitleElement, type DialogTriggerParts, SkipScrollAreasOnOpen } from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
@@ -32,7 +32,7 @@ const hiddenUnlessShown = (sheet: SheetParts): "" | undefined => sheet.mounted ?
  * element takes: put a mount of your own on the viewport or the popup.
  */
 export const SheetPortal = <Msg>(h: Html.H<Msg>, sheet: SheetParts) =>
-  sheet.portal(h.div.style(popupInBody).onMount(SkipScrollAreasOnOpen()))
+  sheet.portal(h.div.style(popupInBodyStyle).onMount(SkipScrollAreasOnOpen()))
 
 /**
  * The button that opens the sheet. To give it a look, pass it to `Button`:

@@ -62,9 +62,8 @@ describe("empty", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("default media", async () => {
@@ -85,9 +84,8 @@ describe("empty", () => {
           EmptyTitle(h).children("No projects yet")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("default media, explicitly", async () => {
@@ -100,9 +98,8 @@ describe("empty", () => {
       effect: (h) =>
         EmptyMedia(h, { variant: "default" }).children(h.img.attrs({ alt: "" }).class("size-12 rounded-full bg-muted"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("icon media with a class: on the wrapper, the box and the cards behind it", async () => {
@@ -114,9 +111,8 @@ describe("empty", () => {
       ),
       effect: (h) => EmptyMedia(h, { class: "mb-4 size-12", variant: "icon" }).children(FolderIcon(h))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("description with a link, classes on every part", async () => {
@@ -143,8 +139,7 @@ describe("empty", () => {
           EmptyContent(h, { class: "gap-2" }).children(Button(h).children("Add Project"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

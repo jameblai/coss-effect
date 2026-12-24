@@ -6,7 +6,7 @@ import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "#lib/icons"
 import { OpenFromLabel } from "#lib/open-from-label"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 
 /** What a kit `Select`'s `view` closure receives. */
 export type SelectParts = Component.Headless.Parts<typeof Select>
@@ -247,7 +247,7 @@ export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
       .class("z-50 select-none")
       .attr("data-slot", "select-positioner")
       .style({
-        ...popupInBody,
+        ...popupInBodyStyle,
         userSelect: "none",
         // Undoes the browser's own look for a popover.
         background: "transparent",

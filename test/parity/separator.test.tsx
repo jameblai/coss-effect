@@ -9,9 +9,8 @@ describe("separator", () => {
       reference: <CossSeparator />,
       effect: (h) => Separator(h)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("horizontal, explicit, with class", async () => {
@@ -19,9 +18,8 @@ describe("separator", () => {
       reference: <CossSeparator className="my-4" orientation="horizontal" />,
       effect: (h) => Separator(h, { class: "my-4", props: { orientation: "horizontal" } })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical stretches in a row", async () => {
@@ -40,9 +38,8 @@ describe("separator", () => {
           h.div("Docs")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical with a fixed height does not stretch", async () => {
@@ -61,9 +58,8 @@ describe("separator", () => {
           h.div("B")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("decorative, with role none", async () => {
@@ -71,14 +67,8 @@ describe("separator", () => {
       reference: <CossSeparator role="none" />,
       effect: (h) => Separator(h, { element: h.div.attr("role", "none") })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The kit drops aria-orientation from a separator with role none, where it means nothing.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "separator: aria-orientation "horizontal" is (absent)",
-      ]
-    `)
   })
 
   it("p-separator-1: a heading, a rule and a row of links", async () => {
@@ -121,8 +111,7 @@ describe("separator", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

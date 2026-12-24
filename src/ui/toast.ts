@@ -3,7 +3,7 @@ import { type Component, Mount, Subscription, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Positioning, ToastData as KitToastData, type ToastItem, ToastProvider as KitToastProvider } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderCircleIcon, TriangleAlertIcon } from "#lib/icons"
 import { buttonVariants } from "#ui/button"
 
@@ -308,7 +308,7 @@ const toastBody = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManagerPart
 // The viewport is a popover, so it shows above dialogs. These undo the box a browser gives one and the text styles
 // of whatever the provider is drawn in, and leave the sides the classes place it by.
 const viewportStyle = {
-  ...popupInBody,
+  ...popupInBodyStyle,
   background: "transparent",
   color: "inherit",
   overflow: "visible"

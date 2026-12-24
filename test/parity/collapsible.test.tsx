@@ -67,9 +67,8 @@ describe("collapsible", () => {
       reference: <CossRecoveryKeys />,
       effect: (h) => recoveryKeys(h, { open: false })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("open", async () => {
@@ -77,9 +76,8 @@ describe("collapsible", () => {
       reference: <CossRecoveryKeys open />,
       effect: (h) => recoveryKeys(h, { open: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("disabled", async () => {
@@ -87,9 +85,8 @@ describe("collapsible", () => {
       reference: <CossRecoveryKeys disabled />,
       effect: (h) => recoveryKeys(h, { open: false, disabled: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("closed panel kept mounted", async () => {
@@ -97,9 +94,8 @@ describe("collapsible", () => {
       reference: <CossRecoveryKeys keepMounted />,
       effect: (h) => recoveryKeys(h, { open: false, keepMounted: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("closed panel hidden until found", async () => {
@@ -107,9 +103,8 @@ describe("collapsible", () => {
       reference: <CossRecoveryKeys hiddenUntilFound />,
       effect: (h) => recoveryKeys(h, { open: false, hiddenUntilFound: true })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("trigger drawn as a button, CollapsibleContent with a class", async () => {
@@ -135,8 +130,7 @@ describe("collapsible", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

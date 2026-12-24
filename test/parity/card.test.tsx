@@ -104,9 +104,8 @@ describe("card", () => {
           CardFooter(h).children(note(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("header action as a link", async () => {
@@ -135,9 +134,8 @@ describe("card", () => {
           CardPanel(h).children(form(h, "Login"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("bordered header and footer", async () => {
@@ -166,9 +164,8 @@ describe("card", () => {
           CardFooter(h, { class: "border-t" }).children(note(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("panel alone, as CardContent", async () => {
@@ -180,9 +177,8 @@ describe("card", () => {
       ),
       effect: (h) => Card(h).children(CardContent(h).children("Only content"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("header and footer without a panel", async () => {
@@ -198,9 +194,8 @@ describe("card", () => {
       effect: (h) =>
         Card(h).children(CardHeader(h).children(CardTitle(h).children("Title")), CardFooter(h).children("Footer"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("card frame with a card and a frame footer", async () => {
@@ -233,9 +228,8 @@ describe("card", () => {
           CardFrameFooter(h).children(note(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("card frame with header, card and footer; the card overrides its radius", async () => {
@@ -266,9 +260,8 @@ describe("card", () => {
           CardFrameFooter(h).children(note(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("card frame with header action and an empty state", async () => {
@@ -320,9 +313,8 @@ describe("card", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("card frame with two cards", async () => {
@@ -343,9 +335,8 @@ describe("card", () => {
           Card(h).children(CardPanel(h).children("Second"))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("card inside a frame with header and footer", async () => {
@@ -376,9 +367,8 @@ describe("card", () => {
           FrameFooter(h).children(note(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("every part drawn as another element, with classes on the element and the options", async () => {
@@ -421,8 +411,7 @@ describe("card", () => {
           CardFrameFooter(h, { element: h.footer }).children("Frame footer")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

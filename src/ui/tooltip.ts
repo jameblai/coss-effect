@@ -3,7 +3,7 @@ import { type Component, Mount, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import type { Tooltip } from "effect/ui/kit"
 import { type Styleable, styled } from "#lib/element"
-import { placeByTriggerEdge, popupInBody } from "#lib/popup"
+import { placeByTriggerEdge, popupInBodyStyle } from "#lib/popup"
 
 /** What a kit `Tooltip`'s `view` closure receives. */
 export type TooltipParts = Component.Headless.Parts<typeof Tooltip>
@@ -446,7 +446,7 @@ export const TooltipPopup = <Msg>(
                 // The positioner is a popover: undo the background and the scrolling a browser gives one. Its
                 // measured size is the popup's: the gap, which is padding, comes on top of it.
                 .style({
-                  ...popupInBody,
+                  ...popupInBodyStyle,
                   backgroundColor: "transparent",
                   overflow: "visible",
                   boxSizing: "content-box",

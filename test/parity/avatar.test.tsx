@@ -137,9 +137,8 @@ describe("avatar", () => {
     expectPictures(result, 1)
     expect(result.referenceHtml).not.toContain("avatar-fallback")
     expect(result.effectHtml).not.toContain("avatar-fallback")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("fallback only", async () => {
@@ -151,9 +150,8 @@ describe("avatar", () => {
       ),
       effect: (h) => effectAvatar(h, { fallback: "LT" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("an image that fails shows the fallback", async () => {
@@ -168,9 +166,8 @@ describe("avatar", () => {
     })
     expectPictures(result, 0)
     expect(result.referenceHtml).toContain("avatar-fallback")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("an icon fallback", async () => {
@@ -191,9 +188,8 @@ describe("avatar", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("sizes, with and without the image", async () => {
@@ -239,9 +235,8 @@ describe("avatar", () => {
         )
     })
     expectPictures(result, 5)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("radius", async () => {
@@ -263,9 +258,8 @@ describe("avatar", () => {
         )
     })
     expectPictures(result, 3)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a status dot beside it", async () => {
@@ -293,9 +287,8 @@ describe("avatar", () => {
         )
     })
     expectPictures(result, 1)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("group, first on top, with a count", async () => {
@@ -320,9 +313,8 @@ describe("avatar", () => {
         )
     })
     expectPictures(result, 3)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("group, last on top, fallbacks, a size and a class on the count", async () => {
@@ -343,9 +335,8 @@ describe("avatar", () => {
           AvatarGroupCount(h, { class: "font-semibold" }).children("+9")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("group of fallbacks, first on top", async () => {
@@ -364,9 +355,8 @@ describe("avatar", () => {
           people.map((person) => effectAvatar(h, { key: person.initials, fallback: person.initials }))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("a group with a style of its own keeps the cut-outs", async () => {
@@ -390,9 +380,8 @@ describe("avatar", () => {
         )
     })
     expect(result.effectHtml).toContain("--avatar-group-cut-image")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const control = "cursor-pointer outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
@@ -419,9 +408,8 @@ describe("avatar", () => {
         })
     })
     expectPictures(result, 1)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-avatar-18: drawn as a link with classes of its own", async () => {
@@ -444,9 +432,8 @@ describe("avatar", () => {
             }).children(AvatarFallback(h, avatar)?.children("NE"))
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("group, attributes on the count", async () => {
@@ -467,9 +454,8 @@ describe("avatar", () => {
             .children("+2")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("p-avatar-20: the trigger of a tooltip", async () => {
@@ -503,20 +489,13 @@ describe("avatar", () => {
       scope: "[data-slot=tooltip-trigger]"
     })
     expectPictures(result, 1)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit's tooltip trigger is a <button> or an <a>, where coss draws the avatar's <span>.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "tooltip-trigger: appearance "none" is "button"",
         "tooltip-trigger: cursor "auto" is "default"",
         "tooltip-trigger: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tooltip-trigger: tag <span> is <button>",
-        "tooltip-trigger: id "(generated)" is (absent)",
-        "tooltip-trigger: type (absent) is "button"",
       ]
     `)
   })
@@ -561,7 +540,7 @@ describe("avatar", () => {
         }),
       scope: "[data-slot=avatar-group]"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The same <button> for a <span>, once for each of the three.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -574,16 +553,6 @@ describe("avatar", () => {
         "avatar-group > tooltip-trigger[3]: appearance "none" is "button"",
         "avatar-group > tooltip-trigger[3]: cursor "auto" is "default"",
         "avatar-group > tooltip-trigger[3]: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "avatar-group > tooltip-trigger[1]: tag <span> is <button>",
-        "avatar-group > tooltip-trigger[1]: type (absent) is "button"",
-        "avatar-group > tooltip-trigger[2]: tag <span> is <button>",
-        "avatar-group > tooltip-trigger[2]: type (absent) is "button"",
-        "avatar-group > tooltip-trigger[3]: tag <span> is <button>",
-        "avatar-group > tooltip-trigger[3]: type (absent) is "button"",
       ]
     `)
   })

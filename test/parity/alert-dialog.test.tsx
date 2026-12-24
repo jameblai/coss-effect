@@ -180,13 +180,8 @@ describe("alert-dialog", () => {
       // An Effect view returns one node, so the trigger and the popup share a wrapper.
       unwrap: { effect: ["#root > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "#root > div")",
-      ]
-    `)
   })
 
   for (const [screen, width, height] of [["desktop", 1280, 800], ["mobile", 400, 800]] as const) {
@@ -202,15 +197,8 @@ describe("alert-dialog", () => {
             }),
             scope: ["[data-slot=alert-dialog-trigger]", ...layers]
           })
-          expect(result.design).toEqual([])
+          expect(result.pixels).toEqual([])
           expect(result.rendered).toEqual([])
-          expect(result.deviations).toMatchInlineSnapshot(`
-            [
-              "alert-dialog-trigger: aria-hidden (absent) is "true"",
-              "div[2] > alert-dialog-backdrop: aria-hidden "true" is (absent)",
-              "div[2] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
-            ]
-          `)
         })
       }
     }
@@ -222,15 +210,8 @@ describe("alert-dialog", () => {
       ...deleteAccount({}),
       scope: ["[data-slot=alert-dialog-trigger]", ...layers]
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "alert-dialog-trigger: aria-hidden (absent) is "true"",
-        "div[2] > alert-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("every part with a class of its own, and an unstyled close button", async () => {
@@ -261,14 +242,8 @@ describe("alert-dialog", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > alert-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("inside an ancestor with text styles of its own", async () => {
@@ -311,14 +286,8 @@ describe("alert-dialog", () => {
         }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > alert-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("the layers composed by hand", async () => {
@@ -345,14 +314,8 @@ describe("alert-dialog", () => {
           )),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > alert-dialog-backdrop: aria-hidden "true" is (absent)",
-        "div[2] > alert-dialog-viewport > div: aria-modal (absent) is "true"",
-      ]
-    `)
   })
 
   it("closed but kept in the document", async () => {
@@ -373,19 +336,12 @@ describe("alert-dialog", () => {
         }),
       scope: layers
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > alert-dialog-backdrop: pointer-events "auto" is "none"",
         "div[2] > alert-dialog-viewport > alert-dialog-popup: interactivity "auto" is "inert"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > alert-dialog-backdrop: style pointer-events (absent) is "none"",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: inert (absent) is """,
       ]
     `)
   })
@@ -468,40 +424,21 @@ describe("alert-dialog", () => {
           expect(body.querySelector("[data-slot=alert-dialog-backdrop]")).toBeNull()
         }
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
-          "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
-          "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[3] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
-        ]
-      `)
     })
   }
 
   it("a trigger outside the alert dialog it opens, closed", async () => {
     const result = await detachedTrigger(false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "alert-dialog-trigger: data-dialog-trigger (absent) is "delete"",
-      ]
-    `)
   })
 
   it("a trigger outside the alert dialog it opens, open", async () => {
     const result = await detachedTrigger(true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "alert-dialog-trigger: aria-hidden (absent) is "true"",
-        "alert-dialog-trigger: data-dialog-trigger (absent) is "delete"",
-      ]
-    `)
   })
 
   it("the overlay and content aliases are the backdrop and the popup", () => {

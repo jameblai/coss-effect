@@ -22,7 +22,7 @@ import {
   type RenderComposerToken
 } from "#lib/composer-editor"
 import { type Styleable, styled } from "#lib/element"
-import { popupInBody } from "#lib/popup"
+import { popupInBodyStyle } from "#lib/popup"
 import { ScrollArea } from "#ui/scroll-area"
 
 /**
@@ -320,7 +320,7 @@ export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
             h.div
               .class(cn("z-50 w-(--anchor-width)", options.positionerClass))
               .attrs({ "data-slot": "composer-positioner", hidden: popover.mounted ? undefined : "" })
-              .style(popupInBody)
+              .style(popupInBodyStyle)
           )
           .children(
             popover

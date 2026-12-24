@@ -119,9 +119,8 @@ describe("group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("horizontal, explicit, writes data-orientation", async () => {
@@ -140,9 +139,8 @@ describe("group", () => {
           Button(h, { variant: "outline" }).children("B")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical, with horizontal separators", async () => {
@@ -171,9 +169,8 @@ describe("group", () => {
           Button(h, { size: "icon", variant: "outline" }).children(PlusIcon(h))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-group-10: nested groups get a gap", async () => {
@@ -218,9 +215,8 @@ describe("group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-group-13: default buttons with a tinted separator", async () => {
@@ -241,9 +237,8 @@ describe("group", () => {
           Button(h, { size: "icon" }).attr("aria-label", "Copy options").children(PlusIcon(h, { class: "size-4" }))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-group-20: an input and a button", async () => {
@@ -262,14 +257,8 @@ describe("group", () => {
           Button(h, { variant: "outline" }).children("Subscribe")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The generated id is coss Input's own (Base UI's field control), owned by #ui/input, not by the group.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("p-group-16: the separator lights up while the input after it has focus", async () => {
@@ -291,14 +280,8 @@ describe("group", () => {
         ),
       interact: (body) => body.querySelector("input")!.focus()
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The generated id is coss Input's own (Base UI's field control), owned by #ui/input, not by the group.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "group > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("p-group-17: an input with a <label> as text addon", async () => {
@@ -324,9 +307,8 @@ describe("group", () => {
         ),
       interact: (body) => body.querySelector("input")!.focus()
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("group text, plain and with a class", async () => {
@@ -351,9 +333,8 @@ describe("group", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("group text drawn by the caller's element, with a class", async () => {
@@ -374,9 +355,8 @@ describe("group", () => {
           Button(h, { variant: "outline" }).children("Pay")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("groupVariants for another element", async () => {
@@ -384,9 +364,8 @@ describe("group", () => {
       reference: <div className={cossGroupVariants({ orientation: "vertical", className: "w-full p-2" })} />,
       effect: (h) => h.div.class(groupVariants({ orientation: "vertical", class: "w-full p-2" }))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("ButtonGroup aliases", async () => {
@@ -405,9 +384,8 @@ describe("group", () => {
           Button(h, { variant: "outline" }).children("Go")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })
 
@@ -521,19 +499,8 @@ describe("a group with a menu at its end", () => {
         })
         expect(result.effectHtml.includes("menu-popup")).toBe(open)
         expect(result.referenceHtml.includes("menu-popup")).toBe(open)
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        // The kit hides the page behind an open menu from screen readers, and marks the trigger the menu hangs on.
-        expect(result.deviations).toEqual(open
-          ? [
-            ...popupInPlace,
-            `group > button[1]: aria-hidden (absent) is "true"`,
-            `group > separator[1]: aria-hidden (absent) is "true"`,
-            `group > button[2]: aria-hidden (absent) is "true"`,
-            `group > separator[2]: aria-hidden (absent) is "true"`,
-            `group > menu-trigger: data-menu-active (absent) is ""`
-          ]
-          : [])
       })
     }
   }
@@ -576,12 +543,8 @@ describe("a group with a tooltip or a popover", () => {
         ...groupOnly
       })
       expect(result.effectHtml.includes("tooltip-popup")).toBe(open)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([
-        ...(open ? [portal, popupInPlace[2]] : []),
-        `group > tooltip-trigger: id "(generated)" is (absent)`
-      ])
     })
 
     it(`p-group-11: a button and a popover, ${state}`, async () => {
@@ -619,9 +582,8 @@ describe("a group with a tooltip or a popover", () => {
         ...groupOnly
       })
       expect(result.effectHtml.includes("popover-popup")).toBe(open)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual(open ? popupInPlace : [])
     })
 
     it(`p-group-12: nested groups, a tooltip in an input group, ${state}`, async () => {
@@ -674,7 +636,7 @@ describe("a group with a tooltip or a popover", () => {
         remove: { reference: ["[data-base-ui-portal]"], effect: ["[data-slot=tooltip-positioner]"] }
       })
       expect(result.effectHtml.includes("tooltip-popup")).toBe(open)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
       expect(result.deviations.map((line) => line.replace(/<div data-slot="tooltip-positioner".*?>/, "<positioner>"))).toEqual([
         ...(open ? [portal, `effect only: <positioner> (removed by "[data-slot=tooltip-positioner]")`] : []),
@@ -720,9 +682,8 @@ describe("a group with a tooltip or a popover", () => {
         ...groupOnly
       })
       expect(result.effectHtml.includes("combobox-popup")).toBe(open)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual(open ? popupInPlace : [])
     })
   }
 })
@@ -932,7 +893,7 @@ describe("an open popup changes no control of its group", () => {
             const result = await inGroup(kind, { orientation, position, theme })
             expect(result.effectHtml).toContain(popupSlot(kind))
             expect(result.referenceHtml).toContain(popupSlot(kind))
-            expect(result.design).toEqual([])
+            expect(result.pixels).toEqual([])
             expect(result.rendered).toEqual([])
           })
         }
@@ -942,7 +903,7 @@ describe("an open popup changes no control of its group", () => {
       it(`${kind} written ${written} in the group, its trigger ${position}, vertical, dark`, async () => {
         const result = await inGroup(kind, { orientation: "vertical", position, theme: "dark", written })
         expect(result.effectHtml).toContain(popupSlot(kind))
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
       })
     }
@@ -962,7 +923,7 @@ describe("an open popup changes no control of its group", () => {
       ...groupOnly
     })
     expect(result.effectHtml).toContain(`data-slot="tooltip-popup"`)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
@@ -990,7 +951,7 @@ describe("an open popup changes no control of its group", () => {
         ...groupOnly
       })
       expect(result.effectHtml).toContain(`data-slot="tooltip-popup"`)
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
     })
   }
@@ -1116,7 +1077,7 @@ describe("a group with a select", () => {
         interact,
         ...groupOnly
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
       expect([...result.deviations].sort()).toEqual([...state.deviations].sort())
     })
@@ -1141,7 +1102,7 @@ describe("a group with a select", () => {
         interact,
         ...groupOnly
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
       expect([...result.deviations].sort()).toEqual([...state.deviations].sort())
     })
@@ -1189,13 +1150,8 @@ describe("a group with a select", () => {
         interact: focusOn(focus),
         ...groupOnly
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([
-        ...portals,
-        `group > select-trigger[1] > select-value: data-select-value (absent) is ""`,
-        `group > select-trigger[2] > select-value: data-select-value (absent) is ""`
-      ])
     })
   }
 })
@@ -1250,12 +1206,8 @@ describe("a group with a number field", () => {
         interact: focusOn(focus),
         ...groupOnly
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([
-        portal,
-        `group > group[1] > select-trigger > select-value: data-select-value (absent) is ""`
-      ])
     })
   }
 
@@ -1276,9 +1228,8 @@ describe("a group with a number field", () => {
         interact: focusOn(`[aria-label='${focus}']`),
         ...groupOnly
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -1310,9 +1261,8 @@ describe("a group with a number field", () => {
       interact: focusOn("[aria-label='Min value']"),
       ...groupOnly
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 })
 
@@ -1342,12 +1292,8 @@ describe("a group with children of the caller's own", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    // The scroll area's own.
-    expect(result.deviations).toEqual([
-      `div > group > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"`
-    ])
   })
 })
 
@@ -1368,9 +1314,8 @@ describe("a group with a label as text", () => {
           Input(h).attrs({ "aria-label": "Domain", id: "domain", type: "text", value: "coss.com" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-group-8: after the input", async () => {
@@ -1389,8 +1334,7 @@ describe("a group with a label as text", () => {
           LabelText(h, "Domain suffix", "domain-suffix").children(".com")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

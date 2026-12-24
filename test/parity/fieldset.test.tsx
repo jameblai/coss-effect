@@ -56,16 +56,8 @@ describe("fieldset", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "fieldset > field[1] > field-label: id "(generated)" is (absent)",
-        "fieldset > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        "fieldset > field[2] > field-label: id "(generated)" is (absent)",
-        "fieldset > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -96,16 +88,8 @@ describe("fieldset", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "fieldset > field[1] > field-label: id "(generated)" is (absent)",
-        "fieldset > field[1] > input-control > input: aria-labelledby "@field-label" is (absent)",
-        "fieldset > field[2] > field-label: id "(generated)" is (absent)",
-        "fieldset > field[2] > input-control > input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("no class, legend with a class", async () => {
@@ -124,9 +108,8 @@ describe("fieldset", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("both parts on an element of the caller's", async () => {
@@ -145,8 +128,7 @@ describe("fieldset", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

@@ -72,7 +72,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -86,34 +86,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -141,7 +113,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -155,32 +127,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -215,7 +161,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -229,35 +175,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-disabled "true" is (absent)",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: disabled (absent) is """,
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -283,7 +200,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -297,37 +214,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-disabled "true" is (absent)",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: disabled (absent) is """,
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-disabled "true" is (absent)",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[2] > radio: disabled (absent) is """,
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: tabindex "0" is "-1"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[2] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-disabled "true" is (absent)",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: disabled (absent) is """,
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -369,7 +255,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -380,27 +266,6 @@ describe("radio-group", () => {
         "radio-group > div[2] > radio: appearance "none" is "button"",
         "radio-group > div[2] > radio: text-align "start" is "center"",
         "radio-group > div[2] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > div[1] > radio: tag <span> is <button>",
-        "radio-group > div[1] > radio: aria-labelledby "@label" is (absent)",
-        "radio-group > div[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > div[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > div[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > div[1] > radio: tabindex "0" is (absent)",
-        "radio-group > div[1] > radio: type (absent) is "button"",
-        "radio-group > div[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > div[1] > div > label: for "(missing)" is "@radio"",
-        "radio-group > div[1] > div > label: id "(generated)" is (absent)",
-        "radio-group > div[2] > radio: tag <span> is <button>",
-        "radio-group > div[2] > radio: aria-labelledby "@label" is (absent)",
-        "radio-group > div[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > div[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > div[2] > radio: type (absent) is "button"",
-        "radio-group > div[2] > div > label: for "(missing)" is "@radio"",
-        "radio-group > div[2] > div > label: id "(generated)" is (absent)",
       ]
     `)
   })
@@ -444,7 +309,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -455,27 +320,6 @@ describe("radio-group", () => {
         "radio-group > label[2] > radio: appearance "none" is "button"",
         "radio-group > label[2] > radio: text-align "start" is "center"",
         "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -516,7 +360,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -530,34 +374,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -594,7 +410,7 @@ describe("radio-group", () => {
           })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -608,34 +424,6 @@ describe("radio-group", () => {
         "form > radio-group > label[3] > radio: appearance "none" is "button"",
         "form > radio-group > label[3] > radio: text-align "start" is "center"",
         "form > radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "form > radio-group > label[1]: id "(generated)" is (absent)",
-        "form > radio-group > label[1] > radio: tag <span> is <button>",
-        "form > radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "form > radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "form > radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "form > radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "form > radio-group > label[1] > radio: type (absent) is "button"",
-        "form > radio-group > label[2]: id "(generated)" is (absent)",
-        "form > radio-group > label[2] > radio: tag <span> is <button>",
-        "form > radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "form > radio-group > label[2] > radio: data-composite-item-active "" is (absent)",
-        "form > radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "form > radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "form > radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "form > radio-group > label[2] > radio: tabindex "0" is (absent)",
-        "form > radio-group > label[2] > radio: type (absent) is "button"",
-        "form > radio-group > label[2] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "form > radio-group > label[3]: id "(generated)" is (absent)",
-        "form > radio-group > label[3] > radio: tag <span> is <button>",
-        "form > radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "form > radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "form > radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "form > radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "form > radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -661,7 +449,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -675,32 +463,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -726,7 +488,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -740,32 +502,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -792,7 +528,7 @@ describe("radio-group", () => {
         }),
       interact: focusRadio(1)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -806,34 +542,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: tabindex "0" is (absent)",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[2] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -879,7 +587,7 @@ describe("radio-group", () => {
 
   it("in a field, each radio in a field item", async () => {
     const result = await parity(inField)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -893,38 +601,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -932,7 +608,7 @@ describe("radio-group", () => {
   it("in a field, a radio focused", async () => {
     const result = await parity({ ...inField, interact: focusRadio(0) })
     expect(result.effectHtml).toContain("data-focused")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -946,39 +622,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-focused "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -992,7 +635,7 @@ describe("radio-group", () => {
       }
     })
     expect(result.effectHtml).toContain("data-touched")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1006,39 +649,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-touched "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1078,7 +688,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1092,41 +702,6 @@ describe("radio-group", () => {
         "field > radio-group > label[3] > radio: appearance "none" is "button"",
         "field > radio-group > label[3] > radio: text-align "start" is "center"",
         "field > radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    // Each member points at the field's error, which this field doesn't draw.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group > label[1]: id "(generated)" is (absent)",
-        "field > radio-group > label[1] > radio: tag <span> is <button>",
-        "field > radio-group > label[1] > radio: aria-describedby (absent) is "(missing)"",
-        "field > radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "field > radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "field > radio-group > label[1] > radio: type (absent) is "button"",
-        "field > radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > label[1] > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > label[1] > radio > radio-indicator: data-invalid "" is (absent)",
-        "field > radio-group > label[2]: id "(generated)" is (absent)",
-        "field > radio-group > label[2] > radio: tag <span> is <button>",
-        "field > radio-group > label[2] > radio: aria-describedby (absent) is "(missing)"",
-        "field > radio-group > label[2] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "field > radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > label[2] > radio: type (absent) is "button"",
-        "field > radio-group > label[3]: id "(generated)" is (absent)",
-        "field > radio-group > label[3] > radio: tag <span> is <button>",
-        "field > radio-group > label[3] > radio: aria-describedby (absent) is "(missing)"",
-        "field > radio-group > label[3] > radio: aria-disabled "true" is (absent)",
-        "field > radio-group > label[3] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[3] > radio: disabled (absent) is """,
-        "field > radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "field > radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1167,7 +742,7 @@ describe("radio-group", () => {
         }),
       interact: () => userEvent.keyboard("{Tab}")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1181,42 +756,6 @@ describe("radio-group", () => {
         "field > radio-group > label[3] > radio: appearance "none" is "button"",
         "field > radio-group > label[3] > radio: text-align "start" is "center"",
         "field > radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    // Each member points at the field's error, which this field doesn't draw.
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group > label[1]: id "(generated)" is (absent)",
-        "field > radio-group > label[1] > radio: tag <span> is <button>",
-        "field > radio-group > label[1] > radio: aria-describedby (absent) is "(missing)"",
-        "field > radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "field > radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "field > radio-group > label[1] > radio: type (absent) is "button"",
-        "field > radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > label[1] > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > label[1] > radio > radio-indicator: data-focused "" is (absent)",
-        "field > radio-group > label[1] > radio > radio-indicator: data-invalid "" is (absent)",
-        "field > radio-group > label[2]: id "(generated)" is (absent)",
-        "field > radio-group > label[2] > radio: tag <span> is <button>",
-        "field > radio-group > label[2] > radio: aria-describedby (absent) is "(missing)"",
-        "field > radio-group > label[2] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "field > radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > label[2] > radio: type (absent) is "button"",
-        "field > radio-group > label[3]: id "(generated)" is (absent)",
-        "field > radio-group > label[3] > radio: tag <span> is <button>",
-        "field > radio-group > label[3] > radio: aria-describedby (absent) is "(missing)"",
-        "field > radio-group > label[3] > radio: aria-disabled "true" is (absent)",
-        "field > radio-group > label[3] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[3] > radio: disabled (absent) is """,
-        "field > radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "field > radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1251,7 +790,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1265,34 +804,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1323,7 +834,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1337,35 +848,6 @@ describe("radio-group", () => {
         "radio-group > label[3] > radio: appearance "none" is "button"",
         "radio-group > label[3] > radio: text-align "start" is "center"",
         "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1]: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: tag <span> is <button>",
-        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
-        "radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label[1] > radio: id "(generated)" is (absent)",
-        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[1] > radio: tabindex "0" is (absent)",
-        "radio-group > label[1] > radio: type (absent) is "button"",
-        "radio-group > label[1] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > label[2]: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: tag <span> is <button>",
-        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
-        "radio-group > label[2] > radio: id "(generated)" is (absent)",
-        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[2] > radio: type (absent) is "button"",
-        "radio-group > label[3]: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: tag <span> is <button>",
-        "radio-group > label[3] > radio: aria-disabled "true" is (absent)",
-        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
-        "radio-group > label[3] > radio: disabled (absent) is """,
-        "radio-group > label[3] > radio: id "(generated)" is (absent)",
-        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > label[3] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1389,25 +871,13 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label > radio: appearance "none" is "button"",
         "radio-group > label > radio: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > label: id "(generated)" is (absent)",
-        "radio-group > label > radio: tag <span> is <button>",
-        "radio-group > label > radio: aria-labelledby "@label" is (absent)",
-        "radio-group > label > radio: data-composite-item-active "" is (absent)",
-        "radio-group > label > radio: id "(generated)" is (absent)",
-        "radio-group > label > radio: tabindex "0" is (absent)",
-        "radio-group > label > radio: type (absent) is "button"",
-        "radio-group > label > radio > radio-indicator: aria-hidden (absent) is "true"",
       ]
     `)
   })
@@ -1430,7 +900,7 @@ describe("radio-group", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1452,41 +922,6 @@ describe("radio-group", () => {
         "radio-group > p[6] > radio: appearance "none" is "button"",
         "radio-group > p[6] > radio: text-align "start" is "center"",
         "radio-group > p[6] > radio: vertical-align "baseline" is "3px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "radio-group > p[1] > radio: tag <span> is <button>",
-        "radio-group > p[1] > radio: id "(generated)" is (absent)",
-        "radio-group > p[1] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > p[1] > radio: type (absent) is "button"",
-        "radio-group > p[2] > radio: tag <span> is <button>",
-        "radio-group > p[2] > radio: id "(generated)" is (absent)",
-        "radio-group > p[2] > radio: style cursor (absent) is "inherit"",
-        "radio-group > p[2] > radio: type (absent) is "button"",
-        "radio-group > p[3] > radio: tag <span> is <button>",
-        "radio-group > p[3] > radio: id "(generated)" is (absent)",
-        "radio-group > p[3] > radio: style cursor (absent) is "inherit"",
-        "radio-group > p[3] > radio: style vertical-align (absent) is "1px"",
-        "radio-group > p[3] > radio: type (absent) is "button"",
-        "radio-group > p[4] > radio: tag <span> is <button>",
-        "radio-group > p[4] > radio: data-composite-item-active "" is (absent)",
-        "radio-group > p[4] > radio: id "(generated)" is (absent)",
-        "radio-group > p[4] > radio: style cursor (absent) is "inherit"",
-        "radio-group > p[4] > radio: style vertical-align (absent) is "2px"",
-        "radio-group > p[4] > radio: tabindex "0" is (absent)",
-        "radio-group > p[4] > radio: type (absent) is "button"",
-        "radio-group > p[4] > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "radio-group > p[5] > radio: tag <span> is <button>",
-        "radio-group > p[5] > radio: id "(generated)" is (absent)",
-        "radio-group > p[5] > radio: style cursor (absent) is "inherit"",
-        "radio-group > p[5] > radio: style vertical-align (absent) is "0px"",
-        "radio-group > p[5] > radio: type (absent) is "button"",
-        "radio-group > p[6] > radio: tag <span> is <button>",
-        "radio-group > p[6] > radio: id "(generated)" is (absent)",
-        "radio-group > p[6] > radio: style cursor (absent) is "inherit"",
-        "radio-group > p[6] > radio: style vertical-align (absent) is "3px"",
-        "radio-group > p[6] > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1536,7 +971,7 @@ describe("radio-group", () => {
             })
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1550,39 +985,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group: aria-labelledby "@fieldset-legend" is (absent)",
-        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1657,7 +1059,7 @@ describe("radio-group", () => {
             })
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1671,39 +1073,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > radio-group: aria-labelledby "@fieldset-legend" is (absent)",
-        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
-        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
-        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
-        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
-        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
-        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
       ]
     `)
   })
@@ -1784,7 +1153,7 @@ describe("radio-group", () => {
       // Each kit tooltip draws one node: the trigger and the popup share a wrapper that takes no box.
       unwrap: { effect: ["[data-slot=radio-group] > div"] }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1804,32 +1173,6 @@ describe("radio-group", () => {
         "fieldset > radio-group > tooltip-trigger[5]: appearance "none" is "button"",
         "fieldset > radio-group > tooltip-trigger[5]: cursor "auto" is "default"",
         "fieldset > radio-group > tooltip-trigger[5]: text-align "start" is "center"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "[data-slot=radio-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=radio-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=radio-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=radio-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=radio-group] > div")",
-        "fieldset > radio-group > tooltip-trigger[1]: tag <span> is <button>",
-        "fieldset > radio-group > tooltip-trigger[1]: data-composite-item-active "" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[1]: tabindex "0" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[1]: type (absent) is "button"",
-        "fieldset > radio-group > tooltip-trigger[2]: tag <span> is <button>",
-        "fieldset > radio-group > tooltip-trigger[2]: id "(generated)" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[2]: type (absent) is "button"",
-        "fieldset > radio-group > tooltip-trigger[3]: tag <span> is <button>",
-        "fieldset > radio-group > tooltip-trigger[3]: id "(generated)" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[3]: type (absent) is "button"",
-        "fieldset > radio-group > tooltip-trigger[4]: tag <span> is <button>",
-        "fieldset > radio-group > tooltip-trigger[4]: id "(generated)" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[4]: type (absent) is "button"",
-        "fieldset > radio-group > tooltip-trigger[5]: tag <span> is <button>",
-        "fieldset > radio-group > tooltip-trigger[5]: id "(generated)" is (absent)",
-        "fieldset > radio-group > tooltip-trigger[5]: type (absent) is "button"",
       ]
     `)
   })

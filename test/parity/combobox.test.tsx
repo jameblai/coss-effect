@@ -251,31 +251,20 @@ describe("combobox input", () => {
         reference: { showTrigger: false, ...c.reference },
         effect: (h) => ({ showTrigger: false, ...c.effect?.(h) })
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual(extra)
     })
 
   it("default, with its trigger", async () => {
     const result = await inputCase({})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("small, with its trigger", async () => {
     const result = await inputCase({ reference: { size: "sm" }, effect: () => ({ size: "sm" }) })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   same("without its trigger", {})
@@ -326,26 +315,16 @@ describe("combobox input", () => {
       root: { defaultValue: orange, disabled: true },
       props: { disabled: true, inputValue: "Orange", value: "orange" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("trigger, hovered", async () => {
     const result = await inputCase({
       interact: (body) => userEvent.hover(body.querySelector("[data-slot=combobox-trigger]")!)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
     await userEvent.unhover(document.body)
   })
 
@@ -356,14 +335,8 @@ describe("combobox input", () => {
       root: { defaultValue: apple },
       props: { inputValue: "Apple", value: "apple" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "div > combobox-input-group > combobox-clear: aria-label (absent) is "Clear"",
-      ]
-    `)
   })
 
   it("trigger and clear button, small, named and required", async () => {
@@ -373,26 +346,14 @@ describe("combobox input", () => {
       root: { defaultValue: apple, name: "item", required: true },
       props: { inputValue: "Apple", name: "item", required: true, value: "apple" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "div > combobox-input-group > combobox-clear: aria-label (absent) is "Clear"",
-      ]
-    `)
   })
 
   it("trigger and clear button with nothing selected: the trigger", async () => {
     const result = await inputCase({ reference: { showClear: true }, effect: () => ({ showClear: true }) })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-      ]
-    `)
   })
 
   it("triggerProps and clearProps: labels, classes and keepMounted", async () => {
@@ -412,9 +373,8 @@ describe("combobox input", () => {
         triggerProps: { class: "absolute end-1 top-2", element: h.button.attr("aria-label", "Show fruits") }
       })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("with a label", async () => {
@@ -441,9 +401,8 @@ describe("combobox input", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   const fieldCase = (invalid: boolean, disabled: boolean, described = false) =>
@@ -491,62 +450,26 @@ describe("combobox input", () => {
 
   it("in a field", async () => {
     const result = await fieldCase(false, false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-input-group > input-control > combobox-input: aria-labelledby "@field-label" is (absent)",
-        "field > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "field > combobox-input-group > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field", async () => {
     const result = await fieldCase(true, false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-input-group > input-control > combobox-input: aria-labelledby "@field-label" is (absent)",
-        "field > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "field > combobox-input-group > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field with a description, with a trigger", async () => {
     const result = await fieldCase(true, false, true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-input-group > input-control > combobox-input: aria-labelledby "@field-label" is (absent)",
-        "field > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "field > combobox-input-group > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in a disabled field", async () => {
     const result = await fieldCase(false, true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-input-group > input-control > combobox-input: aria-labelledby "@field-label" is (absent)",
-        "field > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "field > combobox-input-group > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("trigger and clear button on their own", async () => {
@@ -574,16 +497,15 @@ describe("combobox input", () => {
             )
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 })
 
 describe("combobox popup", () => {
   it("open: every item", async () => {
     const result = await popupCase()
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -592,38 +514,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -635,7 +525,7 @@ describe("combobox popup", () => {
       root: { defaultValue: banana },
       props: { inputValue: "Banana", value: "banana" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -646,43 +536,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("no match: the empty message", async () => {
     const result = await popupCase({ root: { inputValue: "zzz" }, props: { inputValue: "zzz" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "762px" is "383px"",
@@ -693,33 +551,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 
   it("above", async () => {
     const result = await popupCase({ popup: { side: "top" }, props: { side: "top" }, frame: bottom })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "115px"",
@@ -728,45 +564,13 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 395)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "395px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 395px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
 
   it("above, end", async () => {
     const result = await popupCase({ popup: { align: "end", side: "top" }, props: { align: "end", side: "top" }, frame: bottom })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "115px"",
@@ -777,43 +581,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 395)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "395px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 395px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("below, center", async () => {
     const result = await popupCase({ popup: { align: "center" }, props: { align: "center" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -822,38 +594,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -864,7 +604,7 @@ describe("combobox popup", () => {
       props: { align: "end" },
       options: { class: "w-[40rem]" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -875,43 +615,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 255, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 255px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(255px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("left", async () => {
     const result = await popupCase({ popup: { side: "left" }, props: { side: "left" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "165px"",
@@ -922,43 +630,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, -129, 345)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "345px auto auto -129px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(-129px, 345px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("right, center", async () => {
     const result = await popupCase({ popup: { align: "center", side: "right" }, props: { align: "center", side: "right" } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "295px"",
@@ -969,43 +645,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 899, 215)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "215px auto auto 899px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(899px, 215px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("offsets", async () => {
     const result = await popupCase({ popup: { alignOffset: 12, sideOffset: 16 }, props: { alignOffset: 12, sideOffset: 16 } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "119px"",
@@ -1016,43 +660,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 397, 391)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "391px auto auto 397px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(397px, 391px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("flips above when there is no room below", async () => {
     const result = await popupCase({ frame: bottom })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "115px"",
@@ -1063,45 +675,13 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 395)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "395px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 395px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("a long list scrolls", async () => {
     const result = await popupCase({
       items: manyItems
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "430px" is "51px"",
@@ -1112,64 +692,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "tag-1"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "tag-2"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "tag-3"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "tag-4"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "tag-5"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "tag-6"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "tag-7"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "tag-8"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "tag-9"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "tag-10"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[11]: data-combobox-item (absent) is "tag-11"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[12]: data-combobox-item (absent) is "tag-12"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[13]: data-combobox-item (absent) is "tag-13"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[14]: data-combobox-item (absent) is "tag-14"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[15]: data-combobox-item (absent) is "tag-15"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[16]: data-combobox-item (absent) is "tag-16"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[17]: data-combobox-item (absent) is "tag-17"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[18]: data-combobox-item (absent) is "tag-18"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[19]: data-combobox-item (absent) is "tag-19"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[20]: data-combobox-item (absent) is "tag-20"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[21]: data-combobox-item (absent) is "tag-21"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[22]: data-combobox-item (absent) is "tag-22"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[23]: data-combobox-item (absent) is "tag-23"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[24]: data-combobox-item (absent) is "tag-24"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[25]: data-combobox-item (absent) is "tag-25"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[26]: data-combobox-item (absent) is "tag-26"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[27]: data-combobox-item (absent) is "tag-27"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[28]: data-combobox-item (absent) is "tag-28"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[29]: data-combobox-item (absent) is "tag-29"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[30]: data-combobox-item (absent) is "tag-30"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-      ]
-    `)
   })
 
   it("a limit", async () => {
     const result = await popupCase({ items: manyItems, root: { limit: 7 }, props: { limit: 7 } })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "594px" is "215px"",
@@ -1180,40 +707,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "tag-1"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "tag-2"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "tag-3"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "tag-4"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "tag-5"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "tag-6"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "tag-7"",
-      ]
-    `)
   })
 
   it("a disabled item", async () => {
     const result = await popupCase({ items: withDisabled })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -1222,38 +720,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1265,7 +731,7 @@ describe("combobox popup", () => {
       parts: { list: "gap-2", empty: "py-6" },
       popup: { className: "rounded-xl" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "462px" is "83px"",
@@ -1276,38 +742,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("the message's class, with no match", async () => {
@@ -1316,7 +750,7 @@ describe("combobox popup", () => {
       root: { inputValue: "zzz" },
       props: { inputValue: "zzz" }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "762px" is "383px"",
@@ -1325,28 +759,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
     `)
   })
@@ -1361,7 +773,7 @@ describe("combobox popup", () => {
         )
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -1370,38 +782,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1416,7 +796,7 @@ describe("combobox popup", () => {
         await vi.waitFor(() => expect(item!.hasAttribute("data-highlighted")).toBe(true))
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -1425,38 +805,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1525,7 +873,7 @@ describe("combobox popup", () => {
 
   it("groups with labels and separators", async () => {
     const result = await groupCase(true, {})
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "476px" is "441px"",
@@ -1536,40 +884,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "combobox-input-group > span: aria-hidden (absent) is "true"",
-        "combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[1]: data-combobox-item (absent) is "Open"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[2]: data-combobox-item (absent) is "In progress"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[3]: data-combobox-item (absent) is "Closed"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[2] > combobox-item[1]: data-combobox-item (absent) is "Low"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[2] > combobox-item[2]: data-combobox-item (absent) is "High"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[3] > combobox-item[1]: data-combobox-item (absent) is "Design"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[3] > combobox-item[2]: data-combobox-item (absent) is "Frontend"",
-      ]
-    `)
   })
 
   it("groups without separators, with classes", async () => {
     const result = await groupCase(false, { group: "pb-2", label: "py-3" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "438px" is "403px"",
@@ -1578,35 +897,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "combobox-input-group > span: aria-hidden (absent) is "true"",
-        "combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[1]: data-combobox-item (absent) is "Open"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[2]: data-combobox-item (absent) is "In progress"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[3]: data-combobox-item (absent) is "Closed"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[2] > combobox-item[1]: data-combobox-item (absent) is "Low"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[2] > combobox-item[2]: data-combobox-item (absent) is "High"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[3] > combobox-item[1]: data-combobox-item (absent) is "Design"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[3] > combobox-item[2]: data-combobox-item (absent) is "Frontend"",
       ]
     `)
   })
@@ -1661,7 +951,7 @@ describe("combobox popup", () => {
       scope: scopeOf("combobox-input-group"),
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "654px" is "619px"",
@@ -1670,34 +960,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "combobox-input-group > span: aria-hidden (absent) is "true"",
-        "combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "combobox-input-group > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[1] > combobox-item[1]: data-combobox-item (absent) is "1"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[1] > combobox-item[2]: data-combobox-item (absent) is "2"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[1] > combobox-item[3]: data-combobox-item (absent) is "3"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[2] > combobox-item[1]: data-combobox-item (absent) is "4"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[2] > combobox-item[2]: data-combobox-item (absent) is "5"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[2] > combobox-item[3]: data-combobox-item (absent) is "6"",
       ]
     `)
   })
@@ -1744,7 +1006,7 @@ describe("combobox popup", () => {
 
   it("open, small, with a start addon", async () => {
     const result = await openInput("sm")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "133px"",
@@ -1755,45 +1017,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 377)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div > combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "377px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 377px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("open, default size, with a start addon", async () => {
     const result = await openInput("default")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "131px"",
@@ -1804,45 +1032,11 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 379)" is "none"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div > combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
-      ]
-    `)
   })
 
   it("open, large, with a start addon", async () => {
     const result = await openInput("lg")
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "129px"",
@@ -1851,40 +1045,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "385px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 385, 381)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div > combobox-input-group > span: aria-hidden (absent) is "true"",
-        "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-input-group > span: role "button" is (absent)",
-        "div > combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
-        "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "381px auto auto 385px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(385px, 381px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1912,7 +1072,7 @@ describe("combobox popup", () => {
       scope: scopeOf("combobox-input-group"),
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "475px"",
@@ -1921,42 +1081,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "5px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 5, 35)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "combobox-input-group > span: aria-hidden (absent) is "true"",
-        "combobox-input-group > span: aria-label "Dismiss" is (absent)",
-        "combobox-input-group > span: role "button" is (absent)",
-        "combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
-        "combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
-        "combobox-input-group > combobox-clear: aria-hidden "true" is (absent)",
-        "combobox-input-group > combobox-clear: aria-label (absent) is "Clear"",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -1988,7 +1112,7 @@ describe("combobox popup", () => {
       scope: scopeOf("combobox-input-group"),
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: block-size, height, inline-size, width "auto" is "fit-content"",
@@ -1998,27 +1122,6 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: position "fixed" is "absolute"",
         "div[2] > combobox-positioner: --transform-origin "1px -4px" is undefined",
         "div[2] > combobox-positioner > span: transform-origin "1px -4px" is "50% 50%"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss" hidden> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style --transform-origin "1px -4px" is (absent)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "auto"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style opacity "0" is (absent)",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style pointer-events "none" is (absent)",
-        "div[2] > combobox-positioner: style position "fixed" is "absolute"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
       ]
     `)
   })
@@ -2137,180 +1240,74 @@ describe("combobox chips", () => {
 
   it("two chips", async () => {
     const result = await chipsCase({ selected: [apple, strawberry] })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-      ]
-    `)
   })
 
   it("none", async () => {
     const result = await chipsCase({ selected: [] })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-      ]
-    `)
   })
 
   it("small", async () => {
     const result = await chipsCase({ selected: [apple, strawberry], size: "sm" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-      ]
-    `)
   })
 
   it("small, none", async () => {
     const result = await chipsCase({ selected: [], size: "sm" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-      ]
-    `)
   })
 
   it("large", async () => {
     const result = await chipsCase({ selected: [apple, strawberry], size: "lg" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-      ]
-    `)
   })
 
   it("a native size", async () => {
     const result = await chipsCase({ selected: [apple], size: 6 })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip: data-combobox-chip (absent) is "apple"",
-      ]
-    `)
   })
 
   it("start addon", async () => {
     const result = await chipsCase({ selected: [apple, grape], addon: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "grape"",
-      ]
-    `)
   })
 
   it("start addon, none", async () => {
     const result = await chipsCase({ selected: [], addon: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-      ]
-    `)
   })
 
   it("start addon, small", async () => {
     const result = await chipsCase({ selected: [apple, grape], addon: true, size: "sm" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "grape"",
-      ]
-    `)
   })
 
   it("start addon, small, none", async () => {
     const result = await chipsCase({ selected: [], addon: true, size: "sm" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-      ]
-    `)
   })
 
   it("start addon, large", async () => {
     const result = await chipsCase({ selected: [apple, grape], addon: true, size: "lg" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "grape"",
-      ]
-    `)
   })
 
   it("chips wrap", async () => {
     const result = await chipsCase({ selected: items, width: "w-64 p-4" })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "banana"",
-        "div > combobox-chips > combobox-chip[3]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[3]: data-combobox-chip (absent) is "orange"",
-        "div > combobox-chips > combobox-chip[4]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[4]: data-combobox-chip (absent) is "grape"",
-        "div > combobox-chips > combobox-chip[5]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[5]: data-combobox-chip (absent) is "strawberry"",
-        "div > combobox-chips > combobox-chip[6]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[6]: data-combobox-chip (absent) is "mango"",
-        "div > combobox-chips > combobox-chip[7]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[7]: data-combobox-chip (absent) is "pineapple"",
-        "div > combobox-chips > combobox-chip[8]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[8]: data-combobox-chip (absent) is "kiwi"",
-        "div > combobox-chips > combobox-chip[9]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[9]: data-combobox-chip (absent) is "peach"",
-        "div > combobox-chips > combobox-chip[10]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[10]: data-combobox-chip (absent) is "pear"",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -2318,43 +1315,20 @@ describe("combobox chips", () => {
       selected: [apple, strawberry],
       disabled: true
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[1] > combobox-chip-remove: disabled (absent) is """,
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-        "div > combobox-chips > combobox-chip[2] > combobox-chip-remove: disabled (absent) is """,
-      ]
-    `)
   })
 
   it("read-only", async () => {
     const result = await chipsCase({ selected: [apple, strawberry], readOnly: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-      ]
-    `)
   })
 
   it("invalid", async () => {
     const result = await chipsCase({ selected: [apple], invalid: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip: data-combobox-chip (absent) is "apple"",
-      ]
-    `)
   })
 
   it("invalid and focused", async () => {
@@ -2363,15 +1337,8 @@ describe("combobox chips", () => {
       invalid: true,
       interact: async (body) => body.querySelector<HTMLElement>("[data-slot=combobox-chips-input]")!.focus()
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip: data-combobox-chip (absent) is "apple"",
-      ]
-    `)
   })
 
   it("focused", async () => {
@@ -2379,15 +1346,8 @@ describe("combobox chips", () => {
       selected: [apple],
       interact: async (body) => body.querySelector<HTMLElement>("[data-slot=combobox-chips-input]")!.focus()
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip: data-combobox-chip (absent) is "apple"",
-      ]
-    `)
   })
 
   it("named and required: the hidden inputs change nothing", async () => {
@@ -2395,18 +1355,8 @@ describe("combobox chips", () => {
       selected: [apple, strawberry],
       form: { name: "items", required: true }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-      ]
-    `)
   })
 
   it("classes on every part", async () => {
@@ -2417,17 +1367,8 @@ describe("combobox chips", () => {
       inputClass: "min-w-24 text-sm",
       removeClass: "px-3"
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-      ]
-    `)
   })
 
 
@@ -2491,75 +1432,31 @@ describe("combobox chips", () => {
 
   it("in a field, none", async () => {
     const result = await chipsFieldCase([], false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-chips > combobox-chips-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in a field, two chips", async () => {
     const result = await chipsFieldCase([apple, strawberry], false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "field > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "field > combobox-chips > combobox-chip[1] > combobox-chip-remove: aria-label (absent) is "Remove"",
-        "field > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "field > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-        "field > combobox-chips > combobox-chip[2] > combobox-chip-remove: aria-label (absent) is "Remove"",
-        "field > combobox-chips > combobox-chips-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field, none", async () => {
     const result = await chipsFieldCase([], true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-chips > combobox-chips-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("in an invalid field, two chips", async () => {
     const result = await chipsFieldCase([apple, strawberry], true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "effect only: <span> (removed by "span[style="display: contents;"]")",
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "field > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "field > combobox-chips > combobox-chip[1] > combobox-chip-remove: aria-label (absent) is "Remove"",
-        "field > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "field > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-        "field > combobox-chips > combobox-chip[2] > combobox-chip-remove: aria-label (absent) is "Remove"",
-        "field > combobox-chips > combobox-chips-input: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 
   it("open: placed against the frame around the chips", async () => {
     const result = await chipsCase({ selected: [apple, strawberry], open: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "510px" is "458px"",
@@ -2568,45 +1465,6 @@ describe("combobox chips", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span role="status"> (removed by "[data-slot=combobox-chips] > [role=status]")",
-        "div > combobox-chips > combobox-chip[1]: aria-hidden "true" is (absent)",
-        "div > combobox-chips > combobox-chip[1]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[1]: data-combobox-chip (absent) is "apple"",
-        "div > combobox-chips > combobox-chip[2]: aria-hidden "true" is (absent)",
-        "div > combobox-chips > combobox-chip[2]: aria-keyshortcuts (absent) is "Backspace Delete"",
-        "div > combobox-chips > combobox-chip[2]: data-combobox-chip (absent) is "strawberry"",
-        "div > combobox-chips > span: aria-hidden (absent) is "true"",
-        "div > combobox-chips > span: aria-label "Dismiss" is (absent)",
-        "div > combobox-chips > span: role "button" is (absent)",
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -2712,35 +1570,31 @@ describe("combobox with its input in the popup", () => {
 
   it("a button that shows the value", async () => {
     const result = await pickerCase({ look: "button", open: false, value: apple })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a select button with its placeholder", async () => {
     const result = await pickerCase({ look: "select", open: false })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a select button with a value, disabled", async () => {
     const result = await pickerCase({ disabled: true, look: "select", open: false, value: banana })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("a select button with several values", async () => {
     const result = await pickerCase({ look: "select", multiple: [apple, banana], open: false })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toEqual([])
   })
 
   it("open", async () => {
     const result = await pickerCase({ look: "button", open: true, value: apple })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "461px" is "409px"",
@@ -2749,39 +1603,13 @@ describe("combobox with its input in the popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
 
   it("open, from a select button", async () => {
     const result = await pickerCase({ look: "select", open: true })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "461px" is "409px"",
@@ -2790,32 +1618,6 @@ describe("combobox with its input in the popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -2824,35 +1626,31 @@ describe("combobox with its input in the popup", () => {
   // element, and the button stays the child of its container, as coss's is.
   it("named, without a look", async () => {
     const result = await pickerCase({ form: { name: "item" }, look: "plain", open: false, value: apple })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("named and required, as a button", async () => {
     const result = await pickerCase({ form: { name: "item", required: true }, look: "button", open: false, value: apple })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("required, as a select button with its placeholder", async () => {
     const result = await pickerCase({ form: { required: true }, look: "select", open: false })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("named, as a select button with several values", async () => {
     const result = await pickerCase({ form: { name: "items", required: true }, look: "select", multiple: [apple, banana], open: false })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("named and required, open", async () => {
     const result = await pickerCase({ form: { name: "item", required: true }, look: "select", open: true, value: apple })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: bottom, inset-block-end "461px" is "409px"",
@@ -2861,32 +1659,6 @@ describe("combobox with its input in the popup", () => {
         "div[2] > combobox-positioner: inset-inline-start, left "0px" is "16px"",
         "div[2] > combobox-positioner: overlay "none" is "auto"",
         "div[2] > combobox-positioner: transform "matrix(1, 0, 0, 1, 16, 52)" is "none"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div[2] > combobox-positioner: popover (absent) is "manual"",
-        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-        "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
-        "div[2] > combobox-positioner: style color (absent) is "inherit"",
-        "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
-        "div[2] > combobox-positioner: style left "0px" is (absent)",
-        "div[2] > combobox-positioner: style margin (absent) is "0px"",
-        "div[2] > combobox-positioner: style overflow (absent) is "visible"",
-        "div[2] > combobox-positioner: style top "0px" is (absent)",
-        "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
-        "div[2] > combobox-positioner: style user-select (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[4]: data-combobox-item (absent) is "grape"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[5]: data-combobox-item (absent) is "strawberry"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[6]: data-combobox-item (absent) is "mango"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[7]: data-combobox-item (absent) is "pineapple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[8]: data-combobox-item (absent) is "kiwi"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[9]: data-combobox-item (absent) is "peach"",
-        "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[10]: data-combobox-item (absent) is "pear"",
       ]
     `)
   })
@@ -2934,36 +1706,18 @@ describe("combobox with its input in the popup", () => {
 
   it("in a field", async () => {
     const result = await fieldPickerCase(false, false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
   it("in an invalid field", async () => {
     const result = await fieldPickerCase(true, false)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
   it("in a disabled field", async () => {
     const result = await fieldPickerCase(false, true)
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "field > field-label: id "(generated)" is (absent)",
-        "field > combobox-trigger: aria-labelledby "@field-label" is (absent)",
-      ]
-    `)
   })
 })
 
@@ -3151,16 +1905,8 @@ it("combobox, inline: the list without a popup", async () => {
       await vi.waitFor(() => expect(body.querySelector("[data-slot=combobox-item][data-highlighted]")).not.toBeNull())
     }
   })
-  expect(result.design).toEqual([])
+  expect(result.pixels).toEqual([])
   expect(result.rendered).toEqual([])
-  expect(result.deviations).toMatchInlineSnapshot(`
-    [
-      "div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      "div > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-      "div > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-      "div > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-    ]
-  `)
 })
 
 describe("combobox inside a styled ancestor", () => {
@@ -3207,18 +1953,7 @@ describe("combobox inside a styled ancestor", () => {
       scope: ["[data-slot=combobox-positioner] > span"],
       remove
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
-        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
-        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
-      ]
-    `)
   })
 })

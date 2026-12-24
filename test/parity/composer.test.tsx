@@ -327,7 +327,7 @@ afterEach(async () => {
 
 const check = async (c: Case) => {
   const result = await compare(c)
-  expect(result.design).toEqual([])
+  expect(result.pixels).toEqual([])
   return result
 }
 
@@ -336,15 +336,6 @@ describe("composer", () => {
     it("empty", async () => {
       const result = await check({ className: "max-w-xl" })
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("with a draft the user typed", async () => {
@@ -352,15 +343,6 @@ describe("composer", () => {
       expect(result.referenceHtml).toContain('value="Hello"')
       expect(result.effectHtml).toContain('value="Hello"')
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("in every state", async () => {
@@ -422,15 +404,6 @@ describe("composer", () => {
       const result = await check({ div: true, props: { value: textDraft("Hello") } })
       expect(result.effectHtml).not.toContain("<form")
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("in dark mode and on a phone", async () => {
@@ -438,31 +411,12 @@ describe("composer", () => {
       await page.viewport(390, 800)
       const result = await check({ props: { defaultValue: tokenDraft } })
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("scrolls a draft of more rows than it shows", async () => {
       const result = await check({ props: { defaultValue: textDraft("line\n".repeat(12)) } })
       expect(result.effectHtml).toContain("data-has-overflow-y")
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div > composer > composer-scroll-area > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        ]
-      `)
     })
   })
 
@@ -481,15 +435,6 @@ describe("composer", () => {
           "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2] > composer-token-renderer: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
           "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2] > composer-token-renderer > composer-token: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
           "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input > span[2] > composer-token-renderer > composer-token > composer-token-label: box 128.14,397 78.08×17 is 128.13,397 78.06×17",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         ]
       `)
     })
@@ -529,15 +474,6 @@ describe("composer", () => {
       })
       expect(result.effectHtml).toContain("composer-token-icon")
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("on their own, with other content and a class", async () => {
@@ -559,9 +495,8 @@ describe("composer", () => {
             ComposerToken(h, { icon: h.span.class(dot), token: summarize, variant: "default" })
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   })
 
@@ -598,37 +533,17 @@ describe("composer", () => {
     it("stacked", async () => {
       const result = await check(plain())
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
       const typed = await check(plain({}, typing("Hello{Shift>}{Enter}{/Shift}there")))
       expect(typed.rendered).toEqual([])
-      expect(typed.deviations).toEqual(result.deviations)
     })
 
     it("adaptive, on one line and on more", async () => {
       const one = await check(plain({ layout: "adaptive", defaultValue: tokenDraft }))
       expect(one.effectHtml).not.toContain('data-multiline=""')
       expect(one.rendered).toEqual([])
-      expect(one.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
       const more = await check(plain({ layout: "adaptive", defaultValue: textDraft(longText) }))
       expect(more.effectHtml).toContain('data-multiline=""')
       expect(more.rendered).toEqual([])
-      expect(more.deviations).toEqual(one.deviations)
     })
   })
 
@@ -739,15 +654,6 @@ describe("composer", () => {
       for (const draft of [[], textDraft(longText)]) {
         const result = await check(adaptive(draft, small))
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ]
-        `)
       }
     })
 
@@ -770,21 +676,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: perspective-origin, transform-origin "288px 61px" is "288px 63px"",
           "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 258)" is "none"",
           "div[2] > composer-positioner: box 5,258 576×122 is 5,258 576×126",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "258px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 258px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         ]
       `)
     })
@@ -812,15 +703,6 @@ describe("composer", () => {
         document.documentElement.classList.toggle("dark", theme === "dark")
         const result = await check(invalidInput)
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "reference only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] + span[role=status]")",
-            "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-            "div > composer: data-swipe-ignore (absent) is """,
-            "div > composer: id (absent) is "(generated)"",
-            "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          ]
-        `)
         const focused = await check({
           ...invalidInput,
           interact: async (body) => {
@@ -829,7 +711,6 @@ describe("composer", () => {
           }
         })
         expect(focused.rendered).toEqual([])
-        expect(focused.deviations).toEqual(result.deviations)
       })
     }
 
@@ -902,21 +783,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,258 576×122 is 5,258 576×126",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "258px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 258px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("in styled text, whose styles stop at the popup", async () => {
@@ -928,12 +794,6 @@ describe("composer", () => {
         interact: highlight("@", "Alex Morgan")
       })
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("the frame around an open popup", async () => {
@@ -956,19 +816,6 @@ describe("composer", () => {
         expect(html).toContain("3 suggestions available. Use the up and down arrow keys to navigate.")
       }
       expect(result.rendered).toEqual([])
-      // The two "(missing)" references point into the popup this case removes: the cases that keep it compare it.
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "reference only: <span aria-owns="…"> (removed by "[data-slot=composer] > span[aria-owns]")",
-          "effect only: <div data-dialog-portal="…" popover="manual"> (removed by "[data-slot=composer] > div:has(> [data-slot=composer-positioner])")",
-          "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-          "div > composer: data-swipe-ignore (absent) is """,
-          "div > composer: id (absent) is "(generated)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input: aria-activedescendant "@composer-item[1]" is "(missing)"",
-          "div > composer > composer-scroll-area > scroll-area-viewport > scroll-area-content > composer-input: aria-controls "@composer-list" is "(missing)"",
-        ]
-      `)
     })
 
     it("closed, kept in the page", async () => {
@@ -985,23 +832,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: pointer-events "none" is "auto"",
           "div[2] > composer-positioner: position "fixed" is "absolute"",
           "div[2] > composer-positioner > composer-popup: interactivity "auto" is "inert"",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "auto"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style opacity "0" is (absent)",
-          "div[2] > composer-positioner: style pointer-events "none" is (absent)",
-          "div[2] > composer-positioner: style position "fixed" is "absolute"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner > composer-popup: inert (absent) is """,
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         ]
       `)
     })
@@ -1030,20 +860,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,346 576×34 is 5,346 576×38",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "346px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 346px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-        ]
-      `)
     })
 
     it("actions, with another one highlighted", async () => {
@@ -1063,21 +879,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: perspective-origin, transform-origin "288px 33px" is "288px 35px"",
           "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 314)" is "none"",
           "div[2] > composer-positioner: box 5,314 576×66 is 5,314 576×70",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "314px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 314px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         ]
       `)
     })
@@ -1103,21 +904,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,242 390×138 is 5,242 390×142",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "242px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 242px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("placed and styled by its options", async () => {
@@ -1141,21 +927,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,492 576×122 is 5,480 576×134",
         ]
       `)
-      expect(below.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "480px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-top (absent) is "12px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 492px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
       const centered = await check({
         ...withPopup(mentionTriggers, iconItems, {
           popup: { align: "center", alignOffset: 8, class: "w-64", side: "top" }
@@ -1174,21 +945,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: perspective-origin, transform-origin "288px 61px" is "288px 63px"",
           "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 8, 258)" is "none"",
           "div[2] > composer-positioner: box 8,258 576×122 is 8,258 576×126",
-        ]
-      `)
-      expect(centered.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "258px auto auto 8px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(8px, 258px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         ]
       `)
     })
@@ -1241,21 +997,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,318 576×62 is 5,318 576×66",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "318px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 318px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("while they load", async () => {
@@ -1299,21 +1040,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,346 576×34 is 5,346 576×38",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "346px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 346px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        ]
-      `)
     })
 
     it("with nothing found", async () => {
@@ -1336,20 +1062,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: perspective-origin, transform-origin "288px 17px" is "288px 19px"",
           "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 346)" is "none"",
           "div[2] > composer-positioner: box 5,346 576×34 is 5,346 576×38",
-        ]
-      `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "346px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 346px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
         ]
       `)
     })
@@ -1509,22 +1221,6 @@ describe("composer", () => {
           "div[2] > composer-positioner: box 5,85 576×295 is 5,85 576×299",
         ]
       `)
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
-          "div[2] > composer-positioner: style inset (absent) is "85px auto auto 5px"",
-          "div[2] > composer-positioner: style left "0px" is (absent)",
-          "div[2] > composer-positioner: style margin (absent) is "0px"",
-          "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
-          "div[2] > composer-positioner: style top "0px" is (absent)",
-          "div[2] > composer-positioner: style transform "translate(5px, 85px)" is (absent)",
-          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
-          "div[2] > composer-positioner > composer-popup > div[1] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-          "div[2] > composer-positioner > composer-popup > div[1] > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
-        ]
-      `)
     })
   })
 
@@ -1638,15 +1334,7 @@ describe("composer", () => {
       scope: "[data-slot=composer]",
       remove: { effect: announcement.effect }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: <span role="status" aria-atomic="true"> (removed by "[data-slot=composer] > span[role=status]")",
-        "div[2] > drawer-viewport > drawer-popup > composer: data-swipe-ignore (absent) is """,
-        "div[2] > drawer-viewport > drawer-popup > composer: id (absent) is "(generated)"",
-        "div[2] > drawer-viewport > drawer-popup > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-      ]
-    `)
   })
 })

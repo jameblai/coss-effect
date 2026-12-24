@@ -1,35 +1,33 @@
 /**
  * The parity harness: renders a coss ui (React + Base UI) tree and its
- * Effect UI port into the same DOM implementation, and reports how the two
- * documents differ.
+ * Effect UI port in the same browser, under one Tailwind stylesheet
+ * (`parity.css`), and reports how what the two draw differs.
  *
- * A comparison yields three lists:
+ * The port is kit-first: its elements, attributes and structure are the
+ * kit's. What must be the same is the picture. Two lists say whether it is,
+ * and every test asserts both:
  *
- * - `design`: differences that change how the component looks. A `class`
- *   string, a `data-slot`, a text node or the shape of the element tree.
- *   This list must always be empty: `expect(result.design).toEqual([])`.
- * - `deviations`: every other difference. A tag the kit fixes, a `role`, an
- *   `aria-*` or `data-*` attribute, an inline style, a node only one side
- *   draws. Each test pins this list with `toMatchInlineSnapshot`, so every
- *   deviation from the reference HTML is written down and reviewed.
- * - `rendered`: differences in what the browser drew, for the elements that
- *   stand for each other: any computed style property of the element or its
- *   `::before` and `::after`, and its box on the screen. Both sides are styled
- *   by one Tailwind stylesheet (`parity.css`), so with the same classes and
- *   state this list is empty: `expect(result.rendered).toEqual([])`. An entry
- *   means the port draws something else than coss ui does.
+ * - `pixels`: a screenshot of the port's page against one of the
+ *   reference's, the whole viewport, top layer included. Empty, or one line
+ *   with how many pixels differ and where. Always empty:
+ *   `expect(result.pixels).toEqual([])`. An edge smoothed differently is the
+ *   same edge, and an element drawn less than a pixel from the reference's,
+ *   at the same size, is lined up with it before the photograph (the kit
+ *   places popups on whole pixels). `await result.saveShots("name")` writes
+ *   both pictures and their difference to `__shots__/` for you to look at.
+ * - `rendered`: for the elements that stand for each other, every computed
+ *   style property of the element, its `::before` and its `::after`, and
+ *   its box on the screen. Elements pair by position where the two trees
+ *   have the same shape, and by `data-slot`, in document order, where they
+ *   part. Empty: `expect(result.rendered).toEqual([])`, or pinned with
+ *   `toMatchInlineSnapshot` when every line is something the kit owns and a
+ *   user cannot see. It catches what a screenshot doesn't: a cursor, a
+ *   colour a shade off, what is scrolled out of view.
  *
- * What is never reported, because it can't be the same and can't be seen:
- * generated id values (only whether an element has an `id` is compared,
- * references are compared by the element they point at, and any other
- * attribute that only holds a generated id is one side's bookkeeping),
- * `tabindex="0"` on a natively focusable element, Base UI's and React's
- * private bookkeeping (`data-base-ui-*` attributes, `base-ui-*` classes), an
- * empty `class` attribute, and comments.
- *
- * State that lives in properties is compared as attributes named `prop:*`:
- * `prop:value` and `prop:checked` of form controls, and `prop:focused` on the
- * element that has the focus.
+ * Two more lists are there to read while debugging, and are not asserted:
+ * `design` (a `class`, a `data-slot`, a text node or the shape of the tree
+ * that differs) and `deviations` (every other attribute, tag and inline
+ * style that differs).
  *
  * The reference's `interact` runs inside React's `act`: its state updates and
  * effects are flushed when `interact` returns, not during it. Wait there for
@@ -42,7 +40,8 @@ import { BrowserHost, Html } from "effect/ui/html"
 import type { ReactNode } from "react"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
-import { popupInBody } from "#lib/popup"
+import { commands, page } from "vitest/browser"
+import { popupInBodyStyle } from "#lib/popup"
 import { parkPointer } from "./pointer.ts"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -53,9 +52,9 @@ export interface ParityOptions {
   /** The same tree drawn with this library. Message type is `never`: pass no `onPress` and return `undefined` from `onEmit`. */
   readonly effect: (h: Html.H<never>) => unknown
   /**
-   * Compare only these subtrees (the first match of each selector on both
-   * sides) instead of the whole document. Use it when the kit and Base UI
-   * place a popup differently in the document: `scope: "[data-slot=dialog-popup]"`.
+   * Narrows `rendered` to these subtrees (the first match of each selector
+   * on both sides) instead of the whole document. `pixels` always compares
+   * the whole page.
    */
   readonly scope?: string | ReadonlyArray<string> | undefined
   /** Runs after both sides have mounted, on each side's `document.body`, to click or type before the comparison. */
@@ -67,12 +66,25 @@ export interface ParityOptions {
 }
 
 export interface ParityResult {
-  /** Differences in class, `data-slot`, text or tree shape. Must be empty. */
+  /** Differences in class, `data-slot`, text or tree shape. For debugging. */
   readonly design: ReadonlyArray<string>
-  /** Every other difference, to pin with `toMatchInlineSnapshot`. */
+  /** Every other difference in attributes, tags and inline styles. For debugging. */
   readonly deviations: ReadonlyArray<string>
-  /** Differences in computed styles and boxes between paired elements. Should be empty. */
+  /** Differences in computed styles and boxes between paired elements. Empty, or pinned when the kit owns every line. */
   readonly rendered: ReadonlyArray<string>
+  /**
+   * Where a screenshot of the port differs from one of the reference: empty,
+   * or one line. Must be empty. An element the port draws less than a pixel
+   * away from the reference's, at the same size, is moved onto it first (the
+   * kit places popups on whole pixels): `rendered` still lists its box.
+   */
+  readonly pixels: ReadonlyArray<string>
+  /**
+   * For debugging: writes both screenshots and their difference (in red, over
+   * the reference greyed out) to `__shots__/<name>-{reference,effect,diff}.png`
+   * in the project folder. Look at them, then take the call out again.
+   */
+  readonly saveShots: (name: string) => Promise<void>
   /** The reference document's HTML, for debugging. */
   readonly referenceHtml: string
   /** The Effect UI document's HTML, for debugging. */
@@ -104,6 +116,7 @@ const snapshot = (): HTMLElement => document.body.cloneNode(true) as HTMLElement
 interface Measure {
   /** The box on the screen: `x,y width×height`, in CSS pixels. */
   readonly box: string
+  readonly rect: DOMRect
   /** Computed styles of the element, its `::before` and its `::after` (when they are drawn). */
   readonly styles: Readonly<Record<"" | "::before" | "::after", ReadonlyMap<string, string> | undefined>>
 }
@@ -132,6 +145,7 @@ const measure = (): ReadonlyArray<Measure> =>
     element.setAttribute(measureAttribute, String(index))
     const rect = element.getBoundingClientRect()
     return {
+      rect,
       box: `${round(rect.x)},${round(rect.y)} ${round(rect.width)}×${round(rect.height)}`,
       styles: { "": computed(element, ""), "::before": computed(element, "::before"), "::after": computed(element, "::after") }
     }
@@ -141,6 +155,120 @@ interface Rendered {
   readonly body: HTMLElement
   readonly html: string
   readonly measures: ReadonlyArray<Measure>
+  readonly shot: ImageData
+}
+
+/**
+ * What is on the screen now, as pixels: the whole viewport, top layer
+ * included. The text caret is hidden. The picture is taken of a transparent
+ * box over the viewport, outside `<body>`, so the page is not scrolled to
+ * whatever is photographed.
+ */
+const screenshot = async (): Promise<ImageData> => {
+  const viewport = document.createElement("div")
+  viewport.style.cssText = "position: fixed; inset: 0; pointer-events: none"
+  document.documentElement.append(viewport)
+  const base64 = await page.screenshot({ element: viewport, save: false }).finally(() => viewport.remove())
+  const image = new Image()
+  image.src = `data:image/png;base64,${base64}`
+  await image.decode()
+  const canvas = new OffscreenCanvas(image.naturalWidth, image.naturalHeight)
+  const context = canvas.getContext("2d", { willReadFrequently: true })!
+  context.drawImage(image, 0, 0)
+  return context.getImageData(0, 0, canvas.width, canvas.height)
+}
+
+// A channel may be off by this much before a pixel counts as different.
+const channelTolerance = 4
+
+const differs = (expected: Uint8ClampedArray, actual: Uint8ClampedArray, index: number): boolean =>
+  Math.abs(expected[index]! - actual[index]!) > channelTolerance ||
+  Math.abs(expected[index + 1]! - actual[index + 1]!) > channelTolerance ||
+  Math.abs(expected[index + 2]! - actual[index + 2]!) > channelTolerance
+
+/** Whether a pixel's colour lies between the darkest and the lightest of the other picture's pixels around the same place. */
+const nearby = (pixel: Uint8ClampedArray, other: ImageData, x: number, y: number, index: number): boolean => {
+  for (let channel = 0; channel < 3; channel++) {
+    let low = 255
+    let high = 0
+    for (let dy = -1; dy <= 1; dy++) {
+      const row = y + dy
+      if (row < 0 || row >= other.height) continue
+      for (let dx = -1; dx <= 1; dx++) {
+        const column = x + dx
+        if (column < 0 || column >= other.width) continue
+        const value = other.data[(row * other.width + column) * 4 + channel]!
+        if (value < low) low = value
+        if (value > high) high = value
+      }
+    }
+    const value = pixel[index + channel]!
+    if (value < low - channelTolerance || value > high + channelTolerance) return false
+  }
+  return true
+}
+
+const pngOf = async (image: ImageData): Promise<string> => {
+  const canvas = new OffscreenCanvas(image.width, image.height)
+  canvas.getContext("2d")!.putImageData(image, 0, 0)
+  const bytes = new Uint8Array(await (await canvas.convertToBlob({ type: "image/png" })).arrayBuffer())
+  let binary = ""
+  for (const byte of bytes) binary += String.fromCharCode(byte)
+  return btoa(binary)
+}
+
+const saveShots = (reference: ImageData, effect: ImageData) => async (name: string): Promise<void> => {
+  const diff = new ImageData(new Uint8ClampedArray(reference.data), reference.width, reference.height)
+  const same = reference.width === effect.width && reference.height === effect.height
+  for (let index = 0; index < diff.data.length; index += 4) {
+    const x = (index / 4) % reference.width
+    const y = Math.floor(index / 4 / reference.width)
+    if (
+      same && differs(reference.data, effect.data, index) &&
+      !(nearby(reference.data, effect, x, y, index) && nearby(effect.data, reference, x, y, index))
+    ) {
+      diff.data.set([255, 0, 0, 255], index)
+    } else {
+      const grey = 255 - (255 - (diff.data[index]! + diff.data[index + 1]! + diff.data[index + 2]!) / 3) / 4
+      diff.data.set([grey, grey, grey, 255], index)
+    }
+  }
+  for (const [kind, image] of [["reference", reference], ["effect", effect], ["diff", diff]] as const) {
+    await commands.writeFile(`__shots__/${name}-${kind}.png`, await pngOf(image), "base64")
+  }
+}
+
+/**
+ * Compares two screenshots: nothing, or one line with how many pixels differ
+ * and where. A pixel differs when its colour is not found, nor lies between
+ * those found, within one pixel of the same place in the other picture: an
+ * edge that is smoothed differently is the same edge.
+ */
+const comparePixels = (reference: ImageData, effect: ImageData): ReadonlyArray<string> => {
+  if (reference.width !== effect.width || reference.height !== effect.height) {
+    return [`screenshot ${reference.width}×${reference.height} is ${effect.width}×${effect.height}`]
+  }
+  const expected = reference.data
+  const actual = effect.data
+  let count = 0
+  let left = Infinity
+  let top = Infinity
+  let right = -1
+  let bottom = -1
+  for (let index = 0; index < expected.length; index += 4) {
+    if (!differs(expected, actual, index)) continue
+    const x = (index / 4) % reference.width
+    const y = Math.floor(index / 4 / reference.width)
+    if (nearby(expected, effect, x, y, index) && nearby(actual, reference, x, y, index)) continue
+    count++
+    if (x < left) left = x
+    if (x > right) right = x
+    if (y < top) top = y
+    if (y > bottom) bottom = y
+  }
+  return count === 0
+    ? []
+    : [`${count} pixels differ, within ${right - left + 1}×${bottom - top + 1} at ${left},${top}`]
 }
 
 // Form state and the focus live in properties, which a clone and `innerHTML` lose: write them down as attributes first.
@@ -175,18 +303,20 @@ const renderReference = async (
     await act(settle)
   }
   const html = document.body.innerHTML
+  const shot = await screenshot()
   recordProperties()
   const measures = measure()
   const body = snapshot()
   await act(async () => {
     root.unmount()
   })
-  return { body, html, measures }
+  return { body, html, measures, shot }
 }
 
 const renderEffect = async (
   view: ParityOptions["effect"],
-  interact: ParityOptions["interact"]
+  interact: ParityOptions["interact"],
+  beforeShot: (body: HTMLElement, measures: ReadonlyArray<Measure>) => void
 ): Promise<Rendered> => {
   const container = await freshContainer()
   const Host = Html.component({
@@ -213,7 +343,9 @@ const renderEffect = async (
     const html = document.body.innerHTML
     recordProperties()
     const measures = measure()
-    return { body: snapshot(), html, measures }
+    const body = snapshot()
+    beforeShot(body, measures)
+    return { body, html, measures, shot: await screenshot() }
   } finally {
     await Effect.runPromise(Scope.close(scope, Exit.void))
   }
@@ -346,11 +478,11 @@ const declarationsOf = (style: string | undefined): Map<string, string> =>
 
 let inBodyDeclarations: Map<string, string> | undefined
 
-/** `popupInBody` as the browser writes it in a `style` attribute. */
+/** `popupInBodyStyle` as the browser writes it in a `style` attribute. */
 const inBody = (): Map<string, string> => {
   if (inBodyDeclarations === undefined) {
     const probe = document.createElement("div")
-    Object.assign(probe.style, popupInBody)
+    Object.assign(probe.style, popupInBodyStyle)
     inBodyDeclarations = declarationsOf(styleOf(probe.getAttribute("style") ?? ""))
   }
   return inBodyDeclarations
@@ -413,14 +545,42 @@ const signature = (node: Node): string =>
 
 const shapeOf = (element: Element): ReadonlyArray<string> => Array.from(element.childNodes).map(signature)
 
-/** Walks both trees together and records which element stands for which, wherever the shapes agree. */
-const pair = (reference: Element, effect: Element, pairs: Pairs): void => {
+const slotted = (root: Element): Map<string, Array<Element>> => {
+  const out = new Map<string, Array<Element>>()
+  for (const element of Array.from(root.querySelectorAll("[data-slot]"))) {
+    const slot = element.getAttribute("data-slot")!
+    const group = out.get(slot)
+    if (group === undefined) out.set(slot, [element])
+    else group.push(element)
+  }
+  return out
+}
+
+/**
+ * Walks both trees together and records which element stands for which.
+ * Where the shapes agree, children pair by position. Where they part, the
+ * elements below that carry the same `data-slot` still pair, in document
+ * order, when both sides have as many of them.
+ */
+const pair = (reference: Element, effect: Element, pairs: Pairs, taken: Set<Element> = new Set()): void => {
   pairs.set(reference, effect)
-  if (shapeOf(reference).join("\u0000") !== shapeOf(effect).join("\u0000")) return
-  const effectChildren = Array.from(effect.childNodes)
-  Array.from(reference.childNodes).forEach((child, index) => {
-    if (child.nodeType === 1) pair(child as Element, effectChildren[index] as Element, pairs)
-  })
+  taken.add(effect)
+  if (shapeOf(reference).join("\u0000") === shapeOf(effect).join("\u0000")) {
+    const effectChildren = Array.from(effect.childNodes)
+    Array.from(reference.childNodes).forEach((child, index) => {
+      if (child.nodeType === 1) pair(child as Element, effectChildren[index] as Element, pairs, taken)
+    })
+    return
+  }
+  const others = slotted(effect)
+  for (const [slot, group] of slotted(reference)) {
+    const other = others.get(slot)
+    if (other === undefined || other.length !== group.length) continue
+    group.forEach((element, index) => {
+      const match = other[index]!
+      if (!pairs.has(element) && !taken.has(match)) pair(element, match, pairs, taken)
+    })
+  }
 }
 
 const compare = (
@@ -476,7 +636,7 @@ const compare = (
         // A declaration the port writes over it afterwards still gets a line of its own.
         if (Array.from(reset.keys()).every((property) => actualStyle.has(property) && !expectedStyle.has(property))) {
           for (const [property, value] of reset) if (actualStyle.get(property) === value) actualStyle.delete(property)
-          deviations.push(`${path}: style (absent) is the text styles of a child of <body> (popupInBody)`)
+          deviations.push(`${path}: style (absent) is the text styles of a child of <body> (popupInBodyStyle)`)
         }
         const properties = Array.from(new Set([...expectedStyle.keys(), ...actualStyle.keys()])).sort()
         for (const property of properties) {
@@ -504,6 +664,52 @@ const compare = (
       compare(child as Element, effectChildren[index] as Element, roots, pairs, design, deviations, false)
     }
   })
+}
+
+/**
+ * Moves each element the port drew less than a pixel away from the
+ * reference's, at the same size, onto it, in the live document, so the
+ * screenshots can be compared pixel by pixel. The kit places popups on whole
+ * pixels where the reference places them on fractions.
+ */
+const align = (
+  pairs: Pairs,
+  measures: { readonly reference: ReadonlyArray<Measure>; readonly effect: ReadonlyArray<Measure> }
+): void => {
+  const moved: Array<Element> = []
+  const ordered = Array.from(pairs).sort(([, a], [, b]) =>
+    a === b ? 0 : (a.compareDocumentPosition(b) & 4 /* Node.DOCUMENT_POSITION_FOLLOWING */) !== 0 ? -1 : 1
+  )
+  for (const [reference, effect] of ordered) {
+    if (moved.some((element) => element.contains(effect))) continue
+    const index = effect.getAttribute(measureAttribute)
+    const expected = measures.reference[Number(reference.getAttribute(measureAttribute))]?.rect
+    const actual = measures.effect[Number(index)]?.rect
+    if (index === null || expected === undefined || actual === undefined) continue
+    const dx = expected.x - actual.x
+    const dy = expected.y - actual.y
+    const offset = Math.max(Math.abs(dx), Math.abs(dy))
+    if (offset < 1 / 128 || offset >= 1) continue
+    if (Math.abs(expected.width - actual.width) > 0.02 || Math.abs(expected.height - actual.height) > 0.02) continue
+    const live = document.querySelector(`[${measureAttribute}="${index}"]`)
+    if (!(live instanceof HTMLElement)) continue
+    const style = getComputedStyle(live)
+    const moves = (delta: number): boolean => Math.abs(delta) >= 1 / 128
+    if (style.position === "static" || style.position === "relative") {
+      // An offset in the layout is drawn as a fractional position is. A transform is not.
+      const relative = style.position === "relative"
+      live.style.position = "relative"
+      if (moves(dx)) live.style.left = `${(relative ? Number.parseFloat(style.left) || 0 : 0) + dx}px`
+      if (moves(dy)) live.style.top = `${(relative ? Number.parseFloat(style.top) || 0 : 0) + dy}px`
+    } else if (style.position === "absolute" || style.position === "fixed") {
+      // Its size is fixed first: a box that shrinks to fit would be laid out again in the room the margin leaves.
+      live.style.width = style.width
+      live.style.height = style.height
+      if (moves(dx)) live.style.marginLeft = `${(Number.parseFloat(style.marginLeft) || 0) + dx}px`
+      if (moves(dy)) live.style.marginTop = `${(Number.parseFloat(style.marginTop) || 0) + dy}px`
+    } else continue
+    moved.push(effect)
+  }
 }
 
 const renderedLimit = 40
@@ -572,50 +778,46 @@ const compareRendered = (
  */
 export const parity = async (options: ParityOptions): Promise<ParityResult> => {
   const reference = await renderReference(options.reference, options.interact)
-  const effect = await renderEffect(options.effect, options.interact)
   const design: Array<string> = []
   const deviations: Array<string> = []
   prepare(reference.body, "reference", options, deviations)
-  prepare(effect.body, "effect", options, deviations)
-  const roots = { reference: reference.body, effect: effect.body }
   const scopes = options.scope === undefined ? undefined : typeof options.scope === "string" ? [options.scope] : options.scope
   const pairs: Pairs = new Map()
-  if (scopes === undefined) {
-    // The Effect view returns one node: compare what is inside the mount point on each side.
-    pair(reference.body, effect.body, pairs)
-    compare(reference.body, effect.body, roots, pairs, design, deviations, true)
-    const measures = { reference: reference.measures, effect: effect.measures }
-    return {
-      design,
-      deviations,
-      rendered: compareRendered(pairs, roots, measures, undefined),
-      referenceHtml: reference.html,
-      effectHtml: effect.html
-    }
-  } else {
-    const found: Array<readonly [Element, Element]> = []
-    for (const selector of scopes) {
-      const expected = reference.body.querySelector(selector)
-      const actual = effect.body.querySelector(selector)
-      if (expected === null || actual === null) {
-        design.push(
-          `scope "${selector}": ${expected === null ? "missing in reference" : "found in reference"}, ${
-            actual === null ? "missing in effect" : "found in effect"
-          }`
-        )
-        continue
+  const found: Array<readonly [Element, Element]> = []
+  const effect = await renderEffect(options.effect, options.interact, (body, measures) => {
+    prepare(body, "effect", options, deviations)
+    if (scopes === undefined) {
+      // The Effect view returns one node: compare what is inside the mount point on each side.
+      pair(reference.body, body, pairs)
+    } else {
+      for (const selector of scopes) {
+        const expected = reference.body.querySelector(selector)
+        const actual = body.querySelector(selector)
+        if (expected === null || actual === null) {
+          design.push(
+            `scope "${selector}": ${expected === null ? "missing in reference" : "found in reference"}, ${
+              actual === null ? "missing in effect" : "found in effect"
+            }`
+          )
+          continue
+        }
+        pair(expected, actual, pairs)
+        found.push([expected, actual])
       }
-      pair(expected, actual, pairs)
-      found.push([expected, actual])
     }
-    for (const [expected, actual] of found) compare(expected, actual, roots, pairs, design, deviations, false)
-    const measures = { reference: reference.measures, effect: effect.measures }
-    return {
-      design,
-      deviations,
-      rendered: compareRendered(pairs, roots, measures, found.map(([expected]) => expected)),
-      referenceHtml: reference.html,
-      effectHtml: effect.html
-    }
+    align(pairs, { reference: reference.measures, effect: measures })
+  })
+  const roots = { reference: reference.body, effect: effect.body }
+  const measures = { reference: reference.measures, effect: effect.measures }
+  if (scopes === undefined) compare(reference.body, effect.body, roots, pairs, design, deviations, true)
+  else for (const [expected, actual] of found) compare(expected, actual, roots, pairs, design, deviations, false)
+  return {
+    design,
+    deviations,
+    rendered: compareRendered(pairs, roots, measures, scopes === undefined ? undefined : found.map(([expected]) => expected)),
+    pixels: comparePixels(reference.shot, effect.shot),
+    saveShots: saveShots(reference.shot, effect.shot),
+    referenceHtml: reference.html,
+    effectHtml: effect.html
   }
 }

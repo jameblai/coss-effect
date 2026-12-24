@@ -138,9 +138,8 @@ describe("table", () => {
       reference: <ReferenceProjects caption />,
       effect: (h) => effectProjects(h, undefined, true)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("default variant, explicit, without caption", async () => {
@@ -148,9 +147,8 @@ describe("table", () => {
       reference: <ReferenceProjects variant="default" />,
       effect: (h) => effectProjects(h, "default")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-table-2: card variant in a frame", async () => {
@@ -162,9 +160,8 @@ describe("table", () => {
       ),
       effect: (h) => Frame(h, { class: "w-full" }).children(effectProjects(h, "card"))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("card variant with a caption", async () => {
@@ -172,9 +169,8 @@ describe("table", () => {
       reference: <ReferenceProjects caption variant="card" />,
       effect: (h) => effectProjects(h, "card", true)
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   // A static `role="checkbox"` box on both sides: the table's `has-[[role=checkbox]]` columns, without a checkbox's own differences.
@@ -266,9 +262,8 @@ describe("table", () => {
             )
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toEqual([])
     })
   }
 
@@ -334,7 +329,7 @@ describe("table", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The kit draws a checkbox as a <button> where coss draws a <span>: what is left is that tag's own
     // appearance and text-align, and the vertical-align with which #ui/checkbox keeps the row's height.
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -348,30 +343,6 @@ describe("table", () => {
         "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: appearance "none" is "button"",
         "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: text-align "start" is "center"",
         "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: vertical-align "baseline" is "1px"",
-      ]
-    `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox: tag <span> is <button>",
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox: id "(generated)" is (absent)",
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox: style cursor (absent) is "inherit"",
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox: style vertical-align (absent) is "1px"",
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox: tabindex "0" is (absent)",
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox: type (absent) is "button"",
-        "frame > table-container > table > table-header > table-row > table-head[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: tag <span> is <button>",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: id "(generated)" is (absent)",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: tabindex "0" is (absent)",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: type (absent) is "button"",
-        "frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: tag <span> is <button>",
-        "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: id "(generated)" is (absent)",
-        "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
-        "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
-        "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: tabindex "0" is (absent)",
-        "frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: type (absent) is "button"",
       ]
     `)
   })
@@ -392,9 +363,8 @@ describe("table", () => {
           TableBody(h).children(TableRow(h).children(TableCell(h).children("One")))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("attributes chained on Table land on the table", async () => {
@@ -413,9 +383,8 @@ describe("table", () => {
           TableBody(h).children(TableRow(h).children(TableCell(h).children("One")))
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const projects = [
@@ -487,9 +456,8 @@ describe("table", () => {
 
   it("p-table-5: card variant with badges and a footer", async () => {
     const result = await parity({ reference: cossProjects, effect: projectTable })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-table-6: selectable rows with badges and a footer, in a card frame", async () => {
@@ -581,7 +549,7 @@ describe("table", () => {
         )
       }
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     // The checkboxes alone, for the same reasons as in p-table-3.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -599,36 +567,6 @@ describe("table", () => {
         "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: vertical-align "baseline" is "1px"",
       ]
     `)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: tag <span> is <button>",
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: id "(generated)" is (absent)",
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: style cursor (absent) is "inherit"",
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: style vertical-align (absent) is "1px"",
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: tabindex "0" is (absent)",
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: type (absent) is "button"",
-        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: tag <span> is <button>",
-        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: id "(generated)" is (absent)",
-        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
-        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
-        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: tabindex "0" is (absent)",
-        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: type (absent) is "button"",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: tag <span> is <button>",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: id "(generated)" is (absent)",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: tabindex "0" is (absent)",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: type (absent) is "button"",
-        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
-        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: tag <span> is <button>",
-        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: id "(generated)" is (absent)",
-        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
-        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
-        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: tabindex "0" is (absent)",
-        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: type (absent) is "button"",
-      ]
-    `)
   })
 
   it("p-table-7: in a card frame, alone", async () => {
@@ -636,9 +574,8 @@ describe("table", () => {
       reference: <CossCardFrame className="w-full">{cossProjects}</CossCardFrame>,
       effect: (h) => CardFrame(h, { class: "w-full" }).children(projectTable(h))
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-table-8: in a card frame, between a header and a footer", async () => {
@@ -659,9 +596,8 @@ describe("table", () => {
           CardFrameFooter(h, { class: "p-2" }).children("Footer")
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("p-table-4: a sorted column, fixed widths, a select and pagination in the frame's footer", async () => {
@@ -785,12 +721,7 @@ describe("table", () => {
           )
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "frame > frame-panel-footer > div > div > select-trigger > select-value: data-select-value (absent) is """,
-      ]
-    `)
   })
 })

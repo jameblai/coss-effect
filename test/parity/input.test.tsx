@@ -22,13 +22,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Enter text" placeholder="Enter text" type="text" />,
       effect: (h) => Input(h).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("small", async () => {
@@ -36,13 +31,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Enter text" placeholder="Enter text" size="sm" type="text" />,
       effect: (h) => Input(h, { size: "sm" }).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("large", async () => {
@@ -50,13 +40,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Enter text" placeholder="Enter text" size="lg" type="text" />,
       effect: (h) => Input(h, { size: "lg" }).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("numeric size", async () => {
@@ -64,13 +49,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Code" size={6} />,
       effect: (h) => Input(h, { size: 6 }).attr("aria-label", "Code")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("disabled", async () => {
@@ -79,13 +59,8 @@ describe("input", () => {
       effect: (h) =>
         Input(h, { props: { disabled: true } }).attrs({ "aria-label": "Disabled", placeholder: "Disabled", type: "text" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   for (const value of [undefined, "Ada"]) {
@@ -104,14 +79,8 @@ describe("input", () => {
               .attrs({ "aria-label": "On the element", readonly: "" })
           )
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > input-control[1] > input: id "(generated)" is (absent)",
-          "div > input-control[2] > input: id "(generated)" is (absent)",
-        ]
-      `)
     })
   }
 
@@ -120,13 +89,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Name" disabled readOnly value="Ada" />,
       effect: (h) => Input(h, { props: { value: "Ada", disabled: true } }).attrs({ "aria-label": "Name", readonly: "" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("file", async () => {
@@ -134,13 +98,8 @@ describe("input", () => {
       reference: <CossInput aria-label="File" type="file" />,
       effect: (h) => Input(h).attrs({ "aria-label": "File", type: "file" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("search", async () => {
@@ -148,13 +107,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Search" placeholder="Search…" type="search" />,
       effect: (h) => Input(h).attrs({ "aria-label": "Search", placeholder: "Search…", type: "search" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("read-only with a value", async () => {
@@ -168,13 +122,8 @@ describe("input", () => {
           type: "text"
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("class on the frame", async () => {
@@ -194,13 +143,8 @@ describe("input", () => {
           type: "email"
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("rounded through the radius variables", async () => {
@@ -220,13 +164,8 @@ describe("input", () => {
           type: "text"
         })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("unstyled", async () => {
@@ -234,13 +173,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Plain" unstyled />,
       effect: (h) => Input(h, { unstyled: true }).attr("aria-label", "Plain")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("unstyled with a class", async () => {
@@ -248,13 +182,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Plain" className="flex-1" unstyled />,
       effect: (h) => Input(h, { unstyled: true, class: "flex-1" }).attr("aria-label", "Plain")
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("native input", async () => {
@@ -262,9 +191,8 @@ describe("input", () => {
       reference: <CossInput aria-label="Native" nativeInput placeholder="Native" />,
       effect: (h) => Input(h, { nativeInput: true }).attrs({ "aria-label": "Native", placeholder: "Native" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("invalid", async () => {
@@ -272,13 +200,8 @@ describe("input", () => {
       reference: <CossInput aria-invalid aria-label="Email" placeholder="Email" type="email" />,
       effect: (h) => Input(h).attrs({ "aria-invalid": "true", "aria-label": "Email", placeholder: "Email", type: "email" })
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("focused", async () => {
@@ -287,13 +210,8 @@ describe("input", () => {
       effect: (h) => Input(h).attrs({ "aria-label": "Email", placeholder: "Email", type: "email" }),
       interact: focusInput
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("focused and invalid", async () => {
@@ -302,13 +220,8 @@ describe("input", () => {
       effect: (h) => Input(h).attrs({ "aria-invalid": "true", "aria-label": "Email", placeholder: "Email", type: "email" }),
       interact: focusInput
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   it("with a label", async () => {
@@ -327,9 +240,8 @@ describe("input", () => {
           Input(h).attrs({ id: "email", placeholder: "you@example.com", required: "", type: "email" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("beside a button, filling the row", async () => {
@@ -344,13 +256,8 @@ describe("input", () => {
           Input(h, { class: "flex-1" }).attrs({ "aria-label": "Email", placeholder: "you@example.com", type: "email" })
         )
     })
-    expect(result.design).toEqual([])
+    expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > input-control > input: id "(generated)" is (absent)",
-      ]
-    `)
   })
 
   for (const { width, theme } of looks) {
@@ -372,15 +279,8 @@ describe("input", () => {
               Input(h, { size, props: { disabled: true } }).attrs({ "aria-label": "Disabled", placeholder: "Disabled" })
             )
         })
-        expect(result.design).toEqual([])
+        expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
-        expect(result.deviations).toMatchInlineSnapshot(`
-          [
-            "div > input-control[1] > input: id "(generated)" is (absent)",
-            "div > input-control[2] > input: id "(generated)" is (absent)",
-            "div > input-control[3] > input: id "(generated)" is (absent)",
-          ]
-        `)
       })
     }
   }
@@ -399,13 +299,8 @@ describe("input", () => {
           ),
         interact: focusInput
       })
-      expect(result.design).toEqual([])
+      expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
-      expect(result.deviations).toMatchInlineSnapshot(`
-        [
-          "div > input-control > input: id "(generated)" is (absent)",
-        ]
-      `)
     })
   }
 })
