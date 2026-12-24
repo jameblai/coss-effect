@@ -50,7 +50,7 @@ const Example = Html.component({
                 const slots = (from: number, to: number) =>
                   Array.from({ length: to - from }, (_, offset) =>
                     OTPFieldInput(h, otpField, { index: from + offset, element: field.member(h.input) }))
-                return OTPFieldRoot(h, otpField, { element: field.root(h.div) }).children(
+                return OTPFieldRoot(h, otpField, { element: field.focusWithin(h.div) }).children(
                   slots(0, 3),
                   OTPFieldSeparator(h),
                   slots(3, 6)
@@ -149,7 +149,7 @@ describe("otp-field", () => {
   it("marks every slot when the code is wrong, until it is edited", async () => {
     await typed("654321")
     await expect.poll(() => document.querySelector("[data-slot=field-error]")?.textContent).toBe("Code must be 123456.")
-    expect(slots().every((slot) => slot.getAttribute("aria-invalid") === "true")).toBe(true)
+    await expect.poll(() => slots().every((slot) => slot.getAttribute("aria-invalid") === "true")).toBe(true)
     await userEvent.keyboard("{Backspace}")
     await expect.poll(() => shown(slots())).toBe("65432_")
     await expect.poll(() => slots().some((slot) => slot.hasAttribute("aria-invalid"))).toBe(false)

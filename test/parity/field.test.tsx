@@ -9,14 +9,30 @@ import {
 } from "@coss/ui/components/field"
 import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
 import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
+import {
+  Combobox as CossCombobox,
+  ComboboxInput as CossComboboxInput,
+  ComboboxItem as CossComboboxItem,
+  ComboboxList as CossComboboxList,
+  ComboboxPopup as CossComboboxPopup
+} from "@coss/ui/components/combobox"
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Radio as CossRadio, RadioGroup as CossRadioGroup } from "@coss/ui/components/radio-group"
 import { Textarea as CossTextarea } from "@coss/ui/components/textarea"
-import { CheckboxGroup, Field, Fieldset, RadioGroup } from "effect/ui/kit"
+import {
+  Select as CossSelect,
+  SelectItem as CossSelectItem,
+  SelectPopup as CossSelectPopup,
+  SelectTrigger as CossSelectTrigger,
+  SelectValue as CossSelectValue
+} from "@coss/ui/components/select"
+import { CheckboxGroup, Combobox, Field, Fieldset, RadioGroup, Select } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Checkbox } from "#ui/checkbox"
 import { CheckboxGroupRoot } from "#ui/checkbox-group"
+import { comboboxDefaults, ComboboxInput, ComboboxItem, ComboboxList, ComboboxPopup } from "#ui/combobox"
 import {
   FieldControl,
   FieldDescription,
@@ -29,6 +45,7 @@ import {
 import { FieldsetLegend } from "#ui/fieldset"
 import { Input } from "#ui/input"
 import { Radio, RadioGroupRoot } from "#ui/radio-group"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { Textarea } from "#ui/textarea"
 import { parity } from "../support/parity.tsx"
 
@@ -420,7 +437,7 @@ describe("field", () => {
                     props: { value: ["react"] },
                     onEmit: ignore,
                     view: (checkboxGroup) =>
-                      field.root(CheckboxGroupRoot(h, checkboxGroup)).children(
+                      field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                         frameworks.map(([value, name]) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null }).children(
@@ -514,7 +531,7 @@ describe("field", () => {
                     props: { value: "free", name: "plan", items: plans.map(([value]) => ({ value })) },
                     onEmit: { Picked: () => undefined },
                     view: (radioGroup) =>
-                      field.root(RadioGroupRoot(h, radioGroup)).children(
+                      field.focusWithin(RadioGroupRoot(h, radioGroup)).children(
                         plans.map(([value, name]) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null }).children(
@@ -582,6 +599,329 @@ describe("field", () => {
       ]
     `)
   })
+
+  for (const state of ["focused", "left"]) {
+    // One snapshot for both states: the attribute that tells them apart gets one name.
+    const attribute = state === "focused" ? "data-focused" : "data-touched"
+    const named = (deviations: ReadonlyArray<string>) => deviations.map((line) => line.replace(attribute, "data-<state>"))
+    const interact = async () => {
+      await userEvent.tab()
+      if (state === "left") document.querySelector<HTMLElement>("#after")!.focus()
+    }
+
+    it(`a checkbox group, ${state}`, async () => {
+      const result = await parity({
+        reference: (
+          <div>
+            <CossField name="frameworks">
+              <CossCheckboxGroup aria-label="Frameworks" defaultValue={["react"]}>
+                {frameworks.map(([value, name]) => (
+                  <CossFieldItem key={value}>
+                    <CossFieldLabel>
+                      <CossCheckbox value={value} /> {name}
+                    </CossFieldLabel>
+                  </CossFieldItem>
+                ))}
+              </CossCheckboxGroup>
+            </CossField>
+            <button id="after" type="button">Next</button>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.children(
+            Field(h, {
+              props: { filled: true },
+              view: (field) =>
+                FieldRoot(h, field).children(
+                  CheckboxGroup(h, {
+                    props: { value: ["react"] },
+                    onEmit: ignore,
+                    view: (checkboxGroup) =>
+                      field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).attr("aria-label", "Frameworks").children(
+                        frameworks.map(([value, name]) =>
+                          FieldItem(h, field).children(
+                            FieldLabel(h, field, { for: null }).children(
+                              Checkbox(h, { key: value, element: field.member(h.button), props: { value } }),
+                              " ",
+                              name
+                            )
+                          )
+                        )
+                      )
+                  })
+                )
+            }),
+            h.button.attrs({ id: "after", type: "button" }).children("Next")
+          ),
+        interact
+      })
+      expect(result.design).toEqual([])
+      // The <button> defaults, as in the fieldset case above.
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div > field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
+          "div > field > div > field-item[1] > field-label > checkbox: text-align "start" is "center"",
+          "div > field > div > field-item[1] > field-label > checkbox: vertical-align "baseline" is "1px"",
+          "div > field > div > field-item[2] > field-label > checkbox: appearance "none" is "button"",
+          "div > field > div > field-item[2] > field-label > checkbox: text-align "start" is "center"",
+          "div > field > div > field-item[2] > field-label > checkbox: vertical-align "baseline" is "1px"",
+          "div > field > div > field-item[3] > field-label > checkbox: appearance "none" is "button"",
+          "div > field > div > field-item[3] > field-label > checkbox: text-align "start" is "center"",
+          "div > field > div > field-item[3] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        ]
+      `)
+      expect(named(result.deviations)).toMatchInlineSnapshot(`
+        [
+          "div > field > div > field-item[1] > field-label: for "(missing)" is (absent)",
+          "div > field > div > field-item[1] > field-label: id "(generated)" is (absent)",
+          "div > field > div > field-item[1] > field-label > checkbox: tag <span> is <button>",
+          "div > field > div > field-item[1] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+          "div > field > div > field-item[1] > field-label > checkbox: style cursor (absent) is "inherit"",
+          "div > field > div > field-item[1] > field-label > checkbox: style vertical-align (absent) is "1px"",
+          "div > field > div > field-item[1] > field-label > checkbox: tabindex "0" is (absent)",
+          "div > field > div > field-item[1] > field-label > checkbox: type (absent) is "button"",
+          "div > field > div > field-item[1] > field-label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
+          "div > field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-filled "" is (absent)",
+          "div > field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-<state> "" is (absent)",
+          "div > field > div > field-item[2] > field-label: for "(missing)" is (absent)",
+          "div > field > div > field-item[2] > field-label: id "(generated)" is (absent)",
+          "div > field > div > field-item[2] > field-label > checkbox: tag <span> is <button>",
+          "div > field > div > field-item[2] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+          "div > field > div > field-item[2] > field-label > checkbox: style cursor (absent) is "inherit"",
+          "div > field > div > field-item[2] > field-label > checkbox: style vertical-align (absent) is "1px"",
+          "div > field > div > field-item[2] > field-label > checkbox: tabindex "0" is (absent)",
+          "div > field > div > field-item[2] > field-label > checkbox: type (absent) is "button"",
+          "div > field > div > field-item[3] > field-label: for "(missing)" is (absent)",
+          "div > field > div > field-item[3] > field-label: id "(generated)" is (absent)",
+          "div > field > div > field-item[3] > field-label > checkbox: tag <span> is <button>",
+          "div > field > div > field-item[3] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+          "div > field > div > field-item[3] > field-label > checkbox: style cursor (absent) is "inherit"",
+          "div > field > div > field-item[3] > field-label > checkbox: style vertical-align (absent) is "1px"",
+          "div > field > div > field-item[3] > field-label > checkbox: tabindex "0" is (absent)",
+          "div > field > div > field-item[3] > field-label > checkbox: type (absent) is "button"",
+        ]
+      `)
+    })
+
+    it(`a radio group, ${state}`, async () => {
+      const result = await parity({
+        reference: (
+          <div>
+            <CossField name="plan">
+              <CossRadioGroup aria-label="Plan" defaultValue="free">
+                {plans.map(([value, name]) => (
+                  <CossFieldItem key={value}>
+                    <CossFieldLabel>
+                      <CossRadio value={value} /> {name}
+                    </CossFieldLabel>
+                  </CossFieldItem>
+                ))}
+              </CossRadioGroup>
+            </CossField>
+            <button id="after" type="button">Next</button>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.children(
+            Field(h, {
+              props: { filled: true },
+              view: (field) =>
+                FieldRoot(h, field).children(
+                  RadioGroup(h, {
+                    props: { value: "free", name: "plan", items: plans.map(([value]) => ({ value })) },
+                    onEmit: { Picked: () => undefined },
+                    view: (radioGroup) =>
+                      field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Plan").children(
+                        plans.map(([value, name]) =>
+                          FieldItem(h, field).children(
+                            FieldLabel(h, field, { for: null }).children(
+                              Radio(h, radioGroup, { element: field.member(h.button), value }),
+                              " ",
+                              name
+                            )
+                          )
+                        )
+                      )
+                  })
+                )
+            }),
+            h.button.attrs({ id: "after", type: "button" }).children("Next")
+          ),
+        interact
+      })
+      expect(result.design).toEqual([])
+      // The <button> defaults, as in the fieldset case above.
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div > field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
+          "div > field > radio-group > field-item[1] > field-label > radio: text-align "start" is "center"",
+          "div > field > radio-group > field-item[1] > field-label > radio: vertical-align "baseline" is "1px"",
+          "div > field > radio-group > field-item[2] > field-label > radio: appearance "none" is "button"",
+          "div > field > radio-group > field-item[2] > field-label > radio: text-align "start" is "center"",
+          "div > field > radio-group > field-item[2] > field-label > radio: vertical-align "baseline" is "1px"",
+          "div > field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
+          "div > field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
+          "div > field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
+        ]
+      `)
+      expect(named(result.deviations)).toMatchInlineSnapshot(`
+        [
+          "div > field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
+          "div > field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
+          "div > field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
+          "div > field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
+          "div > field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
+          "div > field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
+          "div > field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-<state> "" is (absent)",
+          "div > field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
+          "div > field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
+          "div > field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
+          "div > field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+          "div > field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
+          "div > field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
+          "div > field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
+          "div > field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
+          "div > field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
+          "div > field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
+          "div > field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
+          "div > field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+          "div > field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
+          "div > field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
+          "div > field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
+          "div > field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
+        ]
+      `)
+    })
+
+    it(`a select, ${state}`, async () => {
+      const items = frameworks.map(([value, label]) => ({ label, value }))
+      const result = await parity({
+        reference: (
+          <div>
+            <CossField name="framework">
+              <CossFieldLabel>Framework</CossFieldLabel>
+              <CossSelect defaultValue="react" items={items}>
+                <CossSelectTrigger>
+                  <CossSelectValue />
+                </CossSelectTrigger>
+                <CossSelectPopup>
+                  {items.map(({ label, value }) => (
+                    <CossSelectItem key={value} value={value}>{label}</CossSelectItem>
+                  ))}
+                </CossSelectPopup>
+              </CossSelect>
+            </CossField>
+            <button id="after" type="button">Next</button>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.children(
+            Field(h, {
+              props: { filled: true, id: "framework" },
+              view: (field) =>
+                Select(h, {
+                  props: { ...selectDefaults, id: "framework", open: false, value: "react", items },
+                  onEmit: () => undefined,
+                  view: (select) =>
+                    field.focusWithin(FieldRoot(h, field)).children(
+                      FieldLabel(h, field).children("Framework"),
+                      SelectTrigger(h, select, { element: field.member(h.button) }).children(SelectValue(h, select)),
+                      SelectPopup(h, select)?.children(
+                        items.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
+                      )
+                    )
+                })
+            }),
+            h.button.attrs({ id: "after", type: "button" }).children("Next")
+          ),
+        interact,
+        // Once focused, the reference keeps an empty, hidden popup at the end of <body>.
+        scope: "[data-slot=field]"
+      })
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toMatchInlineSnapshot(`
+        [
+          "div > field > field-label: id "(generated)" is (absent)",
+          "div > field > select-trigger: aria-labelledby "@field-label" is (absent)",
+          "div > field > select-trigger > select-value: data-select-value (absent) is """,
+        ]
+      `)
+    })
+
+    it(`a combobox, its label clicked, ${state}`, async () => {
+      const items = frameworks.map(([value, label]) => ({ label, value }))
+      const result = await parity({
+        reference: (
+          <div>
+            <CossField>
+              <CossFieldLabel>Framework</CossFieldLabel>
+              <CossCombobox items={items}>
+                <CossComboboxInput placeholder="Select an item..." />
+                <CossComboboxPopup>
+                  <CossComboboxList>
+                    {(item: (typeof items)[number]) => (
+                      <CossComboboxItem key={item.value} value={item}>{item.label}</CossComboboxItem>
+                    )}
+                  </CossComboboxList>
+                </CossComboboxPopup>
+              </CossCombobox>
+              <CossFieldDescription>Select an item.</CossFieldDescription>
+            </CossField>
+            <button id="after" type="button">Next</button>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.children(
+            Field(h, {
+              props: { described: true },
+              view: (field) =>
+                Combobox(h, {
+                  props: { ...comboboxDefaults, inputValue: "", items, open: false, value: null },
+                  onEmit: () => undefined,
+                  view: (combobox) =>
+                    FieldRoot(h, field).children(
+                      FieldLabel(h, field).children("Framework"),
+                      ComboboxInput(h, combobox, { element: field.control(h.input) })
+                        .attr("placeholder", "Select an item..."),
+                      ComboboxPopup(h, combobox)?.children(
+                        ComboboxList(h, combobox, {
+                          children: combobox.items.map((item) =>
+                            ComboboxItem(h, combobox, { value: item.value }).children(item.label)
+                          )
+                        })
+                      ),
+                      FieldDescription(h, field).children("Select an item.")
+                    )
+                })
+            }),
+            h.button.attrs({ id: "after", type: "button" }).children("Next")
+          ),
+        interact: async (body) => {
+          await userEvent.click(body.querySelector("[data-slot=field-label]")!)
+          expect(document.activeElement).toBe(body.querySelector("[data-slot=combobox-input]"))
+          if (state === "left") document.querySelector<HTMLElement>("#after")!.focus()
+        },
+        scope: "[data-slot=field]"
+      })
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toMatchInlineSnapshot(`
+        [
+          "div > field > field-label: id "(generated)" is (absent)",
+          "div > field > combobox-input-group > input-control > combobox-input: aria-labelledby "@field-label" is (absent)",
+          "div > field > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
+          "div > field > combobox-input-group > combobox-trigger: aria-labelledby "@field-label" is (absent)",
+        ]
+      `)
+    })
+  }
 
   it("one disabled item, and an item whose label points at its control", async () => {
     const result = await parity({

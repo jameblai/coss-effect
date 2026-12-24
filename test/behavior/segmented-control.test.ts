@@ -80,8 +80,7 @@ describe("segmented-control", () => {
     expect(Math.abs(a.height - b.height)).toBeLessThan(1)
   }
 
-  const transitions = (indicator: HTMLElement) =>
-    Promise.all(indicator.getAnimations().map((animation) => animation.finished))
+  const atRest = (indicator: HTMLElement) => expect.poll(() => indicator.getAnimations()).toEqual([])
 
   it("moves the pill to the radio that is clicked or reached with the arrow keys", async () => {
     mounted = await mount(Billing)
@@ -94,14 +93,14 @@ describe("segmented-control", () => {
     await mounted.settle()
     expect(item(control, "Yearly").getAttribute("aria-checked")).toBe("true")
     expect(indicator.hidden).toBe(false)
-    await transitions(indicator)
+    await atRest(indicator)
     expectOver(indicator, item(control, "Yearly"))
 
     await userEvent.keyboard("{ArrowRight}")
     await mounted.settle()
     expect(document.activeElement).toBe(item(control, "Lifetime"))
     expect(item(control, "Lifetime").hasAttribute("data-checked")).toBe(true)
-    await transitions(indicator)
+    await atRest(indicator)
     expectOver(indicator, item(control, "Lifetime"))
   })
 
@@ -113,24 +112,32 @@ describe("segmented-control", () => {
     expect(indicator.getAnimations()).toEqual([])
     expectOver(indicator, item(control, "Monthly"))
 
-    const ran: Array<string> = []
-    indicator.addEventListener("transitionrun", (event) => ran.push(event.propertyName))
-    /** Clicks an item and samples the pill's left edge each frame until it rests over it. */
+    /** Clicks an item, stops the pill's slide as it starts, looks at it on the way, and lets it go on to the item. */
     const slideTo = async (target: HTMLElement): Promise<void> => {
       const from = indicator.getBoundingClientRect().left
       const to = target.getBoundingClientRect().left
-      ran.length = 0
-      const lefts: Array<number> = []
+      const started = new Promise<CSSTransition>((resolve) => {
+        const observer = new MutationObserver(() => {
+          const slide = indicator.getAnimations().find((animation): animation is CSSTransition =>
+            animation instanceof CSSTransition && animation.transitionProperty === "translate"
+          )
+          if (slide === undefined) return
+          slide.pause()
+          observer.disconnect()
+          resolve(slide)
+        })
+        observer.observe(indicator, { attributes: true })
+      })
       target.click()
-      for (let frame = 0; frame < 120; frame++) {
-        await new Promise((resolve) => requestAnimationFrame(resolve))
-        const left = indicator.getBoundingClientRect().left
-        lefts.push(left)
-        if (Math.abs(left - to) < 0.5 && indicator.getAnimations().length === 0) break
-      }
-      const between = lefts.filter((left) => left > Math.min(from, to) + 1 && left < Math.max(from, to) - 1)
-      expect(between.length).toBeGreaterThan(1)
-      expect(ran).toContain("translate")
+      const slide = await started
+      expect(slide.effect!.getComputedTiming().duration).toBe(200)
+      slide.currentTime = 0
+      expect(indicator.getBoundingClientRect().left).toBeCloseTo(from, 1)
+      slide.currentTime = 100
+      expect(indicator.getBoundingClientRect().left).toBeGreaterThan(Math.min(from, to) + 1)
+      expect(indicator.getBoundingClientRect().left).toBeLessThan(Math.max(from, to) - 1)
+      slide.play()
+      await atRest(indicator)
       expectOver(indicator, target)
     }
     await slideTo(item(control, "Lifetime"))
@@ -151,7 +158,7 @@ describe("segmented-control", () => {
     await userEvent.click(item(control, "closed"))
     await mounted.settle()
     expect(indicator.hidden).toBe(false)
-    await transitions(indicator)
+    await atRest(indicator)
     expectOver(indicator, item(control, "closed"))
     // While the pill shows, the active item draws no pill of its own.
     expect(getComputedStyle(item(control, "closed")).backgroundColor).toBe("rgba(0, 0, 0, 0)")
@@ -164,12 +171,17 @@ describe("segmented-control", () => {
     await userEvent.click(item(control, "open"))
     await expect.poll(() => indicator.hidden).toBe(true)
 
+    // Looked at the moment it is shown, before the first frame that draws it.
+    const shown = new Promise<ReadonlyArray<Animation>>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (indicator.hidden) return
+        observer.disconnect()
+        resolve(indicator.getAnimations())
+      })
+      observer.observe(indicator, { attributes: true })
+    })
     item(control, "closed").click()
-    // The first frame that draws the pill draws it whole.
-    for (let frame = 0; indicator.hidden && frame < 60; frame++) {
-      await new Promise((resolve) => requestAnimationFrame(resolve))
-    }
-    expect(indicator.getAnimations()).toEqual([])
+    expect(await shown).toEqual([])
     expectOver(indicator, item(control, "closed"))
   })
 })

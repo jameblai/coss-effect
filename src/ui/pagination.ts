@@ -1,6 +1,6 @@
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import type { Styleable } from "#lib/element"
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from "#lib/icons"
 import { buttonVariants, type ButtonSize } from "#ui/button"
 
@@ -23,8 +23,6 @@ export const PaginationContent = <Msg>(h: Html.H<Msg>, options: ClassOption = {}
 export const PaginationItem = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.li.attrs({ class: options.class === "" ? undefined : options.class, "data-slot": "pagination-item" })
 
-type Styleable = Parameters<typeof styled>[0]
-
 export interface PaginationLinkOptions extends ClassOption {
   /** Marks the link to the current page: outlined, with `aria-current="page"`. */
   readonly isActive?: boolean | undefined
@@ -37,21 +35,32 @@ interface CustomLinkOptions extends PaginationLinkOptions {
 }
 
 const paginationLink = <Msg>(h: Html.H<Msg>, options: CustomLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]> => {
-  // Whatever its tag, the caller's element only takes attributes and children.
-  const element = (options.element ?? h.a) as Html.H<Msg>["a"]
-  // It also keeps its own look: a link's button classes are left out.
-  const look = options.element === undefined &&
-    buttonVariants({ size: options.size ?? "icon", variant: options.isActive === true ? "outline" : "ghost" })
-  return styled(element, "pagination-link", look, options.class).attrs({
+  // Whatever its tag, the caller's element only takes attributes and children. It also keeps its own look:
+  // the button classes are left out, and `class` is added as given.
+  const element = options.element as Html.H<Msg>["a"] | undefined
+  const link = element === undefined
+    ? h.a
+      .class(cn(
+        buttonVariants({ size: options.size ?? "icon", variant: options.isActive === true ? "outline" : "ghost" }),
+        options.class
+      ))
+      .attr("data-slot", "pagination-link")
+    : element
+      .attr("class", [element.elementAttrs["class"], options.class].filter(Boolean).join(" ") || undefined)
+      .attr("data-slot", element.elementAttrs["data-slot"] ?? "pagination-link")
+  // An attribute the caller's element already has stays.
+  return link.attrs({
     "aria-current": options.isActive === true ? "page" : undefined,
-    "data-active": options.isActive === undefined ? undefined : String(options.isActive)
-  }) as ReturnType<Html.H<Msg>["a"]["attr"]>
+    "data-active": options.isActive === undefined ? undefined : String(options.isActive),
+    ...link.elementAttrs
+  })
 }
 
 /**
  * A link to one page, drawn as a ghost button, outlined when `isActive`:
  * `PaginationLink(h, { isActive: true }).attr("href", "#2").children("2")`.
- * Given an `element`, such as a `Button`, it keeps that element's own look.
+ * Given an `element`, such as a `Button`, it keeps that element's own look and
+ * attributes.
  */
 export function PaginationLink<Msg>(h: Html.H<Msg>, options?: PaginationLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]>
 export function PaginationLink<Msg, E extends Styleable>(
@@ -67,10 +76,19 @@ export function PaginationLink<Msg>(
 
 const edgeClasses = "max-sm:aspect-square max-sm:p-0"
 
-const edgeLink = <Msg>(h: Html.H<Msg>, options: CustomLinkOptions) =>
-  paginationLink(h, { ...options, size: options.size ?? "default", class: cn(edgeClasses, options.class) })
+const edgeLink = <Msg>(h: Html.H<Msg>, options: CustomLinkOptions, label: string) => {
+  const link = paginationLink(h, {
+    ...options,
+    size: options.size ?? "default",
+    class: cn(edgeClasses, options.class)
+  })
+  return link.attr("aria-label", link.elementAttrs["aria-label"] ?? label)
+}
 
-/** The link to the previous page: a chevron and "Previous", the word hidden on a small screen. */
+/**
+ * The link to the previous page: a chevron and "Previous", the word hidden on
+ * a small screen. `PaginationPrevious(h).attr("href", "#1")`.
+ */
 export function PaginationPrevious<Msg>(h: Html.H<Msg>, options?: PaginationLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]>
 export function PaginationPrevious<Msg, E extends Styleable>(
   h: Html.H<Msg>,
@@ -80,15 +98,17 @@ export function PaginationPrevious<Msg>(
   h: Html.H<Msg>,
   options: CustomLinkOptions = {}
 ): unknown {
-  return edgeLink(h, options)
-    .attr("aria-label", "Go to previous page")
+  return edgeLink(h, options, "Go to previous page")
     .children(
       ChevronLeftIcon(h, { class: "sm:-ms-1 rtl:rotate-180" }),
       h.span.class("max-sm:hidden").children("Previous")
     )
 }
 
-/** The link to the next page: "Next" and a chevron, the word hidden on a small screen. */
+/**
+ * The link to the next page: "Next" and a chevron, the word hidden on a small
+ * screen. `PaginationNext(h).attr("href", "#3")`.
+ */
 export function PaginationNext<Msg>(h: Html.H<Msg>, options?: PaginationLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]>
 export function PaginationNext<Msg, E extends Styleable>(
   h: Html.H<Msg>,
@@ -98,8 +118,7 @@ export function PaginationNext<Msg>(
   h: Html.H<Msg>,
   options: CustomLinkOptions = {}
 ): unknown {
-  return edgeLink(h, options)
-    .attr("aria-label", "Go to next page")
+  return edgeLink(h, options, "Go to next page")
     .children(
       h.span.class("max-sm:hidden").children("Next"),
       ChevronRightIcon(h, { class: "sm:-me-1 rtl:rotate-180" })

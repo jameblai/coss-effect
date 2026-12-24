@@ -21,6 +21,12 @@ import {
   ComboboxTrigger as CossComboboxTrigger
 } from "@coss/ui/components/combobox"
 import {
+  Dialog as CossDialog,
+  DialogPopup as CossDialogPopup,
+  DialogTitle as CossDialogTitle,
+  DialogTrigger as CossDialogTrigger
+} from "@coss/ui/components/dialog"
+import {
   Menu as CossMenu,
   MenuItem as CossMenuItem,
   MenuPopup as CossMenuPopup,
@@ -38,6 +44,12 @@ import {
   PopoverTrigger as CossPopoverTrigger
 } from "@coss/ui/components/popover"
 import {
+  PreviewCard as CossPreviewCard,
+  PreviewCardPopup as CossPreviewCardPopup,
+  PreviewCardTrigger as CossPreviewCardTrigger
+} from "@coss/ui/components/preview-card"
+import { ScrollArea as CossScrollArea } from "@coss/ui/components/scroll-area"
+import {
   Select as CossSelect,
   SelectItem as CossSelectItem,
   SelectPopup as CossSelectPopup,
@@ -51,16 +63,20 @@ import {
 } from "@coss/ui/components/tooltip"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { Combobox, Menu, NumberField, Popover, Select, Tooltip } from "effect/ui/kit"
+import { Combobox, Dialog, Menu, NumberField, Popover, PreviewCard, Select, Tooltip } from "effect/ui/kit"
+import type { ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { ComboboxPopup, ComboboxTrigger } from "#ui/combobox"
+import { DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
 import { EllipsisIcon, PlusIcon } from "#lib/icons"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
 import { Label } from "#ui/label"
 import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
-import { NumberFieldGroup, NumberFieldInput } from "#ui/number-field"
+import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
 import { popoverDefaults, PopoverPopup, PopoverTitle, PopoverTrigger } from "#ui/popover"
+import { previewCardDefaults, PreviewCardPopup, PreviewCardTrigger } from "#ui/preview-card"
+import { ScrollArea } from "#ui/scroll-area"
 import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Button, buttonVariants } from "#ui/button"
@@ -711,6 +727,275 @@ describe("a group with a tooltip or a popover", () => {
   }
 })
 
+type Kind = "combobox" | "dialog" | "menu" | "popover" | "preview-card" | "select" | "tooltip"
+type Position = "first" | "middle" | "last"
+
+const letters = [{ label: "T", value: "t" }]
+
+const cossTrigger = <CossButton aria-label="T" size="icon" variant="outline" />
+
+const cossPopup: Readonly<Record<Kind, ReactNode>> = {
+  combobox: (
+    <CossCombobox items={["Popup"]} key="T" open>
+      <CossComboboxTrigger render={cossTrigger}>T</CossComboboxTrigger>
+      <CossComboboxPopup aria-label="Letters">Popup</CossComboboxPopup>
+    </CossCombobox>
+  ),
+  dialog: (
+    <CossDialog key="T" open>
+      <CossDialogTrigger render={cossTrigger}>T</CossDialogTrigger>
+      <CossDialogPopup>
+        <CossDialogTitle>Popup</CossDialogTitle>
+      </CossDialogPopup>
+    </CossDialog>
+  ),
+  menu: (
+    <CossMenu key="T" open>
+      <CossMenuTrigger render={cossTrigger}>T</CossMenuTrigger>
+      <CossMenuPopup>
+        <CossMenuItem>Popup</CossMenuItem>
+      </CossMenuPopup>
+    </CossMenu>
+  ),
+  popover: (
+    <CossPopover key="T" open>
+      <CossPopoverTrigger render={cossTrigger}>T</CossPopoverTrigger>
+      <CossPopoverPopup>Popup</CossPopoverPopup>
+    </CossPopover>
+  ),
+  "preview-card": (
+    <CossPreviewCard key="T" open>
+      <CossPreviewCardTrigger render={<CossButton render={<a href="#t" />} size="icon" variant="outline" />}>
+        T
+      </CossPreviewCardTrigger>
+      <CossPreviewCardPopup>Popup</CossPreviewCardPopup>
+    </CossPreviewCard>
+  ),
+  select: (
+    <CossSelect defaultValue="t" items={letters} key="T" open>
+      <CossSelectTrigger aria-label="T" className="w-fit min-w-none">
+        <CossSelectValue />
+      </CossSelectTrigger>
+      <CossSelectPopup>
+        <CossSelectItem value="t">T</CossSelectItem>
+      </CossSelectPopup>
+    </CossSelect>
+  ),
+  tooltip: (
+    <CossTooltip key="T" open>
+      <CossTooltipTrigger render={cossTrigger}>T</CossTooltipTrigger>
+      <CossTooltipPopup>Popup</CossTooltipPopup>
+    </CossTooltip>
+  )
+}
+
+type Drawn = View.Content<never, any> | undefined
+
+const iconButton = (h: H, element: ReturnType<H["button"]["attr"]>) =>
+  Button(h, { element, size: "icon", variant: "outline" }).attr("aria-label", "T").children("T")
+
+/** Draws an open popup of one kind around the group it is in: `draw` gets its trigger and its popup. */
+const withPopup: Readonly<Record<Kind, (h: H, draw: (trigger: Drawn, popup: Drawn) => Drawn) => unknown>> = {
+  combobox: (h, draw) =>
+    Combobox(h, {
+      props: { inputInPopup: true, inputValue: "", items: [{ value: "t", label: "Popup" }], open: true, value: "" },
+      onEmit: () => undefined,
+      view: (combobox) =>
+        draw(iconButton(h, ComboboxTrigger(h, combobox)), ComboboxPopup(h, combobox)?.children("Popup")) as never
+    }),
+  dialog: (h, draw) =>
+    Dialog(h, {
+      props: { open: true },
+      onEmit: () => undefined,
+      view: (dialog) =>
+        draw(
+          iconButton(h, DialogTrigger(h, dialog)),
+          DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Popup"))
+        ) as never
+    }),
+  menu: (h, draw) =>
+    Menu(h, {
+      props: { ...menuDefaults, items: letters, open: true },
+      onEmit: ignore,
+      view: (menu) =>
+        draw(
+          iconButton(h, MenuTrigger(h, menu)),
+          MenuPopup(h, menu)?.children(MenuItem(h, menu, { value: "t" }).children("Popup"))
+        ) as never
+    }),
+  popover: (h, draw) =>
+    Popover(h, {
+      props: { ...popoverDefaults, open: true },
+      onEmit: ignore,
+      view: (popover) =>
+        draw(iconButton(h, PopoverTrigger(h, popover)), PopoverPopup(h, popover)?.children("Popup")) as never
+    }),
+  "preview-card": (h, draw) =>
+    PreviewCard(h, {
+      props: { ...previewCardDefaults, open: true },
+      onEmit: ignore,
+      view: (previewCard) =>
+        draw(
+          Button(h, {
+            element: PreviewCardTrigger(h, previewCard, { element: h.a.attr("href", "#t") }),
+            size: "icon",
+            variant: "outline"
+          }).children("T"),
+          PreviewCardPopup(h, previewCard)?.children("Popup")
+        ) as never
+    }),
+  select: (h, draw) =>
+    Select(h, {
+      props: { ...selectDefaults, items: letters, open: true, value: "t" },
+      onEmit: ignore,
+      view: (select) =>
+        draw(
+          SelectTrigger(h, select, { class: "w-fit min-w-none" }).attr("aria-label", "T").children(SelectValue(h, select)),
+          SelectPopup(h, select)?.children(SelectItem(h, select, { value: "t" }).children("T"))
+        ) as never
+    }),
+  tooltip: (h, draw) =>
+    Tooltip(h, {
+      props: { ...tooltipDefaults, open: true },
+      onEmit: ignore,
+      view: (tooltip) =>
+        draw(iconButton(h, TooltipTrigger(h, tooltip)), TooltipPopup(h, tooltip)?.children("Popup")) as never
+    })
+}
+
+const around = { first: [[], ["A", "B"]], middle: [["A"], ["B"]], last: [["A", "B"], []] } as const
+
+describe("an open popup changes no control of its group", () => {
+  const kinds: ReadonlyArray<Kind> = [
+    "combobox",
+    "dialog",
+    "menu",
+    "popover",
+    "preview-card",
+    "select",
+    "tooltip"
+  ]
+  const themes = { light: "p-8", dark: "dark p-8" }
+  const popupSlot = (kind: Kind) => `data-slot="${kind === "preview-card" ? "preview-card-content" : `${kind}-popup`}"`
+
+  const inGroup = (
+    kind: Kind,
+    options: {
+      readonly theme: keyof typeof themes
+      readonly orientation: "horizontal" | "vertical"
+      readonly position: Position
+      /** Where the popup is written among the group's children: after its trigger unless set. */
+      readonly written?: "first" | "last" | undefined
+    }
+  ) => {
+    const { orientation, position, written } = options
+    const line = orientation === "vertical" ? "horizontal" : "vertical"
+    const [before, after] = around[position]
+    const cossButton = (name: string) => <CossButton key={name} variant="outline">{name}</CossButton>
+    const button = (h: H, name: string) => Button(h, { variant: "outline" }).children(name)
+    return parity({
+      reference: (
+        <div className={themes[options.theme]}>
+          <CossGroup orientation={orientation}>
+            {[...before.map(cossButton), cossPopup[kind], ...after.map(cossButton)].flatMap((control, index) =>
+              index === 0 ? [control] : [<CossGroupSeparator key={index} orientation={line} />, control]
+            )}
+          </CossGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class(themes[options.theme]).children(
+          withPopup[kind](h, (trigger, popup) => {
+            const controls: ReadonlyArray<ReadonlyArray<Drawn>> = [
+              ...before.map((name) => [button(h, name)]),
+              [trigger, written === undefined && popup ? popup : undefined],
+              ...after.map((name) => [button(h, name)])
+            ]
+            return Group(h, { orientation }).children(
+              written === "first" ? popup : undefined,
+              controls.flatMap((control, index) =>
+                index === 0 ? control : [GroupSeparator(h, { props: { orientation: line } }), ...control]
+              ),
+              written === "last" ? popup : undefined
+            )
+          }) as never
+        ),
+      ...groupOnly
+    })
+  }
+
+  for (const kind of kinds) {
+    for (const theme of ["light", "dark"] as const) {
+      for (const orientation of ["horizontal", "vertical"] as const) {
+        for (const position of ["first", "middle", "last"] as const) {
+          it(`${kind} of the ${position} control, ${orientation}, ${theme}`, async () => {
+            const result = await inGroup(kind, { orientation, position, theme })
+            expect(result.effectHtml).toContain(popupSlot(kind))
+            expect(result.referenceHtml).toContain(popupSlot(kind))
+            expect(result.design).toEqual([])
+            expect(result.rendered).toEqual([])
+          })
+        }
+      }
+    }
+    for (const [written, position] of [["last", "first"], ["first", "last"]] as const) {
+      it(`${kind} written ${written} in the group, its trigger ${position}, vertical, dark`, async () => {
+        const result = await inGroup(kind, { orientation: "vertical", position, theme: "dark", written })
+        expect(result.effectHtml).toContain(popupSlot(kind))
+        expect(result.design).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+  }
+
+  it("a tooltip of the only control, vertical, dark", async () => {
+    const result = await parity({
+      reference: (
+        <div className="dark">
+          <CossGroup orientation="vertical">{cossPopup.tooltip}</CossGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("dark").children(
+          withPopup.tooltip(h, (trigger, popup) => Group(h, { orientation: "vertical" }).children(trigger, popup)) as never
+        ),
+      ...groupOnly
+    })
+    expect(result.effectHtml).toContain(`data-slot="tooltip-popup"`)
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  for (const orientation of ["horizontal", "vertical"] as const) {
+    it(`an open tooltip beside a focused input keeps the separator lit, ${orientation}`, async () => {
+      const line = orientation === "vertical" ? "horizontal" : "vertical"
+      const result = await parity({
+        reference: (
+          <CossGroup orientation={orientation}>
+            <CossInput aria-label="Url" type="text" />
+            <CossGroupSeparator orientation={line} />
+            {cossPopup.tooltip}
+          </CossGroup>
+        ),
+        effect: (h) =>
+          withPopup.tooltip(h, (trigger, popup) =>
+            Group(h, { orientation }).children(
+              Input(h).attrs({ "aria-label": "Url", type: "text" }),
+              // Written where it would come between the input and the separator.
+              popup,
+              GroupSeparator(h, { props: { orientation: line } }),
+              trigger
+            )),
+        interact: (body) => body.querySelector("input")!.focus(),
+        ...groupOnly
+      })
+      expect(result.effectHtml).toContain(`data-slot="tooltip-popup"`)
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+})
+
 interface Option {
   readonly label: string
   readonly value: string
@@ -781,8 +1066,6 @@ interface SelectState {
   readonly deviations: ReadonlyArray<string>
 }
 
-// The kit draws the inputs of a named select in a boxless span. The group leaves the trigger out of it.
-const inputsBox = `effect only: wrapper <span> (unwrapped by "[data-slot=group] > span[style*=contents]")`
 const selectValue = `group > select-trigger > select-value: data-select-value (absent) is ""`
 // The kit hides the page behind an open select from screen readers.
 const hidden = [
@@ -795,17 +1078,17 @@ const states: ReadonlyArray<SelectState> = [
   { name: "closed", deviations: [selectValue] },
   { name: "open", select: { open: true }, deviations: [...popupInPlace, ...hidden, selectValue] },
   { name: "the trigger focused with the keyboard", focus: trigger, deviations: [portal, selectValue] },
-  { name: "with a name", select: { name: "choice" }, deviations: [inputsBox, selectValue] },
+  { name: "with a name", select: { name: "choice" }, deviations: [selectValue] },
   {
     name: "with a name, open",
     select: { name: "choice", open: true },
-    deviations: [...popupInPlace, ...hidden, inputsBox.replace("<span>", `<span aria-hidden="true">`), selectValue]
+    deviations: [...popupInPlace, ...hidden, selectValue]
   },
   {
     name: "with a name, the trigger focused with the keyboard",
     select: { name: "choice" },
     focus: trigger,
-    deviations: [portal, inputsBox, selectValue]
+    deviations: [portal, selectValue]
   }
 ]
 
@@ -831,8 +1114,7 @@ describe("a group with a select", () => {
               Input(h).attrs({ "aria-label": "IP address", id: "ip", placeholder: "192.168.1.1", type: "text" })
             )),
         interact,
-        ...groupOnly,
-        unwrap: { effect: ["[data-slot=group] > span[style*=contents]"] }
+        ...groupOnly
       })
       expect(result.design).toEqual([])
       expect(result.rendered).toEqual([])
@@ -857,8 +1139,7 @@ describe("a group with a select", () => {
               select
             )),
         interact,
-        ...groupOnly,
-        unwrap: { effect: ["[data-slot=group] > span[style*=contents]"] }
+        ...groupOnly
       })
       expect(result.design).toEqual([])
       expect(result.rendered).toEqual([])
@@ -932,10 +1213,7 @@ const numberField = (h: H, label: string, placeholder: string, draw: (field: Vie
     onEmit: () => undefined,
     view: (field) =>
       draw(
-        field.root(
-          NumberFieldGroup(h, field, { class: "flex w-full flex-col items-start gap-2 gap-0" })
-            .attrs({ "data-slot": "number-field", "data-size": "default" })
-        ).children(
+        NumberFieldRoot(h, field, { group: true, class: "gap-0" }).children(
           NumberFieldInput(h, field, { class: "text-left" }).attrs({ "aria-label": label, placeholder })
         )
       ) as never
@@ -1003,6 +1281,74 @@ describe("a group with a number field", () => {
       expect(result.deviations).toEqual([])
     })
   }
+
+  it("p-group-22: each field a child that draws itself, the first focused", async () => {
+    const field = (h: H, label: string, placeholder: string) =>
+      NumberField(h, {
+        key: label,
+        props: { value: null },
+        onEmit: () => undefined,
+        view: (parts) =>
+          NumberFieldRoot(h, parts, { class: "gap-0", group: true }).children(
+            NumberFieldInput(h, parts, { class: "text-left" }).attrs({ "aria-label": label, placeholder })
+          )
+      })
+    const result = await parity({
+      reference: (
+        <CossGroup aria-label="Range input">
+          {cossNumberField("Min value", "From")}
+          <CossGroupSeparator />
+          {cossNumberField("Max value", "To")}
+        </CossGroup>
+      ),
+      effect: (h) =>
+        Group(h).attr("aria-label", "Range input").children(
+          field(h, "Min value", "From"),
+          GroupSeparator(h),
+          field(h, "Max value", "To")
+        ),
+      interact: focusOn("[aria-label='Min value']"),
+      ...groupOnly
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+})
+
+describe("a group with children of the caller's own", () => {
+  it("text, a plain element and a component without a data-slot", async () => {
+    const box = "w-24 border"
+    const result = await parity({
+      reference: (
+        <div className="dark">
+          <CossGroup orientation="vertical">
+            <CossButton variant="outline">A</CossButton>
+            <div className={box}>
+              <CossButton variant="outline">B</CossButton>
+            </div>
+            <CossScrollArea className="h-10 border">C</CossScrollArea>
+            <CossButton variant="outline">D</CossButton>
+          </CossGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("dark").children(
+          Group(h, { orientation: "vertical" }).children(
+            Button(h, { variant: "outline" }).children("A"),
+            h.div.class(box).children(Button(h, { variant: "outline" }).children("B")),
+            ScrollArea(h, { class: "h-10 border", children: ["C"] }),
+            Button(h, { variant: "outline" }).children("D")
+          )
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    // The scroll area's own.
+    expect(result.deviations).toEqual([
+      `div > group > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"`
+    ])
+  })
 })
 
 describe("a group with a label as text", () => {

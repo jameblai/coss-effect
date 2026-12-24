@@ -28,7 +28,9 @@ import {
 } from "@coss/ui/components/field"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { SelectButton as CossSelectButton } from "@coss/ui/components/select"
-import type { Html } from "effect/ui/html"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
 import { Combobox, type ComboboxProps, Field } from "effect/ui/kit"
 import { ChevronsUpDownIcon as CossChevronsUpDownIcon, SearchIcon as CossSearchIcon } from "lucide-react"
 import { type ComponentProps, Fragment } from "react"
@@ -118,6 +120,10 @@ const scopeOf = (anchor: string) => [`[data-slot=${anchor}]`, "[data-slot=combob
 // Base UI marks a live region's first text with an invisible word joiner for 200ms, so it is announced.
 const unmarked = (body: HTMLElement) =>
   vi.waitFor(() => expect(body.textContent).not.toContain("\u2060"))
+
+// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+const styledAncestor =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 interface CossRootProps {
   readonly autoHighlight?: boolean
@@ -596,6 +602,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -604,6 +611,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -646,6 +654,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -654,6 +663,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -691,6 +701,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -699,6 +710,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -726,6 +738,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "395px auto auto 385px"",
@@ -734,6 +747,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 395px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -771,6 +785,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "395px auto auto 385px"",
@@ -779,6 +794,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 395px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -816,6 +832,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -824,6 +841,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -865,6 +883,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 255px"",
@@ -873,6 +892,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(255px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -910,6 +930,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "345px auto auto -129px"",
@@ -918,6 +939,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(-129px, 345px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -955,6 +977,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "215px auto auto 899px"",
@@ -963,6 +986,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(899px, 215px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1000,6 +1024,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "391px auto auto 397px"",
@@ -1008,6 +1033,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(397px, 391px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1045,6 +1071,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "395px auto auto 385px"",
@@ -1053,6 +1080,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 395px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1092,6 +1120,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1100,6 +1129,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "tag-1"",
@@ -1158,6 +1188,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1166,6 +1197,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "tag-1"",
@@ -1200,6 +1232,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1208,6 +1241,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1250,6 +1284,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1258,6 +1293,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1299,6 +1335,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1307,6 +1344,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1342,6 +1380,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1350,6 +1389,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1395,6 +1435,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "div > combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1403,6 +1444,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1502,6 +1544,7 @@ describe("combobox popup", () => {
         "combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
@@ -1510,6 +1553,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[1]: data-combobox-item (absent) is "Open"",
@@ -1544,6 +1588,7 @@ describe("combobox popup", () => {
         "combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
@@ -1552,6 +1597,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-group[1] > combobox-item[1]: data-combobox-item (absent) is "Open"",
@@ -1634,6 +1680,7 @@ describe("combobox popup", () => {
         "combobox-input-group > span: aria-label "Dismiss" is (absent)",
         "combobox-input-group > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
@@ -1642,6 +1689,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-row[1] > combobox-item[1]: data-combobox-item (absent) is "1"",
@@ -1717,6 +1765,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
         "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "377px auto auto 385px"",
@@ -1725,6 +1774,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 377px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1764,6 +1814,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
         "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "379px auto auto 385px"",
@@ -1772,6 +1823,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 379px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1811,6 +1863,7 @@ describe("combobox popup", () => {
         "div > combobox-input-group > combobox-trigger: aria-hidden "true" is (absent)",
         "div > combobox-input-group > combobox-trigger: aria-label (absent) is "Open popup"",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "381px auto auto 385px"",
@@ -1819,6 +1872,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(385px, 381px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1881,6 +1935,7 @@ describe("combobox popup", () => {
         "combobox-input-group > combobox-clear: aria-hidden "true" is (absent)",
         "combobox-input-group > combobox-clear: aria-label (absent) is "Clear"",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "35px auto auto 5px"",
@@ -1889,6 +1944,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(5px, 35px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -1949,6 +2005,7 @@ describe("combobox popup", () => {
         "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
         "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss" hidden> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style --transform-origin "1px -4px" is (absent)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
@@ -1960,6 +2017,7 @@ describe("combobox popup", () => {
         "div[2] > combobox-positioner: style pointer-events "none" is (absent)",
         "div[2] > combobox-positioner: style position "fixed" is "absolute"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
       ]
     `)
@@ -2527,6 +2585,7 @@ describe("combobox chips", () => {
         "div > combobox-chips > span: aria-label "Dismiss" is (absent)",
         "div > combobox-chips > span: role "button" is (absent)",
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
@@ -2535,6 +2594,7 @@ describe("combobox chips", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
@@ -2694,6 +2754,7 @@ describe("combobox with its input in the popup", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
@@ -2702,6 +2763,7 @@ describe("combobox with its input in the popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
@@ -2733,6 +2795,7 @@ describe("combobox with its input in the popup", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
@@ -2741,6 +2804,7 @@ describe("combobox with its input in the popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
@@ -2802,6 +2866,7 @@ describe("combobox with its input in the popup", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > combobox-positioner: popover (absent) is "manual"",
+        "div[2] > combobox-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > combobox-positioner: style background-color (absent) is "transparent"",
         "div[2] > combobox-positioner: style color (absent) is "inherit"",
         "div[2] > combobox-positioner: style inset (absent) is "52px auto auto 16px"",
@@ -2810,6 +2875,7 @@ describe("combobox with its input in the popup", () => {
         "div[2] > combobox-positioner: style overflow (absent) is "visible"",
         "div[2] > combobox-positioner: style top "0px" is (absent)",
         "div[2] > combobox-positioner: style transform "translate(16px, 52px)" is (absent)",
+        "div[2] > combobox-positioner: style user-select (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
         "div[2] > combobox-positioner > span > combobox-popup > div[2] > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
@@ -2901,6 +2967,132 @@ describe("combobox with its input in the popup", () => {
   })
 })
 
+type FieldLook = "input" | "chips" | "picker"
+
+const FieldMessage = UiSchema.TaggedEnum({ RequestedOpenFruits: {}, RequestedCloseFruits: {} })
+
+// The effect side of a click on a field's label: a component of its own keeps the open state, as the reference does.
+const FruitField = Html.component({
+  name: "FruitField",
+  props: Schema.Struct({ look: Schema.Literals(["input", "chips", "picker"]) }),
+  model: Schema.Struct({ open: Schema.Boolean }),
+  message: FieldMessage
+}).make({
+  init: () => ({ open: false }),
+  update: {
+    RequestedOpenFruits: ($) => $.evolve({ open: true }),
+    RequestedCloseFruits: ($) => $.evolve({ open: false })
+  },
+  view: (html, model) => {
+    const h = html as unknown as Html.H<never>
+    const { look } = html.props
+    return Field(html, {
+      props: { id: "fruit" },
+      view: (field) =>
+        Combobox(html, {
+          props: {
+            ...comboboxDefaults,
+            id: "fruit",
+            inputInPopup: look === "picker",
+            inputValue: "",
+            items,
+            multiple: look === "chips",
+            open: model.open,
+            value: look === "chips" ? [] : null
+          },
+          onEmit: {
+            ...ignore,
+            RequestedOpen: () => FieldMessage.RequestedOpenFruits(),
+            RequestedClose: () => FieldMessage.RequestedCloseFruits()
+          },
+          view: (combobox) =>
+            field.focusWithin(FieldRoot(h, field)).children(
+              FieldLabel(h, field).children("Fruit"),
+              look === "picker"
+                ? SelectButton(h, { element: ComboboxTrigger(h, combobox, { element: field.member(h.button) }) })
+                  .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" }))
+                : look === "chips"
+                ? ComboboxChips(h, combobox).children(
+                  ComboboxChipsInput(h, combobox, { element: field.control(h.input) })
+                )
+                : ComboboxInput(h, combobox, { element: field.control(h.input) }),
+              ComboboxPopup(h, combobox)?.children(
+                look === "picker" && ComboboxInput(h, combobox, { showTrigger: false }),
+                ComboboxList(h, combobox, { children: drawItems(h, combobox) })
+              )
+            )
+        })
+    })
+  }
+})
+
+describe("a click on a field's label", () => {
+  const labelClick = async (look: FieldLook) => {
+    const focused: Array<Array<string | undefined>> = []
+    const listening = new AbortController()
+    document.addEventListener("focusin", (event) => {
+      focused.at(-1)?.push((event.target as HTMLElement).dataset["slot"])
+    }, { capture: true, signal: listening.signal })
+    const list = (
+      <CossComboboxPopup>
+        {look === "picker" && <CossComboboxInput showTrigger={false} />}
+        <CossComboboxList>{cossItem}</CossComboboxList>
+      </CossComboboxPopup>
+    )
+    const result = await parity({
+      reference: (
+        <CossField>
+          <CossFieldLabel>Fruit</CossFieldLabel>
+          <CossCombobox items={items} multiple={look === "chips"}>
+            {look === "picker"
+              ? (
+                <CossComboboxTrigger render={<CossSelectButton />}>
+                  <CossComboboxValue placeholder="Select a fruit" />
+                </CossComboboxTrigger>
+              )
+              : look === "chips"
+              ? <CossComboboxChips><CossComboboxChipsInput /></CossComboboxChips>
+              : <CossComboboxInput />}
+            {list}
+          </CossCombobox>
+        </CossField>
+      ),
+      effect: (h) => FruitField(h, { props: { look } }),
+      interact: async (body) => {
+        focused.push([])
+        await userEvent.click(body.querySelector<HTMLElement>("[data-slot=field-label]")!)
+      }
+    })
+    listening.abort()
+    const outcome = (html: string, slots: ReadonlyArray<string | undefined> | undefined) => ({
+      focused: slots?.at(-1),
+      open: html.includes("data-slot=\"combobox-popup\"")
+    })
+    return {
+      reference: outcome(result.referenceHtml, focused[0]),
+      effect: outcome(result.effectHtml, focused[1])
+    }
+  }
+
+  it("focuses an input, and leaves its options closed", async () => {
+    const { effect, reference } = await labelClick("input")
+    expect(reference).toEqual({ focused: "combobox-input", open: false })
+    expect(effect).toEqual(reference)
+  })
+
+  it("focuses the input of the chips, and leaves its options closed", async () => {
+    const { effect, reference } = await labelClick("chips")
+    expect(reference).toEqual({ focused: "combobox-chips-input", open: false })
+    expect(effect).toEqual(reference)
+  })
+
+  it("opens a popup with the input in it, and focuses that input", async () => {
+    const { effect, reference } = await labelClick("picker")
+    expect(reference).toEqual({ focused: "combobox-input", open: true })
+    expect(effect).toEqual(reference)
+  })
+})
+
 it("comboboxFilter matches as useComboboxFilter does", () => {
   const texts = ["Crème brûlée", "creme", "Résumé", "Zürich", "Ångström", "Hello, world", ""]
   const queries = ["", "c", "CREME", "É", "lée", "zur", "o, w", "ld", "xyz", "a longer query than any text"]
@@ -2931,4 +3123,102 @@ it("comboboxFilter matches as useComboboxFilter does", () => {
     expect(expected).toHaveLength(calls.length)
     expect(calls.map(([method, text, query]) => [method, text, query, port[method](text, query)])).toEqual(expected)
   }
+})
+
+it("combobox, inline: the list without a popup", async () => {
+  const result = await parity({
+    reference: (
+      <CossCombobox inline items={items} limit={3} open>
+        <div className="w-80 rounded-xl border">
+          <CossComboboxInput aria-label="Search" showTrigger={false} />
+          <CossComboboxList>{cossItem}</CossComboboxList>
+        </div>
+      </CossCombobox>
+    ),
+    effect: (h) =>
+      Combobox(h, {
+        props: { ...comboboxDefaults, inline: true, inputValue: "", items, limit: 3, open: true, value: null },
+        onEmit: ignore,
+        view: (combobox) =>
+          h.div.class("w-80 rounded-xl border").children(
+            ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Search"),
+            ComboboxList(h, combobox, { children: drawItems(h, combobox) })
+          )
+      }),
+    interact: async (body) => {
+      inputOf(body).focus()
+      await userEvent.keyboard("{ArrowDown}")
+      await vi.waitFor(() => expect(body.querySelector("[data-slot=combobox-item][data-highlighted]")).not.toBeNull())
+    }
+  })
+  expect(result.design).toEqual([])
+  expect(result.rendered).toEqual([])
+  expect(result.deviations).toMatchInlineSnapshot(`
+    [
+      "div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+      "div > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
+      "div > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
+      "div > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
+    ]
+  `)
+})
+
+describe("combobox inside a styled ancestor", () => {
+  it("the popup takes none of its text styles", async () => {
+    const result = await parity({
+      reference: (
+        <div className="flex h-[45rem] items-center px-96">
+          <CossCombobox items={items} limit={3} open defaultValue={apple}>
+            <CossComboboxInput aria-label="Select an item" showTrigger={false} />
+            <CossComboboxPopup>
+              Plain text
+              <CossComboboxEmpty>No items found.</CossComboboxEmpty>
+              <CossComboboxList>
+                {(item: Item) => <CossComboboxItem key={item.value} value={item}>{item.label}</CossComboboxItem>}
+              </CossComboboxList>
+              <CossComboboxStatus>3 shown</CossComboboxStatus>
+            </CossComboboxPopup>
+          </CossCombobox>
+        </div>
+      ),
+      effect: (h) =>
+        Combobox(h, {
+          props: { ...comboboxDefaults, open: true, items, limit: 3, inputValue: "", value: "apple" },
+          onEmit: ignore,
+          view: (combobox) =>
+            h.div.class(styledAncestor).children(
+              h.div.class("flex h-[45rem] items-center px-96").children(
+                ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Select an item"),
+                ComboboxPopup(h, combobox)?.children(
+                  "Plain text",
+                  ComboboxEmpty(h, combobox).children("No items found."),
+                  ComboboxList(h, combobox, {
+                    children: combobox.items.map((item) =>
+                      ComboboxItem(h, combobox, { value: item.value }).children(item.label)
+                    )
+                  }),
+                  ComboboxStatus(h, combobox).children("3 shown")
+                )
+              )
+            )
+        }),
+      interact: unmarked,
+      // The box around the popup is what a plain element of the positioner is.
+      scope: ["[data-slot=combobox-positioner] > span"],
+      remove
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
+        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=combobox-positioner] [role=button][aria-label=Dismiss]")",
+        "div[2] > combobox-positioner > span > combobox-popup: id (absent) is "(generated)"",
+        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[1]: data-combobox-item (absent) is "apple"",
+        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[2]: data-combobox-item (absent) is "banana"",
+        "div[2] > combobox-positioner > span > combobox-popup > div > scroll-area-viewport > scroll-area-content > combobox-list > combobox-item[3]: data-combobox-item (absent) is "orange"",
+      ]
+    `)
+  })
 })

@@ -1,11 +1,22 @@
 import { Schema } from "effect"
 import { UiSchema, type View } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { CheckboxGroup, Field, Fieldset, RadioGroup } from "effect/ui/kit"
+import { CheckboxGroup, Combobox, Field, Fieldset, RadioGroup, Select } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { Checkbox } from "#ui/checkbox"
 import { CheckboxGroupRoot } from "#ui/checkbox-group"
+import {
+  ComboboxChips,
+  ComboboxChipsInput,
+  comboboxDefaults,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+  ComboboxPopup,
+  ComboboxTrigger,
+  ComboboxValue
+} from "#ui/combobox"
 import {
   FieldControl,
   FieldDescription,
@@ -20,6 +31,7 @@ import { FieldsetLegend } from "#ui/fieldset"
 import { Input } from "#ui/input"
 import { InputGroup, InputGroupInput, InputGroupTextarea } from "#ui/input-group"
 import { Radio, RadioGroupRoot } from "#ui/radio-group"
+import { SelectButton, selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { Textarea } from "#ui/textarea"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -83,11 +95,15 @@ const Groups = Html.component({
             view: (field) =>
               FieldRoot(h, field, { element: fieldset.root(h.fieldset) }).children(
                 FieldsetLegend(h, fieldset).children("Frameworks"),
+                FieldValidity(field, (validity) =>
+                  h.p.attr("id", "frameworks-state").children(
+                    `${validity.touched ? "touched" : "untouched"} ${validity.focused ? "focused" : "blurred"}`
+                  )),
                 CheckboxGroup(h, {
                   props: { value: model.frameworks },
                   onEmit: { Updated: ({ value }) => GroupMessage.UpdatedFrameworks({ value }) },
                   view: (checkboxGroup) =>
-                    CheckboxGroupRoot(h, checkboxGroup).children(
+                    field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                       ["react", "vue", "svelte"].map((value) => {
                         const disabled = value === "svelte"
                         return FieldItem(h, field, { disabled }).children(
@@ -110,7 +126,7 @@ const Groups = Html.component({
               props: { value: model.plan, items: [{ value: "free" }, { value: "pro" }] },
               onEmit: { Picked: ({ value }) => GroupMessage.UpdatedPlan({ value }) },
               view: (radioGroup) =>
-                RadioGroupRoot(h, radioGroup).attr("aria-label", "Plan").children(
+                field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Plan").children(
                   ["free", "pro"].map((value) =>
                     FieldItem(h, field).children(
                       FieldLabel(h, field, { for: null }).children(
@@ -123,6 +139,141 @@ const Groups = Html.component({
             })
           )
       })
+    )
+})
+
+const frameworkItems = [{ value: "next", label: "Next.js" }, { value: "vite", label: "Vite" }]
+
+const SelectMessage = UiSchema.TaggedEnum({
+  RequestedOpenFramework: {},
+  RequestedCloseFramework: {},
+  SelectedFramework: { value: Schema.NullOr(Schema.String) }
+})
+
+/** A select in a field: the two share an `id`, and the field's root follows the focus into the popup. */
+const FrameworkField = Html.component({
+  name: "FrameworkField",
+  model: Schema.Struct({ open: Schema.Boolean, framework: Schema.NullOr(Schema.String) }),
+  message: SelectMessage
+}).make({
+  init: () => ({ open: false, framework: "next" }),
+  update: {
+    RequestedOpenFramework: ($) => $.evolve({ open: true }),
+    RequestedCloseFramework: ($) => $.evolve({ open: false }),
+    SelectedFramework: ($, { value }) => $.evolve({ framework: value })
+  },
+  view: (h, model) =>
+    h.div.children(
+      Field(h, {
+        props: { id: "framework" },
+        view: (field) =>
+          Select(h, {
+            props: {
+              ...selectDefaults,
+              id: "framework",
+              open: model.open,
+              value: model.framework,
+              items: frameworkItems
+            },
+            onEmit: (event) => {
+              if (event._tag === "RequestedOpen") return SelectMessage.RequestedOpenFramework()
+              if (event._tag === "RequestedClose") return SelectMessage.RequestedCloseFramework()
+              if (event._tag === "Picked") {
+                return SelectMessage.SelectedFramework({ value: typeof event.value === "string" ? event.value : null })
+              }
+              return undefined
+            },
+            view: (select) =>
+              field.focusWithin(FieldRoot(h, field)).children(
+                FieldLabel(h, field).children("Framework"),
+                SelectTrigger(h, select, { element: field.member(h.button) }).children(SelectValue(h, select)),
+                SelectPopup(h, select)?.children(
+                  frameworkItems.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
+                )
+              )
+          })
+      }),
+      h.button.attr("id", "after").children("Next")
+    )
+})
+
+const FruitMessage = UiSchema.TaggedEnum({
+  RequestedOpenFruit: {},
+  RequestedCloseFruit: {},
+  PickedFruit: { value: Schema.Union([Schema.NullOr(Schema.String), Schema.Array(Schema.String)]) },
+  RequestedInputValueFruit: { text: Schema.String }
+})
+
+/** A combobox in a field: its text input, or its button, is the field's control. */
+const FruitField = Html.component({
+  name: "FruitField",
+  props: Schema.Struct({ look: Schema.Literals(["input", "chips", "button"]) }),
+  model: Schema.Struct({
+    open: Schema.Boolean,
+    fruit: Schema.Union([Schema.NullOr(Schema.String), Schema.Array(Schema.String)]),
+    text: Schema.String
+  }),
+  message: FruitMessage
+}).make({
+  init: ($) => ({ open: false, fruit: $.props.look === "chips" ? [] : null, text: "" }),
+  update: {
+    RequestedOpenFruit: ($) => $.evolve({ open: true }),
+    RequestedCloseFruit: ($) => $.evolve({ open: false }),
+    PickedFruit: ($, { value }) => $.evolve({ fruit: value }),
+    RequestedInputValueFruit: ($, { text }) => $.evolve({ text })
+  },
+  view: (h, model) =>
+    h.div.children(
+      Field(h, {
+        props: { id: "fruit", described: true },
+        view: (field) =>
+          Combobox(h, {
+            props: {
+              ...comboboxDefaults,
+              id: "fruit",
+              open: model.open,
+              value: model.fruit,
+              inputValue: model.text,
+              items: [{ value: "apple", label: "Apple" }, { value: "kiwi", label: "Kiwi" }],
+              multiple: h.props.look === "chips",
+              inputInPopup: h.props.look === "button",
+              disabled: field.disabled
+            },
+            onEmit: {
+              RequestedOpen: () => FruitMessage.RequestedOpenFruit(),
+              RequestedClose: () => FruitMessage.RequestedCloseFruit(),
+              Picked: ({ value }) => FruitMessage.PickedFruit({ value }),
+              RequestedInputValue: ({ inputValue }) => FruitMessage.RequestedInputValueFruit({ text: inputValue }),
+              Highlighted: () => undefined,
+              Settled: () => undefined
+            },
+            view: (combobox) => {
+              const inPopup = h.props.look === "button"
+              const root = FieldRoot(h, field)
+              return (inPopup ? field.focusWithin(root) : root).children(
+                FieldLabel(h, field).children("Fruit"),
+                h.props.look === "input"
+                  ? ComboboxInput(h, combobox, { element: field.control(h.input) })
+                  : h.props.look === "chips"
+                  ? ComboboxChips(h, combobox).children(
+                    ComboboxChipsInput(h, combobox, { element: field.control(h.input) })
+                  )
+                  : SelectButton(h, { element: ComboboxTrigger(h, combobox, { element: field.member(h.button) }) })
+                    .children(ComboboxValue(h, combobox, { placeholder: "Select a fruit" })),
+                ComboboxPopup(h, combobox)?.children(
+                  inPopup && ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Search fruits"),
+                  ComboboxList(h, combobox, {
+                    children: combobox.items.map((item) =>
+                      ComboboxItem(h, combobox, { value: item.value }).children(item.label)
+                    )
+                  })
+                ),
+                FieldDescription(h, field).children("One you like.")
+              )
+            }
+          })
+      }),
+      h.button.attr("id", "after").children("Next")
     )
 })
 
@@ -176,31 +327,27 @@ describe("field", () => {
   it("focuses from its label, shows its error while invalid, and is touched once left", async () => {
     mounted = await mount(Example)
     await userEvent.click(document.querySelector("[data-slot=field-label]")!)
-    await mounted.settle()
+    await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
     expect(document.activeElement).toBe(input())
-    expect(root().hasAttribute("data-focused")).toBe(true)
     expect(input().getAttribute("aria-describedby")).toBe(
       document.querySelector("[data-slot=field-description]")!.id
     )
 
     await userEvent.keyboard("ada")
-    await mounted.settle()
-    expect(error()?.textContent).toBe("Please enter a valid email address.")
+    await expect.poll(() => error()?.textContent).toBe("Please enter a valid email address.")
     expect(input().getAttribute("aria-invalid")).toBe("true")
     expect(root().hasAttribute("data-invalid")).toBe(true)
     // The frame turns the destructive colour.
     const invalidBorder = getComputedStyle(input().parentElement!).borderColor
 
     await userEvent.keyboard("@coss.com")
-    await mounted.settle()
-    expect(error()).toBeNull()
+    await expect.poll(error).toBeNull()
     expect(root().hasAttribute("data-valid")).toBe(true)
     expect(getComputedStyle(input().parentElement!).borderColor).not.toBe(invalidBorder)
 
     await userEvent.tab()
-    await mounted.settle()
+    await expect.poll(() => root().hasAttribute("data-touched")).toBe(true)
     expect(root().hasAttribute("data-focused")).toBe(false)
-    expect(root().hasAttribute("data-touched")).toBe(true)
     expect(root().hasAttribute("data-filled")).toBe(true)
   })
 
@@ -214,8 +361,7 @@ describe("field", () => {
     }
 
     await userEvent.click(document.querySelector("#vue-text")!)
-    await mounted.settle()
-    expect(picked()).toBe("react,vue free")
+    await expect.poll(picked).toBe("react,vue free")
 
     const svelte = document.querySelector("#svelte-text")!
     expect(getComputedStyle(svelte.parentElement!).opacity).toBe("0.64")
@@ -229,8 +375,107 @@ describe("field", () => {
   it("picks an item's radio from its label's text", async () => {
     mounted = await mount(Groups)
     await userEvent.click(document.querySelector("#pro-text")!)
+    await expect.poll(() => document.querySelector("output")!.textContent).toBe("react pro")
+  })
+
+  it("follows the focus through a group, and is touched once the group is left", async () => {
+    mounted = await mount(Groups)
+    const state = () => document.querySelector("#frameworks-state")!.textContent
+    expect(state()).toBe("untouched blurred")
+
+    await userEvent.tab()
+    await expect.poll(state).toBe("untouched focused")
+    expect(document.activeElement?.closest("[data-slot=field]")).toBe(root())
+    expect(root().hasAttribute("data-focused")).toBe(true)
+
+    await userEvent.tab()
     await mounted.settle()
-    expect(document.querySelector("output")!.textContent).toBe("react pro")
+    expect(document.activeElement?.closest("[data-slot=field]")).toBe(root())
+    expect(root().hasAttribute("data-touched")).toBe(false)
+
+    await userEvent.tab()
+    const plan = document.querySelectorAll<HTMLElement>("[data-slot=field]")[1]!
+    await expect.poll(state).toBe("touched blurred")
+    await expect.poll(() => plan.hasAttribute("data-focused")).toBe(true)
+    expect(document.activeElement?.closest("[data-slot=field]")).toBe(plan)
+    expect(root().hasAttribute("data-focused")).toBe(false)
+    expect(root().hasAttribute("data-touched")).toBe(true)
+    expect(plan.hasAttribute("data-touched")).toBe(false)
+  })
+
+  it("names a select with its label, and follows the focus into its popup", async () => {
+    mounted = await mount(FrameworkField)
+    const trigger = document.querySelector<HTMLButtonElement>("[data-slot=select-trigger]")!
+    const label = document.querySelector<HTMLLabelElement>("[data-slot=field-label]")!
+    expect(label.control).toBe(trigger)
+    await expect.element(page.getByRole("combobox", { name: "Framework" })).toBeVisible()
+
+    await userEvent.click(label)
+    const popup = () => document.querySelector("[data-slot=select-popup]")
+    await expect.poll(() => popup()?.contains(document.activeElement)).toBe(true)
+    await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
+    expect(root().hasAttribute("data-touched")).toBe(false)
+
+    await userEvent.click(page.getByRole("option", { name: "Vite" }))
+    await expect.poll(popup).toBeNull()
+    expect(document.querySelector("[data-slot=select-value]")!.textContent).toBe("Vite")
+    expect(root().hasAttribute("data-touched")).toBe(false)
+
+    await userEvent.click(document.querySelector("#after")!)
+    await expect.poll(() => root().hasAttribute("data-touched")).toBe(true)
+    expect(root().hasAttribute("data-focused")).toBe(false)
+  })
+
+  for (const look of ["input", "chips"] as const) {
+    it(`names a combobox with its label, which focuses it when clicked, ${look}`, async () => {
+      mounted = await mount(FruitField, { look })
+      const input = document.querySelector<HTMLInputElement>("[data-slot=field] input")!
+      const label = document.querySelector<HTMLLabelElement>("[data-slot=field-label]")!
+      expect(label.control).toBe(input)
+      await expect.element(page.getByRole("combobox", { name: "Fruit" })).toBe(input)
+      expect(input.getAttribute("aria-describedby")).toBe(document.querySelector("[data-slot=field-description]")!.id)
+
+      await userEvent.click(label)
+      await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
+      expect(document.activeElement).toBe(input)
+      expect(input.getAttribute("aria-expanded")).toBe("false")
+
+      await userEvent.keyboard("ki")
+      await userEvent.click(page.getByRole("option", { name: "Kiwi" }))
+      await expect.poll(() => document.querySelector("[data-slot=combobox-popup]")).toBeNull()
+      expect(document.activeElement).toBe(input)
+      expect(root().hasAttribute("data-touched")).toBe(false)
+
+      await userEvent.click(document.querySelector("#after")!)
+      await expect.poll(() => root().hasAttribute("data-touched")).toBe(true)
+      expect(root().hasAttribute("data-focused")).toBe(false)
+    })
+  }
+
+  it("names a combobox's button with its label, and follows the focus into its popup", async () => {
+    mounted = await mount(FruitField, { look: "button" })
+    const trigger = document.querySelector<HTMLButtonElement>("[data-slot=combobox-trigger]")!
+    const label = document.querySelector<HTMLLabelElement>("[data-slot=field-label]")!
+    const popup = () => document.querySelector("[data-slot=combobox-popup]")
+    expect(label.control).toBe(trigger)
+    await expect.element(page.getByRole("combobox", { name: "Fruit" })).toBe(trigger)
+
+    await userEvent.click(trigger)
+    await expect.poll(() => popup()?.contains(document.activeElement)).toBe(true)
+    await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
+    expect(root().hasAttribute("data-touched")).toBe(false)
+
+    await userEvent.click(page.getByRole("option", { name: "Kiwi" }))
+    await expect.poll(popup).toBeNull()
+    expect(trigger.textContent).toBe("Kiwi")
+    expect(root().hasAttribute("data-touched")).toBe(false)
+
+    await userEvent.click(document.querySelector("#after")!)
+    await expect.poll(() => root().hasAttribute("data-touched")).toBe(true)
+    expect(root().hasAttribute("data-focused")).toBe(false)
+
+    await userEvent.click(label)
+    await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
   })
 
   it("disables whichever control is drawn on it", async () => {
@@ -240,14 +485,12 @@ describe("field", () => {
     expect(controls.map((control) => control.disabled)).toEqual(controls.map(() => false))
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(controls.map((control) => control.disabled)).toEqual(controls.map(() => true))
+    await expect.poll(() => controls.map((control) => control.disabled)).toEqual(controls.map(() => true))
     expect(controls.map((control) => control.hasAttribute("data-disabled"))).toEqual(controls.map(() => true))
     expect(document.querySelectorAll("p")).toHaveLength(6)
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(controls.map((control) => control.disabled)).toEqual(controls.map(() => false))
+    await expect.poll(() => controls.map((control) => control.disabled)).toEqual(controls.map(() => false))
     expect(document.querySelectorAll("p")).toHaveLength(0)
   })
 })

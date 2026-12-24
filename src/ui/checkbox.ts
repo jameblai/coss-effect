@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { Checkbox as KitCheckbox, type CheckboxProps } from "effect/ui/kit"
 import { styled } from "#lib/element"
-import { inlineBoxStyle } from "#lib/inline-box"
+import { enabledFieldInvalid, inlineBox } from "#lib/inline-box"
 
 const root =
   "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-[.25rem] border border-input bg-background not-dark:bg-clip-padding shadow-xs/5 outline-none ring-ring transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[3px] not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-visible:ring-2 focus-visible:ring-offset-1 focus-visible:ring-offset-background aria-invalid:border-destructive/36 focus-visible:aria-invalid:border-destructive/64 focus-visible:aria-invalid:ring-destructive/48 data-disabled:cursor-not-allowed data-disabled:opacity-64 sm:size-4 dark:not-data-checked:bg-input/32 dark:aria-invalid:ring-destructive/24 dark:not-data-disabled:not-data-checked:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [[data-disabled],[data-checked],[aria-invalid]]:shadow-none"
@@ -33,6 +33,10 @@ export interface CheckboxOptions<Msg> {
   readonly props?: CheckboxProps | undefined
   /** The message a click sends, from the value the user asked for. */
   readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<Msg> | undefined) | undefined
+  /**
+   * A cursor class takes the place of the cursor of the label around it, also
+   * while its variant doesn't match: write `cursor-[inherit] sm:cursor-help`.
+   */
   readonly class?: string | undefined
   /**
    * The caller's `h.button`, to give the box an `id`, an `aria-label` or
@@ -60,7 +64,7 @@ export const Checkbox = <Msg>(h: Html.H<Msg>, options: CheckboxOptions<Msg> = {}
       checkbox
         .root(
           styled(
-            (options.element ?? h.button).forward((node) => node.attr("style", inlineBoxStyle(node.elementAttrs, { baseline: true }))),
+            (options.element ?? h.button).forward((node) => enabledFieldInvalid(inlineBox(node, { baseline: true }))),
             "checkbox",
             root,
             options.class

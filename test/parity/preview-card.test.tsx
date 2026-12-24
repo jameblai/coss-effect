@@ -114,6 +114,7 @@ describe("preview-card", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: id (absent) is "(generated)"",
+        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 512px"",
         "div[2] > preview-card-positioner: style left "0px" is (absent)",
         "div[2] > preview-card-positioner: style margin (absent) is "0px"",
@@ -146,6 +147,7 @@ describe("preview-card", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: id (absent) is "(generated)"",
+        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 599px"",
         "div[2] > preview-card-positioner: style left "0px" is (absent)",
         "div[2] > preview-card-positioner: style margin (absent) is "0px"",
@@ -182,6 +184,7 @@ describe("preview-card", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: id (absent) is "(generated)"",
+        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 361px"",
         "div[2] > preview-card-positioner: style left "0px" is (absent)",
         "div[2] > preview-card-positioner: style margin (absent) is "0px"",
@@ -282,6 +285,7 @@ describe("preview-card", () => {
         "div > preview-card-trigger: tag <button> is <a>",
         "div > preview-card-trigger: type "button" is (absent)",
         "div[2] > preview-card-positioner: id (absent) is "(generated)"",
+        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > preview-card-positioner: style inset (absent) is "256px auto auto 512px"",
         "div[2] > preview-card-positioner: style left "0px" is (absent)",
         "div[2] > preview-card-positioner: style margin (absent) is "0px"",
@@ -334,6 +338,7 @@ describe("preview-card", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: id (absent) is "(generated)"",
+        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > preview-card-positioner: style inset (absent) is "252px auto auto 544px"",
         "div[2] > preview-card-positioner: style left "0px" is (absent)",
         "div[2] > preview-card-positioner: style margin (absent) is "0px"",
@@ -387,6 +392,7 @@ describe("preview-card", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: id (absent) is "(generated)"",
+        "div[2] > preview-card-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > preview-card-positioner: style inset (absent) is "auto"",
         "div[2] > preview-card-positioner: style left "0px" is (absent)",
         "div[2] > preview-card-positioner: style margin (absent) is "0px"",
@@ -394,6 +400,40 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: style position "fixed" is "absolute"",
         "div[2] > preview-card-positioner: style top "0px" is (absent)",
         "div[2] > preview-card-positioner: style width (absent) is "max-content"",
+        "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
+      ]
+    `)
+  })
+
+  it("has the text styles it has in the reference, where it is a child of <body>, in a styled container", async () => {
+    const styled = `${frame} text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums`
+    const text = "A paragraph that is long enough to wrap in the card, unless the container's styles reach it."
+    const result = await parity({
+      reference: (
+        <div className={styled}>
+          <CossPreviewCard open>
+            <CossPreviewCardTrigger className="w-32" href="#typography">typography</CossPreviewCardTrigger>
+            <CossPreviewCardPopup><p>{text}</p></CossPreviewCardPopup>
+          </CossPreviewCard>
+        </div>
+      ),
+      effect: (h) =>
+        PreviewCard(h, {
+          props: { open: true, ...previewCardDefaults },
+          onEmit: ignore,
+          view: (previewCard) =>
+            h.div.class(styled).children(
+              PreviewCardTrigger(h, previewCard, { class: "w-32", element: h.a.attr("href", "#typography") })
+                .children("typography"),
+              PreviewCardPopup(h, previewCard)?.children(h.p.children(text))
+            )
+        }),
+      scope: "[data-slot=preview-card-content]"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
         "div[2] > preview-card-positioner > preview-card-content: id (absent) is "(generated)"",
       ]
     `)

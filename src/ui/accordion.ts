@@ -21,6 +21,9 @@ const hiddenFlag = (item: AccordionItemParts): string | undefined => item.open |
  * The `<div>` around the items of a kit `Accordion`. Draw it in the accordion's
  * `view` and give it one kit `AccordionItem` per item:
  * `AccordionRoot(h, accordion, { class: "w-full" }).children(items)`.
+ * Its last child draws no line, so return the item itself from an
+ * `AccordionItem`'s `view`, not a `<div>` around it:
+ * `view: (item) => AccordionItemRoot(h, item).children(...)`.
  */
 export const AccordionRoot = <Msg>(h: Html.H<Msg>, accordion: AccordionParts, options: ClassOption = {}) =>
   accordion.root(h.div.attr("class", options.class).attr("data-slot", "accordion"))
@@ -41,7 +44,10 @@ export const AccordionItemRoot = <Msg>(h: Html.H<Msg>, item: AccordionItemParts,
 /**
  * The button that opens and closes the item, inside its heading, with a
  * chevron after the label that turns over while the item is open. Chain the
- * label: `AccordionTrigger(h, item).children("Title")`.
+ * label: `AccordionTrigger(h, item).children("Title")`. To open a popup from
+ * inside an item, call the popup's component around the item's element and
+ * return that from its `view`:
+ * `Tooltip(h, { props, onEmit, view: (tooltip) => AccordionItemRoot(h, item).children(...) })`.
  */
 export const AccordionTrigger = <Msg>(h: Html.H<Msg>, item: AccordionItemParts, options: ClassOption = {}) =>
   item
@@ -103,4 +109,5 @@ export const AccordionPanel = <Msg>(h: Html.H<Msg>, item: AccordionItemParts, op
   return h.div.class(cn("pt-0 pb-4", options.class)).forward((content) => panel.children(content))
 }
 
+/** Another name of `AccordionPanel`. */
 export { AccordionPanel as AccordionContent }

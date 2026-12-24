@@ -47,6 +47,9 @@ const Settings = Html.component({
     })
 })
 
+/** Waits for a condition, as long as a busy machine may need. */
+const waitFor = (assertion: () => void) => vi.waitFor(assertion, { timeout: 5000 })
+
 describe("tabs", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -75,17 +78,21 @@ describe("tabs", () => {
     }
   }
 
+  const shows = (label: string, variant: TabsVariant) =>
+    waitFor(() => {
+      expect(panel()?.textContent).toBe(`${label} panel`)
+      expectUnder(tab(label), variant)
+    })
+  const focuses = (label: string) => waitFor(() => expect(document.activeElement).toBe(tab(label)))
+
   it("selects a tab on click and moves the pill under it", async () => {
     mounted = await mount(Settings, { orientation: "horizontal", variant: "default" })
-    expect(panel()?.textContent).toBe("Overview panel")
-    expectUnder(tab("Overview"), "default")
+    await shows("Overview", "default")
 
     await userEvent.click(tab("Projects"))
-    await mounted.settle()
+    await shows("Projects", "default")
     expect(tab("Projects").getAttribute("aria-selected")).toBe("true")
     expect(tab("Projects").hasAttribute("data-active")).toBe(true)
-    expect(panel()?.textContent).toBe("Projects panel")
-    expectUnder(tab("Projects"), "default")
     expect(getComputedStyle(tab("Projects")).color).not.toBe(getComputedStyle(tab("Overview")).color)
   })
 
@@ -95,27 +102,24 @@ describe("tabs", () => {
     expect(document.activeElement).toBe(tab("Overview"))
 
     await userEvent.keyboard("{ArrowRight}")
+    await focuses("Projects")
     await mounted.settle()
-    expect(document.activeElement).toBe(tab("Projects"))
     expect(panel()?.textContent).toBe("Overview panel")
 
     await userEvent.keyboard("{Enter}")
-    await mounted.settle()
-    expect(panel()?.textContent).toBe("Projects panel")
-    expectUnder(tab("Projects"), "underline")
+    await shows("Projects", "underline")
 
     await userEvent.keyboard("{ArrowRight}")
-    await mounted.settle()
-    expect(document.activeElement).toBe(tab("Account"))
+    await focuses("Account")
     expect(tab("Account").getAttribute("aria-disabled")).toBe("true")
     await userEvent.keyboard("{Enter}")
     await mounted.settle()
     expect(panel()?.textContent).toBe("Projects panel")
 
-    await userEvent.keyboard("{End}{ }")
-    await mounted.settle()
-    expect(panel()?.textContent).toBe("Settings panel")
-    expectUnder(tab("Settings"), "underline")
+    await userEvent.keyboard("{End}")
+    await focuses("Settings")
+    await userEvent.keyboard(" ")
+    await shows("Settings", "underline")
   })
 
   it("lays a vertical list out beside its panel and moves with Up and Down", async () => {
@@ -125,42 +129,50 @@ describe("tabs", () => {
     expect(tab("Projects").getBoundingClientRect().top).toBeGreaterThan(tab("Overview").getBoundingClientRect().top)
 
     await userEvent.click(tab("Overview"))
-    await userEvent.keyboard("{ArrowDown}{Enter}")
-    await mounted.settle()
-    expect(panel()?.textContent).toBe("Projects panel")
-    expectUnder(tab("Projects"), "default")
+    await userEvent.keyboard("{ArrowDown}")
+    await focuses("Projects")
+    await userEvent.keyboard("{Enter}")
+    await shows("Projects", "default")
   })
 
   for (const variant of ["default", "underline"] as const) {
     it(`${variant}: the indicator slides from tab to tab and back`, async () => {
       mounted = await mount(Settings, { orientation: "horizontal", variant }, { motion: true })
-      await vi.waitFor(() => {
+      await waitFor(() => {
         expect(indicator().getAnimations()).toHaveLength(0)
         expectUnder(tab("Overview"), variant)
       })
       const slide = async (from: string, to: string) => {
         const [start, end] = [tab(from), tab(to)].map((element) => element.getBoundingClientRect().left) as [number, number]
-        const lefts: Array<number> = []
-        const transitioned = new Set<string>()
-        const onRun = (event: TransitionEvent) => transitioned.add(event.propertyName)
-        indicator().addEventListener("transitionrun", onRun)
-        let done = false
-        const look = () => {
-          if (done || !indicator()) return
-          lefts.push(indicator().getBoundingClientRect().left)
-          requestAnimationFrame(look)
-        }
-        look()
+        // Where the indicator is at the start, halfway and at the end of its slide, read as it starts.
+        const slides: Array<ReadonlyArray<number>> = []
+        const known = new WeakSet<Animation>()
+        const observer = new MutationObserver(() => {
+          for (const animation of indicator().getAnimations()) {
+            if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "translate" || known.has(animation)) {
+              continue
+            }
+            known.add(animation)
+            const duration = Number(animation.effect!.getComputedTiming().duration)
+            slides.push([0, 0.5, 0.999].map((part) => {
+              animation.currentTime = duration * part
+              return indicator().getBoundingClientRect().left
+            }))
+          }
+        })
+        observer.observe(document.body, { attributes: true, childList: true, subtree: true })
         await userEvent.click(tab(to))
-        await vi.waitFor(() => {
+        await waitFor(() => {
           expect(indicator().getAnimations()).toHaveLength(0)
           expectUnder(tab(to), variant)
-        }, { timeout: 3000 })
-        done = true
-        indicator().removeEventListener("transitionrun", onRun)
-        expect(transitioned).toContain("translate")
-        const [low, high] = [Math.min(start, end), Math.max(start, end)]
-        expect(lefts.some((left) => left > low + 2 && left < high - 2)).toBe(true)
+        })
+        observer.disconnect()
+        expect(slides).toHaveLength(1)
+        const [first, middle, last] = slides[0]!
+        expect(Math.abs(first! - start)).toBeLessThan(1)
+        expect(middle).toBeGreaterThan(Math.min(start, end) + 10)
+        expect(middle).toBeLessThan(Math.max(start, end) - 10)
+        expect(Math.abs(last! - end)).toBeLessThan(1)
       }
       await slide("Overview", "Settings")
       await slide("Settings", "Overview")

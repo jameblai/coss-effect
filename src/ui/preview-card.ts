@@ -1,20 +1,17 @@
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { PreviewCard } from "effect/ui/kit"
-import { styled } from "#lib/element"
+import { styled, type Styleable } from "#lib/element"
+import { popupInBody } from "#lib/popup"
 
 /** What a kit `PreviewCard`'s `view` closure receives. */
 export type PreviewCardParts = Component.Headless.Parts<typeof PreviewCard>
-
-// What `styled` reads from the caller's element.
-interface Attributed {
-  readonly elementAttrs: Readonly<Record<string, string>>
-}
 
 interface ClassOption {
   readonly class?: string | undefined
 }
 
+/** The options of `PreviewCardTrigger`. */
 export interface PreviewCardTriggerOptions<B> extends ClassOption {
   /** The caller's `h.a`, with its `href`, and an `id` when the card has several triggers. `h.a` when left out. */
   readonly element?: B | undefined
@@ -28,13 +25,19 @@ export interface PreviewCardTriggerOptions<B> extends ClassOption {
  * The link the card previews. It has no look of its own: pass a styled
  * `h.a` as `element`, such as one with `buttonVariants({ variant: "ghost" })`:
  * `PreviewCardTrigger(h, previewCard, { element: h.a.attr("href", "/guides") }).children("Guides")`.
+ *
+ * A container that styles its direct children, such as a `CardFooter`, has to
+ * hold the link itself, with no `<div>` around the link and the card. Call the
+ * kit's `PreviewCard` around the container and return the container from its
+ * view:
+ * `PreviewCard(h, { props, onEmit, view: (previewCard) => CardFooter(h).children(PreviewCardTrigger(h, previewCard).children("Guides"), PreviewCardPopup(h, previewCard)?.children("A preview")) })`.
  */
 export function PreviewCardTrigger<Msg>(
   h: Html.H<Msg>,
   previewCard: PreviewCardParts,
   options?: PreviewCardTriggerOptions<never>
 ): ReturnType<Html.H<Msg>["a"]["attr"]>
-export function PreviewCardTrigger<Msg, B extends View.PartTarget<"a"> & Attributed>(
+export function PreviewCardTrigger<Msg, B extends View.PartTarget<"a"> & Styleable>(
   h: Html.H<Msg>,
   previewCard: PreviewCardParts,
   options: PreviewCardTriggerOptions<B> & { readonly element: B }
@@ -42,7 +45,7 @@ export function PreviewCardTrigger<Msg, B extends View.PartTarget<"a"> & Attribu
 export function PreviewCardTrigger<Msg>(
   h: Html.H<Msg>,
   previewCard: PreviewCardParts,
-  options: PreviewCardTriggerOptions<View.PartTarget<"a"> & Attributed> = {}
+  options: PreviewCardTriggerOptions<View.PartTarget<"a"> & Styleable> = {}
 ): unknown {
   return previewCard.trigger({
     element: styled(options.element ?? h.a, "preview-card-trigger", options.class) as never,
@@ -57,6 +60,7 @@ export function PreviewCardTrigger<Msg>(
  */
 export const previewCardDefaults = { sideOffset: 4 } as const
 
+/** The options of `PreviewCardPopup`. */
 export interface PreviewCardPopupOptions<Msg> extends ClassOption {
   /** The caller's `h.div` for the card, for attributes of its own. */
   readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
@@ -73,9 +77,6 @@ export interface PreviewCardPopupOptions<Msg> extends ClassOption {
  * `previewCardDefaults` into them. One card serves several links through their
  * ids: store the `triggerId` of `RequestedOpen`, pass it back as a prop, and
  * choose the content by `previewCard.triggerId`.
- *
- * The card is drawn in place, so it inherits the text styles, the cursor and
- * `user-select` of the element around it: keep it out of styled containers.
  */
 export const PreviewCardPopup = <Msg>(
   h: Html.H<Msg>,
@@ -101,7 +102,7 @@ export const PreviewCardPopup = <Msg>(
               .class("z-50")
               .attrs({ "data-slot": "preview-card-positioner", hidden: previewCard.mounted ? undefined : "" })
               // Sizes the positioner to the card: the kit's portal has no width to shrink it into.
-              .style({ width: "max-content", pointerEvents: previewCard.open ? undefined : "none" })
+              .style({ ...popupInBody, width: "max-content", pointerEvents: previewCard.open ? undefined : "none" })
           )
           .children(popup)
       )

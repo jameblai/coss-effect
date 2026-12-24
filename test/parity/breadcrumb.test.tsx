@@ -216,7 +216,9 @@ describe("breadcrumb", () => {
           BreadcrumbList(h).children(BreadcrumbItem(h).children(BreadcrumbLink(h).attr("href", "/").children("Home")))
         ),
       interact: async (body) => {
-        await userEvent.hover(body.querySelector("[data-slot=breadcrumb-link]")!)
+        const target = body.querySelector("[data-slot=breadcrumb-link]")!
+        await userEvent.hover(target)
+        await expect.poll(() => target.matches(":hover")).toBe(true)
       }
     })
     expect(result.design).toEqual([])
@@ -234,6 +236,16 @@ describe("breadcrumb", () => {
     expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
+  it("the landmark's class is written as given", async () => {
+    const result = await parity({
+      reference: <CossBreadcrumb className="px-1 px-2" />,
+      effect: (h) => Breadcrumb(h, { class: "px-1 px-2" })
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+
   const ignore = {
     Highlighted: () => undefined,
     Picked: () => undefined,
@@ -243,61 +255,87 @@ describe("breadcrumb", () => {
     Settled: () => undefined
   }
 
-  it("p-breadcrumb-4: a menu in the trail", async () => {
-    const result = await parity({
-      reference: (
-        <CossBreadcrumb>
-          <CossBreadcrumbList>
-            <CossBreadcrumbItem>
-              <CossBreadcrumbLink render={<a href="#home" />}>Home</CossBreadcrumbLink>
-            </CossBreadcrumbItem>
-            <CossBreadcrumbSeparator />
-            <CossBreadcrumbItem>
-              <CossMenu>
-                <CossMenuTrigger
-                  aria-label="More pages"
-                  render={<CossButton className="-m-1.5 text-muted-foreground" size="icon-sm" variant="ghost" />}
-                >
-                  <LucidePlus aria-hidden="true" />
-                </CossMenuTrigger>
-                <CossMenuPopup align="start" />
-              </CossMenu>
-            </CossBreadcrumbItem>
-            <CossBreadcrumbSeparator />
-            <CossBreadcrumbItem>
-              <CossBreadcrumbPage>Breadcrumb</CossBreadcrumbPage>
-            </CossBreadcrumbItem>
-          </CossBreadcrumbList>
-        </CossBreadcrumb>
-      ),
-      effect: (h) =>
-        Breadcrumb(h).children(
-          BreadcrumbList(h).children(
-            BreadcrumbItem(h).children(BreadcrumbLink(h, { element: h.a.attr("href", "#home") }).children("Home")),
-            BreadcrumbSeparator(h),
-            Menu(h, {
-              props: { ...menuDefaults, align: "start", items: [{ value: "docs", label: "Docs" }], open: false },
-              onEmit: ignore,
-              view: (menu) =>
-                BreadcrumbItem(h).children(
-                  Button(h, {
-                    class: "-m-1.5 text-muted-foreground",
-                    element: MenuTrigger(h, menu),
-                    size: "icon-sm",
-                    variant: "ghost"
-                  }).attr("aria-label", "More pages").children(PlusIcon(h)),
-                  MenuPopup(h, menu)
-                )
-            }),
-            BreadcrumbSeparator(h),
-            BreadcrumbItem(h).children(BreadcrumbPage(h).children("Breadcrumb"))
-          )
-        )
+  // The trail alone: the popups' own look is their ports' tests.
+  const trailOnly = {
+    scope: "[data-slot=breadcrumb]",
+    remove: {
+      reference: ["[data-base-ui-portal]", "span[aria-owns]"],
+      effect: ["[data-slot=menu-positioner]", "[data-slot=select-positioner]"]
+    }
+  }
+  // Where each side puts an open popup. The kit hides the page behind it from screen readers.
+  const openDeviations = (slot: "menu" | "select"): ReadonlyArray<string> => [
+    `reference only: <div> (removed by "[data-base-ui-portal]")`,
+    `reference only: <span aria-owns="…"> (removed by "span[aria-owns]")`,
+    `effect only: <div data-slot="${slot}-positioner" data-open data-side="bottom" data-align="start" role="presentation" popover="manual"> (removed by "[data-slot=${slot}-positioner]")`,
+    `breadcrumb > breadcrumb-list > breadcrumb-item[1]: aria-hidden (absent) is "true"`
+  ]
+
+  for (const open of [false, true]) {
+    it(`p-breadcrumb-4: a menu in the trail, ${open ? "open" : "closed"}`, async () => {
+      const result = await parity({
+        reference: (
+          <CossBreadcrumb>
+            <CossBreadcrumbList>
+              <CossBreadcrumbItem>
+                <CossBreadcrumbLink render={<a href="#home" />}>Home</CossBreadcrumbLink>
+              </CossBreadcrumbItem>
+              <CossBreadcrumbSeparator />
+              <CossBreadcrumbItem>
+                <CossMenu open={open}>
+                  <CossMenuTrigger
+                    aria-label="More pages"
+                    render={<CossButton className="-m-1.5 text-muted-foreground" size="icon-sm" variant="ghost" />}
+                  >
+                    <LucidePlus aria-hidden="true" />
+                  </CossMenuTrigger>
+                  <CossMenuPopup align="start" />
+                </CossMenu>
+              </CossBreadcrumbItem>
+              <CossBreadcrumbSeparator />
+              <CossBreadcrumbItem>
+                <CossBreadcrumbPage>Breadcrumb</CossBreadcrumbPage>
+              </CossBreadcrumbItem>
+            </CossBreadcrumbList>
+          </CossBreadcrumb>
+        ),
+        effect: (h) =>
+          Breadcrumb(h).children(
+            BreadcrumbList(h).children(
+              BreadcrumbItem(h).children(BreadcrumbLink(h, { element: h.a.attr("href", "#home") }).children("Home")),
+              BreadcrumbSeparator(h),
+              Menu(h, {
+                props: { ...menuDefaults, align: "start", items: [{ value: "docs", label: "Docs" }], open },
+                onEmit: ignore,
+                view: (menu) =>
+                  BreadcrumbItem(h).children(
+                    Button(h, {
+                      class: "-m-1.5 text-muted-foreground",
+                      element: MenuTrigger(h, menu),
+                      size: "icon-sm",
+                      variant: "ghost"
+                    }).attr("aria-label", "More pages").children(PlusIcon(h)),
+                    MenuPopup(h, menu)
+                  )
+              }),
+              BreadcrumbSeparator(h),
+              BreadcrumbItem(h).children(BreadcrumbPage(h).children("Breadcrumb"))
+            )
+          ),
+        ...trailOnly
+      })
+      expect(result.effectHtml.includes("menu-popup")).toBe(open)
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toEqual(open
+        ? [
+          ...openDeviations("menu"),
+          `breadcrumb > breadcrumb-list > breadcrumb-item[2] > menu-trigger: data-menu-active (absent) is ""`,
+          `breadcrumb > breadcrumb-list > breadcrumb-item[3]: aria-hidden (absent) is "true"`
+        ]
+        : [])
     })
-    expect(result.design).toEqual([])
-    expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`[]`)
-  })
+  }
 
   it("p-breadcrumb-6: an icon link and dots", async () => {
     const result = await parity({
@@ -334,59 +372,62 @@ describe("breadcrumb", () => {
     expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
-  it("p-breadcrumb-7: a select in the trail", async () => {
-    const items = [{ label: "Orion", value: "orion" }, { label: "Sigma", value: "sigma" }]
-    const result = await parity({
-      reference: (
-        <CossBreadcrumb>
-          <CossBreadcrumbList>
-            <CossBreadcrumbItem>
-              <CossBreadcrumbLink render={<a href="#databases" />}>Databases</CossBreadcrumbLink>
-            </CossBreadcrumbItem>
-            <CossBreadcrumbSeparator />
-            <CossBreadcrumbItem>
-              <CossSelect defaultValue="orion" items={items}>
-                <CossSelectTrigger aria-label="Select database" size="sm">
-                  <LucidePlus />
-                  <CossSelectValue />
-                </CossSelectTrigger>
-                <CossSelectPopup>
-                  {items.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
-                </CossSelectPopup>
-              </CossSelect>
-            </CossBreadcrumbItem>
-          </CossBreadcrumbList>
-        </CossBreadcrumb>
-      ),
-      effect: (h) =>
-        Breadcrumb(h).children(
-          BreadcrumbList(h).children(
-            BreadcrumbItem(h).children(
-              BreadcrumbLink(h, { element: h.a.attr("href", "#databases") }).children("Databases")
-            ),
-            BreadcrumbSeparator(h),
-            Select(h, {
-              props: { ...selectDefaults, items, open: false, value: "orion" },
-              onEmit: ignore,
-              view: (select) =>
-                BreadcrumbItem(h).children(
-                  SelectTrigger(h, select, { size: "sm" })
-                    .attr("aria-label", "Select database")
-                    .children(PlusIcon(h), SelectValue(h, select)),
-                  SelectPopup(h, select)?.children(
-                    items.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
+  for (const open of [false, true]) {
+    it(`p-breadcrumb-7: a select in the trail, ${open ? "open" : "closed"}`, async () => {
+      const items = [{ label: "Orion", value: "orion" }, { label: "Sigma", value: "sigma" }]
+      const result = await parity({
+        reference: (
+          <CossBreadcrumb>
+            <CossBreadcrumbList>
+              <CossBreadcrumbItem>
+                <CossBreadcrumbLink render={<a href="#databases" />}>Databases</CossBreadcrumbLink>
+              </CossBreadcrumbItem>
+              <CossBreadcrumbSeparator />
+              <CossBreadcrumbItem>
+                <CossSelect defaultValue="orion" items={items} open={open}>
+                  <CossSelectTrigger aria-label="Select database" size="sm">
+                    <LucidePlus />
+                    <CossSelectValue />
+                  </CossSelectTrigger>
+                  <CossSelectPopup>
+                    {items.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
+                  </CossSelectPopup>
+                </CossSelect>
+              </CossBreadcrumbItem>
+            </CossBreadcrumbList>
+          </CossBreadcrumb>
+        ),
+        effect: (h) =>
+          Breadcrumb(h).children(
+            BreadcrumbList(h).children(
+              BreadcrumbItem(h).children(
+                BreadcrumbLink(h, { element: h.a.attr("href", "#databases") }).children("Databases")
+              ),
+              BreadcrumbSeparator(h),
+              Select(h, {
+                props: { ...selectDefaults, items, open, value: "orion" },
+                onEmit: ignore,
+                view: (select) =>
+                  BreadcrumbItem(h).children(
+                    SelectTrigger(h, select, { size: "sm" })
+                      .attr("aria-label", "Select database")
+                      .children(PlusIcon(h), SelectValue(h, select)),
+                    SelectPopup(h, select)?.children(
+                      items.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
+                    )
                   )
-                )
-            })
-          )
-        )
+              })
+            )
+          ),
+        ...trailOnly
+      })
+      expect(result.effectHtml.includes("select-popup")).toBe(open)
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toEqual([
+        ...(open ? openDeviations("select") : []),
+        `breadcrumb > breadcrumb-list > breadcrumb-item[2] > select-trigger > select-value: data-select-value (absent) is ""`
+      ])
     })
-    expect(result.design).toEqual([])
-    expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "breadcrumb > breadcrumb-list > breadcrumb-item[2] > select-trigger > select-value: data-select-value (absent) is """,
-      ]
-    `)
-  })
+  }
 })

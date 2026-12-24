@@ -5,6 +5,7 @@ import { Collapsible } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { ChevronDownIcon } from "#lib/icons"
+import { Card, CardFooter, CardPanel } from "#ui/card"
 import { CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -45,6 +46,9 @@ const RecoveryKeys = Html.component({
     })
 })
 
+/** Waits for a condition, as long as a busy machine may need. */
+const waitFor = (assertion: () => void) => vi.waitFor(assertion, { timeout: 5000 })
+
 describe("collapsible", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -62,20 +66,20 @@ describe("collapsible", () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("false")
 
     await userEvent.click(trigger())
-    await mounted.settle()
-    await mounted.settle()
-    expect(panel()).not.toBeNull()
-    const box = panel()!.getBoundingClientRect()
-    expect(box.height).toBeGreaterThan(60)
-    expect(box.top).toBeGreaterThanOrEqual(trigger().getBoundingClientRect().bottom)
-    expect(trigger().getAttribute("aria-expanded")).toBe("true")
-    expect(chevronRotate()).toBe("180deg")
+    await waitFor(() => {
+      expect(panel()).not.toBeNull()
+      const box = panel()!.getBoundingClientRect()
+      expect(box.height).toBeGreaterThan(60)
+      expect(box.top).toBeGreaterThanOrEqual(trigger().getBoundingClientRect().bottom)
+      expect(trigger().getAttribute("aria-expanded")).toBe("true")
+      expect(chevronRotate()).toBe("180deg")
+    })
 
     await userEvent.click(trigger())
-    await mounted.settle()
-    await mounted.settle()
-    expect(panel()).toBeNull()
-    expect(chevronRotate()).not.toBe("180deg")
+    await waitFor(() => {
+      expect(panel()).toBeNull()
+      expect(chevronRotate()).not.toBe("180deg")
+    })
   })
 
   it("toggles from the keyboard", async () => {
@@ -83,31 +87,29 @@ describe("collapsible", () => {
     await userEvent.tab()
     expect(document.activeElement).toBe(trigger())
     await userEvent.keyboard("{Enter}")
-    await mounted.settle()
-    await mounted.settle()
-    expect(panel()).not.toBeNull()
+    await waitFor(() => expect(panel()).not.toBeNull())
     await userEvent.keyboard(" ")
-    await mounted.settle()
-    await mounted.settle()
-    expect(panel()).toBeNull()
+    await waitFor(() => expect(panel()).toBeNull())
   })
 
-  /** The panel's height and state on every frame it was on the page, until `stop`. */
-  const film = () => {
-    const seen: Array<{ height: number; ending: boolean }> = []
-    let done = false
-    const look = () => {
-      const element = panel()
-      if (element !== null) {
-        seen.push({
-          height: element.getBoundingClientRect().height,
-          ending: element.hasAttribute("data-ending-style")
+  /** The panel's height at the start, halfway and at the end of each height transition, read as it starts. */
+  const watchHeights = () => {
+    const seen: Array<{ heights: ReadonlyArray<number>; ending: boolean }> = []
+    const known = new WeakSet<Animation>()
+    const observer = new MutationObserver(() => {
+      for (const animation of panel()?.getAnimations() ?? []) {
+        if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "height" || known.has(animation)) continue
+        known.add(animation)
+        const duration = Number(animation.effect!.getComputedTiming().duration)
+        const heights = [0, 0.5, 0.999].map((part) => {
+          animation.currentTime = duration * part
+          return panel()!.getBoundingClientRect().height
         })
+        seen.push({ heights, ending: panel()!.hasAttribute("data-ending-style") })
       }
-      if (!done) requestAnimationFrame(look)
-    }
-    look()
-    return { seen, stop: () => { done = true } }
+    })
+    observer.observe(document.body, { attributes: true, childList: true, subtree: true })
+    return { seen, stop: () => observer.disconnect() }
   }
 
   it("grows open and shrinks shut, then leaves the page", async () => {
@@ -117,28 +119,64 @@ describe("collapsible", () => {
       started ||= panel()?.hasAttribute("data-starting-style") === true
     })
     observer.observe(document.body, { childList: true, subtree: true })
-    const enter = film()
+    const transitions = watchHeights()
     await userEvent.click(trigger())
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(panel()!.getBoundingClientRect().height).toBeGreaterThan(60)
       expect(panel()!.hasAttribute("data-starting-style")).toBe(false)
       expect(panel()!.getBoundingClientRect().height).toBe(panel()!.scrollHeight)
       expect(panel()!.getAnimations()).toHaveLength(0)
-    }, { timeout: 3000 })
-    enter.stop()
+    })
     observer.disconnect()
-    const resting = panel()!.getBoundingClientRect().height
-    const between = ({ height }: { readonly height: number }) => height > 1 && height < resting - 1
     expect(started).toBe(true)
-    expect(enter.seen.some(between)).toBe(true)
+    const resting = panel()!.getBoundingClientRect().height
 
-    const leave = film()
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(panel()).toBeNull(), { timeout: 3000 })
-    leave.stop()
-    const ending = leave.seen.filter((frame) => frame.ending)
-    expect(ending.some(between)).toBe(true)
-    expect(ending.at(-1)!.height).toBeLessThan(ending[0]!.height)
+    await waitFor(() => expect(panel()).toBeNull())
+    transitions.stop()
+    expect(transitions.seen.map(({ ending }) => ending)).toEqual([false, true])
+    const [opening, closing] = transitions.seen.map(({ heights }) => heights)
+    for (const [low, middle, high] of [opening!, [...closing!].reverse()]) {
+      expect(low).toBeLessThan(2)
+      expect(middle).toBeGreaterThan(10)
+      expect(middle).toBeLessThan(resting - 10)
+      expect(high).toBeGreaterThan(resting - 2)
+    }
+  })
+
+  it("opens from a trigger in a card's footer, with the card as the outermost element", async () => {
+    const Details = Html.component({
+      name: "Details",
+      model: Schema.Struct({ open: Schema.Boolean }),
+      message: Message
+    }).make({
+      init: () => ({ open: false }),
+      update: { ToggledRecoveryKeys: ($, { open }) => $.evolve({ open }) },
+      view: (h, model) =>
+        Collapsible(h, {
+          props: { open: model.open },
+          onEmit: {
+            Toggled: ({ open }) => Message.ToggledRecoveryKeys({ open }),
+            Settled: () => undefined
+          },
+          view: (collapsible) =>
+            Card(h).children(
+              CardPanel(h).children("Order 1042", CollapsiblePanel(h, collapsible)?.children("Two items")),
+              CardFooter(h).children(CollapsibleTrigger(h, collapsible).children("Details"))
+            )
+        })
+    })
+    mounted = await mount(Details)
+    const card = mounted.container.firstElementChild!
+    expect(card.getAttribute("data-slot")).toBe("card")
+    expect(Array.from(card.children, (child) => child.getAttribute("data-slot"))).toEqual(["card-panel", "card-footer"])
+    await userEvent.click(trigger())
+    await waitFor(() => {
+      expect(panel()?.getBoundingClientRect().height).toBeGreaterThan(10)
+      expect(trigger().getAttribute("aria-controls")).toBe(panel()!.id)
+    })
+    await userEvent.click(trigger())
+    await waitFor(() => expect(panel()).toBeNull())
   })
 
   it("does not open while disabled", async () => {

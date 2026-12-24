@@ -70,33 +70,38 @@ describe("switch", () => {
   it("slides its thumb across, there and back", async () => {
     mounted = await mount(Example, {}, { motion: true })
     const left = () => thumb().getBoundingClientRect().left
-    const ran: Array<string> = []
-    thumb().addEventListener("transitionrun", (event) => ran.push(event.propertyName))
-    /** Toggles from the keyboard, which leaves the thumb unpressed, and samples the thumb's place each frame until it rests. */
-    const slide = async (): Promise<Array<number>> => {
-      const places = [left()]
+    /** Toggles from the keyboard, which leaves the thumb unpressed, and gives the slide, stopped as it starts. */
+    const startSlide = async (): Promise<CSSTransition> => {
+      const started = new Promise<CSSTransition>((resolve) => {
+        const observer = new MutationObserver(() => {
+          const slide = thumb().getAnimations().find((animation): animation is CSSTransition =>
+            animation instanceof CSSTransition && animation.transitionProperty === "translate"
+          )
+          if (slide === undefined) return
+          slide.pause()
+          observer.disconnect()
+          resolve(slide)
+        })
+        observer.observe(thumb(), { attributes: true })
+      })
       await userEvent.keyboard(" ")
-      for (let frame = 0; frame < 120; frame++) {
-        await new Promise((resolve) => requestAnimationFrame(resolve))
-        places.push(left())
-        if (left() !== places[0] && thumb().getAnimations().length === 0) break
-      }
-      return places
+      return started
     }
-    const between = (places: ReadonlyArray<number>) => {
-      const [start, end] = [places[0]!, places.at(-1)!]
-      return places.filter((place) => place > Math.min(start, end) + 0.5 && place < Math.max(start, end) - 0.5)
-    }
+    const off = left()
     marketing().focus()
 
-    const on = await slide()
-    expect(on.at(-1)! - on[0]!).toBeCloseTo(12, 0)
-    expect(between(on).length).toBeGreaterThan(1)
-
-    const off = await slide()
-    expect(off.at(-1)!).toBeCloseTo(on[0]!, 1)
-    expect(between(off).length).toBeGreaterThan(1)
-    expect(ran.filter((property) => property === "translate")).toHaveLength(2)
+    for (const [from, to] of [[off, off + 12], [off + 12, off]] as const) {
+      const slide = await startSlide()
+      expect(slide.effect!.getComputedTiming().duration).toBe(150)
+      slide.currentTime = 0
+      expect(left()).toBeCloseTo(from, 1)
+      slide.currentTime = 50
+      expect(left()).toBeGreaterThan(off + 1)
+      expect(left()).toBeLessThan(off + 11)
+      slide.play()
+      await expect.poll(() => thumb().getAnimations()).toEqual([])
+      expect(left()).toBeCloseTo(to, 1)
+    }
   })
 
   it("a disabled switch ignores clicks", async () => {

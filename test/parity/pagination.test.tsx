@@ -229,8 +229,49 @@ describe("pagination", () => {
       reference: <CossPaginationLink href="#5">5</CossPaginationLink>,
       effect: (h) => PaginationLink(h).attr("href", "#5").children("5"),
       interact: async (body) => {
-        await userEvent.hover(body.querySelector("[data-slot=pagination-link]")!)
+        const target = body.querySelector("[data-slot=pagination-link]")!
+        await userEvent.hover(target)
+        await expect.poll(() => target.matches(":hover")).toBe(true)
       }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+
+  it("an element's class is joined with the link's as given", async () => {
+    const result = await parity({
+      reference: (
+        <CossPaginationLink className="px-1 px-2" render={<button className="py-1 py-2" type="button" />}>
+          1
+        </CossPaginationLink>
+      ),
+      effect: (h) =>
+        PaginationLink(h, { class: "px-1 px-2", element: h.button.attr("type", "button").class("py-1 py-2") }).children("1")
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+
+  it("an element's own attributes stay", async () => {
+    const result = await parity({
+      reference: (
+        <div>
+          <CossPaginationLink isActive render={<a aria-current="step" data-active="yes" href="#2" />}>2</CossPaginationLink>
+          <CossPaginationPrevious render={<a aria-label="Back" href="#1" />} />
+          <CossPaginationNext aria-label="Forward" href="#3" />
+        </div>
+      ),
+      effect: (h) =>
+        h.div.children(
+          PaginationLink(h, {
+            element: h.a.attrs({ "aria-current": "step", "data-active": "yes", href: "#2" }),
+            isActive: true
+          }).children("2"),
+          PaginationPrevious(h, { element: h.a.attrs({ "aria-label": "Back", href: "#1" }) }),
+          PaginationNext(h).attrs({ "aria-label": "Forward", href: "#3" })
+        )
     })
     expect(result.design).toEqual([])
     expect(result.rendered).toEqual([])

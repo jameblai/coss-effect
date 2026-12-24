@@ -1,17 +1,11 @@
-import type { Component } from "effect/ui"
+import { type Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Progress } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { exactWidth, finishRoot } from "#lib/value-bar"
 
 /** What a kit `Progress`'s `view` closure receives. */
 export type ProgressParts = Component.Headless.Parts<typeof Progress>
-
-/** The inline style with its `width` set to the unrounded percentage. */
-const exactWidth = (style: string | undefined, percentage: number): string =>
-  [
-    ...(style ?? "").split(";").filter((declaration) => declaration.trim() !== "" && !/^\s*width\s*:/.test(declaration)),
-    `width:${percentage}%`
-  ].join(";")
 
 interface ClassOption {
   readonly class?: string | undefined
@@ -25,7 +19,13 @@ interface ClassOption {
  */
 export const ProgressRoot = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
   progress
-    .root(h.div.class(cn("flex w-full flex-col gap-2", options.class)).attr("data-slot", "progress"))
+    .root(
+      h.div
+        .class(cn("flex w-full flex-col gap-2", options.class))
+        .attr("data-slot", "progress")
+        // Set before the part, so it runs after it, on the finished root.
+        .forward((root): View.Element<Msg> => finishRoot(View.build(root, []), progress.label(h.span).elementAttrs["id"]))
+    )
     .attr(
       "aria-valuetext",
       progress.status === "indeterminate" && progress.valueText === undefined ? "indeterminate progress" : progress.valueText

@@ -88,13 +88,11 @@ describe("pagination", () => {
     expect(next().getBoundingClientRect().height).toBeGreaterThan(20)
 
     await userEvent.click(next())
-    await mounted.settle()
-    expect(current()).toBe("2")
+    await expect.poll(current).toBe("2")
     expect(previous().disabled).toBe(false)
 
     await userEvent.click(next())
-    await mounted.settle()
-    expect(current()).toBe("3")
+    await expect.poll(current).toBe("3")
     expect(next().disabled).toBe(true)
     const active = document.querySelector("[aria-current=page]")!
     expect(active.getAttribute("data-active")).toBe("true")
@@ -103,12 +101,10 @@ describe("pagination", () => {
     )
 
     await userEvent.click(previous())
-    await mounted.settle()
-    expect(current()).toBe("2")
+    await expect.poll(current).toBe("2")
 
     await userEvent.click(document.querySelectorAll("[data-slot=pagination-link]")[1]!)
-    await mounted.settle()
-    expect(current()).toBe("1")
+    await expect.poll(current).toBe("1")
     expect(previous().disabled).toBe(true)
   })
 

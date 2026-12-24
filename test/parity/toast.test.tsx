@@ -7,7 +7,7 @@ import {
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import {
   AnchoredToastProvider,
@@ -67,6 +67,22 @@ const frames = async () => {
   for (let index = 0; index < 3; index++) await new Promise((resolve) => requestAnimationFrame(resolve))
 }
 
+/**
+ * Waits until the port has measured and placed what it shows. Not for the
+ * reference: `act` holds its effects back until `interact` returns.
+ */
+const portRests = async (body: HTMLElement, expanded = false) => {
+  const viewport = body.querySelector("[data-slot^=toast-viewport][popover]")
+  if (viewport === null) return
+  await vi.waitFor(() => {
+    expect(viewport.querySelector("[data-starting-style], [data-ending-style]")).toBeNull()
+    for (const positioner of viewport.querySelectorAll<HTMLElement>("[data-slot=toast-positioner]")) {
+      expect(positioner.style.inset).not.toBe("")
+    }
+    if (expanded) expect(viewport.hasAttribute("data-expanded")).toBe(true)
+  }, { timeout: 5000 })
+}
+
 const corner = { position: { x: 2, y: 2 } }
 
 const interactWith = (count: number, then?: (body: HTMLElement) => Promise<void> | void) => async (body: HTMLElement) => {
@@ -74,6 +90,7 @@ const interactWith = (count: number, then?: (body: HTMLElement) => Promise<void>
   for (let index = 0; index < count; index++) {
     body.querySelector<HTMLElement>(`[data-post="${index}"]`)!.click()
     await frames()
+    await portRests(body)
   }
   await then?.(body)
 }
@@ -102,16 +119,22 @@ const reference = (manager: typeof cossToastManager, posts: ReadonlyArray<Post>)
 const distinct = (lines: ReadonlyArray<string>) =>
   Array.from(new Set(lines.map((line) => line.replace(/(div|toast-positioner)\[\d\]/, "$1"))))
 
+/** Text styles that must not reach a toast from around its provider. */
+const styledText =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
 interface Case {
   readonly posts: ReadonlyArray<Post>
   readonly options?: Omit<ToastProviderProps<never>, "children">
   readonly then?: (body: HTMLElement) => Promise<void> | void
+  /** Classes of an element around the port's provider. The reference's toasts are in `<body>` whatever is around it. */
+  readonly around?: string
 }
 
 // The kit keeps its live region for urgent toasts inside the viewport: visually hidden, always there.
 const remove = { effect: ["[data-slot^=toast-viewport] > [aria-live=assertive]"] }
 
-const stacked = ({ options = {}, posts, then }: Case) => {
+const stacked = ({ around, options = {}, posts, then }: Case) => {
   const { portalProps, ...props } = options
   const { class: className, ...attributes } = portalProps ?? {}
   return parity({
@@ -124,25 +147,31 @@ const stacked = ({ options = {}, posts, then }: Case) => {
         {reference(cossToastManager, posts)}
       </CossToastProvider>
     ),
-    effect: (h) =>
-      ToastProvider(h, { timeout: 0, ...options, children: [StackedPoster(h, { props: { posts } })] }),
+    effect: (h) => {
+      const provider = ToastProvider(h, { timeout: 0, ...options, children: [StackedPoster(h, { props: { posts } })] })
+      return around === undefined ? provider : h.div.class(around).children(provider)
+    },
     interact: interactWith(posts.length, then),
-    scope: "[data-slot=toast-portal]",
+    // The port's portal is an element without text in the wrapper. What shows is the viewport.
+    scope: around === undefined ? "[data-slot=toast-portal]" : "[data-slot=toast-viewport]",
     remove
   })
 }
 
 const event = { id: "event", title: "Event has been created", description: "Monday, January 3rd at 6:00pm" }
 
-const hoverFront = (body: HTMLElement) =>
-  userEvent.hover(body.querySelector<HTMLElement>("[data-slot=toast-title]")!)
+const hoverFront = async (body: HTMLElement) => {
+  await userEvent.hover(body.querySelector<HTMLElement>("[data-slot=toast-title]")!)
+  await portRests(body, true)
+}
 
 /**
  * What every snapshot of stacked toasts pins, and why the port can't avoid it:
  *
  * - The kit's viewport is a popover in the top layer (`popover`, `overlay`),
  *   so the port undoes the box a browser gives one (`background`, `color`,
- *   `overflow` and the two sides the classes leave alone).
+ *   `overflow` and the two sides the classes leave alone) and the text styles
+ *   of the element it is drawn in (`popupInBody`).
  * - The kit keeps its live region for urgent toasts in the viewport.
  * - The kit writes a swipe's movement on a toast only while it is swiped, so
  *   the viewport holds the resting `0px` that the classes read.
@@ -169,6 +198,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -194,6 +224,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -224,6 +255,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -250,6 +282,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -278,6 +311,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -304,6 +338,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -332,6 +367,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -358,6 +394,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -386,6 +423,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -412,6 +450,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -440,6 +479,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -466,6 +506,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -494,6 +535,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -520,6 +562,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -550,6 +593,7 @@ describe("toast: stacked", () => {
           "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
           "toast-portal: id "(generated)" is (absent)",
           "toast-portal > toast-viewport: popover (absent) is "manual"",
+          "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
           "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
           "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
           "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -588,6 +632,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -616,6 +661,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -641,6 +687,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -671,6 +718,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -697,6 +745,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -731,6 +780,7 @@ describe("toast: stacked", () => {
           "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
           "toast-portal: id "(generated)" is (absent)",
           "toast-portal > toast-viewport: popover (absent) is "manual"",
+          "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
           "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
           "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
           "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -763,6 +813,7 @@ describe("toast: stacked", () => {
             "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
             "toast-portal: id "(generated)" is (absent)",
             "toast-portal > toast-viewport: popover (absent) is "manual"",
+            "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
             "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
             "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
             "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -797,6 +848,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -826,6 +878,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -836,6 +889,20 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport > div: style --toast-swipe-movement-x "0px" is (absent)",
         "toast-portal > toast-viewport > div: style --toast-swipe-movement-y "0px" is (absent)",
         "toast-portal > toast-viewport > div: style touch-action (absent) is "none"",
+      ]
+    `)
+  })
+
+  it("inside an element with text styles of its own", async () => {
+    const posts = [{ ...event, type: "success", actionProps: { children: "Undo" } }]
+    const result = await stacked({ posts, around: styledText })
+    expect(result.effectHtml).toContain(styledText)
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual((await stacked({ posts })).rendered)
+    expect(distinct(result.rendered)).toMatchInlineSnapshot(`
+      [
+        "toast-portal > toast-viewport: overlay "none" is "auto"",
+        "toast-portal > toast-viewport > div: touch-action "auto" is "none"",
       ]
     `)
   })
@@ -867,6 +934,7 @@ describe("toast: stacked", () => {
       [
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -887,6 +955,7 @@ describe("toast: stacked", () => {
       [
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -922,6 +991,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -951,6 +1021,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -977,6 +1048,7 @@ describe("toast: stacked", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal: id "(generated)" is (absent)",
         "toast-portal > toast-viewport: popover (absent) is "manual"",
+        "toast-portal > toast-viewport: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal > toast-viewport: style --toast-swipe-movement-x (absent) is "0px"",
         "toast-portal > toast-viewport: style --toast-swipe-movement-y (absent) is "0px"",
         "toast-portal > toast-viewport: style background (absent) is "none"",
@@ -996,7 +1068,8 @@ const anchored = (
   posts: ReadonlyArray<Post>,
   options: Omit<AnchoredToastProviderProps<never>, "children"> = {},
   // Even numbers, so a centred toast lands on a whole pixel on both sides.
-  anchorClass = "size-10"
+  anchorClass = "size-10",
+  around?: string
 ) => {
   const { portalProps, ...props } = options
   return parity({
@@ -1008,8 +1081,8 @@ const anchored = (
         </div>
       </CossAnchoredToastProvider>
     ),
-    effect: (h) =>
-      AnchoredToastProvider(h, {
+    effect: (h) => {
+      const provider = AnchoredToastProvider(h, {
         timeout: 0,
         ...options,
         children: [
@@ -1018,9 +1091,12 @@ const anchored = (
             AnchoredPoster(h, { props: { posts } })
           )
         ]
-      }),
+      })
+      return around === undefined ? provider : h.div.class(around).children(provider)
+    },
     interact: interactWith(posts.length),
-    scope: "[data-slot=toast-portal-anchored]",
+    // The port's portal is an element without text in the wrapper. What shows is the viewport.
+    scope: around === undefined ? "[data-slot=toast-portal-anchored]" : "[data-slot=toast-viewport-anchored]",
     remove
   })
 }
@@ -1050,6 +1126,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1076,6 +1153,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1117,6 +1195,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1161,6 +1240,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1207,6 +1287,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1246,6 +1327,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1285,6 +1367,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1323,6 +1406,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1362,6 +1446,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1401,6 +1486,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1439,6 +1525,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1477,6 +1564,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1515,6 +1603,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1553,6 +1642,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1591,6 +1681,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1629,6 +1720,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1670,6 +1762,7 @@ describe("toast: anchored", () => {
           "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
           "toast-portal-anchored: id "(generated)" is (absent)",
           "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+          "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
           "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
           "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
           "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",
@@ -1687,6 +1780,23 @@ describe("toast: anchored", () => {
       `)
     })
   }
+
+  it("inside an element with text styles of its own", async () => {
+    for (
+      const toast of [
+        { id: "copied", title: "Copied!", data: { tooltipStyle: true } },
+        { ...event, type: "success", actionProps: { children: "Undo" } }
+      ]
+    ) {
+      const posts = [{ ...toast, positionerProps: { anchor: "anchor", align: "start" as const } }]
+      const result = await anchored(posts, {}, undefined, styledText)
+      expect(result.effectHtml).toContain(styledText)
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual((await anchored(posts)).rendered)
+      expect(result.rendered.filter((line) => /font|line-height|letter|text|white|cursor|user-select|box/.test(line)))
+        .toEqual([expect.stringContaining("toast-viewport-anchored: box ")])
+    }
+  })
 
   it("two at once, one added again, with rootProps", async () => {
     const result = await anchored([
@@ -1725,6 +1835,7 @@ describe("toast: anchored", () => {
         "effect only: <div aria-live="assertive"> (removed by "[data-slot^=toast-viewport] > [aria-live=assertive]")",
         "toast-portal-anchored: id "(generated)" is (absent)",
         "toast-portal-anchored > toast-viewport-anchored: popover (absent) is "manual"",
+        "toast-portal-anchored > toast-viewport-anchored: style (absent) is the text styles of a child of <body> (popupInBody)",
         "toast-portal-anchored > toast-viewport-anchored: style background (absent) is "none"",
         "toast-portal-anchored > toast-viewport-anchored: style color (absent) is "inherit"",
         "toast-portal-anchored > toast-viewport-anchored: style height (absent) is "0px"",

@@ -4,6 +4,7 @@ import { type Autocomplete, type AutocompleteFilter, type InputElement, menuFilt
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronsUpDownIcon, XIcon } from "#lib/icons"
+import { popupInBody } from "#lib/popup"
 import { Input, type InputSize } from "#ui/input"
 import { ScrollArea } from "#ui/scroll-area"
 
@@ -25,6 +26,7 @@ export type AutocompleteParts = Component.Headless.Parts<typeof Autocomplete>
  */
 export const autocompleteDefaults = { align: "start", side: "bottom", sideOffset: 4 } as const
 
+/** The options of `AutocompleteFilter`. */
 export interface AutocompleteFilterOptions extends Intl.CollatorOptions {
   /** The language to compare in, such as `"fr"`. The browser's when left out. */
   readonly locale?: string | undefined
@@ -62,6 +64,16 @@ const openMark = <Msg>(h: Html.H<Msg>, autocomplete: AutocompleteParts) => {
     })
 }
 
+/** Drops what the kit says of an input that isn't true of this one: a popup it has none of, an option it can't pick. */
+const inputState = <Msg, R>(autocomplete: AutocompleteParts, input: InputElement<Msg, R>): InputElement<Msg, R> => {
+  const own = input.elementAttrs
+  return input.attrs({
+    "aria-activedescendant": autocomplete.disabled ? undefined : own["aria-activedescendant"],
+    "data-popup-side": autocomplete.inline ? undefined : own["data-popup-side"],
+    "data-required": undefined
+  })
+}
+
 /** The state that a field's `control` gave the input, for the frame around it and the trigger beside it. */
 const fieldStateOf = <Msg, R>(input: View.Node<Msg, R> | undefined) => {
   const element = input?._tag === "Element" ? input : undefined
@@ -81,6 +93,7 @@ const fieldStateOf = <Msg, R>(input: View.Node<Msg, R> | undefined) => {
   }
 }
 
+/** The options of `AutocompleteTrigger`. */
 export interface AutocompleteTriggerOptions<Msg> extends ClassOption {
   /** The caller's `h.button`, to give it attributes such as an `aria-label`. `h.button` when left out. */
   readonly element?: ButtonBuilder<Msg> | undefined
@@ -90,6 +103,11 @@ export interface AutocompleteTriggerOptions<Msg> extends ClassOption {
  * The button that shows the suggestions. `AutocompleteInput` draws one with
  * `showTrigger`. On its own it has no look: pass it to `Button`:
  * `Button(h, { element: AutocompleteTrigger(h, autocomplete), variant: "outline" }).children("Browse")`.
+ *
+ * Some containers' classes go by their direct children, such as an
+ * `InputGroupAddon`'s and a `CardFooter`'s. Return the container itself from
+ * the autocomplete's `view`, with no element of your own around the button and the popup:
+ * `view: (autocomplete) => InputGroupAddon(h).children(Button(h, { element: AutocompleteTrigger(h, autocomplete) }), AutocompletePopup(h, autocomplete)?.children(...))`.
  */
 export const AutocompleteTrigger = <Msg>(
   h: Html.H<Msg>,
@@ -101,6 +119,7 @@ export const AutocompleteTrigger = <Msg>(
       .forward((button) => button.attr("data-required", undefined))
   )
 
+/** The options of `AutocompleteClear`. */
 export interface AutocompleteClearOptions<Msg> extends ClassOption {
   /** The caller's `h.button`, to give it attributes such as an `aria-label`. `h.button` when left out. */
   readonly element?: ButtonBuilder<Msg> | undefined
@@ -133,6 +152,7 @@ const inputButton = (size: InputSize): string =>
     size === "sm" ? "end-0" : "end-0.5"
   )
 
+/** The options of `AutocompleteInput`. */
 export interface AutocompleteInputOptions<Msg, R = never> {
   /** `"sm"`, `"default"` or `"lg"`, or a number for the native `size` attribute. */
   readonly size?: InputSize | undefined
@@ -168,7 +188,7 @@ export const AutocompleteInput = <Msg, R = never>(
     element: autocomplete.input(
       (options.element ?? h.input as InputElement<Msg, R>)
         .attr("data-slot", "autocomplete-input")
-        .forward((node) => node.attr("data-required", undefined))
+        .forward((node) => inputState(autocomplete, node))
     ),
     // `Input` writes the disabled state itself.
     props: { disabled: autocomplete.disabled },
@@ -190,6 +210,7 @@ export const AutocompleteInput = <Msg, R = never>(
           .class("relative not-has-[>*.w-full]:w-fit w-full text-foreground has-disabled:opacity-64")
           .attr("data-slot", "autocomplete-input-group")
           .attrs(field.frame)
+          .forward((group) => autocomplete.inline ? group.attr("data-popup-side", undefined) : group)
       )
       .children(
         hasAddon &&
@@ -230,6 +251,7 @@ export const AutocompleteInput = <Msg, R = never>(
   })
 }
 
+/** The options of `AutocompletePopup`. */
 export interface AutocompletePopupOptions<Msg> extends ClassOption {
   /** The caller's `h.div` for the popup itself. `h.div` when left out. */
   readonly element?: DivBuilder<Msg> | undefined
@@ -264,8 +286,8 @@ export const AutocompletePopup = <Msg>(
           h.div
             .class("z-50 select-none")
             .attrs({ "data-slot": "autocomplete-positioner", hidden: autocomplete.mounted ? undefined : "" })
-            // The positioner is a popover: undo the colours and the scrolling a browser gives one.
-            .style({ backgroundColor: "transparent", color: "inherit", overflow: "visible" })
+            // The positioner is a popover: undo the colours and the scrolling a browser gives one. `select-none` stays.
+            .style({ ...popupInBody, userSelect: "none", backgroundColor: "transparent", color: "inherit", overflow: "visible" })
         )
         .children(
           h.span
@@ -361,6 +383,7 @@ export const AutocompleteRow = <Msg>(h: Html.H<Msg>, autocomplete: AutocompleteP
 export const AutocompleteValue = <Msg>(h: Html.H<Msg>, autocomplete: AutocompleteParts) =>
   View.build(autocomplete.value(h.span), []).children
 
+/** The options of `AutocompleteList`. */
 export interface AutocompleteListOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
   /** The caller's `h.div` for the list itself, to give it attributes. `h.div` when left out. */
   readonly element?: DivBuilder<Msg> | undefined
@@ -377,6 +400,8 @@ export const AutocompleteList = <Msg, C extends View.Children<Msg> = []>(
   autocomplete: AutocompleteParts,
   options: AutocompleteListOptions<Msg, C> = {}
 ) => {
+  // The input of a list drawn without a popup names the highlighted option on the list too.
+  const highlighted = autocomplete.inline && !autocomplete.disabled ? autocomplete.input(h.input).elementAttrs["aria-activedescendant"] : undefined
   const list = autocomplete
     .list(
       styled(
@@ -386,6 +411,7 @@ export const AutocompleteList = <Msg, C extends View.Children<Msg> = []>(
         options.class
       )
     )
+    .attr("aria-activedescendant", highlighted)
     .children(options.children ?? [])
   return ScrollArea(h, {
     // The list's own id: it tells the lists of several autocompletes in one view apart.

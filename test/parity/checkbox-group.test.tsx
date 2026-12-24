@@ -664,7 +664,7 @@ describe("checkbox-group", () => {
                     props: { value: ["next"], name: "frameworks" },
                     onEmit: ignore,
                     view: (checkboxGroup) =>
-                      CheckboxGroupRoot(h, checkboxGroup).children(
+                      CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) }).children(
                         frameworks.map((framework) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null }).children(
@@ -701,7 +701,6 @@ describe("checkbox-group", () => {
     `)
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "field > div: data-filled "" is (absent)",
         "field > div > field-item[1] > field-label: for "(missing)" is (absent)",
         "field > div > field-item[1] > field-label: id "(generated)" is (absent)",
         "field > div > field-item[1] > field-label > checkbox: tag <span> is <button>",
@@ -757,7 +756,7 @@ describe("checkbox-group", () => {
                 props: { value: ["next"] },
                 onEmit: ignore,
                 view: (checkboxGroup) =>
-                  CheckboxGroupRoot(h, checkboxGroup).children(
+                  CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) }).children(
                     frameworks.map((framework) =>
                       FieldItem(h, field).children(
                         FieldLabel(h, field, { for: null }).children(
@@ -793,8 +792,6 @@ describe("checkbox-group", () => {
     `)
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "field > div: data-filled "" is (absent)",
-        "field > div: data-invalid "" is (absent)",
         "field > div > field-item[1] > field-label: for "(missing)" is (absent)",
         "field > div > field-item[1] > field-label: id "(generated)" is (absent)",
         "field > div > field-item[1] > field-label > checkbox: tag <span> is <button>",
@@ -820,6 +817,164 @@ describe("checkbox-group", () => {
         "field > div > field-item[3] > field-label: id "(generated)" is (absent)",
         "field > div > field-item[3] > field-label > checkbox: tag <span> is <button>",
         "field > div > field-item[3] > field-label > checkbox: aria-describedby (absent) is "(missing)"",
+        "field > div > field-item[3] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > div > field-item[3] > field-label > checkbox: style cursor (absent) is "inherit"",
+        "field > div > field-item[3] > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > div > field-item[3] > field-label > checkbox: tabindex "0" is (absent)",
+        "field > div > field-item[3] > field-label > checkbox: type (absent) is "button"",
+      ]
+    `)
+  })
+
+  const inField = {
+    reference: (
+      <CossField name="frameworks">
+        <CossCheckboxGroup aria-label="Frameworks" defaultValue={["next"]}>
+          {frameworks.map((framework) => (
+            <CossFieldItem key={framework.id}>
+              <CossFieldLabel>
+                <CossCheckbox value={framework.id} />
+                {framework.name}
+              </CossFieldLabel>
+            </CossFieldItem>
+          ))}
+        </CossCheckboxGroup>
+      </CossField>
+    ),
+    effect: (h: Html.H<never>) =>
+      Field(h, {
+        props: { filled: true },
+        view: (field) =>
+          FieldRoot(h, field).children(
+            CheckboxGroup(h, {
+              props: { value: ["next"], name: "frameworks" },
+              onEmit: ignore,
+              view: (checkboxGroup) =>
+                CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) })
+                  .attr("aria-label", "Frameworks")
+                  .children(
+                    frameworks.map((framework) =>
+                      FieldItem(h, field).children(
+                        FieldLabel(h, field, { for: null }).children(
+                          Checkbox(h, {
+                            key: framework.id,
+                            props: { value: framework.id },
+                            element: field.member(h.button)
+                          }),
+                          framework.name
+                        )
+                      )
+                    )
+                  )
+            })
+          )
+      })
+  }
+  const focusCheckbox = (body: HTMLElement) => {
+    body.querySelectorAll<HTMLElement>("[data-slot=checkbox]")[1]!.focus()
+  }
+
+  it("in a field, a checkbox focused", async () => {
+    const result = await parity({ ...inField, interact: focusCheckbox })
+    expect(result.effectHtml).toContain("data-focused")
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
+        "field > div > field-item[1] > field-label > checkbox: text-align "start" is "center"",
+        "field > div > field-item[1] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        "field > div > field-item[2] > field-label > checkbox: appearance "none" is "button"",
+        "field > div > field-item[2] > field-label > checkbox: text-align "start" is "center"",
+        "field > div > field-item[2] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        "field > div > field-item[3] > field-label > checkbox: appearance "none" is "button"",
+        "field > div > field-item[3] > field-label > checkbox: text-align "start" is "center"",
+        "field > div > field-item[3] > field-label > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > div > field-item[1] > field-label: for "(missing)" is (absent)",
+        "field > div > field-item[1] > field-label: id "(generated)" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox: tag <span> is <button>",
+        "field > div > field-item[1] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox: style cursor (absent) is "inherit"",
+        "field > div > field-item[1] > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > div > field-item[1] > field-label > checkbox: tabindex "0" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox: type (absent) is "button"",
+        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
+        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-filled "" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-focused "" is (absent)",
+        "field > div > field-item[2] > field-label: for "(missing)" is (absent)",
+        "field > div > field-item[2] > field-label: id "(generated)" is (absent)",
+        "field > div > field-item[2] > field-label > checkbox: tag <span> is <button>",
+        "field > div > field-item[2] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > div > field-item[2] > field-label > checkbox: style cursor (absent) is "inherit"",
+        "field > div > field-item[2] > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > div > field-item[2] > field-label > checkbox: tabindex "0" is (absent)",
+        "field > div > field-item[2] > field-label > checkbox: type (absent) is "button"",
+        "field > div > field-item[3] > field-label: for "(missing)" is (absent)",
+        "field > div > field-item[3] > field-label: id "(generated)" is (absent)",
+        "field > div > field-item[3] > field-label > checkbox: tag <span> is <button>",
+        "field > div > field-item[3] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > div > field-item[3] > field-label > checkbox: style cursor (absent) is "inherit"",
+        "field > div > field-item[3] > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > div > field-item[3] > field-label > checkbox: tabindex "0" is (absent)",
+        "field > div > field-item[3] > field-label > checkbox: type (absent) is "button"",
+      ]
+    `)
+  })
+
+  it("in a field, focused and left", async () => {
+    const result = await parity({
+      ...inField,
+      interact: (body) => {
+        focusCheckbox(body)
+        ;(document.activeElement as HTMLElement).blur()
+      }
+    })
+    expect(result.effectHtml).toContain("data-touched")
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
+        "field > div > field-item[1] > field-label > checkbox: text-align "start" is "center"",
+        "field > div > field-item[1] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        "field > div > field-item[2] > field-label > checkbox: appearance "none" is "button"",
+        "field > div > field-item[2] > field-label > checkbox: text-align "start" is "center"",
+        "field > div > field-item[2] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        "field > div > field-item[3] > field-label > checkbox: appearance "none" is "button"",
+        "field > div > field-item[3] > field-label > checkbox: text-align "start" is "center"",
+        "field > div > field-item[3] > field-label > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > div > field-item[1] > field-label: for "(missing)" is (absent)",
+        "field > div > field-item[1] > field-label: id "(generated)" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox: tag <span> is <button>",
+        "field > div > field-item[1] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox: style cursor (absent) is "inherit"",
+        "field > div > field-item[1] > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > div > field-item[1] > field-label > checkbox: tabindex "0" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox: type (absent) is "button"",
+        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
+        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-filled "" is (absent)",
+        "field > div > field-item[1] > field-label > checkbox > checkbox-indicator: data-touched "" is (absent)",
+        "field > div > field-item[2] > field-label: for "(missing)" is (absent)",
+        "field > div > field-item[2] > field-label: id "(generated)" is (absent)",
+        "field > div > field-item[2] > field-label > checkbox: tag <span> is <button>",
+        "field > div > field-item[2] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > div > field-item[2] > field-label > checkbox: style cursor (absent) is "inherit"",
+        "field > div > field-item[2] > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > div > field-item[2] > field-label > checkbox: tabindex "0" is (absent)",
+        "field > div > field-item[2] > field-label > checkbox: type (absent) is "button"",
+        "field > div > field-item[3] > field-label: for "(missing)" is (absent)",
+        "field > div > field-item[3] > field-label: id "(generated)" is (absent)",
+        "field > div > field-item[3] > field-label > checkbox: tag <span> is <button>",
         "field > div > field-item[3] > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
         "field > div > field-item[3] > field-label > checkbox: style cursor (absent) is "inherit"",
         "field > div > field-item[3] > field-label > checkbox: style vertical-align (absent) is "1px"",

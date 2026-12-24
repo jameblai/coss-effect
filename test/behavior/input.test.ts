@@ -41,7 +41,13 @@ const Example = Html.component({
         props: { disabled: model.locked },
         onUpdate: ({ value }) => Message.UpdatedDraftInput({ value })
       }).attrs({ id: "draft", "aria-label": "Draft" }),
-      h.p.attr("id", "draft-length").children(String(model.draft.length))
+      h.p.attr("id", "draft-length").children(String(model.draft.length)),
+      // Disabled by the attribute, with a value and without.
+      Input(h, {
+        props: { value: model.name },
+        onUpdate: ({ value }) => Message.UpdatedNameInput({ value })
+      }).attrs({ id: "chained", "aria-label": "Chained", disabled: model.locked ? "" : undefined }),
+      Input(h, { element: h.input.disabled(model.locked) }).attrs({ id: "on-element", "aria-label": "On the element" })
     )
 })
 
@@ -64,8 +70,7 @@ describe("input", () => {
     expect(document.activeElement).toBe(input())
 
     await userEvent.keyboard("ada")
-    await mounted.settle()
-    expect(input().value).toBe("ADA")
+    await expect.poll(() => input().value).toBe("ADA")
     expect(document.querySelector("output")!.textContent).toBe("ADA")
     // The frame shows the focus ring of a focused control.
     expect(getComputedStyle(frame).boxShadow).not.toBe("none")
@@ -74,17 +79,30 @@ describe("input", () => {
   it("is disabled and takes no input while the Model says so", async () => {
     mounted = await mount(Example)
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(input().disabled).toBe(true)
+    await expect.poll(() => input().disabled).toBe(true)
     expect(input().hasAttribute("data-disabled")).toBe(true)
     expect(getComputedStyle(input().parentElement!).opacity).toBe("0.64")
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(input().disabled).toBe(false)
+    await expect.poll(() => input().disabled).toBe(false)
     await userEvent.type(input(), "x")
-    await mounted.settle()
-    expect(input().value).toBe("X")
+    await expect.poll(() => input().value).toBe("X")
+  })
+
+  it("follows a disabled attribute, chained or on its element", async () => {
+    mounted = await mount(Example)
+    const inputs = ["#chained", "#on-element"].map((id) => document.querySelector<HTMLInputElement>(id)!)
+    await userEvent.type(inputs[0]!, "a")
+    await expect.poll(() => input().value).toBe("A")
+
+    await userEvent.click(document.querySelector("#lock")!)
+    await expect.poll(() => inputs.map((it) => it.disabled)).toEqual([true, true])
+    expect(inputs.map((it) => it.hasAttribute("data-disabled"))).toEqual([true, true])
+
+    await userEvent.click(document.querySelector("#lock")!)
+    await expect.poll(() => inputs.map((it) => it.disabled)).toEqual([false, false])
+    await userEvent.type(inputs[0]!, "b")
+    await expect.poll(() => input().value).toBe("AB")
   })
 
   it("keeps what is typed when it has no value", async () => {
@@ -92,7 +110,7 @@ describe("input", () => {
     const free = document.querySelector<HTMLInputElement>("#free")!
     await userEvent.type(free, "hello")
     await userEvent.type(input(), "a")
-    await mounted.settle()
+    await expect.poll(() => input().value).toBe("A")
     expect(free.value).toBe("hello")
   })
 
@@ -100,13 +118,11 @@ describe("input", () => {
     mounted = await mount(Example)
     const draft = document.querySelector<HTMLInputElement>("#draft")!
     await userEvent.type(draft, "hello")
-    await mounted.settle()
+    await expect.poll(() => document.querySelector("#draft-length")!.textContent).toBe("5")
     expect(draft.value).toBe("hello")
-    expect(document.querySelector("#draft-length")!.textContent).toBe("5")
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(draft.disabled).toBe(true)
+    await expect.poll(() => draft.disabled).toBe(true)
     expect(draft.value).toBe("hello")
   })
 })

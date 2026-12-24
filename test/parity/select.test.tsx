@@ -1,9 +1,14 @@
+import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
 import {
   Avatar as CossAvatar,
   AvatarFallback as CossAvatarFallback,
   AvatarImage as CossAvatarImage
 } from "@coss/ui/components/avatar"
-import { Field as CossField, FieldDescription as CossFieldDescription } from "@coss/ui/components/field"
+import {
+  Field as CossField,
+  FieldDescription as CossFieldDescription,
+  FieldLabel as CossFieldLabel
+} from "@coss/ui/components/field"
 import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Popover as CossPopover, PopoverTrigger as CossPopoverTrigger } from "@coss/ui/components/popover"
@@ -32,7 +37,7 @@ import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { AvatarFallback, AvatarImage, AvatarRoot } from "#ui/avatar"
-import { FieldDescription, FieldRoot } from "#ui/field"
+import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
 import { Group, GroupSeparator } from "#ui/group"
 import { Input } from "#ui/input"
 import { PopoverTrigger } from "#ui/popover"
@@ -236,15 +241,31 @@ const openCase = (c: Case, then?: () => void | Promise<void>) =>
     }
   })
 
-const scrollList = (top: number) => () => {
-  document.querySelector("[data-slot=select-list]")!.scrollTop = top
+const nextEvent = (target: EventTarget, type: string) =>
+  new Promise<void>((resolve) => target.addEventListener(type, () => resolve(), { once: true }))
+
+// The list hears of it with the `scroll` event, and draws its arrows from then on.
+const scrollList = (top: number) => async () => {
+  const list = document.querySelector("[data-slot=select-list]")!
+  const scrolled = nextEvent(list, "scroll")
+  list.scrollTop = top
+  await scrolled
 }
 
 const resize = async (width: number, height: number) => {
+  // A `resize` event closes a popup that covers its trigger: none may be left for the next one.
+  const fits = () => window.innerWidth === width && window.innerHeight === height
+  if (fits()) return
+  const resized = new Promise<void>((resolve) => {
+    const onResize = () => {
+      if (!fits()) return
+      window.removeEventListener("resize", onResize)
+      resolve()
+    }
+    window.addEventListener("resize", onResize)
+  })
   await page.viewport(width, height)
-  await expect.poll(() => window.innerWidth).toBe(width)
-  // A `resize` event closes a popup that covers its trigger: let it pass first.
-  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+  await resized
 }
 
 /**
@@ -326,14 +347,10 @@ describe("select trigger", () => {
   })
 
   it("read-only and required", async () => {
-    const result = await closedCase({ root: { readOnly: true, required: true } }, {
-      // The kit keeps a form's select and its hidden input in one box-less span.
-      unwrap: { effect: ["span:has(> [data-slot=select-trigger])"] }
-    })
+    const result = await closedCase({ root: { readOnly: true, required: true } })
     expectClosed(result)
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "effect only: wrapper <span> (unwrapped by "span:has(> [data-slot=select-trigger])")",
         "div > select-trigger: data-required (absent) is """,
         "div > select-trigger > select-value: data-select-value (absent) is """,
       ]
@@ -465,6 +482,121 @@ describe("select trigger", () => {
   })
 })
 
+describe("a select with a name, in a container that styles its children", () => {
+  const props = { ...selectDefaults, items: frameworks as Array<Item>, name: "framework", open: false, required: true, value: "next" }
+
+  it("in a field, named by its label", async () => {
+    const result = await parity({
+      reference: (
+        <CossField>
+          <CossFieldLabel>Framework</CossFieldLabel>
+          <CossSelect defaultValue="next" items={frameworks as never} name="framework" required>
+            <CossSelectTrigger>
+              <CossSelectValue />
+            </CossSelectTrigger>
+          </CossSelect>
+          <CossFieldDescription>Pick your favorite.</CossFieldDescription>
+        </CossField>
+      ),
+      effect: (h) =>
+        Field(h, {
+          props: { described: true, filled: true, id: "framework" },
+          view: (field) =>
+            Select(h, {
+              props: { ...props, id: "framework" },
+              onEmit: ignore,
+              view: (select) =>
+                field.focusWithin(FieldRoot(h, field)).children(
+                  FieldLabel(h, field).children("Framework"),
+                  SelectTrigger(h, select, { element: field.member(h.button) }).children(SelectValue(h, select)),
+                  FieldDescription(h, field).children("Pick your favorite.")
+                )
+            })
+        })
+    })
+    // The kit's label names the trigger through its `for` alone. The kit's hidden input is inside the button.
+    expectClosed(result)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > field-label: id "(generated)" is (absent)",
+        "field > select-trigger: aria-labelledby "@field-label" is (absent)",
+        "field > select-trigger: data-required (absent) is """,
+        "field > select-trigger > select-value: data-select-value (absent) is """,
+      ]
+    `)
+  })
+
+  it("in a group, between two buttons", async () => {
+    const result = await parity({
+      reference: (
+        <CossGroup>
+          <CossSelectButton>Before</CossSelectButton>
+          <CossGroupSeparator />
+          <CossSelect defaultValue="next" items={frameworks as never} name="framework" required>
+            <CossSelectTrigger aria-label="Framework">
+              <CossSelectValue />
+            </CossSelectTrigger>
+          </CossSelect>
+          <CossGroupSeparator />
+          <CossSelectButton>After</CossSelectButton>
+        </CossGroup>
+      ),
+      effect: (h) =>
+        Select(h, {
+          props,
+          onEmit: ignore,
+          view: (select) =>
+            Group(h).children(
+              SelectButton(h).children("Before"),
+              GroupSeparator(h),
+              SelectTrigger(h, select).attr("aria-label", "Framework").children(SelectValue(h, select)),
+              GroupSeparator(h),
+              SelectButton(h).children("After")
+            )
+        })
+    })
+    expectClosed(result)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "group > select-trigger: data-required (absent) is """,
+        "group > select-trigger > select-value: data-select-value (absent) is """,
+      ]
+    `)
+  })
+
+  it("in a column spaced by its children's margins", async () => {
+    const result = await parity({
+      reference: (
+        <div className="flex w-64 flex-col *:mb-4">
+          <CossSelect defaultValue="next" items={frameworks as never} name="framework" required>
+            <CossSelectTrigger aria-label="Framework">
+              <CossSelectValue />
+            </CossSelectTrigger>
+          </CossSelect>
+          <p>After</p>
+        </div>
+      ),
+      effect: (h) =>
+        Select(h, {
+          props,
+          onEmit: ignore,
+          view: (select) =>
+            h.div.class("flex w-64 flex-col *:mb-4").children(
+              SelectTrigger(h, select).attr("aria-label", "Framework").children(SelectValue(h, select)),
+              h.p.children("After")
+            )
+        })
+    })
+    expectClosed(result)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > select-trigger: data-required (absent) is """,
+        "div > select-trigger > select-value: data-select-value (absent) is """,
+      ]
+    `)
+  })
+})
+
 describe("select button", () => {
   it("every size, with a class", async () => {
     for (const size of [undefined, "sm", "lg"] as const) {
@@ -526,6 +658,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -536,6 +669,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "211px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -557,6 +691,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -567,6 +702,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "183px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -584,6 +720,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "283px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -594,6 +731,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "211px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -611,6 +749,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -621,6 +760,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "211px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -639,6 +779,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -649,6 +790,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "177px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -702,6 +844,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -712,6 +855,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "29px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-group[1] > select-item[n]: id (absent) is "(generated)"",
@@ -739,6 +883,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -749,6 +894,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "211px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -772,6 +918,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -782,6 +929,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "211px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -819,6 +967,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -829,6 +978,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "183px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -869,6 +1019,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -879,6 +1030,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "115px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -914,13 +1066,24 @@ describe("select popup over the trigger", () => {
         h.span.class("truncate font-medium").children(item.label)
       )
     ]
+    // Both avatars load their photo out of the page first. One asked for after them is there after them.
+    const loadPhoto = async () => {
+      const image = new Image()
+      const loaded = nextEvent(image, "load")
+      image.src = photo
+      await loaded
+    }
     const result = await openCase({
       class: "h-auto py-1.5",
       itemClass: "py-1.5",
       items: users,
       drawItem: { coss, effect },
       drawValue: { coss: coss(users[0]!), effect: (h) => effect(h, users[0]!, "value") }
-    })
+    }, loadPhoto)
+    for (const html of [result.referenceHtml, result.effectHtml]) {
+      expect(html.match(/data-slot="avatar-image"/g)).toHaveLength(3)
+      expect(html).not.toContain("avatar-fallback")
+    }
     expect(result.design).toEqual([])
     expect(brief(result.rendered)).toEqual(["positioner: overlay \"none\" is \"auto\""])
     expect(brief(result.deviations)).toMatchInlineSnapshot(`
@@ -928,6 +1091,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -938,6 +1102,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "203px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -966,6 +1131,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style bottom "0px" is (absent)",
@@ -976,6 +1142,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-bottom "10px" is (absent)",
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -994,6 +1161,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style bottom "0px" is (absent)",
@@ -1004,6 +1172,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-bottom "10px" is (absent)",
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "positioner > select-popup > select-scroll-up-arrow: data-select-scroll-arrow (absent) is "up"",
         "select-list: style scrollbar-width (absent) is "none"",
@@ -1023,6 +1192,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style --item-aligned-width (absent) is "281px"",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
@@ -1033,6 +1203,7 @@ describe("select popup over the trigger", () => {
         "positioner: style margin-top "10px" is (absent)",
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "positioner > select-popup > select-scroll-up-arrow: data-select-scroll-arrow (absent) is "up"",
         "select-list: style scrollbar-width (absent) is "none"",
@@ -1061,6 +1232,7 @@ describe("select popup over the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "36px auto auto 512px"",
@@ -1069,12 +1241,256 @@ describe("select popup over the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(512px, 36px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
         "select-list > select-item[n] > div: data-select-item-text (absent) is """,
       ]
     `)
+  })
+})
+
+describe("select popup right to left", () => {
+  afterEach(() => document.documentElement.removeAttribute("dir"))
+
+  const rtlCase = (c: Case) => {
+    document.documentElement.dir = "rtl"
+    drawn = { value: "vite", ...c }
+    return parity({
+      ...opened,
+      reference: <CossDirectionProvider direction="rtl">{drawReference(drawn)}</CossDirectionProvider>,
+      effect: (h) => Drawn(h, {})
+    })
+  }
+
+  // Where the popup would grow from next to the trigger: the last of the three widths is the trigger's least one.
+  const origins = { "w-48": 131, "w-96": 227, "w-fit": 107 } as const
+  for (const [place, margin] of [["start", ""], ["center", "mx-auto"], ["end", "ms-auto"]] as const) {
+    for (const width of ["w-48", "w-96", "w-fit"] as const) {
+      it(`has every box where the reference has it: ${width}, at the ${place} of the page`, async () => {
+        const at = {
+          class: width === "w-fit" ? width : "",
+          frame: `${margin} flex h-[30rem] ${width} items-center`
+        }
+        const over = await rtlCase(at)
+        expect(over.effectHtml).toContain("data-side=\"none\"")
+        expect(over.design).toEqual([])
+        // At the start, the two variables that the next test explains.
+        expect(brief(over.rendered)).toEqual([
+          "positioner: overlay \"none\" is \"auto\"",
+          ...(place === "start"
+            ? [
+              "positioner: --available-height \"215px\" is \"535px\"",
+              `positioner: --transform-origin "${origins[width]}px calc(100% + 4px)" is "${origins[width]}px -4px"`
+            ]
+            : [])
+        ])
+        const beside = await rtlCase({ ...at, placement: { alignItemWithTrigger: false } })
+        expect(beside.effectHtml).toContain("data-side=\"bottom\"")
+        expect(beside.design).toEqual([])
+        // Only how it is placed differs, as "next to the trigger" pins: no box, size or other style.
+        const placement = /^positioner: (bottom|inset-|overlay|transform )/
+        expect(brief(beside.rendered).filter((line) => !placement.test(line))).toEqual([])
+      })
+    }
+  }
+
+  it("over a trigger at the start of the page", async () => {
+    const result = await rtlCase({ frame: "flex h-[30rem] w-48 items-center" })
+    expect(result.design).toEqual([])
+    // At the page's edge, left to right too, the reference also works out a place above the trigger, which it
+    // doesn't use while the popup covers the trigger. The two variables are all that shows of it: no box differs.
+    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+      [
+        "positioner: overlay "none" is "auto"",
+        "positioner: --available-height "215px" is "535px"",
+        "positioner: --transform-origin "131px calc(100% + 4px)" is "131px -4px"",
+      ]
+    `)
+    expect(brief(result.deviations)).toMatchInlineSnapshot(`
+      [
+        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
+        "div > select-trigger: data-popup-side "top" is "bottom"",
+        "div > select-trigger > select-value: data-select-value (absent) is """,
+        "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "positioner: style --available-height "215px" is "535px"",
+        "positioner: style --item-aligned-width (absent) is "217px"",
+        "positioner: style --transform-origin "131px calc(100% + 4px)" is "131px -4px"",
+        "positioner: style background (absent) is "none"",
+        "positioner: style color (absent) is "inherit"",
+        "positioner: style inset (absent) is "183px auto auto 1053px"",
+        "positioner: style left "1053px" is (absent)",
+        "positioner: style margin (absent) is "10px 0px"",
+        "positioner: style margin-bottom "10px" is (absent)",
+        "positioner: style margin-top "10px" is (absent)",
+        "positioner: style overflow (absent) is "visible"",
+        "positioner: style top "183px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
+        "positioner > select-popup: id (absent) is "(generated)"",
+        "select-list: style scrollbar-width (absent) is "none"",
+        "select-list > select-item[n]: id (absent) is "(generated)"",
+        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+      ]
+    `)
+  })
+
+  it("over a wide trigger in the middle", async () => {
+    const result = await rtlCase({ frame: "mx-auto flex h-[30rem] w-96 items-center" })
+    expect(result.design).toEqual([])
+    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+      [
+        "positioner: overlay "none" is "auto"",
+      ]
+    `)
+    expect(brief(result.deviations)).toMatchInlineSnapshot(`
+      [
+        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
+        "div > select-trigger > select-value: data-select-value (absent) is """,
+        "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "positioner: style --item-aligned-width (absent) is "409px"",
+        "positioner: style background (absent) is "none"",
+        "positioner: style color (absent) is "inherit"",
+        "positioner: style inset (absent) is "183px auto auto 443px"",
+        "positioner: style left "443px" is (absent)",
+        "positioner: style margin (absent) is "10px 0px"",
+        "positioner: style margin-bottom "10px" is (absent)",
+        "positioner: style margin-top "10px" is (absent)",
+        "positioner: style overflow (absent) is "visible"",
+        "positioner: style top "183px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
+        "positioner > select-popup: id (absent) is "(generated)"",
+        "select-list: style scrollbar-width (absent) is "none"",
+        "select-list > select-item[n]: id (absent) is "(generated)"",
+        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+      ]
+    `)
+  })
+
+  it("over a trigger as wide as its value", async () => {
+    const result = await rtlCase({ class: "w-fit" })
+    expect(result.design).toEqual([])
+    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+      [
+        "positioner: overlay "none" is "auto"",
+      ]
+    `)
+    expect(brief(result.deviations)).toMatchInlineSnapshot(`
+      [
+        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
+        "div > select-trigger > select-value: data-select-value (absent) is """,
+        "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "positioner: style --item-aligned-width (absent) is "169px"",
+        "positioner: style background (absent) is "none"",
+        "positioner: style color (absent) is "inherit"",
+        "positioner: style inset (absent) is "183px auto auto 619px"",
+        "positioner: style left "619px" is (absent)",
+        "positioner: style margin (absent) is "10px 0px"",
+        "positioner: style margin-bottom "10px" is (absent)",
+        "positioner: style margin-top "10px" is (absent)",
+        "positioner: style overflow (absent) is "visible"",
+        "positioner: style top "183px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
+        "positioner > select-popup: id (absent) is "(generated)"",
+        "select-list: style scrollbar-width (absent) is "none"",
+        "select-list > select-item[n]: id (absent) is "(generated)"",
+        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+      ]
+    `)
+  })
+
+  it("over a trigger at the end of the page", async () => {
+    const result = await rtlCase({ frame: "ms-auto flex h-[30rem] w-48 items-center" })
+    expect(result.design).toEqual([])
+    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+      [
+        "positioner: overlay "none" is "auto"",
+      ]
+    `)
+    expect(brief(result.deviations)).toMatchInlineSnapshot(`
+      [
+        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
+        "div > select-trigger > select-value: data-select-value (absent) is """,
+        "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "positioner: style --item-aligned-width (absent) is "217px"",
+        "positioner: style background (absent) is "none"",
+        "positioner: style color (absent) is "inherit"",
+        "positioner: style inset (absent) is "183px auto auto 5px"",
+        "positioner: style left "5px" is (absent)",
+        "positioner: style margin (absent) is "10px 0px"",
+        "positioner: style margin-bottom "10px" is (absent)",
+        "positioner: style margin-top "10px" is (absent)",
+        "positioner: style overflow (absent) is "visible"",
+        "positioner: style top "183px" is (absent)",
+        "positioner: style user-select (absent) is "none"",
+        "positioner > select-popup: id (absent) is "(generated)"",
+        "select-list: style scrollbar-width (absent) is "none"",
+        "select-list > select-item[n]: id (absent) is "(generated)"",
+        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+      ]
+    `)
+  })
+
+  it("next to the trigger", async () => {
+    const result = await rtlCase({ placement: { alignItemWithTrigger: false } })
+    expect(result.design).toEqual([])
+    expect(brief(result.rendered)).toMatchInlineSnapshot(`
+      [
+        "positioner: bottom, inset-block-end "706px" is "446px"",
+        "positioner: inset-block-start, top "0px" is "260px"",
+        "positioner: inset-inline-end, left "0px" is "512px"",
+        "positioner: inset-inline-start, right "1024px" is "512px"",
+        "positioner: overlay "none" is "auto"",
+        "positioner: transform "matrix(1, 0, 0, 1, 512, 260)" is "none"",
+      ]
+    `)
+    expect(brief(result.deviations)).toMatchInlineSnapshot(`
+      [
+        "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
+        "div > select-trigger > select-value: data-select-value (absent) is """,
+        "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "positioner: style background (absent) is "none"",
+        "positioner: style color (absent) is "inherit"",
+        "positioner: style inset (absent) is "260px auto auto 512px"",
+        "positioner: style left "0px" is (absent)",
+        "positioner: style margin (absent) is "0px"",
+        "positioner: style overflow (absent) is "visible"",
+        "positioner: style top "0px" is (absent)",
+        "positioner: style transform "translate(512px, 260px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
+        "positioner > select-popup: id (absent) is "(generated)"",
+        "select-list: style scrollbar-width (absent) is "none"",
+        "select-list > select-item[n]: id (absent) is "(generated)"",
+        "select-list > select-item[n] > div: data-select-item-text (absent) is """,
+      ]
+    `)
+  })
+})
+
+describe("select popup in a styled container", () => {
+  it("has the text styles it has in the reference, where it is a child of <body>", async () => {
+    const styled =
+      "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+    for (const placement of [{}, { alignItemWithTrigger: false }]) {
+      const result = await closedCase({ frame: `${middle} ${styled}`, placement }, {
+        ...opened,
+        scope: "[data-slot=select-popup]"
+      })
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(brief(result.deviations)).toEqual([
+        "effect only: <span role=\"button\" aria-label=\"Dismiss\"> (removed by \"[data-slot=select-positioner] > [aria-label=Dismiss]\")",
+        "positioner > select-popup: id (absent) is \"(generated)\"",
+        "select-list: style scrollbar-width (absent) is \"none\"",
+        "select-list > select-item[n]: id (absent) is \"(generated)\"",
+        "select-list > select-item[n] > div: data-select-item-text (absent) is \"\""
+      ])
+    }
   })
 })
 
@@ -1102,6 +1518,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "260px auto auto 512px"",
@@ -1110,6 +1527,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(512px, 260px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1137,6 +1555,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "260px auto auto 479px"",
@@ -1145,6 +1564,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(479px, 260px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1172,6 +1592,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "260px auto auto 446px"",
@@ -1180,6 +1601,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(446px, 260px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1207,6 +1629,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "126px auto auto 512px"",
@@ -1215,6 +1638,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(512px, 126px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1242,6 +1666,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "224px auto auto 186px"",
@@ -1250,6 +1675,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(186px, 224px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1277,6 +1703,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "162px auto auto 772px"",
@@ -1285,6 +1712,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(772px, 162px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1311,6 +1739,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "266px auto auto 518px"",
@@ -1319,6 +1748,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(518px, 266px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1349,6 +1779,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "260px auto auto 512px"",
@@ -1357,6 +1788,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(512px, 260px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "select-list: style scrollbar-width (absent) is "none"",
         "select-list > select-item[n]: id (absent) is "(generated)"",
@@ -1394,6 +1826,7 @@ describe("select popup next to the trigger", () => {
         "effect only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=select-positioner] > [aria-label=Dismiss]")",
         "div > select-trigger > select-value: data-select-value (absent) is """,
         "positioner: popover (absent) is "manual"",
+        "positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "positioner: style background (absent) is "none"",
         "positioner: style color (absent) is "inherit"",
         "positioner: style inset (absent) is "260px auto auto 512px"",
@@ -1402,6 +1835,7 @@ describe("select popup next to the trigger", () => {
         "positioner: style overflow (absent) is "visible"",
         "positioner: style top "0px" is (absent)",
         "positioner: style transform "translate(512px, 260px)" is (absent)",
+        "positioner: style user-select (absent) is "none"",
         "positioner > select-popup: id (absent) is "(generated)"",
         "positioner > select-popup > select-scroll-up-arrow: data-select-scroll-arrow (absent) is "up"",
         "select-list: style scrollbar-width (absent) is "none"",

@@ -12,7 +12,11 @@ export type TextareaElement<Msg, R = never> = Html.VoidElement<
   "textarea"
 >
 
-/** The value and disabled state of a `Textarea`. Left without a `value`, the textarea keeps what the user types. */
+/**
+ * The value and disabled state of a `Textarea`. Left without a `value`, the
+ * textarea keeps what the user types. `disabled` does the same as the
+ * `disabled` attribute on the textarea: either one disables it.
+ */
 export interface TextareaControlProps {
   readonly value?: string | undefined
   readonly disabled?: boolean | undefined
@@ -48,10 +52,11 @@ export const Textarea = <Msg, R = never>(
   const size = options.size ?? "default"
   const element: TextareaElement<Msg, R> = options.element ?? h.textarea
   const value = options.props?.value
-  const disabled = options.props?.disabled === true
   const onUpdate = options.onUpdate
   const frameClass = cn(options.unstyled !== true && frame, options.class)
   const controlled = element.forward((node) => {
+    // Read from the finished textarea, so a `disabled` attribute the caller chained counts.
+    const disabled = options.props?.disabled === true || node.elementAttrs["disabled"] !== undefined
     if (onUpdate !== undefined && node.handlers.input !== undefined) {
       throw new Error(
         "Textarea: the element already handles input, which onUpdate would replace. Send the message from onUpdate"

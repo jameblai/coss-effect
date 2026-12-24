@@ -57,37 +57,32 @@ describe("textarea", () => {
 
     await userEvent.click(textarea())
     await userEvent.keyboard("one{Enter}two{Enter}three{Enter}four{Enter}five")
-    await mounted.settle()
-    expect(document.querySelector("output")!.textContent).toBe(String("one\ntwo\nthree\nfour\nfive".length))
+    await expect.poll(() => document.querySelector("output")!.textContent).toBe(String("one\ntwo\nthree\nfour\nfive".length))
     expect(textarea().getBoundingClientRect().height).toBeGreaterThan(empty)
 
     await userEvent.click(document.querySelector("#clear")!)
-    await mounted.settle()
-    expect(textarea().value).toBe("")
+    await expect.poll(() => textarea().value).toBe("")
     expect(textarea().getBoundingClientRect().height).toBe(empty)
   })
 
   it("is disabled and dims while the Model says so", async () => {
     mounted = await mount(Example)
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(textarea().disabled).toBe(true)
+    await expect.poll(() => textarea().disabled).toBe(true)
     expect(textarea().hasAttribute("data-disabled")).toBe(true)
     expect(getComputedStyle(textarea().parentElement!).opacity).toBe("0.64")
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
+    await expect.poll(() => textarea().disabled).toBe(false)
     await userEvent.type(textarea(), "hi")
-    await mounted.settle()
-    expect(document.querySelector("output")!.textContent).toBe("2")
+    await expect.poll(() => document.querySelector("output")!.textContent).toBe("2")
   })
 
   it("keeps and sends what is typed when it has no value", async () => {
     mounted = await mount(Example)
     const draft = document.querySelector<HTMLTextAreaElement>("#draft")!
     await userEvent.type(draft, "hello")
-    await mounted.settle()
+    await expect.poll(() => document.querySelector("#draft-length")!.textContent).toBe("5")
     expect(draft.value).toBe("hello")
-    expect(document.querySelector("#draft-length")!.textContent).toBe("5")
   })
 })

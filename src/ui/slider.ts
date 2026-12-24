@@ -3,6 +3,7 @@ import { Component, Mount, type View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Slider as KitSlider, type SliderEvents, type SliderProps } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { styled } from "#lib/element"
 
 /** What a kit `Slider`'s `view` closure receives, and what `Slider`'s `children` function gets. */
 export type SliderParts = Component.Headless.Parts<typeof KitSlider>
@@ -134,7 +135,8 @@ const PlaceSliderThumbs = Mount.make(
       yield* Effect.acquireRelease(
         Effect.sync(() => {
           place()
-          observer?.observe(control)
+          // The outer box: the inset of a press changes only the inner one, while the thumb is drawn larger.
+          observer?.observe(control, { box: "border-box" })
           for (const thumb of thumbs()) observer?.observe(thumb)
         }),
         () =>
@@ -238,15 +240,9 @@ export const Slider = <Msg, C extends View.Children<Msg> = []>(
       const children = typeof options.children === "function"
         ? options.children({ ...slider, formattedValues, inputIds })
         : options.children
-      const element = options.element ?? h.div
       return slider
         .root(
-          element.attr(
-            "class",
-            [element.elementAttrs["class"], cn("data-[orientation=horizontal]:w-full", options.class)]
-              .filter(Boolean)
-              .join(" ")
-          )
+          styled(options.element ?? h.div, undefined, "data-[orientation=horizontal]:w-full", options.class)
         )
         .children(
           children ?? [],

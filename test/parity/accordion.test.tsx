@@ -5,10 +5,19 @@ import {
   AccordionPanel as CossAccordionPanel,
   AccordionTrigger as CossAccordionTrigger
 } from "@coss/ui/components/accordion"
+import { Button as CossButton } from "@coss/ui/components/button"
+import {
+  Tooltip as CossTooltip,
+  TooltipPopup as CossTooltipPopup,
+  TooltipProvider as CossTooltipProvider,
+  TooltipTrigger as CossTooltipTrigger
+} from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
-import { Accordion, AccordionItem } from "effect/ui/kit"
+import { Accordion, AccordionItem, Tooltip } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { AccordionContent, AccordionItemRoot, AccordionPanel, AccordionRoot, AccordionTrigger } from "#ui/accordion"
+import { Button } from "#ui/button"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const items = [
@@ -263,6 +272,67 @@ describe("accordion", () => {
     expect(result.design).toEqual([])
     expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("a tooltip called around an item, so the item stays the accordion's child", async () => {
+    const result = await parity({
+      reference: (
+        <CossTooltipProvider>
+          <CossAccordion defaultValue={["b"]}>
+            <CossAccordionItem value="a">
+              <CossAccordionTrigger>Profile</CossAccordionTrigger>
+            </CossAccordionItem>
+            <CossAccordionItem value="b">
+              <CossAccordionTrigger>Security</CossAccordionTrigger>
+              <CossAccordionPanel>
+                <CossTooltip open={false}>
+                  <CossTooltipTrigger render={<CossButton variant="link" />}>Why?</CossTooltipTrigger>
+                  <CossTooltipPopup>To keep others out</CossTooltipPopup>
+                </CossTooltip>
+              </CossAccordionPanel>
+            </CossAccordionItem>
+          </CossAccordion>
+        </CossTooltipProvider>
+      ),
+      effect: (h) =>
+        Accordion(h, {
+          props: { value: ["b"] },
+          onEmit: ignore,
+          view: (accordion) =>
+            AccordionRoot(h, accordion).children(
+              AccordionItem(h, {
+                key: "a",
+                props: { value: "a" },
+                view: (item) => AccordionItemRoot(h, item).children(AccordionTrigger(h, item).children("Profile"))
+              }),
+              AccordionItem(h, {
+                key: "b",
+                props: { value: "b" },
+                view: (item) =>
+                  Tooltip(h, {
+                    props: { open: false, ...tooltipDefaults },
+                    onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                    view: (tooltip) =>
+                      AccordionItemRoot(h, item).children(
+                        AccordionTrigger(h, item).children("Security"),
+                        AccordionPanel(h, item)?.children(
+                          Button(h, { element: TooltipTrigger(h, tooltip), variant: "link" }).children("Why?"),
+                          TooltipPopup(h, tooltip).children("To keep others out")
+                        )
+                      )
+                  })
+              })
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    // The tooltip's own, which `tooltip.test.tsx` pins too.
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "accordion > accordion-item[2] > accordion-panel > div > tooltip-trigger: id "(generated)" is (absent)",
+      ]
+    `)
   })
 
   it("trigger focused from the keyboard", async () => {

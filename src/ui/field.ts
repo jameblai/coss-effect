@@ -1,12 +1,10 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Field } from "effect/ui/kit"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 
 /** What a kit `Field`'s `view` closure receives. */
 export type FieldParts = Component.Headless.Parts<typeof Field>
-
-type Styleable = Parameters<typeof styled>[0]
 
 /** The plain builder of one of `h`'s tags. */
 type ElementOf<Msg, Tag extends "div" | "label" | "p"> = ReturnType<Html.H<Msg>[Tag]["attr"]>
@@ -23,7 +21,64 @@ export interface FieldPartOptions<E> {
  *
  * For a group of checkboxes or radios under one legend, draw it on a kit
  * `Fieldset`'s root: `FieldRoot(h, field, { element: fieldset.root(h.fieldset) })`,
- * with a `FieldsetLegend` in it.
+ * with a `FieldsetLegend` in it. Draw the group's own root on
+ * `field.focusWithin`, so the field knows when it has focus and when it was
+ * left: `field.focusWithin(CheckboxGroupRoot(h, checkboxGroup))`,
+ * `field.focusWithin(RadioGroupRoot(h, radioGroup))`.
+ *
+ * For a `Select`, which gives its trigger an `id` of its own, pass the same
+ * `id` to the field and to the select, so the label names the trigger. Put
+ * the trigger on `field.member` and the field's root on `field.focusWithin`,
+ * as the focus moves into the popup. Call the select around the root, which
+ * then holds the trigger and the popup:
+ *
+ * ```ts
+ * Field(h, {
+ *   props: { id: "framework" },
+ *   view: (field) =>
+ *     Select(h, {
+ *       props: { ...selectDefaults, id: "framework", open: model.open, value: model.framework, items },
+ *       onEmit,
+ *       view: (select) =>
+ *         field.focusWithin(FieldRoot(h, field)).children(
+ *           FieldLabel(h, field).children("Framework"),
+ *           SelectTrigger(h, select, { element: field.member(h.button) }).children(SelectValue(h, select)),
+ *           SelectPopup(h, select)?.children(
+ *             items.map(({ value, label }) => SelectItem(h, select, { value }).children(label))
+ *           )
+ *         )
+ *     })
+ * })
+ * ```
+ *
+ * A `Combobox` is called around the root the same way. Its text input is the
+ * field's control, so it needs no shared `id` and no `field.focusWithin`: the
+ * label names the input, and a press on the label focuses it.
+ *
+ * ```ts
+ * Field(h, {
+ *   view: (field) =>
+ *     Combobox(h, {
+ *       props: { ...comboboxDefaults, open, value, inputValue, items, disabled: field.disabled },
+ *       onEmit,
+ *       view: (combobox) =>
+ *         FieldRoot(h, field).children(
+ *           FieldLabel(h, field).children("Fruit"),
+ *           ComboboxInput(h, combobox, { element: field.control(h.input) }),
+ *           ComboboxPopup(h, combobox)?.children(
+ *             ComboboxList(h, combobox, {
+ *               children: combobox.items.map(({ value, label }) => ComboboxItem(h, combobox, { value }).children(label))
+ *             })
+ *           )
+ *         )
+ *     })
+ * })
+ * ```
+ *
+ * With chips, the control is `ComboboxChipsInput(h, combobox, { element: field.control(h.input) })`.
+ * With `inputInPopup`, the button is the control, wired as a select's trigger
+ * is: the same `id` for the field and the combobox, the root on
+ * `field.focusWithin`, and `ComboboxTrigger(h, combobox, { element: field.member(h.button) })`.
  *
  * The field doesn't validate. Check the value in `update` and pass the outcome
  * as `invalid` to the kit's `props`, or spread `fieldValidationProps` there.
@@ -53,6 +108,12 @@ export interface FieldLabelOptions<Msg> extends FieldPartOptions<ElementOf<Msg, 
  * The label of the field's control. It dims while the field is disabled.
  * In a `FieldItem`, wrap it around the item's own checkbox or radio with
  * `for: null`.
+ *
+ * It points at the control drawn on `field.control`. A `Select` gives its
+ * trigger an `id` itself: pass the same one to both, `Field(h, { props: { id: "framework" }, ... })`
+ * and `Select(h, { props: { id: "framework", ... }, ... })`, and draw the
+ * trigger with `SelectTrigger(h, select, { element: field.member(h.button) })`.
+ * `FieldRoot` shows it whole, and a `Combobox` too.
  */
 export const FieldLabel = <Msg>(h: Html.H<Msg>, field: FieldParts, options: FieldLabelOptions<Msg> = {}) => {
   const label = field.label(
@@ -75,13 +136,17 @@ export interface FieldItemOptions<E> extends FieldPartOptions<E> {
 /**
  * One option of a checkbox or radio group in the field, with the field's
  * state attributes. Its label goes around its control, with `for: null`, and
- * the control goes on `field.member`:
+ * the control goes on `field.member`. The group's root around the items goes
+ * on `field.focusWithin`: `field.member` doesn't follow the focus, so without
+ * it the field is never focused or touched.
  *
  * ```ts
- * FieldItem(h, field).children(
- *   FieldLabel(h, field, { for: null }).children(
- *     Radio(h, radioGroup, { value: "pro", element: field.member(h.button) }),
- *     " Pro"
+ * field.focusWithin(RadioGroupRoot(h, radioGroup)).children(
+ *   FieldItem(h, field).children(
+ *     FieldLabel(h, field, { for: null }).children(
+ *       Radio(h, radioGroup, { value: "pro", element: field.member(h.button) }),
+ *       " Pro"
+ *     )
  *   )
  * )
  * ```

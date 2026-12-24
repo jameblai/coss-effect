@@ -1,8 +1,9 @@
 import { type Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ButtonElement, InputElement, NumberField } from "effect/ui/kit"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 import { MinusIcon, PlusIcon } from "#lib/icons"
+import { popupInBody } from "#lib/popup"
 import { Label } from "#ui/label"
 
 /** What a kit `NumberField`'s `view` closure receives. */
@@ -14,11 +15,24 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
-export interface NumberFieldRootOptions<Msg> extends ClassOption {
+/** The plain builder of one of `h`'s tags. */
+type ElementOf<Msg, Tag extends "div" | "span"> = ReturnType<Html.H<Msg>[Tag]["attr"]>
+
+const groupClass =
+  "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-within:border-ring focus-within:ring-[3px] has-aria-invalid:border-destructive/36 focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 data-disabled:pointer-events-none data-disabled:opacity-64 sm:text-sm dark:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [[data-disabled],:focus-within,[aria-invalid]]:shadow-none"
+
+export interface NumberFieldRootOptions<E> extends ClassOption {
   /** Sizes the input and the buttons inside. `"default"` unless set. */
   readonly size?: NumberFieldSize | undefined
-  /** The caller's `h.div`, to stack another part on it: `field.root(h.div)` in a field. `h.div` when left out. */
-  readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
+  /**
+   * Draws the root as its own `NumberFieldGroup`, one element with the frame's
+   * look: for an input without buttons, such as one in a `Group`. Its
+   * children go straight in it. A `NumberFieldGroup` passed as `element`
+   * would keep the group's own `data-slot` instead.
+   */
+  readonly group?: boolean | undefined
+  /** The caller's element, to draw another tag or stack another part on it: `field.root(h.div)` in a field. `h.div` when left out. */
+  readonly element?: E | undefined
 }
 
 /**
@@ -28,36 +42,44 @@ export interface NumberFieldRootOptions<Msg> extends ClassOption {
  * In a field, pass `disabled: field.disabled` to the kit's `props` and
  * `field.control(h.input)` to `NumberFieldInput` as `element`. Every other
  * part takes `field.root(...)`, for the field's state attributes.
+ *
+ * With `group: true` the root is its own group:
+ * `NumberFieldRoot(h, numberField, { group: true, class: "gap-0" }).children(NumberFieldInput(h, numberField))`.
+ *
+ * In a `Group`, whose looks go by its direct children, there are two ways.
+ * Draw the root straight in the `Group`, with `group: true`:
+ * `Group(h).children(NumberField(h, { ..., view: (numberField) => NumberFieldRoot(h, numberField, { group: true }).children(...) }), Button(h))`.
+ * Or call the kit's `NumberField` around the `Group` and return the `Group`
+ * from its `view`, for a root that shares the row with parts of its own:
+ * `NumberField(h, { ..., view: (numberField) => Group(h).children(NumberFieldRoot(h, numberField, { group: true }).children(...), Button(h)) })`.
  */
-export const NumberFieldRoot = <Msg>(
+export const NumberFieldRoot = <Msg, E extends Styleable = ElementOf<Msg, "div">>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: NumberFieldRootOptions<Msg> = {}
-) =>
-  numberField.root(
-    styled(options.element ?? h.div, "number-field", "flex w-full flex-col items-start gap-2", options.class)
-      .attr("data-size", options.size ?? "default")
-  )
+  options: NumberFieldRootOptions<E> = {}
+): ReturnType<E["attr"]> => {
+  const root = (styled(
+    options.element ?? h.div,
+    "number-field",
+    options.group === true && groupClass,
+    "flex w-full flex-col items-start gap-2",
+    options.class
+  ) as ElementOf<Msg, "div">).attr("data-size", options.size ?? "default")
+  return numberField.root(options.group === true ? numberField.group(root) : root) as ReturnType<E["attr"]>
+}
 
-export interface NumberFieldGroupOptions<Msg> extends ClassOption {
-  /** The caller's `h.div`, to stack another part on it: `field.root(h.div)` shows a field's state on the group. */
-  readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
+export interface NumberFieldGroupOptions<E> extends ClassOption {
+  /** The caller's element, to draw another tag or stack another part on it: `field.root(h.div)` shows a field's state on the group. */
+  readonly element?: E | undefined
 }
 
 /** The frame around the input and its two buttons: `NumberFieldDecrement`, `NumberFieldInput`, `NumberFieldIncrement`. */
-export const NumberFieldGroup = <Msg>(
+export const NumberFieldGroup = <Msg, E extends Styleable = ElementOf<Msg, "div">>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: NumberFieldGroupOptions<Msg> = {}
-) =>
-  numberField.group(
-    styled(
-      options.element ?? h.div,
-      "number-field-group",
-      "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-within:border-ring focus-within:ring-[3px] has-aria-invalid:border-destructive/36 focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 data-disabled:pointer-events-none data-disabled:opacity-64 sm:text-sm dark:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [[data-disabled],:focus-within,[aria-invalid]]:shadow-none",
-      options.class
-    )
-  )
+  options: NumberFieldGroupOptions<E> = {}
+): ReturnType<E["attr"]> =>
+  numberField.group(styled(options.element ?? h.div, "number-field-group", groupClass, options.class) as E)
 
 export interface NumberFieldStepperOptions<Msg, R = never> extends ClassOption {
   /** Makes this one button unavailable. */
@@ -151,7 +173,7 @@ const inputIdOf = <Msg>(h: Html.H<Msg>, numberField: NumberFieldParts): string |
   return button._tag === "Element" ? button.attrs["aria-controls"] : undefined
 }
 
-export interface NumberFieldScrubAreaOptions<Msg = never> extends ClassOption {
+export interface NumberFieldScrubAreaOptions<E> extends ClassOption {
   /** The label's text. It names the input. */
   readonly label: string
   /** The drag that changes the value: `"horizontal"` unless set. */
@@ -160,8 +182,8 @@ export interface NumberFieldScrubAreaOptions<Msg = never> extends ClassOption {
   readonly pixelSensitivity?: number | undefined
   /** How far the cursor goes from the area before it comes back in on the other side. */
   readonly teleportDistance?: number | undefined
-  /** The caller's `h.span`, to stack another part on it: `field.root(h.span)` in a field. `h.span` when left out. */
-  readonly element?: ReturnType<Html.H<Msg>["span"]["attr"]> | undefined
+  /** The caller's element, to draw another tag or stack another part on it: `field.root(h.span)` in a field. `h.span` when left out. */
+  readonly element?: E | undefined
 }
 
 /**
@@ -170,23 +192,28 @@ export interface NumberFieldScrubAreaOptions<Msg = never> extends ClassOption {
  * straight into `NumberFieldRoot`, before the group. A two-headed arrow
  * stands in for the pointer during a drag.
  */
-export const NumberFieldScrubArea = <Msg>(
+export const NumberFieldScrubArea = <Msg, E extends Styleable = ElementOf<Msg, "span">>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: NumberFieldScrubAreaOptions<Msg>
-) => {
+  options: NumberFieldScrubAreaOptions<E>
+): ReturnType<E["attr"]> => {
   const cursor = numberField
     .scrubAreaCursor(
       h.span
         .class("drop-shadow-[0_1px_1px_#0008] filter")
-        // Clears what a browser gives a popover, and what the scrub area around it hands down.
-        .style({ background: "transparent", color: "inherit", cursor: "auto", overflow: "visible", userSelect: "auto" })
+        // Clears what a browser gives a popover too.
+        .style({ ...popupInBody, background: "transparent", color: "inherit", overflow: "visible" })
     )
     ?.attr("role", "presentation")
     .children(CursorGrowIcon(h))
   return numberField
     .scrubArea({
-      element: styled(options.element ?? h.span, "number-field-scrub-area", "flex cursor-ew-resize", options.class),
+      element: styled(
+        options.element ?? h.span,
+        "number-field-scrub-area",
+        "flex cursor-ew-resize",
+        options.class
+      ) as ElementOf<Msg, "span">,
       direction: options.direction,
       pixelSensitivity: options.pixelSensitivity,
       teleportDistance: options.teleportDistance
@@ -197,7 +224,7 @@ export const NumberFieldScrubArea = <Msg>(
         Label(h, { class: "cursor-ew-resize" }).attr("for", inputIdOf(h, numberField)).children(options.label),
         cursor
       )
-    )
+    ) as ReturnType<E["attr"]>
 }
 
 /** The two-headed arrow a drag across `NumberFieldScrubArea` shows. */

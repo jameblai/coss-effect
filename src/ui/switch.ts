@@ -1,7 +1,7 @@
 import type { Html } from "effect/ui/html"
 import { Switch as KitSwitch, type SwitchButton, type SwitchProps, type SwitchSpan } from "effect/ui/kit"
 import { styled } from "#lib/element"
-import { inlineBoxStyle } from "#lib/inline-box"
+import { enabledFieldInvalid, inlineBox } from "#lib/inline-box"
 
 const root =
   "inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-200 [--thumb-size:--spacing(5)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-disabled:cursor-not-allowed data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-64 sm:[--thumb-size:--spacing(4)]"
@@ -14,6 +14,10 @@ export interface SwitchOptions<Msg, R = never> {
   readonly props?: (Omit<SwitchProps, "checked"> & { readonly checked?: boolean | undefined }) | undefined
   /** The message a click sends, from the value the user asked for. */
   readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<Msg> | undefined) | undefined
+  /**
+   * A cursor class takes the place of the cursor of the label around it, also
+   * while its variant doesn't match: write `cursor-[inherit] sm:cursor-help`.
+   */
   readonly class?: string | undefined
   /** The caller's `h.button`, to draw the switch on a field's control. `h.button` when left out. */
   readonly element?: SwitchButton<Msg, R> | undefined
@@ -33,9 +37,7 @@ export const Switch = <Msg, R = never>(h: Html.H<Msg>, options: SwitchOptions<Ms
       parts
         .root(
           styled(
-            (options.element ?? (h.button as SwitchButton<Msg, R>)).forward((node) =>
-              node.attr("style", inlineBoxStyle(node.elementAttrs, { baseline: false }))
-            ),
+            (options.element ?? (h.button as SwitchButton<Msg, R>)).forward((node) => enabledFieldInvalid(inlineBox(node, { baseline: false }))),
             "switch",
             root,
             options.class

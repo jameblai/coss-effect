@@ -17,7 +17,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Icon } from "#lib/icons"
 import { AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, AvatarRoot } from "#ui/avatar"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
-import { parity, type ParityResult } from "../support/parity.tsx"
+import { parity, type ParityOptions, type ParityResult } from "../support/parity.tsx"
 
 // A picture that loads without the network: a 2×2 PNG.
 const photo =
@@ -52,11 +52,16 @@ const effectAvatar = (
       )
   })
 
-/** Every picture a side has started to load, settled once it has loaded or failed. */
-let settled: Array<Promise<void>> = []
+/**
+ * The pictures being loaded, in order, each settled once it has loaded or
+ * failed. Both sides load a picture in an image of their own first, and only
+ * draw it once that has loaded.
+ */
+let loading: Array<Promise<void>> = []
+let side: "reference" | "effect" = "reference"
 
 const track = (image: HTMLImageElement): void => {
-  settled.push(
+  loading.push(
     new Promise((resolve) => {
       image.addEventListener("load", () => resolve())
       image.addEventListener("error", () => resolve())
@@ -64,12 +69,26 @@ const track = (image: HTMLImageElement): void => {
   )
 }
 
-/** Waits for a side's pictures. The harness then waits for the renders they cause. */
-const loadPictures = async () => {
-  await expect.poll(() => settled.length).toBeGreaterThan(0)
-  await Promise.all(settled)
-  settled = []
-}
+/**
+ * `parity` for avatars with this many pictures: compares once each side has
+ * loaded all of its own. The harness then waits for the renders they cause.
+ */
+const parityWithPictures = (count: number, options: Pick<ParityOptions, "reference" | "effect" | "scope">) =>
+  parity({
+    ...options,
+    effect: (h) => {
+      if (side === "reference") {
+        // The pictures the reference drew count for nothing here.
+        side = "effect"
+        loading = []
+      }
+      return options.effect(h)
+    },
+    interact: async () => {
+      await expect.poll(() => loading.length).toBeGreaterThanOrEqual(count)
+      await Promise.all(loading.slice(0, count))
+    }
+  })
 
 /** Both sides show this many pictures. */
 const expectPictures = (result: ParityResult, count: number) => {
@@ -81,7 +100,8 @@ const ignore = { RequestedClose: () => undefined, RequestedOpen: () => undefined
 
 describe("avatar", () => {
   beforeEach(() => {
-    settled = []
+    loading = []
+    side = "reference"
     const NativeImage = window.Image
     vi.stubGlobal(
       "Image",
@@ -105,15 +125,14 @@ describe("avatar", () => {
   })
 
   it("image, loaded", async () => {
-    const result = await parity({
+    const result = await parityWithPictures(1, {
       reference: (
         <CossAvatar>
           <CossAvatarImage alt="Luke Tracy" src={photo} />
           <CossAvatarFallback>LT</CossAvatarFallback>
         </CossAvatar>
       ),
-      effect: (h) => effectAvatar(h, { src: photo, alt: "Luke Tracy", fallback: "LT" }),
-      interact: loadPictures
+      effect: (h) => effectAvatar(h, { src: photo, alt: "Luke Tracy", fallback: "LT" })
     })
     expectPictures(result, 1)
     expect(result.referenceHtml).not.toContain("avatar-fallback")
@@ -138,15 +157,14 @@ describe("avatar", () => {
   })
 
   it("an image that fails shows the fallback", async () => {
-    const result = await parity({
+    const result = await parityWithPictures(1, {
       reference: (
         <CossAvatar>
           <CossAvatarImage alt="Luke Tracy" src={broken} />
           <CossAvatarFallback>LT</CossAvatarFallback>
         </CossAvatar>
       ),
-      effect: (h) => effectAvatar(h, { src: broken, alt: "Luke Tracy", fallback: "LT" }),
-      interact: loadPictures
+      effect: (h) => effectAvatar(h, { src: broken, alt: "Luke Tracy", fallback: "LT" })
     })
     expectPictures(result, 0)
     expect(result.referenceHtml).toContain("avatar-fallback")
@@ -180,7 +198,7 @@ describe("avatar", () => {
 
   it("sizes, with and without the image", async () => {
     const sizes = ["4", "6", "8", "10", "12"]
-    const result = await parity({
+    const result = await parityWithPictures(5, {
       reference: (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">
@@ -218,8 +236,7 @@ describe("avatar", () => {
               effectAvatar(h, { key: `initials-${size}`, class: `[--avatar-size:--spacing(${size})]`, fallback: "AV" })
             )
           )
-        ),
-      interact: loadPictures
+        )
     })
     expectPictures(result, 5)
     expect(result.design).toEqual([])
@@ -229,7 +246,7 @@ describe("avatar", () => {
 
   it("radius", async () => {
     const radii = ["rounded-md", "rounded-xl", "rounded-full"]
-    const result = await parity({
+    const result = await parityWithPictures(3, {
       reference: (
         <div className="flex items-center gap-4">
           {radii.map((radius) => (
@@ -243,8 +260,7 @@ describe("avatar", () => {
       effect: (h) =>
         h.div.class("flex items-center gap-4").children(
           radii.map((radius) => effectAvatar(h, { key: radius, src: photo, alt: "User", class: radius, fallback: "AV" }))
-        ),
-      interact: loadPictures
+        )
     })
     expectPictures(result, 3)
     expect(result.design).toEqual([])
@@ -253,7 +269,7 @@ describe("avatar", () => {
   })
 
   it("a status dot beside it", async () => {
-    const result = await parity({
+    const result = await parityWithPictures(1, {
       reference: (
         <div className="relative">
           <CossAvatar className="rounded-lg">
@@ -274,8 +290,7 @@ describe("avatar", () => {
           h.span
             .class("absolute -end-0.5 -top-0.5 size-2 rounded-full bg-emerald-500 outline-2 outline-background")
             .attr("aria-hidden", "true")
-        ),
-      interact: loadPictures
+        )
     })
     expectPictures(result, 1)
     expect(result.design).toEqual([])
@@ -284,7 +299,7 @@ describe("avatar", () => {
   })
 
   it("group, first on top, with a count", async () => {
-    const result = await parity({
+    const result = await parityWithPictures(3, {
       reference: (
         <CossAvatarGroup>
           {people.map((person) => (
@@ -302,8 +317,7 @@ describe("avatar", () => {
             effectAvatar(h, { key: person.initials, src: photo, alt: person.name, fallback: person.initials })
           ),
           AvatarGroupCount(h).children("+2")
-        ),
-      interact: loadPictures
+        )
     })
     expectPictures(result, 3)
     expect(result.design).toEqual([])
@@ -384,7 +398,7 @@ describe("avatar", () => {
   const control = "cursor-pointer outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
 
   it("p-avatar-17: drawn as a button", async () => {
-    const result = await parity({
+    const result = await parityWithPictures(1, {
       reference: (
         <CossAvatar className={control} render={<button aria-label="Open Frida Kahlo's profile" type="button" />}>
           <CossAvatarImage alt="Frida Kahlo" src={photo} />
@@ -402,8 +416,7 @@ describe("avatar", () => {
               AvatarImage(h, avatar, { alt: "Frida Kahlo" }),
               AvatarFallback(h, avatar)?.children("FK")
             )
-        }),
-      interact: loadPictures
+        })
     })
     expectPictures(result, 1)
     expect(result.design).toEqual([])
@@ -436,8 +449,31 @@ describe("avatar", () => {
     expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
-  it("p-avatar-20: the trigger of a tooltip", async () => {
+  it("group, attributes on the count", async () => {
     const result = await parity({
+      reference: (
+        <CossAvatarGroup>
+          <CossAvatar>
+            <CossAvatarFallback>FK</CossAvatarFallback>
+          </CossAvatar>
+          <CossAvatarGroupCount aria-label="2 more people" id="more" title="2 more">+2</CossAvatarGroupCount>
+        </CossAvatarGroup>
+      ),
+      effect: (h) =>
+        AvatarGroup(h).children(
+          effectAvatar(h, { fallback: "FK" }),
+          AvatarGroupCount(h)
+            .attrs({ "aria-label": "2 more people", id: "more", title: "2 more" })
+            .children("+2")
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+
+  it("p-avatar-20: the trigger of a tooltip", async () => {
+    const result = await parityWithPictures(1, {
       reference: (
         <CossTooltip>
           <CossTooltipTrigger render={<CossAvatar />}>
@@ -464,7 +500,6 @@ describe("avatar", () => {
               TooltipPopup(h, tooltip)?.children("Frida Kahlo")
             )
         }),
-      interact: loadPictures,
       scope: "[data-slot=tooltip-trigger]"
     })
     expectPictures(result, 1)
@@ -481,6 +516,7 @@ describe("avatar", () => {
       [
         "tooltip-trigger: tag <span> is <button>",
         "tooltip-trigger: id "(generated)" is (absent)",
+        "tooltip-trigger: type (absent) is "button"",
       ]
     `)
   })
@@ -543,8 +579,11 @@ describe("avatar", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "avatar-group > tooltip-trigger[1]: tag <span> is <button>",
+        "avatar-group > tooltip-trigger[1]: type (absent) is "button"",
         "avatar-group > tooltip-trigger[2]: tag <span> is <button>",
+        "avatar-group > tooltip-trigger[2]: type (absent) is "button"",
         "avatar-group > tooltip-trigger[3]: tag <span> is <button>",
+        "avatar-group > tooltip-trigger[3]: type (absent) is "button"",
       ]
     `)
   })

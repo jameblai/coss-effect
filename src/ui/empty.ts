@@ -82,7 +82,7 @@ export const EmptyMedia = <Msg>(h: Html.H<Msg>, options: EmptyMediaOptions = {})
     )
 }
 
-/** What is missing, in a few words. */
+/** What is missing, in a few words: `EmptyTitle(h).children("No projects yet")`. */
 export const EmptyTitle = <Msg>(h: Html.H<Msg>, options: EmptyOptions = {}) =>
   h.div.attr("class", cn("font-bold font-heading text-xl", options.class)).attr("data-slot", "empty-title")
 

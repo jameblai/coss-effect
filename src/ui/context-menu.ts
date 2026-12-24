@@ -1,8 +1,9 @@
-import { type Component, View } from "effect/ui"
+import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ContextMenuParts, Menu } from "effect/ui/kit"
 import { styled } from "#lib/element"
 import { ChevronRightIcon } from "#lib/icons"
+import { divAround, insetAttr, itemIndicator, menuPopup, type MenuPopupOptions, type MenuPopupParts } from "#lib/menu-parts"
 
 /** What a kit `ContextMenu`'s `view` closure receives. */
 export type { ContextMenuParts }
@@ -43,27 +44,17 @@ interface ItemOptions extends ClassOption {
 type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
 type LinkElement<Msg> = ReturnType<Html.H<Msg>["a"]["attr"]>
 
-const insetAttr = (inset: boolean | undefined) => inset === undefined ? undefined : String(inset)
-
-/**
- * A `<div>` whose children are drawn by `place`, inside the part's own markup.
- * What the caller chains on the part still lands on the `<div>` itself.
- */
-const divAround = <Msg>(
-  h: Html.H<Msg>,
-  place: (children: ReadonlyArray<View.Node<Msg>>) => View.Children<Msg, never>
-): DivElement<Msg> =>
-  h.div.forward((node) => {
-    const built = View.build(node, [])
-    return { ...built, children: View.children<Msg>(place(built.children)) as Array<View.Node<Msg>> }
-  })
-
 /**
  * The area a right click or a long press opens the menu over:
  * `ContextMenuTrigger(h, contextMenu, { class: "h-32 w-full" }).children("Right click here")`.
  * Tab skips it, so it never shows a focus ring. To let the keyboard reach it,
  * and open the menu with Shift+F10 or the menu key, give it a tab stop:
- * `ContextMenuTrigger(h, contextMenu, { element: h.div.attr("tabindex", "0") })`.
+ * `ContextMenuTrigger(h, contextMenu).attr("tabindex", "0")`.
+ *
+ * Some containers' classes go by their direct children, such as a `Card`'s.
+ * Return the container itself from the menu's `view`, with no element of
+ * your own around the area and the popup:
+ * `view: (contextMenu) => Card(h).children(ContextMenuTrigger(h, contextMenu, { element: CardPanel(h) }), ContextMenuPopup(h, contextMenu)?.children(...))`.
  */
 export const ContextMenuTrigger = <Msg>(
   h: Html.H<Msg>,
@@ -73,58 +64,29 @@ export const ContextMenuTrigger = <Msg>(
     readonly element?: DivElement<Msg> | undefined
   } = {}
 ) => {
-  const element = options.element ?? h.div
-  const tabIndex = element.elementAttrs["tabindex"]
-  return contextMenu.trigger(
-    styled(element, "context-menu-trigger", options.class).forward((area) => area.attr("tabindex", tabIndex))
-  )
-}
-
-export interface ContextMenuPopupOptions extends ClassOption {
-  /** `keepMounted: true` keeps the popup in the page, hidden, while the menu is closed. */
-  readonly portalProps?: { readonly keepMounted?: boolean | undefined } | undefined
-}
-
-type PopupParts = Pick<ContextMenuSubParts, "mounted" | "popup" | "positioner"> & { readonly nested?: boolean | undefined }
-
-const popupOf = <Msg>(
-  h: Html.H<Msg>,
-  contextMenu: PopupParts,
-  slot: string,
-  options: ContextMenuPopupOptions
-) => {
-  if (!contextMenu.mounted && options.portalProps?.keepMounted !== true) return undefined
+  // The kit makes any area without a `tabindex` a tab stop: note the caller's before it does, and put it back after.
+  let tabIndex: string | undefined
   return contextMenu
-    .popup(
-      styled(
-        divAround(h, (children) => [
-          h.div.class("max-h-(--available-height) w-full overflow-y-auto p-1").children(children)
-        ])
-          // An `aria-label` names the popup in place of its trigger.
-          .forward((node) =>
-            node.elementAttrs["aria-label"] === undefined ? node : node.attr("aria-labelledby", undefined)
-          ),
-        slot,
-        "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] focus:outline-none dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
-        options.class
-      )
+    .trigger(
+      styled(options.element ?? h.div, "context-menu-trigger", options.class)
+        .forward((area) => area.attr("tabindex", tabIndex))
     )
-    .forward((popup) =>
-      contextMenu
-        .positioner(
-          h.div
-            .class("z-50")
-            .attrs({
-              "data-nested": contextMenu.nested === true ? "" : undefined,
-              "data-slot": "context-menu-positioner",
-              hidden: contextMenu.mounted ? undefined : ""
-            })
-            // The positioner is a popover: undo the background and the scrolling a browser gives one.
-            .style({ backgroundColor: "transparent", overflow: "visible" })
-        )
-        .children(popup)
-    )
+    .forward((area) => {
+      tabIndex = area.elementAttrs["tabindex"]
+      return area
+    })
 }
+
+/** The options of `ContextMenuPopup` and `ContextMenuSubPopup`. */
+export type { MenuPopupOptions as ContextMenuPopupOptions }
+
+const popupDesign = {
+  class:
+    "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] focus:outline-none dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  positionerClass: "z-50",
+  positionerSlot: "context-menu-positioner",
+  scrollClass: "max-h-(--available-height) w-full overflow-y-auto p-1"
+} as const
 
 /**
  * The menu's box, with the positioner that places it. Chain its items:
@@ -134,9 +96,9 @@ const popupOf = <Msg>(
  */
 export const ContextMenuPopup = <Msg>(
   h: Html.H<Msg>,
-  contextMenu: PopupParts,
-  options: ContextMenuPopupOptions = {}
-) => popupOf(h, contextMenu, "context-menu-popup", options)
+  contextMenu: MenuPopupParts,
+  options: MenuPopupOptions = {}
+) => menuPopup(h, contextMenu, { ...popupDesign, slot: "context-menu-popup" }, options)
 
 /** A group of items. Give its `ContextMenuGroupLabel` the same `group`, a name of its own in this menu. */
 export const ContextMenuGroup = <Msg>(
@@ -145,6 +107,7 @@ export const ContextMenuGroup = <Msg>(
   options: ClassOption & { readonly group: string }
 ) => contextMenu.group({ element: styled(h.div, "context-menu-group", options.class), group: options.group })
 
+/** The looks of a `ContextMenuItem`: `"destructive"` is for an action that deletes. */
 export type ContextMenuItemVariant = "default" | "destructive"
 
 const itemClass =
@@ -201,13 +164,6 @@ export const ContextMenuLinkItem = <Msg>(
     closeOnClick: options.closeOnClick ?? true
   })
 
-// The item itself says it is checked: its indicator is only drawn.
-const indicator = <Msg>(h: Html.H<Msg>, classes: string, highlighted: boolean) =>
-  h.span
-    .class(classes)
-    .attr("data-highlighted", highlighted ? "" : undefined)
-    .forward((node) => node.attr("aria-checked", undefined))
-
 const tick = <Msg>(h: Html.H<Msg>) =>
   h.svg
     .attrs({
@@ -244,7 +200,7 @@ export const ContextMenuCheckboxItem = <Msg>(
             h.span.class("col-start-1").children(children),
             contextMenu
               .checkboxItemIndicator({
-                element: indicator(
+                element: itemIndicator(
                   h,
                   "inset-shadow-[0_1px_--theme(--color-black/4%)] inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-200 [--thumb-size:--spacing(4)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-64 sm:[--thumb-size:--spacing(3)]",
                   highlighted
@@ -260,7 +216,7 @@ export const ContextMenuCheckboxItem = <Msg>(
           ]
           : [
             contextMenu
-              .checkboxItemIndicator({ element: indicator(h, "col-start-1 -ms-0.5", highlighted), value: options.value })
+              .checkboxItemIndicator({ element: itemIndicator(h, "col-start-1 -ms-0.5", highlighted), value: options.value })
               ?.children(tick(h)),
             h.span.class("col-start-2").children(children)
           ]),
@@ -291,7 +247,7 @@ export const ContextMenuRadioItem = <Msg>(
     element: styled(
       divAround(h, (children) => [
         contextMenu
-          .radioItemIndicator({ element: indicator(h, "col-start-1 -ms-0.5", contextMenu.highlighted === options.value), value: options.value })
+          .radioItemIndicator({ element: itemIndicator(h, "col-start-1 -ms-0.5", contextMenu.highlighted === options.value), value: options.value })
           ?.children(tick(h)),
         h.span.class("col-start-2").children(children)
       ]),
@@ -373,6 +329,6 @@ export const ContextMenuSubTrigger = <Msg>(
 /** A submenu's box, as `ContextMenuPopup`. Spread `contextMenuSubDefaults` into the submenu's `props`. */
 export const ContextMenuSubPopup = <Msg>(
   h: Html.H<Msg>,
-  submenu: PopupParts,
-  options: ContextMenuPopupOptions = {}
-) => popupOf(h, submenu, "context-menu-sub-content", options)
+  submenu: MenuPopupParts,
+  options: MenuPopupOptions = {}
+) => menuPopup(h, submenu, { ...popupDesign, slot: "context-menu-sub-content" }, options)

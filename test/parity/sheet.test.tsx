@@ -53,6 +53,10 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 
 // Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
 const layers = ["[data-slot=sheet-backdrop]", "[data-slot=sheet-viewport]"]
+
+// The text styles a popup shown in place would take from what is around its trigger.
+const styledAncestor =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 const triggerAndLayers = ["[data-slot=sheet-trigger]", ...layers]
 
 const lorem =
@@ -462,6 +466,81 @@ describe("sheet", () => {
         "div[2] > sheet-viewport > sidebar: aria-modal (absent) is "true"",
       ]
     `)
+  })
+
+  it("inside an ancestor with text styles of its own", async () => {
+    const result = await parity({
+      reference: (
+        <CossSheet open>
+          <CossSheetTrigger render={<CossButton variant="outline" />}>Open</CossSheetTrigger>
+          <CossSheetPopup>
+            <CossSheetHeader>
+              <CossSheetTitle>Edit profile</CossSheetTitle>
+              <CossSheetDescription>
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+              </CossSheetDescription>
+            </CossSheetHeader>
+            <CossSheetPanel>
+              <p>Version 1.10</p>
+              <CossInput aria-label="Name" defaultValue="Margaret Welsh" type="text" />
+            </CossSheetPanel>
+            <CossSheetFooter>
+              Not saved
+              <CossSheetClose render={<CossButton variant="ghost" />}>Cancel</CossSheetClose>
+            </CossSheetFooter>
+          </CossSheetPopup>
+        </CossSheet>
+      ),
+      effect: (h) =>
+        Dialog(h, {
+          props: { open: true },
+          onEmit: ignore,
+          view: (sheet) =>
+              h.div.class(styledAncestor).children(
+                Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open"),
+                SheetPopup(h, sheet)?.children(
+                  SheetHeader(h).children(
+                    SheetTitle(h, sheet).children("Edit profile"),
+                    SheetDescription(h, sheet).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                  ),
+                  SheetPanel(h, {
+                    children: [
+                      h.p.children("Version 1.10"),
+                      Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
+                    ]
+                  }),
+                  SheetFooter(h).children(
+                    "Not saved",
+                    Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel")
+                  )
+                )
+              )
+        }),
+      scope: layers
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div[2] > sheet-backdrop: aria-hidden "true" is (absent)",
+        "div[2] > sheet-viewport > sheet-popup: aria-modal (absent) is "true"",
+        "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+        "div[2] > sheet-viewport > sheet-popup > div > scroll-area-viewport > scroll-area-content > sheet-panel > input-control > input: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
+  it("a handle only fits a view of its own messages, and `element` may be undefined", () => {
+    type HeaderElement = ReturnType<Html.H<"Saved">["header"]["attr"]>
+    const misuse = (h: Html.H<"RequestedOpen">, other: Html.H<"Saved">, element: HeaderElement | undefined) => {
+      const handle = DialogCreateHandle(h, { id: "edit", onPress: "RequestedOpen", open: false })
+      SheetTrigger(h, handle).attr("id", "trigger").children("Edit")
+      // @ts-expect-error a press would send the other view a message it doesn't know
+      SheetTrigger(other, handle)
+      SheetHeader(other, { element }).children("Edit")
+      SheetFooter(other, { element, variant: "bare" }).children("Save")
+    }
+    expect(misuse).toBeTypeOf("function")
   })
 
   it("the layers composed by hand, without a side", async () => {

@@ -24,6 +24,9 @@ import {
 } from "#ui/sidebar"
 import { mount, type Mounted } from "../support/mount.ts"
 
+// Long enough for a machine that is busy with other tests.
+const until = <A>(check: () => A): Promise<A> => vi.waitFor(check, { timeout: 8000 })
+
 const Side = Schema.Literals(["left", "right"])
 
 const NavMessage = UiSchema.TaggedEnum({
@@ -200,7 +203,7 @@ const state = () => document.querySelector("[data-slot=sidebar][data-state]")?.g
 const menuButton = (index: number) => document.querySelectorAll<HTMLElement>("[data-slot=sidebar-menu-button]")[index]!
 const cookie = () => /(?:^|; )sidebar_state=([^;]*)/.exec(document.cookie)?.[1]
 
-describe("sidebar", () => {
+describe("sidebar", { timeout: 60_000 }, () => {
   let mounted: Mounted | undefined
   const clearCookie = () => {
     document.cookie = "sidebar_state=; path=/; max-age=0"
@@ -213,7 +216,7 @@ describe("sidebar", () => {
     await page.viewport(1280, 800)
   })
 
-  const becomes = (expected: string) => vi.waitFor(() => expect(state()).toBe(expected))
+  const becomes = (expected: string) => until(() => expect(state()).toBe(expected))
 
   it("needs a provider above a component that draws or reads it, and nothing once it has one", () => {
     expectTypeOf<Component.Requirements<typeof Nav>>().not.toBeNever()
@@ -232,12 +235,12 @@ describe("sidebar", () => {
     await becomes("collapsed")
     expect(slot("sidebar-container")!.getBoundingClientRect().right).toBe(0)
     expect(slot("sidebar-inset")!.getBoundingClientRect().left).toBe(0)
-    expect(cookie()).toBe("false")
-    expect(byId("changes").textContent).toBe("false 1")
+    await until(() => expect(cookie()).toBe("false"))
+    await until(() => expect(byId("changes").textContent).toBe("false 1"))
 
     await userEvent.click(byId("expand"))
     await becomes("expanded")
-    expect(cookie()).toBe("true")
+    await until(() => expect(cookie()).toBe("true"))
 
     await userEvent.click(slot("sidebar-rail")!)
     await becomes("collapsed")
@@ -255,8 +258,10 @@ describe("sidebar", () => {
     await becomes("expanded")
     await userEvent.click(byId("collapse"))
     await becomes("collapsed")
-    expect(byId("read").textContent).toBe("collapsed false")
-    expect(byId("changes").textContent).toBe("false,true,false,true,false,true,false 1")
+    await until(() => {
+      expect(byId("read").textContent).toBe("collapsed false")
+      expect(byId("changes").textContent).toBe("false,true,false,true,false,true,false 1")
+    })
   })
 
   it("starts collapsed with `defaultOpen: false`, on the right", async () => {
@@ -265,7 +270,9 @@ describe("sidebar", () => {
     expect(slot("sidebar-container")!.getBoundingClientRect()).toMatchObject({ right: 1280, width: 48 })
     await userEvent.click(slot("sidebar-rail")!)
     await becomes("expanded")
-    expect(slot("sidebar-container")!.getBoundingClientRect()).toMatchObject({ right: 1280, width: 256 })
+    await until(() =>
+      expect(slot("sidebar-container")!.getBoundingClientRect()).toMatchObject({ right: 1280, width: 256 })
+    )
   })
 
   it("follows `open` when the caller holds it, and stays put when the caller refuses", async () => {
@@ -279,7 +286,7 @@ describe("sidebar", () => {
     mounted = await mount(App, props({ control: "refuses" }))
     for (let press = 1; press <= 2; press++) {
       await userEvent.click(slot("sidebar-trigger")!)
-      await vi.waitFor(() => expect(byId("changes").textContent).toBe(`${"false,".repeat(press).slice(0, -1)} ${press}`))
+      await until(() => expect(byId("changes").textContent).toBe(`${"false,".repeat(press).slice(0, -1)} ${press}`))
       expect(state()).toBe("expanded")
     }
   })
@@ -301,9 +308,9 @@ describe("sidebar", () => {
           ran.length = 0
           ended.mockClear()
           await userEvent.click(slot("sidebar-trigger")!)
-          await vi.waitFor(() => expect(ended).toHaveBeenCalled())
+          await until(() => expect(ended).toHaveBeenCalled())
           expect(ran).toEqual(expect.arrayContaining(["sidebar-gap width", `sidebar-container ${property}`]))
-          await vi.waitFor(() => expect(slot("sidebar-gap")!.getBoundingClientRect().width).toBe(width))
+          await until(() => expect(slot("sidebar-gap")!.getBoundingClientRect().width).toBe(width))
         }
       } finally {
         document.removeEventListener("transitionrun", onRun)
@@ -315,10 +322,17 @@ describe("sidebar", () => {
   describe("menu button tooltip", () => {
     const popup = () => slot("tooltip-popup")
     const shows = async (text: string) => {
-      await vi.waitFor(() => expect(popup()?.textContent).toBe(text), { timeout: 3000 })
-      await mounted!.settle()
-      expect(popup()!.checkVisibility()).toBe(true)
+      await until(() => expect(popup()?.textContent).toBe(text))
+      await until(() => expect(popup()!.checkVisibility()).toBe(true))
     }
+    /** Waits until the tooltip is 4px to the right of its button, and level with it. */
+    const isBeside = (button: HTMLElement) =>
+      until(() => {
+        const box = popup()!.getBoundingClientRect()
+        const anchor = button.getBoundingClientRect()
+        expect(box.left).toBeCloseTo(anchor.right + 4, 0)
+        expect(Math.abs(box.top + box.height / 2 - (anchor.top + anchor.height / 2))).toBeLessThanOrEqual(1)
+      })
 
     it("names a collapsed button on hover and on focus", async () => {
       mounted = await mount(App, props({ collapsible: "icon", defaultOpen: false }))
@@ -327,33 +341,181 @@ describe("sidebar", () => {
       await shows("Home")
       expect(menuButton(0).hasAttribute("data-popup-open")).toBe(true)
       expect(menuButton(1).hasAttribute("data-popup-open")).toBe(false)
-      const box = popup()!.getBoundingClientRect()
-      const anchor = menuButton(0).getBoundingClientRect()
-      expect(box.left).toBeCloseTo(anchor.right + 4, 0)
-      expect(Math.abs(box.top + box.height / 2 - (anchor.top + anchor.height / 2))).toBeLessThanOrEqual(1)
+      await isBeside(menuButton(0))
 
       await userEvent.hover(menuButton(1))
       await shows("Inbox")
       await userEvent.hover(slot("sidebar-inset")!)
-      await vi.waitFor(() => expect(popup()).toBeNull())
+      await until(() => expect(popup()).toBeNull())
 
       await userEvent.keyboard("{Shift}")
       menuButton(0).focus()
       await shows("Home")
       await userEvent.keyboard("{Escape}")
-      await vi.waitFor(() => expect(popup()).toBeNull())
+      await until(() => expect(popup()).toBeNull())
       await userEvent.keyboard("{Tab}")
       await shows("Inbox")
       await userEvent.keyboard("{Enter}")
-      await vi.waitFor(() => expect(popup()).toBeNull())
+      await until(() => expect(popup()).toBeNull())
       expect(menuButton(1).getAttribute("data-active")).toBe("true")
+    })
+
+    // How the tooltip looks each time it enters the document, and all that happens to it, in order.
+    const watchTooltips = () => {
+      const entered: Array<Record<string, unknown>> = []
+      const events: Array<string> = []
+      let last: Element | null = null
+      const observer = new MutationObserver(() => {
+        const element = popup()
+        if (element !== null && element !== last) {
+          const { opacity, scale } = getComputedStyle(element)
+          entered.push({ text: element.textContent, starting: element.hasAttribute("data-starting-style"), opacity, scale })
+          events.push(`shows ${element.textContent}`)
+        }
+        if (element === null && last !== null) events.push("gone")
+        last = element
+      })
+      observer.observe(document.body, { attributes: true, childList: true, subtree: true })
+      const onRun = (event: TransitionEvent) => {
+        const element = event.target as Element
+        if (element === popup() && event.propertyName === "opacity" && element.hasAttribute("data-ending-style")) {
+          events.push(`fades ${element.textContent}`)
+        }
+      }
+      document.addEventListener("transitionrun", onRun)
+      return {
+        entered,
+        events,
+        stop: () => {
+          observer.disconnect()
+          document.removeEventListener("transitionrun", onRun)
+        }
+      }
+    }
+    const visible = () => until(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
+
+    it("fades in on every hover, and from one button to the next waits, fades out and fades in", async () => {
+      mounted = await mount(App, props({ collapsible: "icon", defaultOpen: false }), { motion: true })
+      const watch = watchTooltips()
+      const from = { starting: true, opacity: "0", scale: "0.98" }
+      try {
+        await userEvent.hover(menuButton(0))
+        await visible()
+        expect(watch.entered).toEqual([{ text: "Home", ...from }])
+
+        const moved = performance.now()
+        await userEvent.hover(menuButton(1))
+        await until(() => expect(watch.events).toContain("shows Inbox"))
+        expect(performance.now() - moved).toBeGreaterThan(550)
+        // The first one was gone long before.
+        expect(watch.events).toEqual(["shows Home", "fades Home", "gone", "shows Inbox"])
+        await visible()
+
+        await userEvent.hover(slot("sidebar-inset")!)
+        await until(() => expect(popup()).toBeNull())
+        await userEvent.hover(menuButton(1))
+        await visible()
+        expect(watch.entered).toEqual([
+          { text: "Home", ...from },
+          { text: "Inbox", ...from },
+          { text: "Inbox", ...from }
+        ])
+        expect(watch.events.slice(4)).toEqual(["fades Inbox", "gone", "shows Inbox"])
+      } finally {
+        watch.stop()
+      }
+    })
+
+    it("comes back at once when the pointer returns while it fades out", async () => {
+      mounted = await mount(App, props({ collapsible: "icon", defaultOpen: false }), { motion: true })
+      await userEvent.hover(menuButton(0))
+      await visible()
+      const element = popup()!
+      const order: Array<string> = []
+      const observer = new MutationObserver(() => {
+        const fading = element.hasAttribute("data-ending-style")
+        if (fading && order.length === 0) {
+          order.push("fades")
+          // However long the pointer takes to return, it finds the tooltip still fading.
+          for (const animation of element.getAnimations()) animation.pause()
+        } else if (!fading && order.length > 0) order.push("shows")
+      })
+      observer.observe(element, { attributes: true, attributeFilter: ["data-ending-style"] })
+      try {
+        await userEvent.hover(slot("sidebar-inset")!)
+        await until(() => expect(order).toEqual(["fades"]))
+        // Runs out just before the delay of a button that is entered anew would.
+        menuButton(0).addEventListener("pointerenter", () => setTimeout(() => order.push("delay"), 550), { once: true })
+        await userEvent.hover(menuButton(0))
+        await until(() => expect(order).toContain("delay"))
+        expect(order).toEqual(["fades", "shows", "delay"])
+        await visible()
+        expect(popup()).toBe(element)
+      } finally {
+        observer.disconnect()
+      }
+    })
+
+    for (const [end, event] of [
+      ["left", () => new PointerEvent("pointerleave", { pointerType: "mouse" })],
+      ["pressed", () => new MouseEvent("mousedown", { bubbles: true })]
+    ] as const) {
+      it(`shows nothing for a button that is ${end} before its delay is over`, async () => {
+        mounted = await mount(App, props({ collapsible: "icon", defaultOpen: false }))
+        const seen = vi.fn()
+        const observer = new MutationObserver(() => popup() !== null && seen(popup()!.textContent))
+        observer.observe(document.body, { childList: true, subtree: true })
+        try {
+          const button = menuButton(0)
+          // From the page itself, as the test's own events may take longer than the delay to arrive. The delay is
+          // over before the last timer is: nothing else says that it passed.
+          const passed = new Promise((resolve) =>
+            button.addEventListener("pointerenter", () =>
+              setTimeout(() => {
+                button.dispatchEvent(event())
+                setTimeout(resolve, 700)
+              }, 50), { once: true })
+          )
+          await userEvent.hover(button)
+          await passed
+          await mounted.settle()
+          expect(seen).not.toHaveBeenCalled()
+        } finally {
+          observer.disconnect()
+        }
+      })
+    }
+
+    it("gives the focused button its tooltip back when the pointer leaves another", async () => {
+      mounted = await mount(App, props({ collapsible: "icon", defaultOpen: false }), { motion: true })
+      await userEvent.keyboard("{Shift}")
+      const watch = watchTooltips()
+      try {
+        menuButton(0).focus()
+        await shows("Home")
+        // The keyboard's focus shows it with no transition.
+        expect(watch.entered).toEqual([{ text: "Home", starting: false, opacity: "1", scale: "none" }])
+        await userEvent.hover(menuButton(1))
+        await shows("Inbox")
+        await userEvent.hover(slot("sidebar-inset")!)
+        await shows("Home")
+        // Home stayed until Inbox took its place, which fades in on its own.
+        expect(watch.events).toEqual(["shows Home", "shows Inbox", "shows Home"])
+        expect(watch.entered[1]).toEqual({ text: "Inbox", starting: true, opacity: "0", scale: "0.98" })
+        menuButton(0).blur()
+        await until(() => expect(popup()).toBeNull())
+      } finally {
+        watch.stop()
+      }
     })
 
     it("takes its own side, on a link inside a collapsible", async () => {
       mounted = await mount(App, props({ collapsible: "icon", defaultOpen: false }))
       await userEvent.hover(byId("team"))
       await shows("Team")
-      expect(popup()!.getBoundingClientRect().top).toBeCloseTo(byId("team").getBoundingClientRect().bottom + 4, 0)
+      await until(() =>
+        expect(popup()!.getBoundingClientRect().top).toBeCloseTo(byId("team").getBoundingClientRect().bottom + 4, 0)
+      )
     })
 
     it("shows beside the button it is for, among buttons with the same text", async () => {
@@ -363,17 +525,14 @@ describe("sidebar", () => {
       expect(new Set(before).size).toBe(4)
       for (const index of [2, 0, 1]) {
         await userEvent.hover(menuButton(index))
-        await vi.waitFor(() => expect(menuButton(index).hasAttribute("data-popup-open")).toBe(true), { timeout: 3000 })
+        await until(() => expect(menuButton(index).hasAttribute("data-popup-open")).toBe(true))
         await shows("Settings")
         expect(document.querySelectorAll("[data-popup-open]")).toHaveLength(1)
-        const box = popup()!.getBoundingClientRect()
-        const anchor = menuButton(index).getBoundingClientRect()
-        expect(box.left).toBeCloseTo(anchor.right + 4, 0)
-        expect(Math.abs(box.top + box.height / 2 - (anchor.top + anchor.height / 2))).toBeLessThanOrEqual(1)
+        await isBeside(menuButton(index))
       }
       // The collapsible draws its button again by itself as it opens, and the ids stay.
       await userEvent.click(byId("open"))
-      await vi.waitFor(() => expect(slot("collapsible-panel")?.textContent).toBe("More"))
+      await until(() => expect(slot("collapsible-panel")?.textContent).toBe("More"))
       await mounted.settle()
       expect(ids()).toEqual(before)
       expect(new Set(ids()).size).toBe(4)
@@ -390,7 +549,7 @@ describe("sidebar", () => {
       expect(popup()!.querySelector("[data-slot=kbd]")!.textContent).toBe("I")
       const id = menuButton(3).id
       byId("rename").click()
-      await vi.waitFor(() => expect(popup()?.textContent).toBe("Inbox, 2 newI"))
+      await until(() => expect(popup()?.textContent).toBe("Inbox, 2 newI"))
       expect(menuButton(3).id).toBe(id)
       expect(menuButton(3).hasAttribute("data-popup-open")).toBe(true)
     })
@@ -398,7 +557,7 @@ describe("sidebar", () => {
     it("shows nothing beside an expanded sidebar", async () => {
       mounted = await mount(App, props({ collapsible: "icon" }))
       await userEvent.hover(menuButton(0))
-      await vi.waitFor(() => expect(menuButton(0).hasAttribute("data-popup-open")).toBe(true), { timeout: 3000 })
+      await until(() => expect(menuButton(0).hasAttribute("data-popup-open")).toBe(true))
       expect(popup()?.checkVisibility() ?? false).toBe(false)
     })
   })
@@ -411,16 +570,16 @@ describe("sidebar", () => {
     expect(Number.parseInt(before)).toBeGreaterThanOrEqual(50)
     expect(Number.parseInt(before)).toBeLessThan(90)
     await userEvent.click(menuButton(1))
-    await vi.waitFor(() => expect(menuButton(1).getAttribute("data-active")).toBe("true"))
+    await until(() => expect(menuButton(1).getAttribute("data-active")).toBe("true"))
     expect(width()).toBe(before)
   })
 
   describe("on a narrow screen", () => {
     const sheet = () => document.querySelector<HTMLElement>("[data-mobile=true]")
-    const closed = () => vi.waitFor(() => expect(sheet()).toBeNull())
+    const closed = () => until(() => expect(sheet()).toBeNull())
     const openSheet = async () => {
       await userEvent.click(slot("sidebar-trigger")!)
-      await vi.waitFor(() => expect(sheet()?.contains(document.activeElement)).toBe(true))
+      await until(() => expect(sheet()?.contains(document.activeElement)).toBe(true))
       await mounted!.settle()
     }
 
@@ -438,18 +597,20 @@ describe("sidebar", () => {
       ]
       for (const close of closings) {
         await openSheet()
-        expect(sheet()!.getBoundingClientRect()).toMatchObject({ left: 0, width: 288, height: 800 })
+        await until(() =>
+          expect(sheet()!.getBoundingClientRect()).toMatchObject({ left: 0, width: 288, height: 800 })
+        )
         expect(byId("read").textContent).toBe("expanded true")
         await close()
         await closed()
-        await vi.waitFor(() => expect(document.activeElement).toBe(slot("sidebar-trigger")))
+        await until(() => expect(document.activeElement).toBe(slot("sidebar-trigger")))
       }
       // The sheet isn't the sidebar's own open state.
       expect(byId("changes").textContent).toBe(" 5")
       expect(cookie()).toBeUndefined()
 
       await userEvent.keyboard("{Control>}b{/Control}")
-      await vi.waitFor(() => expect(sheet()).not.toBeNull())
+      await until(() => expect(sheet()).not.toBeNull())
     })
 
     it("never draws the wide sidebar, 790px wide", async () => {
@@ -473,13 +634,13 @@ describe("sidebar", () => {
       expect(slot("sidebar")).toBeNull()
       await openSheet()
       await page.viewport(800, 800)
-      await vi.waitFor(() => expect(slot("sidebar-container")!.checkVisibility()).toBe(true))
-      expect(sheet()).toBeNull()
+      await until(() => expect(slot("sidebar-container")!.checkVisibility()).toBe(true))
+      await closed()
       // The page takes presses again.
       await userEvent.click(slot("sidebar-trigger")!)
       await becomes("collapsed")
       await page.viewport(799, 800)
-      await vi.waitFor(() => expect(sheet()).not.toBeNull())
+      await until(() => expect(sheet()).not.toBeNull())
     })
 
     for (const [side, offset] of [["left", "-32px"], ["right", "32px"]] as const) {
@@ -501,8 +662,8 @@ describe("sidebar", () => {
         observer.observe(document.body, { attributes: true, childList: true, subtree: true })
         try {
           await userEvent.click(slot("sidebar-trigger")!)
-          await vi.waitFor(() => expect(entered).toEqual([{ starting: true, opacity: "0", translate: offset }]))
-          await vi.waitFor(() =>
+          await until(() => expect(entered).toEqual([{ starting: true, opacity: "0", translate: offset }]))
+          await until(() =>
             expect(getComputedStyle(sheet()!)).toMatchObject({ opacity: "1", translate: "none" })
           )
           await userEvent.keyboard("{Escape}")
@@ -540,6 +701,6 @@ describe("sidebar", () => {
       })
     expect(boxes()).toEqual([[0, 256], [1024, 1280]])
     await userEvent.click(slot("sidebar-trigger")!)
-    await vi.waitFor(() => expect(boxes()).toEqual([[-256, 0], [1280, 1536]]))
+    await until(() => expect(boxes()).toEqual([[-256, 0], [1280, 1536]]))
   })
 })

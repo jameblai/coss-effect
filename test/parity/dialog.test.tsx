@@ -18,6 +18,7 @@ import {
 } from "@coss/ui/components/dialog"
 import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
 import { Form as CossForm } from "@coss/ui/components/form"
+import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import { Input as CossInput } from "@coss/ui/components/input"
 import type { Html } from "effect/ui/html"
 import { Dialog, Field, Form } from "effect/ui/kit"
@@ -43,6 +44,7 @@ import {
 } from "#ui/dialog"
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { FormRoot } from "#ui/form"
+import { Group, GroupSeparator } from "#ui/group"
 import { Input } from "#ui/input"
 import { parity } from "../support/parity.tsx"
 
@@ -50,6 +52,10 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 
 // Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
 const layers = ["[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]"]
+
+// The text styles a popup shown in place would take from what is around its trigger.
+const styledAncestor =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 const triggerAndLayers = ["[data-slot=dialog-trigger]", ...layers]
 
 const open = (h: Html.H<never>, view: (dialog: DialogParts) => unknown) =>
@@ -693,6 +699,133 @@ describe("dialog", () => {
         "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
       ]
     `)
+  })
+
+  it("inside an ancestor with text styles of its own", async () => {
+    const result = await parity({
+      reference: (
+        <CossDialog open>
+          <CossDialogTrigger render={<CossButton variant="outline" />}>Open</CossDialogTrigger>
+          <CossDialogPopup>
+            <CossDialogHeader>
+              <CossDialogTitle>Edit profile</CossDialogTitle>
+              <CossDialogDescription>
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+              </CossDialogDescription>
+            </CossDialogHeader>
+            <CossDialogPanel>
+              <p>Version 1.10</p>
+              <CossInput aria-label="Name" defaultValue="Margaret Welsh" type="text" />
+            </CossDialogPanel>
+            <CossDialogFooter>
+              Not saved
+              <CossDialogClose render={<CossButton variant="ghost" />}>Cancel</CossDialogClose>
+            </CossDialogFooter>
+          </CossDialogPopup>
+        </CossDialog>
+      ),
+      effect: (h) =>
+        Dialog(h, {
+          props: { open: true },
+          onEmit: ignore,
+          view: (dialog) =>
+              h.div.class(styledAncestor).children(
+                Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
+                DialogPopup(h, dialog)?.children(
+                  DialogHeader(h).children(
+                    DialogTitle(h, dialog).children("Edit profile"),
+                    DialogDescription(h, dialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                  ),
+                  DialogPanel(h, {
+                    children: [
+                      h.p.children("Version 1.10"),
+                      Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
+                    ]
+                  }),
+                  DialogFooter(h).children(
+                    "Not saved",
+                    Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel")
+                  )
+                )
+              )
+        }),
+      scope: layers
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
+        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
+        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+        "div[2] > dialog-viewport > dialog-popup > div > scroll-area-viewport > scroll-area-content > dialog-panel > input-control > input: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
+  // A view returns one node: the group itself, so that its classes still see its buttons.
+  const inGroup = (isOpen: boolean) =>
+    parity({
+      reference: (
+        <CossDialog open={isOpen}>
+          <CossGroup>
+            <CossDialogTrigger render={<CossButton variant="outline" />}>Edit</CossDialogTrigger>
+            <CossGroupSeparator />
+            <CossButton id="archive" variant="outline">Archive</CossButton>
+          </CossGroup>
+          <CossDialogPopup>
+            <CossDialogTitle>Edit</CossDialogTitle>
+          </CossDialogPopup>
+        </CossDialog>
+      ),
+      effect: (h) =>
+        Dialog(h, {
+          props: { open: isOpen },
+          onEmit: ignore,
+          view: (dialog) =>
+            Group(h).children(
+              Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Edit"),
+              GroupSeparator(h),
+              Button(h, { variant: "outline" }).attr("id", "archive").children("Archive"),
+              DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Edit"))
+            )
+        }),
+      scope: ["[data-slot=dialog-trigger]", "[data-slot=separator]", "#archive", ...(isOpen ? layers : [])]
+    })
+
+  it("in a Group that the kit's view returns, closed", async () => {
+    const result = await inGroup(false)
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("in a Group that the kit's view returns, open", async () => {
+    const result = await inGroup(true)
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "group > dialog-trigger: aria-hidden (absent) is "true"",
+        "group > separator: aria-hidden (absent) is "true"",
+        "group > button: aria-hidden (absent) is "true"",
+        "div[2] > dialog-backdrop: aria-hidden "true" is (absent)",
+        "div[2] > dialog-viewport > dialog-popup: aria-modal (absent) is "true"",
+      ]
+    `)
+  })
+
+  it("a handle only fits a view of its own messages, and `element` may be undefined", () => {
+    type HeaderElement = ReturnType<Html.H<"Saved">["header"]["attr"]>
+    const misuse = (h: Html.H<"RequestedOpen">, other: Html.H<"Saved">, element: HeaderElement | undefined) => {
+      const handle = DialogCreateHandle(h, { id: "edit", onPress: "RequestedOpen", open: false })
+      DialogTrigger(h, handle).attr("id", "trigger").children("Edit")
+      // @ts-expect-error a press would send the other view a message it doesn't know
+      DialogTrigger(other, handle)
+      DialogHeader(other, { element }).children("Edit")
+      DialogFooter(other, { element, variant: "bare" }).children("Save")
+    }
+    expect(misuse).toBeTypeOf("function")
   })
 
   it("the layers composed by hand", async () => {

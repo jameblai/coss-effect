@@ -12,8 +12,13 @@ import { Kbd as CossKbd } from "@coss/ui/components/kbd"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { NumberField as CossNumberField, NumberFieldInput as CossNumberFieldInput } from "@coss/ui/components/number-field"
 import { Spinner as CossSpinner } from "@coss/ui/components/spinner"
+import {
+  Tooltip as CossTooltip,
+  TooltipPopup as CossTooltipPopup,
+  TooltipTrigger as CossTooltipTrigger
+} from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
-import { Field, NumberField } from "effect/ui/kit"
+import { Field, NumberField, Tooltip } from "effect/ui/kit"
 import {
   ArrowRightIcon as LucideArrowRightIcon,
   InfoIcon as LucideInfoIcon,
@@ -39,6 +44,7 @@ import { Kbd } from "#ui/kbd"
 import { Label } from "#ui/label"
 import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
 import { Spinner } from "#ui/spinner"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const ArrowRightIcon = <Msg,>(h: Html.H<Msg>) =>
@@ -793,6 +799,107 @@ describe("input-group", () => {
       })
     }
   }
+
+  it("a disabled attribute chained on the input and on the textarea", async () => {
+    const result = await parity({
+      reference: (
+        <div>
+          <CossInputGroup>
+            <CossInputGroupInput aria-label="Note" disabled />
+          </CossInputGroup>
+          <CossInputGroup>
+            <CossInputGroupTextarea aria-label="Message" disabled />
+          </CossInputGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.children(
+          InputGroup(h).children(InputGroupInput(h).attrs({ "aria-label": "Note", disabled: "" })),
+          InputGroup(h).children(InputGroupTextarea(h).attrs({ "aria-label": "Message", disabled: "" }))
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > input-group[1] > input-control > input: id "(generated)" is (absent)",
+        "div > input-group[2] > textarea-control > textarea: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
+  const copyTooltip = (open: boolean) => ({
+    reference: (
+      <div className="flex h-96 w-80 items-center">
+        <CossInputGroup>
+          <CossInputGroupInput aria-label="Url" defaultValue="https://coss.com" type="text" />
+          <CossInputGroupAddon align="inline-end">
+            <CossTooltip open={open}>
+              <CossTooltipTrigger render={<CossButton aria-label="Copy" size="icon-xs" variant="ghost" />}>
+                <LucideInfoIcon />
+              </CossTooltipTrigger>
+              <CossTooltipPopup align="start">
+                <p>Copy to clipboard</p>
+              </CossTooltipPopup>
+            </CossTooltip>
+          </CossInputGroupAddon>
+        </CossInputGroup>
+      </div>
+    ),
+    effect: (h: Html.H<never>) =>
+      h.div.class("flex h-96 w-80 items-center").children(
+        InputGroup(h).children(
+          InputGroupInput(h).attrs({ "aria-label": "Url", type: "text", value: "https://coss.com" }),
+          Tooltip(h, {
+            props: { ...tooltipDefaults, align: "start", open },
+            onEmit: () => undefined,
+            view: (tooltip) =>
+              InputGroupAddon(h, { align: "inline-end" }).children(
+                Button(h, { element: TooltipTrigger(h, tooltip), size: "icon-xs", variant: "ghost" })
+                  .attr("aria-label", "Copy")
+                  .children(InfoIcon(h)),
+                TooltipPopup(h, tooltip).children(h.p.children("Copy to clipboard"))
+              )
+          })
+        )
+      )
+  })
+
+  it("a button with a tooltip in an addon", async () => {
+    const result = await parity({ ...copyTooltip(false), scope: "[data-slot=input-group]" })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > input-group > input-control > input: id "(generated)" is (absent)",
+        "div > input-group > input-group-addon > tooltip-trigger: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
+  it("a button with a tooltip in an addon, open", async () => {
+    const result = await parity({
+      ...copyTooltip(true),
+      scope: "[data-slot=input-group]",
+      remove: { effect: ["[data-slot=tooltip-positioner]"] }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "effect only: <div data-slot="tooltip-positioner" data-open data-side="top" data-align="start" role="presentation" popover="manual"> (removed by "[data-slot=tooltip-positioner]")",
+        "div > input-group > input-control > input: id "(generated)" is (absent)",
+        "div > input-group > input-group-addon > tooltip-trigger: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
+  it("the tooltip of an addon's button, free of the addon's text styles", async () => {
+    const result = await parity({ ...copyTooltip(true), scope: "[data-slot=tooltip-popup] p" })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
 
   for (const width of [1280, 480]) {
     it(`a number field between two texts, ${width}px wide`, async () => {

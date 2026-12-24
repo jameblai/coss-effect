@@ -2,15 +2,11 @@ import { Effect, Queue, Schema, Stream } from "effect"
 import { type Component, Mount, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import type { Tooltip } from "effect/ui/kit"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
+import { placeByTriggerEdge, popupInBody } from "#lib/popup"
 
 /** What a kit `Tooltip`'s `view` closure receives. */
 export type TooltipParts = Component.Headless.Parts<typeof Tooltip>
-
-// What `styled` reads from the caller's element.
-interface Attributed {
-  readonly elementAttrs: Readonly<Record<string, string>>
-}
 
 interface ClassOption {
   readonly class?: string | undefined
@@ -21,13 +17,19 @@ interface ClassOption {
  * `h.a` with an `href`. To give it a look, pass it to `Button`:
  * `Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Hover me")`.
  * With several triggers, give each an `id`: `TooltipTrigger(h, tooltip, { element: h.button.id("bold") })`.
+ *
+ * In a container that styles its direct children, such as a `Group` or an
+ * `InputGroupAddon`, call the kit's `Tooltip` around the container and return
+ * the container from its `view`, instead of a `<div>` around the trigger and
+ * its popup:
+ * `Tooltip(h, { ..., view: (tooltip) => InputGroupAddon(h).children(TooltipTrigger(h, tooltip).children("?"), TooltipPopup(h, tooltip).children("Help")) })`.
  */
 export function TooltipTrigger<Msg>(
   h: Html.H<Msg>,
   tooltip: TooltipParts,
   options?: ClassOption
 ): ReturnType<Html.H<Msg>["button"]["attr"]>
-export function TooltipTrigger<Msg, B extends View.PartTarget<"button" | "a"> & Attributed>(
+export function TooltipTrigger<Msg, B extends View.PartTarget<"button" | "a"> & Styleable>(
   h: Html.H<Msg>,
   tooltip: TooltipParts,
   options: ClassOption & { readonly element: B }
@@ -35,11 +37,20 @@ export function TooltipTrigger<Msg, B extends View.PartTarget<"button" | "a"> & 
 export function TooltipTrigger<Msg>(
   h: Html.H<Msg>,
   tooltip: TooltipParts,
-  options: ClassOption & { readonly element?: View.PartTarget<"button" | "a"> & Attributed | undefined } = {}
+  options: ClassOption & { readonly element?: View.PartTarget<"button" | "a"> & Styleable | undefined } = {}
 ): unknown {
-  return tooltip.trigger(styled(options.element ?? h.button, "tooltip-trigger", options.class) as never)
+  const element = styled(options.element ?? h.button, "tooltip-trigger", options.class) as ReturnType<
+    Html.H<Msg>["button"]["attr"]
+  >
+  return tooltip.trigger(
+    // The type waits for the finished element, so one chained on the result is kept.
+    element.forward((node) =>
+      node.tag === "button" && node.elementAttrs["type"] === undefined ? node.attr("type", "button") : node
+    )
+  )
 }
 
+/** The options of a `TooltipPopup`. */
 export interface TooltipPopupOptions<Msg> extends ClassOption {
   /**
    * The caller's `h.div` for the popup itself, to give it attributes: what
@@ -48,6 +59,11 @@ export interface TooltipPopupOptions<Msg> extends ClassOption {
   readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
   /** `keepMounted: true` keeps the popup in the page, hidden, while the tooltip is closed. */
   readonly portalProps?: { readonly keepMounted?: boolean | undefined } | undefined
+  /**
+   * With several triggers, draws a popup of its own for each, which fades in
+   * beside it. Left out, one popup slides and resizes from trigger to trigger.
+   */
+  readonly perTrigger?: boolean | undefined
 }
 
 /**
@@ -58,7 +74,7 @@ export const tooltipDefaults = { sideOffset: 4 } as const
 
 const TooltipPresenceMessage = UiSchema.TaggedEnum({
   OpenedTooltip: {},
-  DrewFirstFrame: {},
+  DrewFirstFrame: { popup: Schema.String },
   FinishedExit: {}
 })
 
@@ -82,22 +98,27 @@ const whenFinished = (elements: ReadonlyArray<Element>, live: () => boolean, don
 // Reports the popup's first frame after an open, and the end of its transitions after a close.
 const TrackTooltipPresence = Mount.makeStream(
   "TrackTooltipPresence",
-  { args: { open: Schema.Boolean, mounted: Schema.Boolean, started: Schema.Boolean } },
-  (popup: HTMLElement, args, changes) =>
+  {
+    args: { open: Schema.Boolean, mounted: Schema.Boolean, started: Schema.Boolean, popup: Schema.String }
+  },
+  (element: HTMLElement, args, changes) =>
     Stream.callback<typeof TooltipPresenceMessage.Type>((queue) => {
       let generation = 0
-      const follow = ({ mounted, open, started }: typeof args): void => {
+      const follow = ({ mounted, open, popup, started }: typeof args): void => {
         const mine = ++generation
         const live = () => mine === generation
         if (open && !started) {
-          requestAnimationFrame(() =>
-            requestAnimationFrame(() => {
-              if (live()) Queue.offerUnsafe(queue, TooltipPresenceMessage.DrewFirstFrame())
-            })
-          )
+          requestAnimationFrame(() => {
+            if (!live()) return
+            // The transition starts from the starting style once the browser has computed it. It goes here, not
+            // with the render the message causes, so it is never painted.
+            void getComputedStyle(element).opacity
+            element.removeAttribute("data-starting-style")
+            Queue.offerUnsafe(queue, TooltipPresenceMessage.DrewFirstFrame({ popup }))
+          })
         } else if (!open && mounted) {
           requestAnimationFrame(() =>
-            whenFinished([popup], live, () => Queue.offerUnsafe(queue, TooltipPresenceMessage.FinishedExit()))
+            whenFinished([element], live, () => Queue.offerUnsafe(queue, TooltipPresenceMessage.FinishedExit()))
           )
         }
       }
@@ -149,6 +170,11 @@ const directionBetween = (from: Element, to: Element): string => {
   return `${x > 5 ? "right" : x < -5 ? "left" : ""} ${y > 5 ? "down" : y < -5 ? "up" : ""}`
 }
 
+const openTrigger = "[data-tooltip-trigger][data-popup-open]"
+
+const showsAnotherPopup = (positioner: HTMLElement): boolean =>
+  Array.from(document.querySelectorAll(":popover-open")).some((popover) => popover !== positioner)
+
 /**
  * Sizes the positioner to the popup, and moves the popup from one trigger's
  * content to the next one's: it resizes, and the old content, in a
@@ -161,7 +187,6 @@ const MorphTooltip = Mount.makeStream(
     args: {
       open: Schema.Boolean,
       mounted: Schema.Boolean,
-      side: Schema.String,
       triggerId: Schema.NullOr(Schema.String)
     }
   },
@@ -176,12 +201,11 @@ const MorphTooltip = Mount.makeStream(
     let resizes = 0
     let fades = 0
 
-    // Above and to the left of the trigger, the popup is held by the edge that faces it, so it grows away
-    // from it. The gap is padding on the positioner.
+    // Above and to the left of the trigger, the edge that faces it stays still while the popup resizes, so the
+    // popup is held by it, and so is the positioner while it has transitions: the kit writes `left` and `top`,
+    // which would slide it over the trigger and back. The gap is padding on the positioner.
     const anchor = (): void => {
-      const rtl = getComputedStyle(positioner).direction === "rtl"
-      const above = last.side === "top"
-      const before = last.side === "left" || last.side === (rtl ? "inline-end" : "inline-start")
+      const { above, left: before } = placeByTriggerEdge(positioner)
       const { paddingBottom, paddingRight } = positioner.style
       popup.style.position = above || before ? "absolute" : ""
       popup.style.bottom = above ? paddingBottom || "0px" : ""
@@ -257,6 +281,26 @@ const MorphTooltip = Mount.makeStream(
       })
     }
 
+    // The kit gives Escape to the innermost layer only. Here it closes the popup that has the focus, such as the
+    // popover around a hovered button: unless the focus is on the tooltip's trigger, the key goes on to it once
+    // the tooltip has closed.
+    let escape: KeyboardEvent | undefined
+    const onKeydown = (event: KeyboardEvent): void => {
+      if (event.key !== "Escape" || !last.open) return
+      escape = event.target instanceof Element && event.target.closest(openTrigger) !== null ? undefined : event
+    }
+    const passEscapeOn = (): void => {
+      const pressed = escape
+      escape = undefined
+      // The owner may have refused the key's close, and the tooltip closes now for another reason.
+      if (popup.getAttribute("data-instant") !== "dismiss") return
+      if (pressed === undefined || !pressed.defaultPrevented || !showsAnotherPopup(positioner)) return
+      requestAnimationFrame(() => {
+        const target = pressed.target instanceof Element && pressed.target.isConnected ? pressed.target : document.body
+        target.dispatchEvent(new KeyboardEvent("keydown", pressed))
+      })
+    }
+
     const follow = (next: typeof args): void => {
       const from = last
       last = next
@@ -268,12 +312,14 @@ const MorphTooltip = Mount.makeStream(
         resizes++
         return
       }
-      if (!next.open) return
+      if (!next.open) {
+        if (from.open) passEscapeOn()
+        return
+      }
       if (committed === undefined) {
         resize()
         return anchor()
       }
-      if (next.side !== from.side) anchor()
       if (next.triggerId === from.triggerId || leaving === null || leaving === content) return
       endFade()
       const size = resize()
@@ -288,13 +334,15 @@ const MorphTooltip = Mount.makeStream(
           const observer = new MutationObserver(() => {
             if (last.mounted) anchor()
           })
-          observer.observe(positioner, { attributes: true, attributeFilter: ["style"] })
+          observer.observe(positioner, { attributes: true, attributeFilter: ["style", "data-side"] })
+          document.addEventListener("keydown", onKeydown, { capture: true })
           follow(args)
           return observer
         }),
         (observer) =>
           Effect.sync(() => {
             observer.disconnect()
+            document.removeEventListener("keydown", onKeydown, { capture: true })
             resizes++
             fades++
           })
@@ -305,35 +353,38 @@ const MorphTooltip = Mount.makeStream(
   }
 )
 
-// Keeps the popup through its exit transition: the kit's tooltip only knows open and closed.
+// Keeps the popup through its exit transition: the kit's tooltip only knows open and closed. `popup` names
+// the popup that shows, and `drawn` is the one whose first frame has been.
+//
+// Keep the name "TooltipPresence": `Group` in src/ui/group.ts looks for it to tell a tooltip from its controls.
 const TooltipPresence = Html.component({
   name: "TooltipPresence",
-  props: Schema.Struct({ open: Schema.Boolean }),
-  model: Schema.Struct({ mounted: Schema.Boolean, started: Schema.Boolean }),
+  props: Schema.Struct({ open: Schema.Boolean, popup: Schema.String }),
+  model: Schema.Struct({ mounted: Schema.Boolean, drawn: Schema.NullOr(Schema.String) }),
   message: TooltipPresenceMessage,
   restore: false
 }).make({
-  init: ({ props }) => ({ mounted: props.open, started: props.open }),
+  init: ({ props }) => ({ mounted: props.open, drawn: props.open ? props.popup : null }),
   onPropsChange: (props, previous) =>
     props.open && !previous.open ? TooltipPresenceMessage.OpenedTooltip() : undefined,
   update: {
     OpenedTooltip: ($) => $.evolve({ mounted: true }),
-    DrewFirstFrame: ($) => $.evolve({ started: true }),
-    FinishedExit: ($) => $.props.open ? $.model : $.evolve({ mounted: false, started: false })
+    DrewFirstFrame: ($, { popup }) => $.evolve({ drawn: popup }),
+    FinishedExit: ($) => $.props.open ? $.model : $.evolve({ mounted: false, drawn: null })
   },
   parts: (p, model) => {
-    const { open } = p.props
+    const { open, popup } = p.props
     const mounted = open || model.mounted
-    const { started } = model
+    const started = model.drawn === popup
     return {
       mounted,
-      popup: p.part("div", (b) =>
+      popup: p.part("div", (b, instant: boolean) =>
         b
           .attrs({
-            "data-starting-style": open && !started ? "" : undefined,
+            "data-starting-style": open && !started && !instant ? "" : undefined,
             "data-ending-style": !open && mounted ? "" : undefined
           })
-          .onMount(TrackTooltipPresence({ open, mounted, started })))
+          .onMount(TrackTooltipPresence({ open, mounted, started, popup })))
     }
   }
 })
@@ -351,7 +402,8 @@ export interface TooltipPopupContent<Msg> {
  * The tooltip's bubble, with the positioner that places it. Chain its
  * content: `TooltipPopup(h, tooltip).children("Helpful hint")`. Draw it
  * whether the tooltip is open or not: closed, it adds no element, once its
- * exit transition has run.
+ * exit transition has run. Escape closes it. In a popover or a dialog, the
+ * same key closes that too, unless the tooltip's trigger has the focus.
  *
  * Where it shows is the tooltip's own props: `side` (`"top"`), `align`
  * (`"center"`), `anchor` (the id of an element to place it against, the
@@ -360,9 +412,6 @@ export interface TooltipPopupContent<Msg> {
  * through their ids: store the `triggerId` of `RequestedOpen`, pass it back as
  * a prop, and choose the content by `tooltip.triggerId`. Tooltips below the
  * kit's `TooltipProvider` open without a delay once one of them has shown.
- *
- * The popup is drawn in place, so it inherits the text styles, the cursor and
- * `user-select` of the element around it: keep it out of styled containers.
  */
 export const TooltipPopup = <Msg>(
   h: Html.H<Msg>,
@@ -372,18 +421,20 @@ export const TooltipPopup = <Msg>(
   const keepMounted = options.portalProps?.keepMounted === true
   // The kit names on its popup why a change skips its transition.
   const instant = tooltip.popup(h.div).elementAttrs["data-instant"]
+  const popupName = options.perTrigger === true ? tooltip.triggerId ?? "" : ""
   const draw = (key: string | undefined): TooltipPopupContent<Msg> => ({
     key: draw,
     children: (...children) =>
       TooltipPresence(h, {
         key,
-        props: { open: tooltip.open },
+        props: { open: tooltip.open, popup: popupName },
         view: (presence) => {
           if (!presence.mounted && !keepMounted) return View.text("")
           const exiting = presence.mounted && !tooltip.open
           return tooltip
             .positioner(
               h.div
+                .key(popupName)
                 .class(
                   "z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom,transform] data-instant:transition-none"
                 )
@@ -395,6 +446,7 @@ export const TooltipPopup = <Msg>(
                 // The positioner is a popover: undo the background and the scrolling a browser gives one. Its
                 // measured size is the popup's: the gap, which is padding, comes on top of it.
                 .style({
+                  ...popupInBody,
                   backgroundColor: "transparent",
                   overflow: "visible",
                   boxSizing: "content-box",
@@ -406,7 +458,6 @@ export const TooltipPopup = <Msg>(
                   MorphTooltip({
                     open: tooltip.open,
                     mounted: presence.mounted,
-                    side: tooltip.side,
                     triggerId: tooltip.triggerId
                   })
                 )
@@ -422,7 +473,8 @@ export const TooltipPopup = <Msg>(
                       options.class
                     )
                       .attr("tabindex", "-1")
-                  )
+                  ),
+                  instant !== undefined
                 )
                 .children(
                   h.div
@@ -439,4 +491,5 @@ export const TooltipPopup = <Msg>(
   return draw(undefined)
 }
 
+/** Another name for `TooltipPopup`. */
 export { TooltipPopup as TooltipContent }

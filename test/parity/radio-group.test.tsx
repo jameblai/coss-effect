@@ -1,3 +1,4 @@
+import type { Html } from "effect/ui/html"
 import { Field as CossField, FieldItem as CossFieldItem, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
@@ -639,7 +640,72 @@ describe("radio-group", () => {
     `)
   })
 
-  it("invalid group and radios", async () => {
+  it("an invalid group", async () => {
+    const result = await parity({
+      reference: (
+        <CossRadioGroup aria-invalid aria-label="Framework">
+          {frameworks.map((item) => (
+            <CossLabel key={item.value}>
+              <CossRadio value={item.value} /> {item.label}
+            </CossLabel>
+          ))}
+        </CossRadioGroup>
+      ),
+      effect: (h) =>
+        RadioGroup(h, {
+          props: { value: null, items: frameworks.map(({ value }) => ({ value })) },
+          onEmit: ignore,
+          view: (radioGroup) =>
+            RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").attr("aria-invalid", "true").children(
+              frameworks.map((item) => Label(h).children(Radio(h, radioGroup, { value: item.value }), " ", item.label))
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "radio-group > label[1] > radio: appearance "none" is "button"",
+        "radio-group > label[1] > radio: text-align "start" is "center"",
+        "radio-group > label[1] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[2] > radio: appearance "none" is "button"",
+        "radio-group > label[2] > radio: text-align "start" is "center"",
+        "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[3] > radio: appearance "none" is "button"",
+        "radio-group > label[3] > radio: text-align "start" is "center"",
+        "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "radio-group > label[1]: id "(generated)" is (absent)",
+        "radio-group > label[1] > radio: tag <span> is <button>",
+        "radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
+        "radio-group > label[1] > radio: id "(generated)" is (absent)",
+        "radio-group > label[1] > radio: style cursor (absent) is "inherit"",
+        "radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
+        "radio-group > label[1] > radio: tabindex "0" is (absent)",
+        "radio-group > label[1] > radio: type (absent) is "button"",
+        "radio-group > label[2]: id "(generated)" is (absent)",
+        "radio-group > label[2] > radio: tag <span> is <button>",
+        "radio-group > label[2] > radio: aria-labelledby "@label[2]" is (absent)",
+        "radio-group > label[2] > radio: id "(generated)" is (absent)",
+        "radio-group > label[2] > radio: style cursor (absent) is "inherit"",
+        "radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
+        "radio-group > label[2] > radio: type (absent) is "button"",
+        "radio-group > label[3]: id "(generated)" is (absent)",
+        "radio-group > label[3] > radio: tag <span> is <button>",
+        "radio-group > label[3] > radio: aria-labelledby "@label[3]" is (absent)",
+        "radio-group > label[3] > radio: id "(generated)" is (absent)",
+        "radio-group > label[3] > radio: style cursor (absent) is "inherit"",
+        "radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
+        "radio-group > label[3] > radio: type (absent) is "button"",
+      ]
+    `)
+  })
+
+  it("an invalid group whose radios are invalid too", async () => {
     const result = await parity({
       reference: (
         <CossRadioGroup aria-invalid aria-label="Framework">
@@ -772,45 +838,47 @@ describe("radio-group", () => {
     `)
   })
 
-  it("in a field, each radio in a field item", async () => {
-    const result = await parity({
-      reference: (
-        <CossField className="gap-2" name="frameworks">
-          <CossRadioGroup aria-label="Frameworks" defaultValue="next">
-            {frameworks.map((item) => (
-              <CossFieldItem key={item.value}>
-                <CossFieldLabel>
-                  <CossRadio value={item.value} /> {item.label}
-                </CossFieldLabel>
-              </CossFieldItem>
-            ))}
-          </CossRadioGroup>
-        </CossField>
-      ),
-      effect: (h) =>
-        Field(h, {
-          props: { filled: true },
-          view: (field) =>
-            FieldRoot(h, field, { class: "gap-2" }).children(
-              RadioGroup(h, {
-                props: { value: "next", name: "frameworks", items: frameworks.map(({ value }) => ({ value })) },
-                onEmit: ignore,
-                view: (radioGroup) =>
-                  RadioGroupRoot(h, radioGroup).attr("aria-label", "Frameworks").children(
-                    frameworks.map((item) =>
-                      FieldItem(h, field).children(
-                        // A label around its own radio: the kit's `FieldLabel` points at the field's one control.
-                        h.label
-                          .class("inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground data-disabled:opacity-64 sm:text-sm/4")
-                          .attr("data-slot", "field-label")
-                          .children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
+  const inField = {
+    reference: (
+      <CossField className="gap-2" name="frameworks">
+        <CossRadioGroup aria-label="Frameworks" defaultValue="next">
+          {frameworks.map((item) => (
+            <CossFieldItem key={item.value}>
+              <CossFieldLabel>
+                <CossRadio value={item.value} /> {item.label}
+              </CossFieldLabel>
+            </CossFieldItem>
+          ))}
+        </CossRadioGroup>
+      </CossField>
+    ),
+    effect: (h: Html.H<never>) =>
+      Field(h, {
+        props: { filled: true },
+        view: (field) =>
+          FieldRoot(h, field, { class: "gap-2" }).children(
+            RadioGroup(h, {
+              props: { value: "next", name: "frameworks", items: frameworks.map(({ value }) => ({ value })) },
+              onEmit: ignore,
+              view: (radioGroup) =>
+                RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).attr("aria-label", "Frameworks").children(
+                  frameworks.map((item) =>
+                    FieldItem(h, field).children(
+                      FieldLabel(h, field, { for: null }).children(
+                        Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
+                        " ",
+                        item.label
                       )
                     )
                   )
-              })
-            )
-        })
-    })
+                )
+            })
+          )
+      })
+  }
+
+  it("in a field, each radio in a field item", async () => {
+    const result = await parity(inField)
     expect(result.design).toEqual([])
     // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
     // inline style that puts the button on a text line where the span is.
@@ -829,14 +897,11 @@ describe("radio-group", () => {
     `)
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "field > radio-group: data-filled "" is (absent)",
-        "field > radio-group > field-item[1] > field-label: data-filled "" is (absent)",
         "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
         "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -844,22 +909,132 @@ describe("radio-group", () => {
         "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
         "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
         "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
-        "field > radio-group > field-item[2] > field-label: data-filled "" is (absent)",
         "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
         "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
         "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
-        "field > radio-group > field-item[3] > field-label: data-filled "" is (absent)",
         "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
         "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: data-filled "" is (absent)",
+        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
+        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
+        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
+        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
+      ]
+    `)
+  })
+
+  it("in a field, a radio focused", async () => {
+    const result = await parity({ ...inField, interact: focusRadio(0) })
+    expect(result.effectHtml).toContain("data-focused")
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > field-item[1] > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > field-item[1] > field-label > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > field-item[2] > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > field-item[2] > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > field-item[2] > field-label > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
+        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
+        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
+        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
+        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
+        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
+        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-focused "" is (absent)",
+        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
+        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
+        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
+        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
+        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
+        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
+        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
+        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
+        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
+        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
+        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+        "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
+        "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
+        "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
+        "field > radio-group > field-item[3] > field-label > radio: type (absent) is "button"",
+      ]
+    `)
+  })
+
+  it("in a field, focused and left", async () => {
+    const result = await parity({
+      ...inField,
+      interact: (body) => {
+        focusRadio(0)(body)
+        ;(document.activeElement as HTMLElement).blur()
+      }
+    })
+    expect(result.effectHtml).toContain("data-touched")
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > field-item[1] > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > field-item[1] > field-label > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > field-item[2] > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > field-item[2] > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > field-item[2] > field-label > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > field-item[3] > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > field-item[3] > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > field-item[3] > field-label > radio: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
+        "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
+        "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
+        "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
+        "field > radio-group > field-item[1] > field-label > radio: tabindex "0" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio: type (absent) is "button"",
+        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: aria-hidden (absent) is "true"",
+        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-filled "" is (absent)",
+        "field > radio-group > field-item[1] > field-label > radio > radio-indicator: data-touched "" is (absent)",
+        "field > radio-group > field-item[2] > field-label: for "(missing)" is (absent)",
+        "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
+        "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
+        "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
+        "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
+        "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
+        "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
+        "field > radio-group > field-item[2] > field-label > radio: type (absent) is "button"",
+        "field > radio-group > field-item[3] > field-label: for "(missing)" is (absent)",
+        "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
+        "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
+        "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -894,9 +1069,9 @@ describe("radio-group", () => {
                 },
                 onEmit: ignore,
                 view: (radioGroup) =>
-                  RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").children(
+                  RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).attr("aria-label", "Framework").children(
                     frameworks.map((item) =>
-                      Label(h).children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
+                      Label(h).children(Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }), " ", item.label)
                     )
                   )
               })
@@ -919,16 +1094,14 @@ describe("radio-group", () => {
         "field > radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
       ]
     `)
+    // Each member points at the field's error, which this field doesn't draw.
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "field > radio-group: data-filled "" is (absent)",
-        "field > radio-group: data-invalid "" is (absent)",
         "field > radio-group > label[1]: id "(generated)" is (absent)",
         "field > radio-group > label[1] > radio: tag <span> is <button>",
+        "field > radio-group > label[1] > radio: aria-describedby (absent) is "(missing)"",
         "field > radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
         "field > radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > label[1] > radio: data-filled "" is (absent)",
-        "field > radio-group > label[1] > radio: data-invalid "" is (absent)",
         "field > radio-group > label[1] > radio: id "(generated)" is (absent)",
         "field > radio-group > label[1] > radio: style cursor (absent) is "inherit"",
         "field > radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
@@ -939,19 +1112,17 @@ describe("radio-group", () => {
         "field > radio-group > label[1] > radio > radio-indicator: data-invalid "" is (absent)",
         "field > radio-group > label[2]: id "(generated)" is (absent)",
         "field > radio-group > label[2] > radio: tag <span> is <button>",
+        "field > radio-group > label[2] > radio: aria-describedby (absent) is "(missing)"",
         "field > radio-group > label[2] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[2] > radio: data-filled "" is (absent)",
-        "field > radio-group > label[2] > radio: data-invalid "" is (absent)",
         "field > radio-group > label[2] > radio: id "(generated)" is (absent)",
         "field > radio-group > label[2] > radio: style cursor (absent) is "inherit"",
         "field > radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
         "field > radio-group > label[2] > radio: type (absent) is "button"",
         "field > radio-group > label[3]: id "(generated)" is (absent)",
         "field > radio-group > label[3] > radio: tag <span> is <button>",
+        "field > radio-group > label[3] > radio: aria-describedby (absent) is "(missing)"",
         "field > radio-group > label[3] > radio: aria-disabled "true" is (absent)",
         "field > radio-group > label[3] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[3] > radio: data-filled "" is (absent)",
-        "field > radio-group > label[3] > radio: data-invalid "" is (absent)",
         "field > radio-group > label[3] > radio: disabled (absent) is """,
         "field > radio-group > label[3] > radio: id "(generated)" is (absent)",
         "field > radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
@@ -986,9 +1157,9 @@ describe("radio-group", () => {
                 },
                 onEmit: ignore,
                 view: (radioGroup) =>
-                  RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").children(
+                  RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).attr("aria-label", "Framework").children(
                     frameworks.map((item) =>
-                      Label(h).children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
+                      Label(h).children(Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }), " ", item.label)
                     )
                   )
               })
@@ -1012,19 +1183,14 @@ describe("radio-group", () => {
         "field > radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
       ]
     `)
+    // Each member points at the field's error, which this field doesn't draw.
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "field: data-focused "" is (absent)",
-        "field > radio-group: data-filled "" is (absent)",
-        "field > radio-group: data-focused "" is (absent)",
-        "field > radio-group: data-invalid "" is (absent)",
         "field > radio-group > label[1]: id "(generated)" is (absent)",
         "field > radio-group > label[1] > radio: tag <span> is <button>",
+        "field > radio-group > label[1] > radio: aria-describedby (absent) is "(missing)"",
         "field > radio-group > label[1] > radio: aria-labelledby "@label[1]" is (absent)",
         "field > radio-group > label[1] > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > label[1] > radio: data-filled "" is (absent)",
-        "field > radio-group > label[1] > radio: data-focused "" is (absent)",
-        "field > radio-group > label[1] > radio: data-invalid "" is (absent)",
         "field > radio-group > label[1] > radio: id "(generated)" is (absent)",
         "field > radio-group > label[1] > radio: style cursor (absent) is "inherit"",
         "field > radio-group > label[1] > radio: style vertical-align (absent) is "1px"",
@@ -1036,21 +1202,17 @@ describe("radio-group", () => {
         "field > radio-group > label[1] > radio > radio-indicator: data-invalid "" is (absent)",
         "field > radio-group > label[2]: id "(generated)" is (absent)",
         "field > radio-group > label[2] > radio: tag <span> is <button>",
+        "field > radio-group > label[2] > radio: aria-describedby (absent) is "(missing)"",
         "field > radio-group > label[2] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[2] > radio: data-filled "" is (absent)",
-        "field > radio-group > label[2] > radio: data-focused "" is (absent)",
-        "field > radio-group > label[2] > radio: data-invalid "" is (absent)",
         "field > radio-group > label[2] > radio: id "(generated)" is (absent)",
         "field > radio-group > label[2] > radio: style cursor (absent) is "inherit"",
         "field > radio-group > label[2] > radio: style vertical-align (absent) is "1px"",
         "field > radio-group > label[2] > radio: type (absent) is "button"",
         "field > radio-group > label[3]: id "(generated)" is (absent)",
         "field > radio-group > label[3] > radio: tag <span> is <button>",
+        "field > radio-group > label[3] > radio: aria-describedby (absent) is "(missing)"",
         "field > radio-group > label[3] > radio: aria-disabled "true" is (absent)",
         "field > radio-group > label[3] > radio: aria-labelledby "@label[1]" is (absent)",
-        "field > radio-group > label[3] > radio: data-filled "" is (absent)",
-        "field > radio-group > label[3] > radio: data-focused "" is (absent)",
-        "field > radio-group > label[3] > radio: data-invalid "" is (absent)",
         "field > radio-group > label[3] > radio: disabled (absent) is """,
         "field > radio-group > label[3] > radio: id "(generated)" is (absent)",
         "field > radio-group > label[3] > radio: style vertical-align (absent) is "1px"",
@@ -1250,6 +1412,85 @@ describe("radio-group", () => {
     `)
   })
 
+  it("a cursor and an alignment behind a variant, other borders and paddings", async () => {
+    const classes = ["sm:cursor-crosshair", "sm:align-middle", "data-checked:cursor-zoom-in", "border-2", "border-0", "p-0.5"]
+    const result = await parity({
+      reference: (
+        <CossRadioGroup aria-label="Classes" className="cursor-pointer" defaultValue="border-2">
+          {classes.map((name) => <p key={name}><CossRadio className={name} value={name} /> {name}</p>)}
+        </CossRadioGroup>
+      ),
+      effect: (h) =>
+        RadioGroup(h, {
+          props: { value: "border-2", items: classes.map((value) => ({ value })) },
+          onEmit: ignore,
+          view: (radioGroup) =>
+            RadioGroupRoot(h, radioGroup, { class: "cursor-pointer" }).attr("aria-label", "Classes").children(
+              classes.map((name) => h.p.children(Radio(h, radioGroup, { value: name, class: name }), " ", name))
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "radio-group > p[1] > radio: appearance "none" is "button"",
+        "radio-group > p[1] > radio: text-align "start" is "center"",
+        "radio-group > p[1] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > p[2] > radio: appearance "none" is "button"",
+        "radio-group > p[2] > radio: text-align "start" is "center"",
+        "radio-group > p[3] > radio: appearance "none" is "button"",
+        "radio-group > p[3] > radio: text-align "start" is "center"",
+        "radio-group > p[3] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > p[4] > radio: appearance "none" is "button"",
+        "radio-group > p[4] > radio: text-align "start" is "center"",
+        "radio-group > p[4] > radio: vertical-align "baseline" is "2px"",
+        "radio-group > p[5] > radio: appearance "none" is "button"",
+        "radio-group > p[5] > radio: text-align "start" is "center"",
+        "radio-group > p[5] > radio: vertical-align "baseline" is "0px"",
+        "radio-group > p[6] > radio: appearance "none" is "button"",
+        "radio-group > p[6] > radio: text-align "start" is "center"",
+        "radio-group > p[6] > radio: vertical-align "baseline" is "3px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "radio-group > p[1] > radio: tag <span> is <button>",
+        "radio-group > p[1] > radio: id "(generated)" is (absent)",
+        "radio-group > p[1] > radio: style vertical-align (absent) is "1px"",
+        "radio-group > p[1] > radio: type (absent) is "button"",
+        "radio-group > p[2] > radio: tag <span> is <button>",
+        "radio-group > p[2] > radio: id "(generated)" is (absent)",
+        "radio-group > p[2] > radio: style cursor (absent) is "inherit"",
+        "radio-group > p[2] > radio: type (absent) is "button"",
+        "radio-group > p[3] > radio: tag <span> is <button>",
+        "radio-group > p[3] > radio: id "(generated)" is (absent)",
+        "radio-group > p[3] > radio: style cursor (absent) is "inherit"",
+        "radio-group > p[3] > radio: style vertical-align (absent) is "1px"",
+        "radio-group > p[3] > radio: type (absent) is "button"",
+        "radio-group > p[4] > radio: tag <span> is <button>",
+        "radio-group > p[4] > radio: data-composite-item-active "" is (absent)",
+        "radio-group > p[4] > radio: id "(generated)" is (absent)",
+        "radio-group > p[4] > radio: style cursor (absent) is "inherit"",
+        "radio-group > p[4] > radio: style vertical-align (absent) is "2px"",
+        "radio-group > p[4] > radio: tabindex "0" is (absent)",
+        "radio-group > p[4] > radio: type (absent) is "button"",
+        "radio-group > p[4] > radio > radio-indicator: aria-hidden (absent) is "true"",
+        "radio-group > p[5] > radio: tag <span> is <button>",
+        "radio-group > p[5] > radio: id "(generated)" is (absent)",
+        "radio-group > p[5] > radio: style cursor (absent) is "inherit"",
+        "radio-group > p[5] > radio: style vertical-align (absent) is "0px"",
+        "radio-group > p[5] > radio: type (absent) is "button"",
+        "radio-group > p[6] > radio: tag <span> is <button>",
+        "radio-group > p[6] > radio: id "(generated)" is (absent)",
+        "radio-group > p[6] > radio: style cursor (absent) is "inherit"",
+        "radio-group > p[6] > radio: style vertical-align (absent) is "3px"",
+        "radio-group > p[6] > radio: type (absent) is "button"",
+      ]
+    `)
+  })
+
   it("a field drawn as a fieldset with a legend", async () => {
     const result = await parity({
       reference: (
@@ -1279,11 +1520,11 @@ describe("radio-group", () => {
                     props: { value: "next", name: "choice", items: frameworks.map(({ value }) => ({ value })) },
                     onEmit: ignore,
                     view: (radioGroup) =>
-                      RadioGroupRoot(h, radioGroup).children(
+                      RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).children(
                         frameworks.map((item) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null }).children(
-                              Radio(h, radioGroup, { value: item.value }),
+                              Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
                               " ",
                               item.label
                             )
@@ -1314,13 +1555,11 @@ describe("radio-group", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "field > radio-group: aria-labelledby "@fieldset-legend" is (absent)",
-        "field > radio-group: data-filled "" is (absent)",
         "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
         "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -1332,7 +1571,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -1341,7 +1579,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -1385,11 +1622,18 @@ describe("radio-group", () => {
                     props: { value: "system", name: "choice", items: themes.map(({ value }) => ({ value })) },
                     onEmit: ignore,
                     view: (radioGroup) =>
-                      RadioGroupRoot(h, radioGroup, { class: "flex-row gap-4" }).children(
+                      RadioGroupRoot(h, radioGroup, {
+                        class: "flex-row gap-4",
+                        element: field.focusWithin(h.div)
+                      }).children(
                         themes.map((item) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null, class: "cursor-pointer flex-col" }).children(
-                              Radio(h, radioGroup, { value: item.value, class: "peer sr-only absolute" }),
+                              Radio(h, radioGroup, {
+                                value: item.value,
+                                class: "peer sr-only absolute",
+                                element: field.member(h.button)
+                              }),
                               h.span
                                 .class("relative block h-[70px] w-[88px] overflow-hidden rounded-lg not-peer-data-checked:opacity-80 shadow-xs transition-shadow peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-64 peer-data-checked:ring-2 peer-data-checked:ring-primary/48 peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background")
                                 .children(
@@ -1432,13 +1676,11 @@ describe("radio-group", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "field > radio-group: aria-labelledby "@fieldset-legend" is (absent)",
-        "field > radio-group: data-filled "" is (absent)",
         "field > radio-group > field-item[1] > field-label: for "(missing)" is (absent)",
         "field > radio-group > field-item[1] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[1] > field-label > radio: aria-labelledby "@field-label" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: data-composite-item-active "" is (absent)",
-        "field > radio-group > field-item[1] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[1] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[1] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -1450,7 +1692,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[2] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[2] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[2] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[2] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[2] > field-label > radio: style vertical-align (absent) is "1px"",
@@ -1459,7 +1700,6 @@ describe("radio-group", () => {
         "field > radio-group > field-item[3] > field-label: id "(generated)" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: tag <span> is <button>",
         "field > radio-group > field-item[3] > field-label > radio: aria-labelledby "@field-label" is (absent)",
-        "field > radio-group > field-item[3] > field-label > radio: data-filled "" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: id "(generated)" is (absent)",
         "field > radio-group > field-item[3] > field-label > radio: style cursor (absent) is "inherit"",
         "field > radio-group > field-item[3] > field-label > radio: style vertical-align (absent) is "1px"",

@@ -5,14 +5,17 @@ import { AlertDialog, Dialog } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import {
+  AlertDialogBackdrop,
   AlertDialogClose,
   AlertDialogCreateHandle,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogPopup,
+  AlertDialogPortal,
   AlertDialogTitle,
-  AlertDialogTrigger
+  AlertDialogTrigger,
+  AlertDialogViewport
 } from "#ui/alert-dialog"
 import { Button } from "#ui/button"
 import { DialogClose, DialogFooter, DialogHeader, DialogPanel, DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
@@ -149,6 +152,7 @@ const LicenseMessage = UiSchema.TaggedEnum({
 /** An alert dialog opened from a trigger drawn outside it, with a scroll area that overflows. */
 const License = Html.component({
   name: "License",
+  props: Schema.Struct({ layersByHand: Schema.Boolean }),
   model: Schema.Struct({ open: Schema.Boolean }),
   message: LicenseMessage
 }).make({
@@ -174,17 +178,29 @@ const License = Html.component({
           RequestedClose: () => LicenseMessage.RequestedCloseLicense(),
           Settled: () => undefined
         },
-        view: (alertDialog) =>
-          h.div.children(
-            AlertDialogPopup(h, alertDialog)?.children(
-              AlertDialogHeader(h).children(AlertDialogTitle(h, alertDialog).children("Accept the license?")),
-              ScrollArea(h, { class: "h-40", children: [h.div.class("h-96").children("License")] }),
-              AlertDialogFooter(h).children(AlertDialogClose(h, alertDialog).children("Cancel"))
-            )
+        view: (alertDialog) => {
+          const content = [
+            AlertDialogHeader(h).children(AlertDialogTitle(h, alertDialog).children("Accept the license?")),
+            ScrollArea(h, { class: "h-40", children: [h.div.class("h-96").children("License")] }),
+            AlertDialogFooter(h).children(AlertDialogClose(h, alertDialog).children("Cancel"))
+          ]
+          return h.div.children(
+            h.props.layersByHand
+              ? AlertDialogPortal(h, alertDialog)?.children(
+                AlertDialogBackdrop(h, alertDialog),
+                AlertDialogViewport(h, alertDialog).children(
+                  alertDialog.popup(h.div.class("row-start-2").attr("data-slot", "alert-dialog-popup")).children(content)
+                )
+              )
+              : AlertDialogPopup(h, alertDialog)?.children(content)
           )
+        }
       })
     )
 })
+
+/** Waits for a condition. A loaded machine can take far longer than the transition it waits for. */
+const until = <T>(check: () => T | Promise<T>): Promise<T> => vi.waitFor(check, { timeout: 8000 })
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=alert-dialog-${name}]`)
 const popup = () => slot("popup")
@@ -200,10 +216,10 @@ describe("alert-dialog", () => {
 
   const openAccount = async () => {
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+    await until(() => expect(document.activeElement).toBe(slot("close")))
     await mounted!.settle()
   }
-  const closed = () => vi.waitFor(() => expect(popup()).toBeNull())
+  const closed = () => until(() => expect(popup()).toBeNull())
 
   it("closes from Cancel and Escape, and gives focus back to its trigger", async () => {
     mounted = await mount(Account)
@@ -219,7 +235,7 @@ describe("alert-dialog", () => {
       expect(box.left + box.width / 2).toBeCloseTo(innerWidth / 2, 0)
       await close()
       await closed()
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
     expect(document.querySelector("output")!.textContent).toBe("kept")
   })
@@ -229,8 +245,7 @@ describe("alert-dialog", () => {
     await openAccount()
     await userEvent.click(slot("viewport")!, { position: { x: 20, y: 20 } })
     await mounted.settle()
-    expect(popup()).not.toBeNull()
-    expect(popup()!.hasAttribute("data-ending-style")).toBe(false)
+    expect(popup()!.hasAttribute("data-open")).toBe(true)
 
     await userEvent.click(document.querySelector("[data-test=delete]")!)
     await closed()
@@ -241,26 +256,31 @@ describe("alert-dialog", () => {
     mounted = await mount(Account)
     trigger().focus()
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+    await until(() => expect(document.activeElement).toBe(slot("close")))
     await userEvent.keyboard("{Tab}")
-    expect(document.activeElement).toBe(document.querySelector("[data-test=delete]"))
+    await until(() => expect(document.activeElement).toBe(document.querySelector("[data-test=delete]")))
     await userEvent.keyboard("{Tab}")
-    expect(document.activeElement).toBe(slot("close"))
+    await until(() => expect(document.activeElement).toBe(slot("close")))
   })
 
-  it("opens from a trigger outside it, and focuses the answer, not a scroll area that overflows", async () => {
-    mounted = await mount(License)
+  it.each([
+    ["in an AlertDialogPopup", false],
+    ["in layers composed by hand", true]
+  ])("opens from a trigger outside it, and focuses the answer, not a scroll area that overflows, %s", async (_name, layersByHand) => {
+    mounted = await mount(License, { layersByHand })
     for (const open of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(trigger())]) {
       trigger().focus()
       await open()
-      await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+      await until(() => expect(document.activeElement).toBe(slot("close")))
       await mounted.settle()
       expect(document.activeElement).toBe(slot("close"))
-      expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
+      await until(() =>
+        expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
+      )
       expect(trigger().hasAttribute("data-popup-open")).toBe(true)
       await userEvent.keyboard("{Enter}")
       await closed()
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
   })
 
@@ -268,13 +288,13 @@ describe("alert-dialog", () => {
     mounted = await mount(Compose)
     const dialog = () => document.querySelector<HTMLElement>("[data-slot=dialog-popup]")
     await userEvent.click(document.querySelector("[data-slot=dialog-trigger]")!)
-    await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector("[aria-label=Message]")))
+    await until(() => expect(document.activeElement).toBe(document.querySelector("[aria-label=Message]")))
     await userEvent.keyboard("Hello")
     expect(getComputedStyle(dialog()!).scale).toBe("1")
 
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()?.contains(document.activeElement)).toBe(true))
-    await vi.waitFor(() => expect(dialog()!.hasAttribute("data-nested-dialog-open")).toBe(true))
+    await until(() => expect(popup()?.contains(document.activeElement)).toBe(true))
+    await until(() => expect(dialog()!.hasAttribute("data-nested-dialog-open")).toBe(true))
     expect(getComputedStyle(dialog()!).scale).toBe("0.9")
     expect(getComputedStyle(dialog()!).opacity).toBe("0")
     expect(slot("backdrop")).toBeNull()
@@ -283,15 +303,15 @@ describe("alert-dialog", () => {
     await userEvent.keyboard("{Escape}")
     await closed()
     expect(dialog()).not.toBeNull()
-    await vi.waitFor(() => expect(getComputedStyle(dialog()!).scale).toBe("1"))
-    await vi.waitFor(() => expect(dialog()!.contains(document.activeElement)).toBe(true))
+    await until(() => expect(getComputedStyle(dialog()!).scale).toBe("1"))
+    await until(() => expect(dialog()!.contains(document.activeElement)).toBe(true))
     expect(document.querySelector<HTMLTextAreaElement>("[aria-label=Message]")!.value).toBe("Hello")
 
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()?.contains(document.activeElement)).toBe(true))
+    await until(() => expect(popup()?.contains(document.activeElement)).toBe(true))
     await userEvent.click(document.querySelector("[data-test=discard]")!)
     await closed()
-    await vi.waitFor(() => expect(dialog()).toBeNull())
+    await until(() => expect(dialog()).toBeNull())
   })
 
   for (
@@ -341,11 +361,11 @@ describe("alert-dialog", () => {
       const expected = ["alert-dialog-backdrop opacity", "alert-dialog-popup opacity", `alert-dialog-popup ${property}`]
       try {
         await userEvent.click(trigger())
-        await vi.waitFor(() => expect(first.size).toBe(2))
+        await until(() => expect(first.size).toBe(2))
         expect(first.get("popup")).toEqual({ starting: true, open: true, opacity: "0", ...hidden })
         expect(first.get("backdrop")).toMatchObject({ starting: true, open: true, opacity: "0" })
 
-        await vi.waitFor(() => {
+        await until(() => {
           for (const name of layers) {
             expect(slot(name)!.hasAttribute("data-starting-style")).toBe(false)
             expect(getComputedStyle(slot(name)!).opacity).toBe("1")

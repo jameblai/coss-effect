@@ -4,7 +4,11 @@ import { cn } from "#lib/cn"
 
 export type InputSize = "sm" | "default" | "lg" | number
 
-/** The value and disabled state of an `Input`. Left without a `value`, the input keeps what the user types. */
+/**
+ * The value and disabled state of an `Input`. Left without a `value`, the
+ * input keeps what the user types. `disabled` does the same as the `disabled`
+ * attribute on the input: either one disables it.
+ */
 export interface InputControlProps {
   readonly value?: string | undefined
   readonly disabled?: boolean | undefined
@@ -52,25 +56,21 @@ export const Input = <Msg, R = never>(
   const size = options.size ?? "default"
   const element: InputElement<Msg, R> = options.element ?? h.input
   const value = options.props?.value
-  const disabled = options.props?.disabled === true
   const onUpdate = options.onUpdate
-  const controlled = value !== undefined
-    ? KitInput<Msg, R>(h, {
-      element,
-      props: { value, disabled },
-      onUpdate
-    })
-    : element.forward((node) => {
-      if (onUpdate !== undefined && node.handlers.input !== undefined) {
-        throw new Error(
-          "Input: the element already handles input, which onUpdate would replace. Send the message from onUpdate"
-        )
-      }
-      const input = node
-        .attrs({ "aria-disabled": undefined, "data-disabled": disabled ? "" : undefined })
-        .disabled(disabled)
-      return !disabled && onUpdate !== undefined ? input.on("input", ({ value }) => onUpdate({ value })) : input
-    })
+  const controlled = element.forward((node) => {
+    // Read from the finished input, so a `disabled` attribute the caller chained counts.
+    const disabled = options.props?.disabled === true || node.elementAttrs["disabled"] !== undefined
+    if (value !== undefined) return KitInput<Msg, R>(h, { element: node, props: { value, disabled }, onUpdate })
+    if (onUpdate !== undefined && node.handlers.input !== undefined) {
+      throw new Error(
+        "Input: the element already handles input, which onUpdate would replace. Send the message from onUpdate"
+      )
+    }
+    const input = node
+      .attrs({ "aria-disabled": undefined, "data-disabled": disabled ? "" : undefined })
+      .disabled(disabled)
+    return !disabled && onUpdate !== undefined ? input.on("input", ({ value }) => onUpdate({ value })) : input
+  })
   const frameClass = cn(options.unstyled !== true && frame, options.class)
   // The frame goes around the finished input, so the classes can follow a `type` chained after the call.
   return controlled.forward((node) =>

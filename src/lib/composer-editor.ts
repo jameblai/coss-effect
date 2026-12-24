@@ -77,14 +77,14 @@ const suggestionsFor = (policy: Policy, query: ShownQuery | null, composing: boo
 
 const itemElementId = (listId: string, id: string): string => `${listId}-${encodeURIComponent(id)}`
 
-/** The id of the suggestion an option of the list stands for. */
-const optionItemId = (list: Element, option: Element | null): string | undefined =>
-  option?.id.startsWith(`${list.id}-`) === true ? decodeURIComponent(option.id.slice(list.id.length + 1)) : undefined
+/** The id of the suggestion an option stands for. */
+const optionItemId = (listId: string, option: Element | null): string | undefined =>
+  option?.id.startsWith(`${listId}-`) === true ? decodeURIComponent(option.id.slice(listId.length + 1)) : undefined
 
-/** The ids of the suggestions drawn in the list that can be picked, in the order they are drawn. */
-const enabledItemIds = (list: Element): ReadonlyArray<string> =>
-  Array.from(list.querySelectorAll("[role=option]:not([data-disabled])"))
-    .map((option) => optionItemId(list, option))
+/** The ids of the suggestions drawn in the composer that can be picked, in its list or beside it. */
+const enabledItemIds = (root: Element, listId: string): ReadonlyArray<string> =>
+  Array.from(root.querySelectorAll("[role=option]:not([data-disabled])"))
+    .map((option) => optionItemId(listId, option))
     .filter((id) => id !== undefined)
 
 const highlightedOf = (
@@ -299,7 +299,7 @@ const ComposerMessage = UiSchema.TaggedEnum({
   ChangedQuery: { query: Schema.NullOr(ShownQuery) },
   ChangedComposing: { composing: Schema.Boolean },
   ChangedHighlight: { id: Schema.NullOr(Schema.String) },
-  ChangedOptions: { ids: Schema.Array(Schema.String) },
+  ChangedOptions: { ids: Schema.Array(Schema.String), listed: Schema.Boolean },
   SelectedAction: { item: ComposerItemValue, query: ComposerQuery },
   Submitted: { value: ComposerValue },
   MovedOverItem: { id: Schema.String },
@@ -492,13 +492,13 @@ class EditorController {
 
   private suggestions() {
     const { items, open } = suggestionsFor(this.args, this.query, this.composing)
-    const list = this.document.getElementById(this.args.listId)
-    // A key pressed right after a letter can come before the list is drawn for it: go by the items then.
+    const { root } = this
+    // A key pressed right after a letter can come before the options are drawn for it: go by the items then.
     const enabledIds = this.query !== null && this.args.queryKey !== this.query.key
       ? items.map((item) => item.id)
-      : list === null
+      : root === null
       ? []
-      : enabledItemIds(list)
+      : enabledItemIds(root, this.args.listId)
     return { open, ...highlightedOf(items, enabledIds, this.highlighted) }
   }
 
@@ -885,42 +885,44 @@ const TrackComposer = Mount.makeStream("TrackComposer", { args: EditorArgs }, (n
   ))
 
 /**
- * Reports which suggestions the list draws, since the consumer may leave some
- * out or disable them, and which one is clicked. The click is heard here, on
- * its way up from the item, so a handler on the item itself can cancel it.
+ * Reports which suggestions the composer draws, since the consumer may leave
+ * some out, disable them or draw them beside the list, and which one is
+ * clicked. The click is heard here, on its way up from the item, so a handler
+ * on the item itself can cancel it.
  */
 const TrackComposerOptions = Mount.makeStream(
   "TrackComposerOptions",
-  { args: Schema.Struct({ rootId: Schema.String }) },
-  (list: HTMLElement, { rootId }) =>
+  { args: Schema.Struct({ rootId: Schema.String, listId: Schema.String }) },
+  (root: HTMLElement, { listId, rootId }) =>
     Stream.callback<ComposerMessage>((queue) =>
       Effect.acquireRelease(
         Effect.sync(() => {
           let last: string | undefined
           const report = (): void => {
-            const ids = enabledItemIds(list)
-            const key = JSON.stringify(ids)
+            const ids = enabledItemIds(root, listId)
+            const listed = root.querySelector(`#${CSS.escape(listId)}`) !== null
+            const key = JSON.stringify([listed, ids])
             if (key === last) return
             last = key
-            Queue.offerUnsafe(queue, ComposerMessage.ChangedOptions({ ids }))
+            Queue.offerUnsafe(queue, ComposerMessage.ChangedOptions({ ids, listed }))
           }
           const click = (event: MouseEvent): void => {
             if (event.defaultPrevented || !(event.target instanceof Element)) return
-            const id = optionItemId(list, event.target.closest("[role=option]"))
+            const id = optionItemId(listId, event.target.closest("[role=option]"))
             if (id !== undefined) Queue.offerUnsafe(queue, ComposerMessage.ClickedItem({ rootId, id }))
           }
           const observer = new MutationObserver(report)
-          observer.observe(list, {
+          observer.observe(root, {
             attributes: true,
             attributeFilter: ["id", "data-disabled"],
             childList: true,
             subtree: true
           })
-          list.addEventListener("click", click)
+          root.addEventListener("click", click)
           report()
           return () => {
             observer.disconnect()
-            list.removeEventListener("click", click)
+            root.removeEventListener("click", click)
           }
         }),
         (stop) => Effect.sync(stop)
@@ -928,26 +930,40 @@ const TrackComposerOptions = Mount.makeStream(
     )
 )
 
-const editorCommand = <const Name extends string, const Args extends Schema.Struct.Fields>(
-  name: Name,
-  args: Args,
-  run: (controller: EditorController, args: Schema.Struct.Type<Args>) => void
-) =>
-  Command.make(name, { args: { rootId: Schema.String, ...args } }, (given) =>
-    Effect.sync(() => {
-      const controller = controllers.get((given as { readonly rootId: string }).rootId)
-      if (controller !== undefined) run(controller, given as unknown as Schema.Struct.Type<Args>)
-      return Component.noop
-    }))
+/** Runs `use` on the editor of a composer that is in the page. */
+const withEditor = (rootId: string, use: (editor: EditorController) => void) =>
+  Effect.sync(() => {
+    const editor = controllers.get(rootId)
+    if (editor !== undefined) use(editor)
+    return Component.noop
+  })
 
-const PickSuggestion = editorCommand("PickSuggestion", { id: Schema.String }, (editor, { id }) => editor.pick(id))
-const SubmitDraft = editorCommand("SubmitDraft", {}, (editor) => editor.submit())
-const ResetDraft = editorCommand("ResetDraft", {}, (editor) => editor.reset())
-const DismissSuggestions = editorCommand("DismissSuggestions", {}, (editor) => editor.closePopup())
-const InsertTrigger = editorCommand(
+const editorArgs = { rootId: Schema.String }
+
+const PickSuggestion = Command.make(
+  "PickSuggestion",
+  { args: { ...editorArgs, id: Schema.String } },
+  ({ id, rootId }) => withEditor(rootId, (editor) => editor.pick(id))
+)
+const InsertTrigger = Command.make(
   "InsertTrigger",
-  { character: Schema.String },
-  (editor, { character }) => editor.insertTrigger(character)
+  { args: { ...editorArgs, character: Schema.String } },
+  ({ character, rootId }) => withEditor(rootId, (editor) => editor.insertTrigger(character))
+)
+const SubmitDraft = Command.make(
+  "SubmitDraft",
+  { args: editorArgs },
+  ({ rootId }) => withEditor(rootId, (editor) => editor.submit())
+)
+const ResetDraft = Command.make(
+  "ResetDraft",
+  { args: editorArgs },
+  ({ rootId }) => withEditor(rootId, (editor) => editor.reset())
+)
+const DismissSuggestions = Command.make(
+  "DismissSuggestions",
+  { args: editorArgs },
+  ({ rootId }) => withEditor(rootId, (editor) => editor.closePopup())
 )
 
 // --- the component -----------------------------------------------------------------
@@ -976,13 +992,15 @@ export const ComposerEditor = Html.component({
     query: Schema.NullOr(ShownQuery),
     composing: Schema.Boolean,
     highlighted: Schema.NullOr(Schema.String),
-    /** The enabled suggestions the list draws, `null` before a list was drawn. */
-    options: Schema.NullOr(Schema.Array(Schema.String))
+    /** The enabled suggestions that are drawn. */
+    options: Schema.Array(Schema.String),
+    /** Whether the list is drawn. */
+    listed: Schema.Boolean
   }),
   message: ComposerMessage,
   events: ComposerEditorEvents,
   // The query and the edits in flight belong to the page as it is now.
-  restore: (model) => ({ ...model, revision: 0, query: null, composing: false, highlighted: null, options: null })
+  restore: (model) => ({ ...model, revision: 0, query: null, composing: false, highlighted: null, options: [], listed: false })
 }).make({
   init: ({ props }) => ({
     value: props.defaultValue,
@@ -990,7 +1008,8 @@ export const ComposerEditor = Html.component({
     query: null,
     composing: false,
     highlighted: null,
-    options: null
+    options: [],
+    listed: false
   }),
   update: {
     ChangedValue: ($, { reason, revision, value }) =>
@@ -1003,7 +1022,7 @@ export const ComposerEditor = Html.component({
     },
     ChangedComposing: ($, { composing }) => $.evolve({ composing }),
     ChangedHighlight: ($, { id }) => $.evolve({ highlighted: id }),
-    ChangedOptions: ($, { ids }) => $.evolve({ options: ids }),
+    ChangedOptions: ($, { ids, listed }) => $.evolve({ options: ids, listed }),
     MovedOverItem: ($, { id }) => $.evolve({ highlighted: id }),
     SelectedAction: ($, { item, query }) => $.emit(ComposerEditorEvents.SelectedAction({ item, query })),
     Submitted: ($, { value }) => $.emit(ComposerEditorEvents.Submitted({ value })),
@@ -1019,8 +1038,8 @@ export const ComposerEditor = Html.component({
     const rootId = p.id("root")
     const listId = p.id("list")
     const { items, open, trigger } = suggestionsFor(policy, model.query, model.composing)
-    const listed = open && model.options !== null
-    const { enabled, item: highlighted } = highlightedOf(items, model.options ?? [], model.highlighted)
+    const listed = open && model.listed
+    const { enabled, item: highlighted } = highlightedOf(items, model.options, model.highlighted)
     const suggests = policy.triggers.length > 0 && !model.composing && !disabled && !readOnly
     const isEmpty = getComposerText(value) === ""
     const canSubmit = canSubmitDraft(policy, value, model.composing)
@@ -1049,7 +1068,7 @@ export const ComposerEditor = Html.component({
           "data-swipe-ignore": "",
           "data-disabled": flag(disabled),
           "data-readonly": flag(readOnly)
-        })),
+        }).onMount(TrackComposerOptions({ rootId, listId }))),
       input: p.part(["div", "textarea"], (b, options: {
         readonly placeholder: string | undefined
         readonly renderToken: RenderComposerToken
@@ -1093,8 +1112,7 @@ export const ComposerEditor = Html.component({
           })
       }),
       list: p.part("div", (b) =>
-        b.attrs({ id: listId, role: "listbox", "aria-label": "Suggestions" })
-          .onMount(TrackComposerOptions({ rootId }))),
+        b.attrs({ id: listId, role: "listbox", "aria-label": "Suggestions" })),
       item: p.part("button", (b, item: ComposerItemValue | undefined, itemDisabled: boolean) => {
         const isHighlighted = item !== undefined && item.id === highlighted?.id
         const option = b

@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { cdp, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
+  DrawerBackdrop,
   DrawerClose,
   DrawerCreateHandle,
   drawerDefaults,
@@ -19,9 +20,11 @@ import {
   DrawerMenuTrigger,
   DrawerPanel,
   DrawerPopup,
+  DrawerPortal,
   DrawerSwipeArea,
   DrawerTitle,
-  DrawerTrigger
+  DrawerTrigger,
+  DrawerViewport
 } from "#ui/drawer"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -41,7 +44,9 @@ const Settings = Html.component({
     snapPoints: Schema.optional(Schema.Array(DrawerSnapPoint)),
     focusPopup: Schema.optional(Schema.Boolean),
     keepMounted: Schema.optional(Schema.Boolean),
-    tall: Schema.optional(Schema.Boolean)
+    tall: Schema.optional(Schema.Boolean),
+    layersByHand: Schema.optional(Schema.Boolean),
+    marksRowName: Schema.optional(Schema.Literals(["autofocus", "initialFocus"]))
   }),
   model: Schema.Struct({ open: Schema.Boolean, snapPoint: Schema.NullOr(DrawerSnapPoint), rows: Schema.Number }),
   message: Message
@@ -68,22 +73,36 @@ const Settings = Html.component({
         Settled: () => undefined,
         Snapped: ({ snapPoint }) => Message.SnappedSettings({ snapPoint })
       },
-      view: (drawer) =>
-        h.div.class("flex h-96 items-center justify-center").children(
+      view: (drawer) => {
+        const { focusPopup, layersByHand, marksRowName, position } = h.props
+        const rowName = h.input.attrs({ "aria-label": "Row name", id: "row-name" })
+        const content = [
+          DrawerHeader(h, drawer).children(DrawerTitle(h, drawer).children("Settings")),
+          DrawerPanel(h, drawer, {
+            children: Array.from({ length: h.props.snapPoints === undefined && h.props.tall !== true ? model.rows : 40 }, () =>
+              h.p.class("h-10").children("Selectable text"))
+          }),
+          DrawerFooter(h, drawer).children(
+            Button(h, { onPress: Message.PressedAddRow() }).attr("id", "add").children("Add row"),
+            marksRowName === "autofocus" && rowName.attr("autofocus", ""),
+            marksRowName === "initialFocus" && drawer.initialFocus(rowName),
+            Button(h, { element: DrawerClose(h, drawer), variant: "ghost" }).children("Cancel")
+          )
+        ]
+        return h.div.class("flex h-96 items-center justify-center").children(
           DrawerSwipeArea(h, drawer),
           Button(h, { element: DrawerTrigger(h, drawer), variant: "outline" }).children("Open"),
-          DrawerPopup(h, drawer, { focusPopup: h.props.focusPopup, showBar: true, showCloseButton: true })?.children(
-            DrawerHeader(h, drawer).children(DrawerTitle(h, drawer).children("Settings")),
-            DrawerPanel(h, drawer, {
-              children: Array.from({ length: h.props.snapPoints === undefined && h.props.tall !== true ? model.rows : 40 }, () =>
-                h.p.class("h-10").children("Selectable text"))
-            }),
-            DrawerFooter(h, drawer).children(
-              Button(h, { onPress: Message.PressedAddRow() }).attr("id", "add").children("Add row"),
-              Button(h, { element: DrawerClose(h, drawer), variant: "ghost" }).children("Cancel")
+          layersByHand === true
+            ? DrawerPortal(h, drawer, { focusPopup })?.children(
+              DrawerBackdrop(h, drawer),
+              DrawerViewport(h, drawer, { position }).children(
+                drawer.popup(h.div.class("row-start-2 flex max-h-full min-h-0 flex-col").attr("data-slot", "drawer-popup"))
+                  .children(content)
+              )
             )
-          )
+            : DrawerPopup(h, drawer, { focusPopup, showBar: true, showCloseButton: true })?.children(content)
         )
+      }
     })
 })
 
@@ -197,18 +216,21 @@ const Player = Html.component({
 
 const labelled = (label: string) => document.querySelector<HTMLElement>(`[data-slot=drawer-popup][aria-label=${label}]`)
 
+/** Waits for a condition. A loaded machine can take far longer than the transition it waits for. */
+const until = <T>(check: () => T | Promise<T>): Promise<T> => vi.waitFor(check, { timeout: 8000 })
+
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=${name}]`)
 const popup = () => slot("drawer-popup")
 const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
 
 const opened = async () => {
-  await vi.waitFor(() => {
+  await until(() => {
     expect(popup()).not.toBeNull()
     expect(popup()!.hasAttribute("data-starting-style")).toBe(false)
   })
   // The popup rests: no transition of it is left, and its box is the same two frames in a row.
   let previous = -1
-  await vi.waitFor(async () => {
+  await until(async () => {
     const box = popup()!.getBoundingClientRect()
     const now = box.x * 10_000 + box.y + box.height / 10_000
     const same = now === previous
@@ -222,7 +244,7 @@ const open = async () => {
   await userEvent.click(slot("drawer-trigger")!)
   await opened()
 }
-const closed = () => vi.waitFor(() => expect(popup()).toBeNull())
+const closed = () => until(() => expect(popup()).toBeNull())
 
 type Point = readonly [x: number, y: number]
 
@@ -231,7 +253,7 @@ const centre = (element: Element): Point => {
   return [box.x + box.width / 2, box.y + box.height / 2]
 }
 
-/** A trusted mouse drag, one step a frame, that `during` looks at before the button is let go. */
+/** A trusted mouse drag, one step a frame. The button is let go once what `during` expects holds. */
 const drag = async (from: Point, by: Point, options: { readonly steps?: number; readonly during?: () => void } = {}) => {
   const box = (window.frameElement as HTMLElement).getBoundingClientRect()
   const scale = box.width / window.innerWidth
@@ -251,7 +273,7 @@ const drag = async (from: Point, by: Point, options: { readonly steps?: number; 
     await send("mouseMoved", from[0] + by[0] * step / steps, from[1] + by[1] * step / steps, 1)
     await frame()
   }
-  options.during?.()
+  if (options.during !== undefined) await until(options.during)
   await send("mouseReleased", from[0] + by[0], from[1] + by[1], 0)
 }
 
@@ -268,10 +290,10 @@ describe("drawer", () => {
 
     await open()
     // The popup itself has the focus.
-    expect(document.activeElement).toBe(popup())
+    await until(() => expect(document.activeElement).toBe(popup()))
     await userEvent.click(slot("drawer-close")!)
     await closed()
-    expect(document.activeElement).toBe(slot("drawer-trigger"))
+    await until(() => expect(document.activeElement).toBe(slot("drawer-trigger")))
 
     await open()
     await userEvent.click(document.querySelector("[data-slot=drawer-popup] > [aria-label=Close]")!)
@@ -309,17 +331,50 @@ describe("drawer", () => {
   it("focuses the first control instead of the popup with `focusPopup: false`", async () => {
     mounted = await mount(Settings, { position: "bottom", focusPopup: false })
     await open()
-    expect(document.activeElement).not.toBe(popup())
-    expect(popup()!.contains(document.activeElement)).toBe(true)
+    await until(() => {
+      expect(document.activeElement).not.toBe(popup())
+      expect(popup()!.contains(document.activeElement)).toBe(true)
+    })
   })
 
-  it("with `focusPopup: false`, focuses the first control and not a panel that overflows", async () => {
-    mounted = await mount(Settings, { position: "bottom", focusPopup: false, tall: true })
+  it.each([
+    ["in a DrawerPopup", {}],
+    ["in a DrawerPopup kept mounted", { keepMounted: true }],
+    ["in layers composed by hand", { layersByHand: true }]
+  ])("focuses the popup, or a control with autofocus in it, %s", async (_name, composition) => {
+    for (const marksRowName of [undefined, "autofocus", "initialFocus"]) {
+      mounted = await mount(Settings, { ...composition, marksRowName, position: "bottom", tall: true })
+      const focused = () => marksRowName === undefined ? popup() : document.querySelector("#row-name")
+      for (const press of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(slot("drawer-trigger")!)]) {
+        slot("drawer-trigger")!.focus()
+        await press()
+        await opened()
+        await until(() => expect(document.activeElement).toBe(focused()))
+        // What marked the popup for the focus is gone from the markup, and the focus stays.
+        await until(() => expect(popup()!.hasAttribute("autofocus")).toBe(false))
+        await mounted.settle()
+        expect(document.activeElement).toBe(focused())
+        await userEvent.keyboard("{Escape}")
+        await until(() => expect(popup()?.checkVisibility() ?? false).toBe(false))
+        await until(() => expect(document.activeElement).toBe(slot("drawer-trigger")))
+      }
+      await mounted.unmount()
+    }
+    mounted = undefined
+  })
+
+  it.each([
+    ["in a DrawerPopup", false],
+    ["in layers composed by hand", true]
+  ])("with `focusPopup: false`, focuses the first control and not a panel that overflows, %s", async (_name, layersByHand) => {
+    mounted = await mount(Settings, { position: "bottom", focusPopup: false, layersByHand, tall: true })
     slot("drawer-trigger")!.focus()
     await userEvent.keyboard("{Enter}")
     await opened()
-    await vi.waitFor(() => expect(document.activeElement).toBe(document.querySelector("#add")))
-    expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
+    await until(() => expect(document.activeElement).toBe(document.querySelector("#add")))
+    await until(() =>
+      expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
+    )
   })
 
   it("hides instead of leaving the document when kept mounted, and still slides in and out", async () => {
@@ -334,7 +389,7 @@ describe("drawer", () => {
     try {
       for (let index = 0; index < 2; index++) {
         await userEvent.click(slot("drawer-trigger")!)
-        await vi.waitFor(() => {
+        await until(() => {
           expect(kept.checkVisibility()).toBe(true)
           expect(kept.getBoundingClientRect().bottom).toBeCloseTo(innerHeight, 1)
         })
@@ -342,7 +397,7 @@ describe("drawer", () => {
 
         ran.length = 0
         await userEvent.keyboard("{Escape}")
-        await vi.waitFor(() => expect(kept.checkVisibility()).toBe(false))
+        await until(() => expect(kept.checkVisibility()).toBe(false))
         expect(ran).toContain("transform")
         expect(popup()).toBe(kept)
         ran.length = 0
@@ -357,7 +412,7 @@ describe("drawer", () => {
     await open()
     const before = popup()!.getBoundingClientRect().height
     await userEvent.click(document.querySelector("#add")!)
-    await vi.waitFor(() => expect(popup()!.getBoundingClientRect().height).toBe(before + 40))
+    await until(() => expect(popup()!.getBoundingClientRect().height).toBe(before + 40))
     expect(popup()!.getBoundingClientRect().bottom).toBe(window.innerHeight)
   })
 
@@ -442,20 +497,17 @@ describe("drawer", () => {
     const from = centre(slot("drawer-title")!)
 
     // A slow drag of a few pixels: it follows the pointer, then comes back.
-    let dragged = 0
-    let progress = 0
     await drag(from, [0, 24], {
       steps: 30,
       during: () => {
         expect(popup()!.hasAttribute("data-swiping")).toBe(true)
         expect(slot("drawer-backdrop")!.hasAttribute("data-swiping")).toBe(true)
-        dragged = popup()!.getBoundingClientRect().top - rest.top
-        progress = Number(slot("drawer-backdrop")!.style.getPropertyValue("--drawer-swipe-progress"))
+        expect(popup()!.getBoundingClientRect().top - rest.top).toBeCloseTo(24, 0)
+        expect(Number(slot("drawer-backdrop")!.style.getPropertyValue("--drawer-swipe-progress")))
+          .toBeCloseTo(24 / rest.height, 2)
       }
     })
-    expect(dragged).toBeCloseTo(24, 0)
-    expect(progress).toBeCloseTo(24 / rest.height, 2)
-    await vi.waitFor(() => {
+    await until(() => {
       expect(popup()!.hasAttribute("data-swiping")).toBe(false)
       expect(popup()!.getBoundingClientRect().top).toBe(rest.top)
     })
@@ -468,31 +520,30 @@ describe("drawer", () => {
     mounted = await mount(Settings, { position: "bottom" })
     await open()
     const text = document.querySelector("[data-slot=drawer-panel] p")!.getBoundingClientRect()
-    let swiping = true
     await drag([text.x + 2, text.y + 8], [60, 8], {
       during: () => {
-        swiping = popup()!.hasAttribute("data-swiping")
+        expect(document.getSelection()!.toString()).not.toBe("")
+        expect(popup()!.hasAttribute("data-swiping")).toBe(false)
       }
     })
-    expect(swiping).toBe(false)
+    await mounted.settle()
     expect(document.getSelection()!.toString()).not.toBe("")
-    expect(popup()).not.toBeNull()
+    expect(popup()!.hasAttribute("data-open")).toBe(true)
   })
 
   it("is swiped open from the swipe area", async () => {
     mounted = await mount(Settings, { position: "left" })
     const area = slot("drawer-swipe-area")!.getBoundingClientRect()
     expect([area.left, area.top, area.width, area.height]).toEqual([0, 0, 32, window.innerHeight])
-    let part = Number.NaN
     await drag([10, 200], [300, 0], {
       steps: 12,
+      // The popup comes in under the pointer.
       during: () => {
-        part = popup()?.getBoundingClientRect().left ?? Number.NaN
+        const part = popup()?.getBoundingClientRect().left ?? Number.NaN
+        expect(part).toBeLessThan(0)
+        expect(part).toBeGreaterThan(-448)
       }
     })
-    // The popup came in under the pointer.
-    expect(part).toBeLessThan(0)
-    expect(part).toBeGreaterThan(-448)
     await opened()
     expect(popup()!.getBoundingClientRect().left).toBe(0)
   })
@@ -502,15 +553,15 @@ describe("drawer", () => {
     await open()
     const low = popup()!.getBoundingClientRect().top
     expect(low).toBe(window.innerHeight - 200)
-    expect(getComputedStyle(slot("drawer-backdrop")!).opacity).toBe("0")
+    await until(() => expect(getComputedStyle(slot("drawer-backdrop")!).opacity).toBe("0"))
 
     await drag(centre(slot("drawer-title")!), [0, -(low - 40)], { steps: 12 })
-    await vi.waitFor(() => {
+    await until(() => {
       expect(popup()!.hasAttribute("data-expanded")).toBe(true)
       expect(popup()!.getBoundingClientRect().top).toBeLessThan(20)
       expect(popup()!.getBoundingClientRect().bottom).toBe(window.innerHeight)
     })
-    expect(getComputedStyle(slot("drawer-backdrop")!).opacity).toBe("1")
+    await until(() => expect(getComputedStyle(slot("drawer-backdrop")!).opacity).toBe("1"))
   })
 
   it("menu items toggle, pick and close", async () => {
@@ -523,7 +574,7 @@ describe("drawer", () => {
     const shuffle = item("Shuffle")
     expect(shuffle.querySelector("svg")).toBeNull()
     await userEvent.click(shuffle)
-    await vi.waitFor(() => expect(item("Shuffle").getAttribute("aria-checked")).toBe("true"))
+    await until(() => expect(item("Shuffle").getAttribute("aria-checked")).toBe("true"))
     expect(item("Shuffle").querySelector("svg")!.getBoundingClientRect().width).toBeGreaterThan(10)
     // The label starts beside the tick, at the start of its column.
     const label = document.createRange()
@@ -534,19 +585,19 @@ describe("drawer", () => {
     const off = thumb()
     item("Sync").focus()
     await userEvent.keyboard(" ")
-    await vi.waitFor(() => expect(item("Sync").hasAttribute("data-checked")).toBe(true))
-    await vi.waitFor(() => expect(thumb()).toBeGreaterThan(off + 5))
+    await until(() => expect(item("Sync").hasAttribute("data-checked")).toBe(true))
+    await until(() => expect(thumb()).toBeGreaterThan(off + 5))
 
     await userEvent.click(item("Artist"))
     await userEvent.keyboard("{ArrowDown}")
-    await vi.waitFor(() => expect(item("Album").getAttribute("aria-checked")).toBe("true"))
+    await until(() => expect(item("Album").getAttribute("aria-checked")).toBe("true"))
     expect(item("Artist").getAttribute("aria-checked")).toBe("false")
-    expect(document.activeElement).toBe(item("Album"))
+    await until(() => expect(document.activeElement).toBe(item("Album")))
 
     // None of those closed the drawer, and neither does a disabled item.
     await userEvent.click(item("Duplicate"), { force: true })
     await mounted.settle()
-    expect(labelled("Actions")).not.toBeNull()
+    expect(labelled("Actions")!.hasAttribute("data-open")).toBe(true)
     await userEvent.click(item("Edit"))
     await closed()
   })
@@ -561,52 +612,65 @@ describe("drawer", () => {
     const heightOf = () => below.offsetHeight
     const own = heightOf()
 
-    /** The heights the drawer below goes through until `done`. */
-    const heightsUntil = async (done: () => boolean) => {
-      const heights = new Set<number>()
-      await vi.waitFor(async () => {
-        heights.add(heightOf())
+    /**
+     * The heights the drawer below has half way through each animation of its height, until `done`.
+     * It looks in every frame, and a slow frame doesn't move a new animation past its start.
+     */
+    const heightsHalfwayUntil = async (done: () => boolean) => {
+      const heights: Array<number> = []
+      const seen = new Set<Animation>()
+      const deadline = performance.now() + 8000
+      while (!done()) {
+        expect(performance.now()).toBeLessThan(deadline)
         await frame()
-        expect(done()).toBe(true)
-      }, { interval: 0, timeout: 5000 })
+        for (const animation of below.getAnimations()) {
+          const effect = animation.effect as KeyframeEffect
+          if (seen.has(animation) || !effect.getKeyframes().some((keyframe) => "height" in keyframe)) continue
+          seen.add(animation)
+          const at = animation.currentTime
+          animation.pause()
+          animation.currentTime = Number(effect.getComputedTiming().duration) / 2
+          heights.push(heightOf())
+          animation.currentTime = at
+          animation.play()
+        }
+      }
       return heights
     }
 
+    const opening = heightsHalfwayUntil(() =>
+      labelled("Playlists") !== null && heightOf() === labelled("Playlists")!.offsetHeight
+    )
     await userEvent.click(slot("drawer-menu-trigger")!)
-    await vi.waitFor(() => expect(labelled("Playlists")).not.toBeNull())
+    const openingHeights = await opening
     const above = labelled("Playlists")!
-    const opening = await heightsUntil(() => heightOf() === above.offsetHeight)
-    // It passed through a height between the two, so it was animated.
+    // Half way it has a height between the two, so it is animated.
     const nested = above.offsetHeight
     const between = (height: number) => height > Math.min(own, nested) && height < Math.max(own, nested)
-    expect([...opening].some(between)).toBe(true)
+    expect(openingHeights.some(between)).toBe(true)
     expect(below.hasAttribute("data-nested-drawer-open")).toBe(true)
     expect(slot("drawer-menu-trigger")!.getAttribute("aria-expanded")).toBe("true")
-    const settled = async () => {
-      await Promise.all([above, below].flatMap((element) => element.getAnimations()).map(({ finished }) => finished))
-    }
+    const settled = () =>
+      until(() => expect([above, below].flatMap((element) => element.getAnimations())).toEqual([]))
+    await until(() => expect(new DOMMatrix(getComputedStyle(below).transform).a).toBeCloseTo(0.95, 3))
     await settled()
-    expect(new DOMMatrix(getComputedStyle(below).transform).a).toBeCloseTo(0.95, 3)
     expect(document.querySelectorAll("[data-slot=drawer-backdrop]").length).toBe(1)
 
     const from = centre(above.querySelector("[data-slot=drawer-bar]")!)
-    let progress = 0
     await drag(from, [0, 60], {
       steps: 60,
-      during: () => {
-        progress = Number(below.style.getPropertyValue("--drawer-swipe-progress"))
-      }
+      during: () =>
+        expect(Number(below.style.getPropertyValue("--drawer-swipe-progress"))).toBeCloseTo(60 / nested, 2)
     })
-    expect(progress).toBeCloseTo(60 / above.offsetHeight, 2)
-    await vi.waitFor(() => expect(Number(below.style.getPropertyValue("--drawer-swipe-progress"))).toBe(0))
+    await until(() => expect(Number(below.style.getPropertyValue("--drawer-swipe-progress"))).toBe(0))
     await settled()
 
     // Escape closes the top one alone.
+    const closing = heightsHalfwayUntil(() => heightOf() === own && labelled("Playlists") === null)
     await userEvent.keyboard("{Escape}")
-    const closing = await heightsUntil(() => heightOf() === own && labelled("Playlists") === null)
-    expect([...closing].some(between)).toBe(true)
+    expect((await closing).some(between)).toBe(true)
     expect(below.hasAttribute("data-nested-drawer-open")).toBe(false)
-    expect(document.activeElement).toBe(slot("drawer-menu-trigger"))
+    await until(() => expect(document.activeElement).toBe(slot("drawer-menu-trigger")))
     await userEvent.keyboard("{Escape}")
     await closed()
   })

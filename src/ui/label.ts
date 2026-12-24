@@ -1,7 +1,5 @@
 import type { Html } from "effect/ui/html"
-import { styled } from "#lib/element"
-
-type Styleable = Parameters<typeof styled>[0]
+import { type Styleable, styled } from "#lib/element"
 
 export interface LabelOptions {
   readonly class?: string | undefined

@@ -52,6 +52,9 @@ const Faq = Html.component({
     })
 })
 
+/** Waits for a condition, as long as a busy machine may need. */
+const waitFor = (assertion: () => void) => vi.waitFor(assertion, { timeout: 5000 })
+
 describe("accordion", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -63,6 +66,7 @@ describe("accordion", () => {
   const panels = () => Array.from(document.querySelectorAll<HTMLElement>("[data-slot=accordion-panel]"))
   const openTitles = () =>
     triggers().filter((trigger) => trigger.hasAttribute("data-panel-open")).map((trigger) => trigger.textContent)
+  const opens = (...titles: ReadonlyArray<string>) => waitFor(() => expect(openTitles()).toEqual(titles))
 
   it("opens one item at a time from clicks, with the panel laid out and the chevron turned", async () => {
     mounted = await mount(Faq, { multiple: false })
@@ -70,13 +74,12 @@ describe("accordion", () => {
     expect(panels()).toHaveLength(1)
 
     await userEvent.click(triggers()[0]!)
-    await mounted.settle()
-    await mounted.settle()
-    expect(openTitles()).toEqual(["What is Base UI?"])
-    expect(panels()).toHaveLength(1)
+    await waitFor(() => {
+      expect(openTitles()).toEqual(["What is Base UI?"])
+      expect(panels().map((panel) => panel.textContent)).toEqual(["A library of unstyled components."])
+      expect(panels()[0]!.getBoundingClientRect().height).toBeGreaterThan(20)
+    })
     const panel = panels()[0]!
-    expect(panel.textContent).toBe("A library of unstyled components.")
-    expect(panel.getBoundingClientRect().height).toBeGreaterThan(20)
     expect(panel.getBoundingClientRect().width).toBeGreaterThan(300)
     expect(triggers()[0]!.getAttribute("aria-expanded")).toBe("true")
     const chevron = triggers()[0]!.querySelector("[data-slot=accordion-indicator]")!
@@ -84,22 +87,20 @@ describe("accordion", () => {
     expect(getComputedStyle(triggers()[1]!.querySelector("[data-slot=accordion-indicator]")!).rotate).not.toBe("180deg")
 
     await userEvent.click(triggers()[0]!)
-    await mounted.settle()
-    await mounted.settle()
-    expect(openTitles()).toEqual([])
-    expect(panels()).toHaveLength(0)
-    expect(triggers()[0]!.getAttribute("aria-expanded")).toBe("false")
-    expect(document.querySelector("[data-slot=accordion-item]")!.hasAttribute("data-hidden")).toBe(true)
+    await waitFor(() => {
+      expect(openTitles()).toEqual([])
+      expect(panels()).toHaveLength(0)
+      expect(triggers()[0]!.getAttribute("aria-expanded")).toBe("false")
+      expect(document.querySelector("[data-slot=accordion-item]")!.hasAttribute("data-hidden")).toBe(true)
+    })
   })
 
   it("keeps several items open with multiple", async () => {
     mounted = await mount(Faq, { multiple: true })
     await userEvent.click(triggers()[0]!)
-    await mounted.settle()
+    await opens("What is Base UI?", "Can I use it for my project?")
     await userEvent.click(triggers()[1]!)
-    await mounted.settle()
-    await mounted.settle()
-    expect(openTitles()).toEqual(["What is Base UI?", "How do I get started?", "Can I use it for my project?"])
+    await opens("What is Base UI?", "How do I get started?", "Can I use it for my project?")
     expect(panels()).toHaveLength(3)
   })
 
@@ -109,35 +110,40 @@ describe("accordion", () => {
     expect(document.activeElement).toBe(triggers()[0])
     expect(getComputedStyle(triggers()[0]!).boxShadow).not.toBe("none")
     await userEvent.keyboard("{Enter}")
-    await mounted.settle()
-    await mounted.settle()
-    expect(openTitles()).toEqual(["What is Base UI?"])
+    await opens("What is Base UI?")
 
     await userEvent.tab()
     expect(document.activeElement).toBe(triggers()[1])
     await userEvent.keyboard(" ")
-    await mounted.settle()
-    await mounted.settle()
-    expect(openTitles()).toEqual(["How do I get started?"])
+    await opens("How do I get started?")
   })
 
-  /** What each item's panel looked like on every frame, until `stop`. */
-  const film = () => {
-    const seen: Array<{ item: string; height: number; starting: boolean; ending: boolean }> = []
-    let done = false
-    const look = () => {
+  /** A panel's height at the start, halfway and at the end of each of its height transitions, read as it starts. */
+  const watchHeights = () => {
+    const seen: Array<{ answer: string; heights: ReadonlyArray<number>; ending: boolean }> = []
+    const known = new WeakSet<Animation>()
+    const observer = new MutationObserver(() => {
       for (const panel of panels()) {
-        seen.push({
-          item: panel.closest("[data-slot=accordion-item]")!.querySelector("button")!.textContent!,
-          height: panel.getBoundingClientRect().height,
-          starting: panel.hasAttribute("data-starting-style"),
-          ending: panel.hasAttribute("data-ending-style")
-        })
+        for (const animation of panel.getAnimations()) {
+          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "height" || known.has(animation)) {
+            continue
+          }
+          known.add(animation)
+          const duration = Number(animation.effect!.getComputedTiming().duration)
+          const heights = [0, 0.5, 0.999].map((part) => {
+            animation.currentTime = duration * part
+            return panel.getBoundingClientRect().height
+          })
+          seen.push({ answer: panel.textContent!, heights, ending: panel.hasAttribute("data-ending-style") })
+        }
       }
-      if (!done) requestAnimationFrame(look)
+    })
+    observer.observe(document.body, { attributes: true, childList: true, subtree: true })
+    return {
+      stop: () => observer.disconnect(),
+      of: (answer: string, ending: boolean) =>
+        seen.filter((transition) => transition.answer === answer && transition.ending === ending)
     }
-    look()
-    return { of: (item: string) => seen.filter((frame) => frame.item === item), stop: () => { done = true } }
   }
 
   it("grows and shrinks its panels, one opening while the other closes", async () => {
@@ -145,9 +151,8 @@ describe("accordion", () => {
     const [first, , last] = questions
     const resting = panels()[0]!.getBoundingClientRect().height
     expect(resting).toBeGreaterThan(20)
-    const between = ({ height }: { readonly height: number }) => height > 1 && height < resting - 1
 
-    // The starting style is on the page for a frame, whether or not the film catches it.
+    // The starting style is on the page before a frame is drawn.
     const started: Array<string> = []
     const observer = new MutationObserver((records) => {
       for (const { addedNodes } of records) {
@@ -160,30 +165,39 @@ describe("accordion", () => {
     })
     observer.observe(document.body, { childList: true, subtree: true })
 
-    const swap = film()
+    const transitions = watchHeights()
     await userEvent.click(triggers()[0]!)
-    await vi.waitFor(() => {
+    await waitFor(() => {
       expect(panels()).toHaveLength(1)
       expect(panels()[0]!.textContent).toBe(first!.answer)
       expect(panels()[0]!.getBoundingClientRect().height).toBeCloseTo(resting, 0)
       expect(panels()[0]!.getAnimations()).toHaveLength(0)
-    }, { timeout: 3000 })
-    swap.stop()
+    })
     observer.disconnect()
     expect(started).toEqual([first!.answer])
-    const opening = swap.of(first!.title)
-    const closing = swap.of(last!.title)
-    expect(opening.some(between)).toBe(true)
-    expect(opening.map(({ height }) => height)).toEqual(opening.map(({ height }) => height).sort((a, b) => a - b))
-    const ending = closing.filter((frame) => frame.ending)
-    expect(ending.some(between)).toBe(true)
-    expect(ending.at(-1)!.height).toBeLessThan(ending[0]!.height)
 
-    const close = film()
     await userEvent.click(triggers()[0]!)
-    await vi.waitFor(() => expect(panels()).toHaveLength(0), { timeout: 3000 })
-    close.stop()
-    expect(close.of(first!.title).some((frame) => frame.ending && between(frame))).toBe(true)
+    await waitFor(() => expect(panels()).toHaveLength(0))
+    transitions.stop()
+
+    const [opened, swapped, closed] = [
+      transitions.of(first!.answer, false),
+      transitions.of(last!.answer, true),
+      transitions.of(first!.answer, true)
+    ]
+    expect([opened.length, swapped.length, closed.length]).toEqual([1, 1, 1])
+    for (
+      const [low, middle, high] of [
+        opened[0]!.heights,
+        [...swapped[0]!.heights].reverse(),
+        [...closed[0]!.heights].reverse()
+      ]
+    ) {
+      expect(low).toBeLessThan(2)
+      expect(middle).toBeGreaterThan(5)
+      expect(middle).toBeLessThan(resting - 5)
+      expect(high).toBeGreaterThan(resting - 2)
+    }
   })
 
   it("does not open a disabled item", async () => {

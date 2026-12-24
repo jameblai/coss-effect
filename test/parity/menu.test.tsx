@@ -31,6 +31,14 @@ import {
   MenuSubTrigger as CossMenuSubTrigger,
   MenuTrigger as CossMenuTrigger
 } from "@coss/ui/components/menu"
+import {
+  Table as CossTable,
+  TableBody as CossTableBody,
+  TableCell as CossTableCell,
+  TableHead as CossTableHead,
+  TableHeader as CossTableHeader,
+  TableRow as CossTableRow
+} from "@coss/ui/components/table"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Menu, type MenuItem as KitMenuItem, type MenuProps } from "effect/ui/kit"
@@ -42,7 +50,7 @@ import {
   TrashIcon as CossTrashIcon
 } from "lucide-react"
 import type { ReactNode } from "react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -78,6 +86,7 @@ import {
   MenuSubTrigger,
   MenuTrigger
 } from "#ui/menu"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table"
 import { parity, type ParityOptions } from "../support/parity.tsx"
 
 type H = Html.H<never>
@@ -90,6 +99,10 @@ const ignore = {
   RequestedQuery: () => undefined,
   Settled: () => undefined
 }
+
+// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+const styledAncestor =
+  "text-xl text-red-600 font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 // The trigger sits in the middle of a tall box, so the popup fits on every side.
 const frame = "flex h-[36rem] items-center justify-center"
@@ -277,7 +290,10 @@ const nestedMenu = (options: Partial<ParityOptions>) =>
   })
 
 describe("menu", () => {
+  // As coss's setup has it on <body>.
+  beforeEach(() => document.documentElement.classList.add("text-foreground"))
   afterEach(async () => {
+    document.documentElement.classList.remove("text-foreground")
     document.documentElement.removeAttribute("dir")
     document.documentElement.classList.remove("dark")
     await page.viewport(1280, 800)
@@ -403,7 +419,9 @@ describe("menu", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "auto"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -437,7 +455,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 576px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -470,7 +490,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "174px auto auto 590px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -503,7 +525,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 590px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -536,7 +560,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 562px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -569,7 +595,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "210px auto auto 458px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -602,7 +630,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "272px auto auto 694px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -652,7 +682,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "314px auto auto 596px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -804,7 +836,9 @@ describe("menu", () => {
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 590px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -849,7 +883,9 @@ describe("menu", () => {
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "310px auto auto 145px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -896,7 +932,9 @@ describe("menu", () => {
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 561px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -962,7 +1000,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 590px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -1055,7 +1095,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 590px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -1117,7 +1159,9 @@ describe("menu", () => {
       [
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 576px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -1254,6 +1298,8 @@ describe("menu", () => {
     `)
   })
 
+  // `prop:focused` differs only for menus open from the first render, before any input: Base UI focuses the submenu's
+  // trigger, the kit the popup. Opened by the user, both focus the same items.
   it("two levels of submenus: the first popup", async () => {
     const result = await nestedMenu({
       scope,
@@ -1284,8 +1330,10 @@ describe("menu", () => {
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style --transform-origin "70.00000000000006px -4px" is "70px -4px"",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 570px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -1331,7 +1379,9 @@ describe("menu", () => {
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "div[2] > div > menu-positioner: popover (absent) is "manual"",
+        "div[2] > div > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > div > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > div > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > div > menu-positioner: style inset (absent) is "336px auto auto 705px"",
         "div[2] > div > menu-positioner: style left "0px" is (absent)",
         "div[2] > div > menu-positioner: style margin (absent) is "0px"",
@@ -1352,7 +1402,7 @@ describe("menu", () => {
     const result = await nestedMenu({ scope: "[data-slot=menu-sub-content].w-40" })
     expect(result.design).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > div > div > menu-positioner > menu-sub-content: data-menu-popup (absent) is """,
@@ -1401,7 +1451,7 @@ describe("menu", () => {
     const result = await submenu("center", {}, { alignOffset: 0 })
     expect(result.design).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > div > menu-positioner > menu-sub-content: data-menu-popup (absent) is """,
@@ -1416,7 +1466,7 @@ describe("menu", () => {
     const result = await submenu("end", {})
     expect(result.design).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > div > menu-positioner > menu-sub-content: data-menu-popup (absent) is """,
@@ -1431,7 +1481,7 @@ describe("menu", () => {
     const result = await submenu("start", { alignOffset: 3, sideOffset: 6 })
     expect(result.design).toEqual([])
     // The kit's placement of the positioner, as the top of the file says.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > div > menu-positioner > menu-sub-content: data-menu-popup (absent) is """,
@@ -1531,7 +1581,9 @@ describe("menu", () => {
         "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
         "div > menu-trigger: data-menu-active (absent) is """,
         "div[2] > menu-positioner: popover (absent) is "manual"",
+        "div[2] > menu-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > menu-positioner: style background-color (absent) is "transparent"",
+        "div[2] > menu-positioner: style color (absent) is "var(--foreground)"",
         "div[2] > menu-positioner: style inset (absent) is "308px auto auto 590px"",
         "div[2] > menu-positioner: style left "0px" is (absent)",
         "div[2] > menu-positioner: style margin (absent) is "0px"",
@@ -1543,6 +1595,193 @@ describe("menu", () => {
         "div[2] > menu-positioner > menu-popup > div > menu-checkbox-item: data-menu-item (absent) is "rulers"",
         "div[2] > menu-positioner > menu-popup > div > menu-radio-group > menu-radio-item: data-menu-item (absent) is "light"",
         "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: data-menu-item (absent) is "more"",
+      ]
+    `)
+  })
+
+  // Each popup on its own: the kit draws the submenu's inside the menu's.
+  const insideStyledAncestor = (which: "popup" | "sub-content") =>
+    parity({
+      reference: (
+        <div>
+          <div className={frame}>
+            <CossMenu open>
+              <CossMenuTrigger className="size-9">+</CossMenuTrigger>
+              <CossMenuPopup className="w-56">
+                Plain text
+                <CossMenuGroup>
+                  <CossMenuGroupLabel>Edit</CossMenuGroupLabel>
+                  <CossMenuItem>Copy<CossMenuShortcut>⌘C</CossMenuShortcut></CossMenuItem>
+                </CossMenuGroup>
+                <CossMenuCheckboxItem checked>Rulers</CossMenuCheckboxItem>
+                <CossMenuCheckboxItem checked variant="switch">Grid</CossMenuCheckboxItem>
+                <CossMenuSub open>
+                  <CossMenuSubTrigger>Add to Playlist</CossMenuSubTrigger>
+                  <CossMenuSubPopup>
+                    Plain text
+                    <CossMenuItem>Jazz</CossMenuItem>
+                  </CossMenuSubPopup>
+                </CossMenuSub>
+              </CossMenuPopup>
+            </CossMenu>
+          </div>
+        </div>
+      ),
+      effect: (h) =>
+        Menu(h, {
+          props: {
+            open: true,
+            items: [
+              { value: "copy", label: "Copy" },
+              { value: "rulers", label: "Rulers", checked: true },
+              { value: "grid", label: "Grid", checked: true },
+              { value: "playlist", label: "Add to Playlist" }
+            ],
+            ...menuDefaults
+          },
+          onEmit: ignore,
+          view: (menu) =>
+            h.div.class(styledAncestor).children(
+              h.div.class(frame).children(
+                MenuTrigger(h, menu, { class: "size-9" }).children("+"),
+                MenuPopup(h, menu, { class: "w-56" })?.children(
+                  "Plain text",
+                  MenuGroup(h, menu, { group: "edit" }).children(
+                    MenuGroupLabel(h, menu, { group: "edit" }).children("Edit"),
+                    MenuItem(h, menu, { value: "copy" }).children("Copy", MenuShortcut(h).children("⌘C"))
+                  ),
+                  MenuCheckboxItem(h, menu, { value: "rulers" }).children("Rulers"),
+                  MenuCheckboxItem(h, menu, { value: "grid", variant: "switch" }).children("Grid"),
+                  Menu(h, {
+                    props: { open: true, items: playlists, parentItem: "playlist", ...menuSubDefaults },
+                    onEmit: ignore,
+                    view: (submenu) =>
+                      h.div.attr("data-sub", "").children(
+                        MenuSubTrigger(h, menu, submenu, { value: "playlist" }).children("Add to Playlist"),
+                        MenuSubPopup(h, submenu)?.children(
+                          "Plain text",
+                          MenuItem(h, submenu, { value: "jazz" }).children("Jazz")
+                        )
+                      )
+                  })
+                )
+              )
+            )
+        }),
+      remove: {
+        reference: [portalMarker],
+        effect: which === "popup" ? ["[data-sub] > [data-slot=menu-positioner]"] : []
+      },
+      unwrap: { effect: ["[data-sub]"] },
+      interact: async (body) => {
+        // The same item is highlighted on both sides, and nothing has the focus: they count `:focus-visible` differently.
+        await userEvent.hover(body.querySelector("[data-slot=menu-item]")!)
+        await vi.waitFor(() =>
+          expect(body.querySelector("[data-slot=menu-item]")!.hasAttribute("data-highlighted")).toBe(true)
+        )
+        ;(document.activeElement as HTMLElement).blur()
+      },
+      scope: `[data-slot=menu-${which}]`
+    })
+
+  it("inside a styled ancestor: the popup takes none of its text styles", async () => {
+    const result = await insideStyledAncestor("popup")
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=menu-sub-trigger] ~ span[aria-owns]")",
+        "effect only: <div data-nested data-slot="menu-positioner" data-open data-side="inline-end" data-align="start" role="presentation" popover="manual"> (removed by "[data-sub] > [data-slot=menu-positioner]")",
+        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
+        "div[2] > menu-positioner > menu-popup: data-menu-popup (absent) is """,
+        "div[2] > menu-positioner > menu-popup > div > menu-group > menu-item: data-menu-item (absent) is "copy"",
+        "div[2] > menu-positioner > menu-popup > div > menu-checkbox-item[1]: data-menu-item (absent) is "rulers"",
+        "div[2] > menu-positioner > menu-popup > div > menu-checkbox-item[2]: data-menu-item (absent) is "grid"",
+        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: aria-controls "@menu-sub-content" is "(missing)"",
+        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: data-menu-active (absent) is """,
+        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: data-menu-item (absent) is "playlist"",
+      ]
+    `)
+  })
+
+  // The popup has no colour class: text that isn't an item's or a label's is drawn in what the popup inherits.
+  for (const which of ["popup", "sub-content"] as const) {
+    it(`inside a styled ancestor, dark: plain text in the ${which} has the page's colour`, async () => {
+      document.documentElement.classList.add("dark")
+      const result = await insideStyledAncestor(which)
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("inside a styled ancestor: the submenu's popup takes none of its text styles", async () => {
+    const result = await insideStyledAncestor("sub-content")
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "reference only: <span role="group" aria-owns="…"> (removed by "[data-slot=menu-sub-trigger] ~ span[aria-owns]")",
+        "effect only: wrapper <div data-sub> (unwrapped by "[data-sub]")",
+        "div[2] > div > menu-positioner > menu-sub-content: data-menu-popup (absent) is """,
+        "div[2] > div > menu-positioner > menu-sub-content > div > menu-item: data-menu-item (absent) is "jazz"",
+      ]
+    `)
+  })
+
+  it("a row's menu, in a table cell aligned to the right", async () => {
+    const result = await parity({
+      reference: (
+        <CossTable>
+          <CossTableHeader>
+            <CossTableRow>
+              <CossTableHead>Member</CossTableHead>
+              <CossTableHead className="text-right">Actions</CossTableHead>
+            </CossTableRow>
+          </CossTableHeader>
+          <CossTableBody>
+            <CossTableRow>
+              <CossTableCell>Grace</CossTableCell>
+              <CossTableCell className="text-right">
+                <CossMenu open>
+                  <CossMenuTrigger render={<CossButton variant="outline" />}>Open menu</CossMenuTrigger>
+                  <CossMenuPopup align="end">{profile.reference}</CossMenuPopup>
+                </CossMenu>
+              </CossTableCell>
+            </CossTableRow>
+          </CossTableBody>
+        </CossTable>
+      ),
+      effect: (h) =>
+        Table(h).children(
+          TableHeader(h).children(
+            TableRow(h).children(TableHead(h).children("Member"), TableHead(h, { class: "text-right" }).children("Actions"))
+          ),
+          TableBody(h).children(
+            TableRow(h).children(
+              TableCell(h).children("Grace"),
+              Menu(h, {
+                props: { open: true, items: profile.items, ...menuDefaults, align: "end" },
+                onEmit: ignore,
+                view: (menu) =>
+                  TableCell(h, { class: "text-right" }).children(
+                    Button(h, { element: MenuTrigger(h, menu), variant: "outline" }).children("Open menu"),
+                    MenuPopup(h, menu)?.children(profile.effect(h, menu))
+                  )
+              })
+            )
+          )
+        ),
+      scope: ["[data-slot=menu-trigger]", "[data-slot=menu-popup]"]
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "table-container > table > table-body > table-row > table-cell[2] > menu-trigger: data-menu-active (absent) is """,
+        "div[2] > menu-positioner > menu-popup: data-menu-popup (absent) is """,
+        "div[2] > menu-positioner > menu-popup > div > menu-item[1]: data-menu-item (absent) is "profile"",
+        "div[2] > menu-positioner > menu-popup > div > menu-item[2]: data-menu-item (absent) is "settings"",
+        "div[2] > menu-positioner > menu-popup > div > menu-item[3]: data-menu-item (absent) is "log-out"",
       ]
     `)
   })

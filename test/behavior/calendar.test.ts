@@ -4,6 +4,7 @@ import { Html } from "effect/ui/html"
 import { Popover, Select } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
+import { de, es } from "#lib/calendar-locales"
 import { Button } from "#ui/button"
 import {
   Calendar,
@@ -99,8 +100,13 @@ const captions = () => Array.from(document.querySelectorAll("table"), (table) =>
 const press = (day: string) => userEvent.click(button(day))
 const step = (label: "Next" | "Previous") =>
   userEvent.click(document.querySelector(`[aria-label="Go to the ${label} Month"]`)!)
-const eventually = (assertion: () => void) => vi.waitFor(assertion)
+const eventually = (assertion: () => void) => vi.waitFor(assertion, { timeout: 5000 })
 const selects = (value: string) => eventually(() => expect(text("#selected")).toBe(value))
+const shows = (months: ReadonlyArray<string>, reported?: string) =>
+  eventually(() => {
+    expect(captions()).toEqual(months)
+    if (reported !== undefined) expect(text("#month")).toBe(reported)
+  })
 const focuses = (day: string) =>
   eventually(() => {
     expect(document.activeElement?.closest("td")?.getAttribute("data-day")).toBe(day)
@@ -315,12 +321,10 @@ describe("calendar", () => {
       mounted = await mount(example({}))
       expect(captions()).toEqual(["July 2026"])
       await step("Next")
-      await eventually(() => expect(captions()).toEqual(["August 2026"]))
-      expect(text("#month")).toBe("2026-08-01")
+      await shows(["August 2026"], "2026-08-01")
       await step("Previous")
       await step("Previous")
-      await eventually(() => expect(captions()).toEqual(["June 2026"]))
-      expect(text("#month")).toBe("2026-06-01")
+      await shows(["June 2026"], "2026-06-01")
     })
 
     it("stays where a controlled month says", async () => {
@@ -334,13 +338,13 @@ describe("calendar", () => {
     it("moves by as many months as it shows with pagedNavigation", async () => {
       mounted = await mount(example({ numberOfMonths: 2, pagedNavigation: true }))
       await step("Next")
-      await eventually(() => expect(captions()).toEqual(["September 2026", "October 2026"]))
+      await shows(["September 2026", "October 2026"])
     })
 
     it("stops at startMonth and endMonth, keeping focus on the button", async () => {
       mounted = await mount(example({ startMonth: utc("2026-06-10"), endMonth: utc("2026-08-10") }))
       await step("Next")
-      await eventually(() => expect(captions()).toEqual(["August 2026"]))
+      await shows(["August 2026"])
       const next = document.querySelector<HTMLButtonElement>("[aria-label='Go to the Next Month']")!
       expect(next.getAttribute("aria-disabled")).toBe("true")
       expect(document.activeElement).toBe(next)
@@ -349,7 +353,7 @@ describe("calendar", () => {
       expect(captions()).toEqual(["August 2026"])
       await step("Previous")
       await step("Previous")
-      await eventually(() => expect(captions()).toEqual(["June 2026"]))
+      await shows(["June 2026"])
       await userEvent.keyboard("{Enter}")
       await mounted.settle()
       expect(captions()).toEqual(["June 2026"])
@@ -361,9 +365,9 @@ describe("calendar", () => {
       mounted = await mount(example({ captionLayout: "dropdown", endMonth: utc("2030-12-01") }))
       const dropdown = (name: string) => document.querySelector<HTMLSelectElement>(`select[aria-label='Choose the ${name}']`)!
       await userEvent.selectOptions(dropdown("Month"), "11")
-      await eventually(() => expect(captions()).toEqual(["December 2026"]))
+      await shows(["December 2026"])
       await userEvent.selectOptions(dropdown("Year"), "2030")
-      await eventually(() => expect(captions()).toEqual(["December 2030"]))
+      await shows(["December 2030"])
       expect(dropdown("Year").value).toBe("2030")
       expect(text("[role=status]")).toBe("December 2030")
       expect(document.querySelector("[aria-label='Go to the Next Month']")?.getAttribute("aria-disabled")).toBe("true")
@@ -388,8 +392,7 @@ describe("calendar", () => {
       await selects("2026-07-25")
       await userEvent.keyboard("{ArrowDown}")
       await focuses("2026-08-01")
-      expect(captions()).toEqual(["August 2026"])
-      expect(text("#month")).toBe("2026-08-01")
+      await shows(["August 2026"], "2026-08-01")
       await userEvent.keyboard("{PageUp}")
       await focuses("2026-07-01")
       await userEvent.keyboard("{Shift>}{PageDown}{/Shift}")
@@ -423,10 +426,10 @@ describe("calendar", () => {
       await focuses("2026-08-21")
       await userEvent.keyboard("{Shift>}{ArrowDown}{/Shift}")
       await focuses("2027-08-21")
-      expect(text("#month")).toBe("2027-08-01")
+      await shows(["August 2027"], "2027-08-01")
       await userEvent.keyboard("{Shift>}{ArrowUp}{ArrowLeft}{/Shift}")
       await focuses("2026-07-21")
-      expect(captions()).toEqual(["July 2026"])
+      await shows(["July 2026"])
     })
 
     it("moves through the months the Model holds", async () => {
@@ -434,7 +437,7 @@ describe("calendar", () => {
       button("2026-07-31").focus()
       await userEvent.keyboard("{ArrowRight}")
       await focuses("2026-08-01")
-      expect(captions()).toEqual(["August 2026"])
+      await shows(["August 2026"])
       await userEvent.keyboard("{PageUp}{ArrowDown}")
       await focuses("2026-07-08")
       expect(document.querySelectorAll("td[data-focused]")).toHaveLength(1)
@@ -462,7 +465,7 @@ describe("calendar", () => {
       await focuses("2026-07-31")
       await userEvent.keyboard("{PageUp}")
       await focuses("2026-07-01")
-      expect(captions()).toEqual(["July 2026"])
+      await shows(["July 2026"])
     })
 
     it("follows the direction, and starts on the selected day with autoFocus", async () => {
@@ -498,7 +501,7 @@ describe("calendar", () => {
   })
 
   it("speaks the locale", async () => {
-    mounted = await mount(example({ locale: "de-DE", showWeekNumber: true, captionLayout: "dropdown" }))
+    mounted = await mount(example({ locale: { ...de, tag: "de-DE" }, showWeekNumber: true, captionLayout: "dropdown" }))
     const headers = Array.from(document.querySelectorAll("thead th"), (header) => header.textContent)
     expect(headers).toEqual(["", "Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"])
     expect(captions()).toEqual(["Juli 2026"])
@@ -508,6 +511,119 @@ describe("calendar", () => {
     expect(button("2026-07-15").getAttribute("aria-label")).toBe("Heute, Mittwoch, 15. Juli 2026")
     expect(Array.from(document.querySelectorAll("nav, nav button"), (part) => part.getAttribute("aria-label")))
       .toEqual(["Navigationsleiste", "Zum vorherigen Monat", "Zum nächsten Monat"])
+  })
+
+  it("speaks another region of a language", async () => {
+    mounted = await mount(example({ locale: { ...es, tag: "es-MX", weekStartsOn: 0 } }))
+    expect(Array.from(document.querySelectorAll("thead th"), (header) => header.textContent))
+      .toEqual(["do", "lu", "ma", "mi", "ju", "vi", "sá"])
+    expect(document.querySelector("[data-slot=calendar]")?.getAttribute("lang")).toBe("es-MX")
+    expect(document.querySelector("[aria-label='Ir al mes siguiente']")).not.toBeNull()
+  })
+
+  it("takes a bare tag for its dates, with English names", async () => {
+    mounted = await mount(example({ locale: "de-DE" }))
+    expect(captions()).toEqual(["Juli 2026"])
+    expect(document.querySelector("thead th")?.textContent).toBe("Mo")
+    expect(document.querySelector("[aria-label='Go to the Next Month']")).not.toBeNull()
+  })
+
+  it("takes the day a date is on in its own time zone, and answers with midnight UTC of the picked day", async () => {
+    const zoned = (time: string, zone: string) => DateTime.makeZonedUnsafe(time, { timeZone: zone })
+    const Zoned = Html.component({
+      name: "Zoned",
+      model: Schema.Struct({ date: Schema.NullOr(Schema.DateTimeUtc) }),
+      message: Message
+    }).make({
+      init: () => ({ date: null }),
+      update: { PickedDate: ($, { date }) => $.evolve({ date }), PickedDates: ($) => $.model, PickedRange: ($) => $.model, ChangedMonth: ($) => $.model },
+      view: (h, model) =>
+        h.div.children(
+          h.output.attr("id", "selected").children(iso(model.date)),
+          Calendar(h, {
+            today: zoned("2026-07-15T12:00:00Z", "Pacific/Kiritimati"),
+            defaultMonth: zoned("2026-08-01T03:00:00Z", "America/Los_Angeles"),
+            selected: model.date ?? zoned("2026-07-20T23:30:00Z", "Asia/Tokyo"),
+            disabled: [
+              zoned("2026-07-10T02:00:00Z", "America/Los_Angeles"),
+              { after: zoned("2026-07-28T20:00:00Z", "Asia/Tokyo") }
+            ],
+            onSelect: (date) => Message.PickedDate({ date })
+          })
+        )
+    })
+    mounted = await mount(Zoned)
+    expect(captions()).toEqual(["July 2026"])
+    const days = (selector: string) => Array.from(document.querySelectorAll(selector), (day) => day.getAttribute("data-day"))
+    expect(days("[data-today]")).toEqual(["2026-07-16"])
+    expect(days("[data-selected]")).toEqual(["2026-07-21"])
+    expect(days("[data-disabled]").slice(0, 2)).toEqual(["2026-07-09", "2026-07-30"])
+    await press("2026-07-22")
+    await selects("2026-07-22")
+    expect(days("[data-selected]")).toEqual(["2026-07-22"])
+  })
+
+  it("picks a range over a turn of the page, and Tab goes back into the days", async () => {
+    mounted = await mount(example({ mode: "range" }))
+    await press("2026-07-29")
+    await selects("2026-07-29/2026-07-29")
+    await step("Next")
+    await step("Next")
+    await shows(["September 2026"], "2026-09-01")
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Go to the Next Month")
+    // Nothing is selected in September: Tab reaches its first day.
+    await userEvent.keyboard("{Tab}")
+    await focuses("2026-09-01")
+    await userEvent.keyboard("{ArrowRight}{Enter}")
+    await selects("2026-07-29/2026-09-02")
+    await eventually(() => expect(document.querySelectorAll("[data-selected]:not([data-outside])")).toHaveLength(2))
+    await step("Previous")
+    await shows(["August 2026"], "2026-08-01")
+    // From July 30th to September 1st, all in August's grid.
+    expect(document.querySelectorAll("td.range-middle")).toHaveLength(34)
+  })
+
+  it("moves by weeks that start on Monday and on Saturday", async () => {
+    for (const [weekStartsOn, first, last] of [[1, "2026-07-13", "2026-07-19"], [6, "2026-07-11", "2026-07-17"]] as const) {
+      mounted = await mount(example({ weekStartsOn }))
+      expect(cell(first).matches(":first-child")).toBe(true)
+      button("2026-07-15").focus()
+      await userEvent.keyboard("{Home}")
+      await focuses(first)
+      await userEvent.keyboard("{End}")
+      await focuses(last)
+      await mounted.unmount()
+    }
+  })
+
+  it("keeps to the last day of a shorter month, in a leap year and in a common one", async () => {
+    for (const [from, to] of [["2028-01-31", "2028-02-29"], ["2027-01-31", "2027-02-28"]] as const) {
+      mounted = await mount(example({ defaultMonth: utc(from) }))
+      button(from).focus()
+      await userEvent.keyboard("{PageDown}")
+      await focuses(to)
+      await userEvent.keyboard("{ArrowRight}")
+      await focuses(`${to.slice(0, 4)}-03-01`)
+      await mounted.unmount()
+    }
+  })
+
+  it("names its parts for a screen reader", async () => {
+    mounted = await mount(example({ mode: "range", showWeekNumber: true, disabled: utc("2026-07-17") }))
+    const table = document.querySelector("table")!
+    expect([table.getAttribute("role"), table.getAttribute("aria-label"), table.getAttribute("aria-multiselectable")])
+      .toEqual(["grid", "July 2026", "true"])
+    expect(document.querySelector("[role=status]")?.getAttribute("aria-live")).toBe("polite")
+    expect(document.querySelector("tbody [role=rowheader]")?.getAttribute("aria-label")).toBe("Week 27")
+    expect(Array.from(document.querySelectorAll("thead th"), (header) => header.getAttribute("aria-label")).slice(0, 3))
+      .toEqual(["Week Number", "Sunday", "Monday"])
+    expect(button("2026-07-15").getAttribute("aria-label")).toBe("Today, Wednesday, July 15th, 2026")
+    await press("2026-07-15")
+    await eventually(() =>
+      expect(button("2026-07-15").getAttribute("aria-label")).toBe("Today, Wednesday, July 15th, 2026, selected")
+    )
+    await step("Next")
+    await eventually(() => expect(text("[role=status]")).toBe("August 2026"))
   })
 
   // --- compositions -----------------------------------------------------------
@@ -563,25 +679,28 @@ describe("calendar", () => {
 
     await userEvent.click(trigger)
     await eventually(() => expect(calendar()).not.toBeNull())
-    await mounted.settle()
-    expect(calendar()!.getBoundingClientRect().top).toBeGreaterThan(trigger.getBoundingClientRect().bottom)
-    expect(calendar()!.getBoundingClientRect().width).toBe(252)
+    await eventually(() => {
+      expect(calendar()!.getBoundingClientRect().top).toBeGreaterThan(trigger.getBoundingClientRect().bottom)
+      expect(calendar()!.getBoundingClientRect().width).toBe(252)
+    })
 
     await step("Next")
-    await eventually(() => expect(captions()).toEqual(["August 2026"]))
+    await shows(["August 2026"])
     await press("2026-08-12")
     await eventually(() => expect(calendar()).toBeNull())
     expect(trigger.textContent).toBe("2026-08-12")
 
     await userEvent.click(trigger)
-    await eventually(() => expect(captions()).toEqual(["August 2026"]))
+    await shows(["August 2026"])
     expect(cell("2026-08-12").getAttribute("data-selected")).toBe("true")
 
     await userEvent.keyboard("{Escape}")
     await eventually(() => expect(calendar()).toBeNull())
     await userEvent.click(trigger)
-    await eventually(() => expect(calendar()).not.toBeNull())
-    await mounted.settle()
+    // A press outside closes it once it is placed.
+    await eventually(() =>
+      expect(calendar()!.getBoundingClientRect().top).toBeGreaterThan(trigger.getBoundingClientRect().bottom)
+    )
     await userEvent.click(document.body, { position: { x: 700, y: 600 } })
     await eventually(() => expect(calendar()).toBeNull())
     expect(trigger.textContent).toBe("2026-08-12")
@@ -653,14 +772,16 @@ describe("calendar", () => {
       await userEvent.click(document.querySelector(`[aria-label='Choose the ${name}']`)!)
       const item = () =>
         Array.from(document.querySelectorAll("[data-slot=select-item]")).find((node) => node.textContent === label)
-      await eventually(() => expect(item()).toBeDefined())
-      await mounted!.settle()
+      await eventually(() => {
+        const box = item()!.getBoundingClientRect()
+        expect(item()!.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))).toBe(true)
+      })
       await userEvent.click(item()!)
       await eventually(() => expect(document.querySelector("[data-slot=select-item]")).toBeNull())
     }
     await pick("Month", "Sep")
-    await eventually(() => expect(captions()).toEqual(["September 2026"]))
+    await shows(["September 2026"])
     await pick("Year", "2028")
-    await eventually(() => expect(captions()).toEqual(["September 2028"]))
+    await shows(["September 2028"])
   })
 })

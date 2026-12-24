@@ -37,7 +37,7 @@ import {
   EllipsisIcon as CossEllipsisIcon,
   PencilIcon as CossPencilIcon
 } from "lucide-react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { EllipsisIcon, Icon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -74,9 +74,19 @@ import {
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { FormRoot } from "#ui/form"
 import { Input } from "#ui/input"
-import { parity } from "../support/parity.tsx"
+import { parity as compareTrees, type ParityOptions } from "../support/parity.tsx"
 
 type H = Html.H<never>
+
+/** Compares once each drawer has opened: the port marks a popup with `autofocus` for the frame the focus moves in. */
+const parity = (options: ParityOptions) =>
+  compareTrees({
+    ...options,
+    interact: async (body) => {
+      await vi.waitFor(() => expect(body.querySelector("[data-slot=drawer-popup][autofocus]")).toBeNull(), { timeout: 8000 })
+      await options.interact?.(body)
+    }
+  })
 
 const ignore = {
   RequestedOpen: () => undefined,
@@ -87,6 +97,10 @@ const ignore = {
 
 // Base UI moves the drawer to a portal at the end of <body>. The kit shows it in the top layer, in place.
 const layers = ["[data-slot=drawer-backdrop]", "[data-slot=drawer-viewport]"]
+
+// The text styles a popup shown in place would take from what is around its trigger.
+const styledAncestor =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 const scope = ["[data-slot=drawer-trigger]", ...layers]
 
 const drawer = (
@@ -545,7 +559,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -562,7 +575,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -579,7 +591,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -595,7 +606,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -611,7 +621,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -627,7 +636,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -643,7 +651,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -659,7 +666,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -675,7 +681,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -691,7 +696,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -707,7 +711,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -723,7 +726,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -740,7 +742,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -757,7 +758,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -774,7 +774,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -792,7 +791,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -809,7 +807,6 @@ describe("drawer", () => {
         "drawer-trigger: aria-hidden (absent) is "true"",
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -827,7 +824,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -871,7 +867,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)
@@ -908,7 +903,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -952,7 +946,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
@@ -1005,7 +998,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: style --drawer-height "792px" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
@@ -1052,7 +1044,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1098,7 +1089,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-scrollbar: style bottom "var(--scroll-area-corner-height)" is "var(--scroll-area-corner-height,0px)"",
@@ -1145,7 +1135,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1217,7 +1206,6 @@ describe("drawer", () => {
       [
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > form > div > scroll-area-viewport > scroll-area-content > drawer-panel > field: data-filled "" is (absent)",
@@ -1280,7 +1268,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div[1] > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1325,7 +1312,6 @@ describe("drawer", () => {
       [
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1459,6 +1445,79 @@ describe("drawer", () => {
     `)
   })
 
+  it("inside an ancestor with text styles of its own", async () => {
+    const result = await parity({
+      reference: (
+        <CossDrawer open>
+          <CossDrawerTrigger render={<CossButton variant="outline" />}>Open</CossDrawerTrigger>
+          <CossDrawerPopup>
+            <CossDrawerHeader>
+              <CossDrawerTitle>Edit profile</CossDrawerTitle>
+              <CossDrawerDescription>
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+              </CossDrawerDescription>
+            </CossDrawerHeader>
+            <CossDrawerPanel>
+              <p>Version 1.10</p>
+              <CossInput aria-label="Name" defaultValue="Margaret Welsh" type="text" />
+            </CossDrawerPanel>
+            <CossDrawerFooter>
+              Not saved
+              <CossDrawerClose render={<CossButton variant="ghost" />}>Cancel</CossDrawerClose>
+            </CossDrawerFooter>
+          </CossDrawerPopup>
+        </CossDrawer>
+      ),
+      effect: (h) =>
+        drawer(h, (drawer) =>
+          h.div.class(styledAncestor).children(
+            Button(h, { element: DrawerTrigger(h, drawer), variant: "outline" }).children("Open"),
+            DrawerPopup(h, drawer)?.children(
+              DrawerHeader(h, drawer).children(
+                DrawerTitle(h, drawer).children("Edit profile"),
+                DrawerDescription(h, drawer).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+              ),
+              DrawerPanel(h, drawer, {
+                children: [
+                  h.p.children("Version 1.10"),
+                  Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
+                ]
+              }),
+              DrawerFooter(h, drawer).children(
+                "Not saved",
+                Button(h, { element: DrawerClose(h, drawer), variant: "ghost" }).children("Cancel")
+              )
+            )
+          )),
+      scope: layers
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
+        "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
+        "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
+        "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
+        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > input-control > input: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
+  it("a handle only fits a view of its own messages", () => {
+    const misuse = (h: Html.H<"RequestedOpen">, other: Html.H<"Saved">) => {
+      const handle = DrawerCreateHandle(h, { id: "chat", onPress: "RequestedOpen", open: false })
+      DrawerTrigger(h, handle).attr("id", "trigger").children("Chat")
+      DrawerMenuTrigger(h, handle).children("Chat")
+      // @ts-expect-error a press would send the other view a message it doesn't know
+      DrawerTrigger(other, handle)
+      // @ts-expect-error a press would send the other view a message it doesn't know
+      DrawerMenuTrigger(other, handle)
+    }
+    expect(misuse).toBeTypeOf("function")
+  })
+
   it("a drawer drawn from its layers", async () => {
     const result = await parity({
       reference: (
@@ -1481,7 +1540,7 @@ describe("drawer", () => {
             DrawerPortal(h, drawer)?.children(
               DrawerBackdrop(h, drawer, { class: "bg-black/50" }),
               DrawerViewport(h, drawer, { class: "p-2", position: "top", variant: "inset" }).children(
-                drawer.popup(drawer.initialFocus(h.div.class("bg-popover").attr("data-slot", "drawer-popup"))).children(
+                drawer.popup(h.div.class("bg-popover").attr("data-slot", "drawer-popup")).children(
                   "Content",
                   DrawerBar(h, drawer, { class: "p-2" }),
                   DrawerBar(h, drawer, { position: "left" })
@@ -1497,7 +1556,6 @@ describe("drawer", () => {
       [
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height (absent) is "24px"",
         "div[2] > drawer-viewport > drawer-popup: style --drawer-swipe-progress "0" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
@@ -1538,7 +1596,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "333px"",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1564,7 +1621,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height "298px" is "334px"",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1590,7 +1646,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "333px"",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1615,7 +1670,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "333px"",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1635,7 +1689,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
@@ -1654,7 +1707,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
@@ -1672,7 +1724,6 @@ describe("drawer", () => {
       [
         "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "third"",
@@ -1696,7 +1747,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height "297px" is "185px"",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "2"",
@@ -1723,7 +1773,6 @@ describe("drawer", () => {
         "div[2] > div > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > div > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > div > drawer-viewport > drawer-popup: style --drawer-height "333px" is "185px"",
         "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1743,7 +1792,6 @@ describe("drawer", () => {
       [
         "div[2] > div > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > div > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > div > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > div > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > div > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1758,7 +1806,6 @@ describe("drawer", () => {
       [
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "second"",
         "div[2] > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: id "(generated)" is (absent)",
@@ -1781,7 +1828,6 @@ describe("drawer", () => {
         "div[2] > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --drawer-height "177px" is "361px"",
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1810,6 +1856,7 @@ describe("drawer", () => {
         "div[2] > div: data-dialog-portal (absent) is "second"",
         "div[2] > div: id "(generated)" is (absent)",
         "div[2] > div: popover (absent) is "manual"",
+        "div[2] > div: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > div: style --drawer-frontmost-height (absent) is "initial"",
         "div[2] > div: style --drawer-height (absent) is "initial"",
         "div[2] > div: style --drawer-keyboard-inset (absent) is "0px"",
@@ -1827,7 +1874,6 @@ describe("drawer", () => {
         "div[2] > div: style width (absent) is "auto"",
         "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > div > drawer-viewport > drawer-popup > drawer-footer > drawer-trigger: data-dialog-trigger (absent) is "third"",
@@ -1851,7 +1897,6 @@ describe("drawer", () => {
         "div[2] > div > drawer-viewport: data-nested-dialog-open (absent) is """,
         "div[2] > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > div > drawer-viewport > drawer-popup: data-nested-dialog-open (absent) is """,
         "div[2] > div > drawer-viewport > drawer-popup: style --drawer-height "361px" is "249px"",
         "div[2] > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "1"",
@@ -1871,7 +1916,6 @@ describe("drawer", () => {
       [
         "div[2] > div > div > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > div > div > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > div > div > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > div > div > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > div > div > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1922,7 +1966,6 @@ describe("drawer", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "drawer-swipe-area: id "(generated)" is (absent)",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1955,7 +1998,6 @@ describe("drawer", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: inert (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
       ]
@@ -1986,7 +2028,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
@@ -2081,7 +2122,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
@@ -2175,7 +2215,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",
@@ -2268,7 +2307,6 @@ describe("drawer", () => {
         "div[2] > drawer-backdrop: aria-hidden "true" is (absent)",
         "div[2] > drawer-viewport: style --drawer-keyboard-inset "0px" is (absent)",
         "div[2] > drawer-viewport > drawer-popup: aria-modal (absent) is "true"",
-        "div[2] > drawer-viewport > drawer-popup: autofocus (absent) is """,
         "div[2] > drawer-viewport > drawer-popup: style --nested-dialogs (absent) is "0"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-checkbox-item[1]: tag <span> is <button>",

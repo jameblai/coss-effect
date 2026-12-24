@@ -160,6 +160,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style --transform-origin "82.50000000000004px -4px" is "82.5px -4px"",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "256px auto auto 557px"",
@@ -199,6 +200,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style --transform-origin "82.50000000000004px calc(100% + 4px)" is "82.5px calc(100% + 4px)"",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "124px auto auto 557px"",
@@ -238,6 +240,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "224px auto auto 412px"",
         "div[2] > popover-positioner: style left "412.375px" is (absent)",
@@ -275,6 +278,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "160px auto auto 699px"",
         "div[2] > popover-positioner: style left "702.719px" is (absent)",
@@ -315,6 +319,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "256px auto auto 587px"",
         "div[2] > popover-positioner: style left "587.266px" is (absent)",
@@ -411,6 +416,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "256px auto auto 480px"",
         "div[2] > popover-positioner: style left "479.992px" is (absent)",
@@ -496,6 +502,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "256px auto auto 480px"",
         "div[2] > popover-positioner: style left "479.992px" is (absent)",
@@ -578,6 +585,7 @@ describe("popover", () => {
       [
         "div > input-group > input-control > input: id "(generated)" is (absent)",
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style --transform-origin "105.85950000000005px calc(100% + 4px)" is "106px calc(100% + 4px)"",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "198px auto auto 1158px"",
@@ -668,6 +676,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "256px auto auto 547px"",
         "div[2] > popover-positioner: style left "547px" is (absent)",
@@ -750,6 +759,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "auto"",
         "div[2] > popover-positioner: style left "0px" is (absent)",
@@ -811,6 +821,7 @@ describe("popover", () => {
       [
         "div > popover-trigger: data-dialog-trigger (absent) is "settings"",
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "252px auto auto 560px"",
         "div[2] > popover-positioner: style left "560px" is (absent)",
@@ -945,6 +956,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "252px auto auto 355px"",
         "div[2] > popover-positioner: style left "355.375px" is (absent)",
@@ -1017,6 +1029,7 @@ describe("popover", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner: id (absent) is "(generated)"",
+        "div[2] > popover-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > popover-positioner: style --transform-origin "49.00000000000003px -4px" is "49px -4px"",
         "div[2] > popover-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > popover-positioner: style inset (absent) is "256px auto auto 591px"",
@@ -1024,6 +1037,49 @@ describe("popover", () => {
         "div[2] > popover-positioner: style margin (absent) is "0px"",
         "div[2] > popover-positioner: style padding-top (absent) is "4px"",
         "div[2] > popover-positioner: style top "260px" is (absent)",
+        "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
+      ]
+    `)
+  })
+
+  it("has the text styles it has in the reference, where it is a child of <body>, in a styled container", async () => {
+    const styled = `${frame} text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums`
+    const text = "A paragraph that is long enough to wrap in the popup, unless the container's styles reach it."
+    const result = await parity({
+      reference: (
+        <div className={styled}>
+          <CossPopover open>
+            <CossPopoverTrigger className="w-32">Open</CossPopoverTrigger>
+            <CossPopoverPopup className="w-80">
+              <CossPopoverTitle>Title</CossPopoverTitle>
+              <CossPopoverDescription>{text}</CossPopoverDescription>
+              <p>{text}</p>
+              <CossPopoverClose>Close</CossPopoverClose>
+            </CossPopoverPopup>
+          </CossPopover>
+        </div>
+      ),
+      effect: (h) =>
+        Popover(h, {
+          props: { open: true, ...popoverDefaults },
+          onEmit: ignore,
+          view: (popover) =>
+            h.div.class(styled).children(
+              PopoverTrigger(h, popover, { class: "w-32" }).children("Open"),
+              PopoverPopup(h, popover, { class: "w-80" })?.children(
+                PopoverTitle(h, popover).children("Title"),
+                PopoverDescription(h, popover).children(text),
+                h.p.children(text),
+                PopoverClose(h, popover).children("Close")
+              )
+            )
+        }),
+      scope: "[data-slot=popover-popup]"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
         "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
       ]
     `)

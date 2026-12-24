@@ -131,8 +131,8 @@ const announcement = {
   effect: ["[data-slot=composer] > span[role=status]"]
 }
 // The kit places it with `inset` and keeps `sideOffset` as its padding, where Base UI has a transform and a gap: the
-// positioner itself draws nothing, and the popup in it and all it holds are the same, to the pixel. Its text color and
-// its `cursor` reset are there because it inherits from the frame; the popup has a text color of its own.
+// positioner itself draws nothing, and the popup in it and all it holds are the same, to the pixel. Its text color is
+// the frame's, which it inherits; the popup has a text color of its own.
 // Base UI moves the positioner to the end of <body>. The kit's portal is a popover in place, inside the frame.
 const openScope = [
   "[data-slot=composer-scroll-area]",
@@ -183,12 +183,14 @@ interface Case {
   readonly compares?: Pick<ParityOptions, "remove" | "scope">
   readonly interact?: ParityOptions["interact"]
   readonly open?: boolean
+  /** Classes for the box around the frame, beside `frameClass`. */
+  readonly around?: string
 }
 
 const compare = (c: Case) =>
   parity({
     reference: (
-      <div className={frameClass}>
+      <div className={`${frameClass} ${c.around ?? ""}`}>
         <CossComposer {...c.props} {...(c.className === undefined ? {} : { className: c.className })} {...(c.div === true ? { render: <div /> } : {})} {...(c.invalid === true ? { "aria-invalid": true } : {})}>
           {c.reference ?? (
             <>
@@ -200,7 +202,7 @@ const compare = (c: Case) =>
       </div>
     ),
     effect: (h) =>
-      h.div.class(frameClass).children(
+      h.div.class(`${frameClass} ${c.around ?? ""}`).children(
         Composer<never, View.Children<never>>(h, {
           ...c.props,
           class: c.className,
@@ -774,7 +776,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "258px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -904,13 +906,30 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "258px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
           "div[2] > composer-positioner: style padding-bottom (absent) is "4px"",
           "div[2] > composer-positioner: style top "0px" is (absent)",
           "div[2] > composer-positioner: style transform "translate(5px, 258px)" is (absent)",
+          "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
+          "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+        ]
+      `)
+    })
+
+    it("in styled text, whose styles stop at the popup", async () => {
+      const result = await check({
+        ...withPopup(mentionTriggers, iconItems),
+        around:
+          "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums",
+        compares: { scope: "[data-slot=composer-popup]" },
+        interact: highlight("@", "Alex Morgan")
+      })
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toMatchInlineSnapshot(`
+        [
           "div[2] > composer-positioner > composer-popup: style --nested-dialogs (absent) is "0"",
           "div[2] > composer-positioner > composer-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         ]
@@ -972,7 +991,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "auto"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1015,7 +1034,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "346px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1050,7 +1069,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "314px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1088,7 +1107,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "242px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1126,7 +1145,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "480px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1161,7 +1180,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "258px auto auto 8px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1226,7 +1245,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "318px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1284,7 +1303,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "346px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1323,7 +1342,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "346px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",
@@ -1494,7 +1513,7 @@ describe("composer", () => {
         [
           "div > composer > composer-scroll-area > scroll-area-viewport: style scrollbar-width (absent) is "none"",
           "div[2] > composer-positioner: id (absent) is "(generated)"",
-          "div[2] > composer-positioner: style cursor (absent) is "auto"",
+          "div[2] > composer-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > composer-positioner: style inset (absent) is "85px auto auto 5px"",
           "div[2] > composer-positioner: style left "0px" is (absent)",
           "div[2] > composer-positioner: style margin (absent) is "0px"",

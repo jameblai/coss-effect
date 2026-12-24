@@ -57,9 +57,18 @@ const viewportOf = (body: HTMLElement) => body.querySelector<HTMLElement>("[data
 const hover = async (body: HTMLElement) => {
   await userEvent.hover(viewportOf(body), { position: { x: 20, y: 20 } })
 }
+/**
+ * Scrolls, then hovers. A scroll by code before the pointer comes doesn't count
+ * as the user's, which would mark the area as scrolling for half a second: a
+ * state one side could still be in when the other is not.
+ */
 const scrollTo = (options: ScrollToOptions) => async (body: HTMLElement) => {
+  const viewport = viewportOf(body)
+  const before = [viewport.scrollLeft, viewport.scrollTop].join()
+  const heard = new Promise((resolve) => viewport.addEventListener("scroll", resolve, { once: true }))
+  viewport.scrollTo({ behavior: "instant", ...options })
+  if ([viewport.scrollLeft, viewport.scrollTop].join() !== before) await heard
   await hover(body)
-  viewportOf(body).scrollTo({ behavior: "instant", ...options })
 }
 
 // The kit hides the native scrollbar inline, where Base UI has a class of its own for it, and writes a

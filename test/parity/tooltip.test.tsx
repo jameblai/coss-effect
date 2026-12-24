@@ -132,6 +132,46 @@ describe("tooltip", () => {
     `)
   })
 
+  it("a bare trigger, with a type of its own or without", async () => {
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossTooltip>
+            <CossTooltipTrigger>Hover me</CossTooltipTrigger>
+            <CossTooltipPopup>Helpful hint</CossTooltipPopup>
+          </CossTooltip>
+          <CossTooltip>
+            <CossTooltipTrigger type="submit">Save</CossTooltipTrigger>
+            <CossTooltipPopup>Saves the form</CossTooltipPopup>
+          </CossTooltip>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class(frame).children(
+          Tooltip(h, {
+            key: "bare",
+            props: { open: false, ...tooltipDefaults },
+            onEmit: ignore,
+            view: (tooltip) => TooltipTrigger(h, tooltip).children("Hover me")
+          }),
+          Tooltip(h, {
+            key: "submit",
+            props: { open: false, ...tooltipDefaults },
+            onEmit: ignore,
+            view: (tooltip) => TooltipTrigger(h, tooltip).attr("type", "submit").children("Save")
+          })
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > tooltip-trigger[1]: id "(generated)" is (absent)",
+        "div > tooltip-trigger[2]: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
   it("open, on top by default", async () => {
     const result = await openCase({})
     expect(result.design).toEqual([])
@@ -157,6 +197,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "146px auto auto 599px"",
@@ -193,6 +234,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "208px auto auto 599px"",
@@ -228,6 +270,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "179px auto auto 509px"",
@@ -263,6 +306,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "179px auto auto 684px"",
@@ -299,6 +343,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "146px auto auto 596px"",
@@ -338,6 +383,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "208px auto auto 601px"",
@@ -372,6 +418,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "176px auto auto 684px"",
@@ -411,6 +458,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "171px auto auto 684px"",
@@ -467,6 +515,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "150px auto auto 591px"",
@@ -516,6 +565,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "auto"",
@@ -688,6 +738,7 @@ describe("tooltip", () => {
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "196px auto auto 656px"",
@@ -743,6 +794,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "146px auto auto 599px"",
@@ -778,6 +830,7 @@ describe("tooltip", () => {
       [
         "div > tooltip-trigger: id "(generated)" is (absent)",
         "div[2] > tooltip-positioner: popover (absent) is "manual"",
+        "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
         "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
         "div[2] > tooltip-positioner: style inset (absent) is "130px auto auto 600px"",
@@ -787,6 +840,40 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner: style padding-bottom (absent) is "4px"",
         "div[2] > tooltip-positioner: style top "130px" is (absent)",
         "div[2] > tooltip-positioner > tooltip-popup: style bottom "0px" is "4px"",
+      ]
+    `)
+  })
+
+  it("in styled text, whose styles stop at the popup", async () => {
+    const styled =
+      `${frame} text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums`
+    const text = "Share this page to your favourite social media"
+    const result = await parity({
+      reference: (
+        <div className={styled}>
+          <CossTooltip open>
+            <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
+            <CossTooltipPopup className="w-40" side="bottom">{text}</CossTooltipPopup>
+          </CossTooltip>
+        </div>
+      ),
+      effect: (h) =>
+        Tooltip(h, {
+          props: { open: true, side: "bottom", ...tooltipDefaults },
+          onEmit: ignore,
+          view: (tooltip) =>
+            h.div.class(styled).children(
+              Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Hover me"),
+              TooltipPopup(h, tooltip, { class: "w-40" }).children(text)
+            )
+        }),
+      scope: ["[data-slot=tooltip-trigger]", "[data-slot=tooltip-popup]"]
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > tooltip-trigger: id "(generated)" is (absent)",
       ]
     `)
   })

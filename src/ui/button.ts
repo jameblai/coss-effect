@@ -111,8 +111,8 @@ export function Button<Msg, R = never>(
       // The classes already on `element` act as the button's own `class`: a later class wins over the look's.
       .attr("class", cn(buttonVariants(options), node.elementAttrs["class"]))
       .attrs({
-        "aria-disabled": loading ? "true" : undefined,
-        "data-loading": loading ? "" : undefined,
+        "aria-disabled": loading ? "true" : node.elementAttrs["aria-disabled"] as "true" | "false" | undefined,
+        "data-loading": loading ? "" : node.elementAttrs["data-loading"],
         "data-slot": node.elementAttrs["data-slot"] ?? "button",
         type: options.type ?? node.elementAttrs["type"] ?? (native ? "button" : undefined)
       })

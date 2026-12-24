@@ -194,6 +194,8 @@ describe("button", () => {
             <CossButton type="submit">B</CossButton>
             <CossButton render={<button type="reset" />}>C</CossButton>
             <CossButton aria-label="Label" data-slot="other">D</CossButton>
+            <CossButton aria-disabled="true">E</CossButton>
+            <CossButton render={<button aria-disabled="true" data-loading="" type="button" />}>F</CossButton>
           </div>
         ),
         effect: (h) =>
@@ -201,7 +203,9 @@ describe("button", () => {
             Button(h, { type: "submit" }).children("A"),
             Button(h).attr("type", "submit").children("B"),
             Button(h, { element: h.button.attr("type", "reset") }).children("C"),
-            Button(h).attrs({ "aria-label": "Label", "data-slot": "other" }).children("D")
+            Button(h).attrs({ "aria-label": "Label", "data-slot": "other" }).children("D"),
+            Button(h).attr("aria-disabled", "true").children("E"),
+            Button(h, { element: h.button.attrs({ "aria-disabled": "true", "data-loading": "" }) }).children("F")
           )
       })
     )

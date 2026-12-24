@@ -10,7 +10,7 @@ import {
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
-import { ToggleGroup, type ToggleGroupProps, Tooltip, TooltipProvider } from "effect/ui/kit"
+import { ToggleGroup, type ToggleGroupProps, Tooltip } from "effect/ui/kit"
 import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
 import type { ReactNode } from "react"
 import { describe, expect, it } from "vitest"
@@ -309,62 +309,63 @@ describe("toggle-group", () => {
     expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
-  it("items as tooltip triggers", async () => {
-    const result = await parity({
-      reference: (
-        <CossTooltipProvider>
-          <CossToggleGroup defaultValue={["bold"]} multiple>
-            {marks.map((mark) => (
-              <CossTooltip key={mark.value}>
-                <CossTooltipTrigger render={<CossToggleGroupItem aria-label={mark.label} value={mark.value} />}>
-                  {mark.cossIcon}
-                </CossTooltipTrigger>
-                <CossTooltipPopup>{mark.label}</CossTooltipPopup>
-              </CossTooltip>
-            ))}
-          </CossToggleGroup>
-        </CossTooltipProvider>
-      ),
-      effect: (h) =>
-        TooltipProvider(h, {
-          props: {},
-          view: () =>
+  /** A tooltip on each item: one kit tooltip around the group, which styles its direct children. */
+  const withTooltips = (look: ToggleGroupContext, open?: string) => ({
+    reference: (
+      <CossTooltipProvider>
+        <CossToggleGroup defaultValue={["bold"]} multiple variant={look.variant}>
+          {marks.map((mark) => (
+            <CossTooltip key={mark.value} open={mark.value === open}>
+              <CossTooltipTrigger render={<CossToggleGroupItem aria-label={mark.label} value={mark.value} />}>
+                {mark.cossIcon}
+              </CossTooltipTrigger>
+              <CossTooltipPopup align="start">{mark.label}</CossTooltipPopup>
+            </CossTooltip>
+          ))}
+        </CossToggleGroup>
+      </CossTooltipProvider>
+    ),
+    effect: (h: Html.H<never>) =>
+      Tooltip(h, {
+        props: { open: open !== undefined, triggerId: open, align: "start", ...tooltipDefaults },
+        onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+        view: (tooltip) =>
+          h.div.class("contents").children(
             ToggleGroup(h, {
               props: { value: ["bold"], multiple: true, items: marks.map(({ value }) => ({ value })) },
               onEmit: () => undefined,
               view: (toggleGroup) =>
-                ToggleGroupRoot(h, toggleGroup).children(
+                ToggleGroupRoot(h, toggleGroup, look).children(
                   marks.map((mark) =>
-                    Tooltip(h, {
-                      key: mark.value,
-                      props: { open: false, ...tooltipDefaults },
-                      onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
-                      view: (tooltip) =>
-                        h.div.class("contents").children(
-                          ToggleGroupItem(h, toggleGroup, { value: mark.value, element: TooltipTrigger(h, tooltip) })
-                            .attr("aria-label", mark.label)
-                            .children(mark.icon(h)),
-                          TooltipPopup(h, tooltip)?.children(mark.label)
-                        )
+                    ToggleGroupItem(h, toggleGroup, {
+                      ...look,
+                      value: mark.value,
+                      element: TooltipTrigger(h, tooltip, { element: h.button.attr("id", mark.value) })
                     })
+                      .attr("aria-label", mark.label)
+                      .children(mark.icon(h))
                   )
                 )
-            })
-        }),
-      // Each kit tooltip draws one node: the trigger and the popup share a wrapper that takes no box.
-      unwrap: { effect: ["[data-slot=toggle-group] > div"] }
+            }),
+            TooltipPopup(h, tooltip).children(marks.find(({ value }) => value === tooltip.triggerId)?.label ?? "")
+          )
+      })
+  })
+
+  it.each(["default", "outline"] as const)("%s items as tooltip triggers", async (variant) => {
+    const result = await parity({ ...withTooltips({ variant }), unwrap: { effect: ["#root > div"] } })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual(["effect only: wrapper <div> (unwrapped by \"#root > div\")"])
+  })
+
+  it("outline items as tooltip triggers, one tooltip open", async () => {
+    const result = await parity({
+      ...withTooltips({ variant: "outline" }, "italic"),
+      scope: ["[data-slot=toggle-group]", "[data-slot=tooltip-popup]"]
     })
     expect(result.design).toEqual([])
     expect(result.rendered).toEqual([])
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
-        "toggle-group > tooltip-trigger[1]: id "(generated)" is (absent)",
-        "toggle-group > tooltip-trigger[2]: id "(generated)" is (absent)",
-        "toggle-group > tooltip-trigger[3]: id "(generated)" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toEqual([])
   })
 })

@@ -5,28 +5,10 @@ import {
   ProgressTrack as CossProgressTrack,
   ProgressValue as CossProgressValue
 } from "@coss/ui/components/progress"
-import { Progress } from "effect/ui/kit"
+import { Progress, Tooltip } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { ProgressIndicator, ProgressLabel, ProgressRoot, ProgressTrack, ProgressValue } from "#ui/progress"
 import { parity } from "../support/parity.tsx"
-
-/**
- * The visually hidden `<span>` the kit appends to the root, so NVDA reads the
- * label, is hidden with the kit's own inline style (`position: absolute`,
- * `clip`, `margin: -1px`, `user-select: none`) where Base UI uses
- * `position: fixed` and `clip-path`. The kit draws that node itself, so the
- * port can't restyle it; every case pins the same lines, and nothing else.
- */
-const hiddenLabelRendered = [
-  "progress > span: bottom, inset-block-end \"799px\" is \"801px\"",
-  "progress > span: clip \"auto\" is \"rect(0px, 0px, 0px, 0px)\"",
-  "progress > span: clip-path \"inset(50%)\" is \"none\"",
-  "progress > span: inset-inline-end, right \"1279px\" is \"1281px\"",
-  "progress > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top \"0px\" is \"-1px\"",
-  "progress > span: position \"fixed\" is \"absolute\"",
-  "progress > span: user-select \"auto\" is \"none\"",
-  "progress > span: box 0,0 1×1 is -1,-1 1×1"
-]
 
 describe("progress", () => {
   it("default children, with an aria-label", async () => {
@@ -39,19 +21,8 @@ describe("progress", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "progress: aria-labelledby (absent) is "(missing)"",
-        "progress > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "progress > span: style clip-path "inset(50%)" is (absent)",
-        "progress > span: style left "0px" is (absent)",
-        "progress > span: style margin "0px" is "-1px"",
-        "progress > span: style position "fixed" is "absolute"",
-        "progress > span: style top "0px" is (absent)",
-        "progress > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("label, value, track and indicator", async () => {
@@ -81,18 +52,8 @@ describe("progress", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "progress > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "progress > span: style clip-path "inset(50%)" is (absent)",
-        "progress > span: style left "0px" is (absent)",
-        "progress > span: style margin "0px" is "-1px"",
-        "progress > span: style position "fixed" is "absolute"",
-        "progress > span: style top "0px" is (absent)",
-        "progress > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("a custom max and value text", async () => {
@@ -122,18 +83,8 @@ describe("progress", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "progress > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "progress > span: style clip-path "inset(50%)" is (absent)",
-        "progress > span: style left "0px" is (absent)",
-        "progress > span: style margin "0px" is "-1px"",
-        "progress > span: style position "fixed" is "absolute"",
-        "progress > span: style top "0px" is (absent)",
-        "progress > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("complete", async () => {
@@ -146,19 +97,8 @@ describe("progress", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "progress: aria-labelledby (absent) is "(missing)"",
-        "progress > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "progress > span: style clip-path "inset(50%)" is (absent)",
-        "progress > span: style left "0px" is (absent)",
-        "progress > span: style margin "0px" is "-1px"",
-        "progress > span: style position "fixed" is "absolute"",
-        "progress > span: style top "0px" is (absent)",
-        "progress > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("indeterminate", async () => {
@@ -171,19 +111,8 @@ describe("progress", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "progress: aria-labelledby (absent) is "(missing)"",
-        "progress > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "progress > span: style clip-path "inset(50%)" is (absent)",
-        "progress > span: style left "0px" is (absent)",
-        "progress > span: style margin "0px" is "-1px"",
-        "progress > span: style position "fixed" is "absolute"",
-        "progress > span: style top "0px" is (absent)",
-        "progress > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("every part with a class", async () => {
@@ -211,17 +140,39 @@ describe("progress", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "progress > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "progress > span: style clip-path "inset(50%)" is (absent)",
-        "progress > span: style left "0px" is (absent)",
-        "progress > span: style margin "0px" is "-1px"",
-        "progress > span: style position "fixed" is "absolute"",
-        "progress > span: style top "0px" is (absent)",
-        "progress > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+
+  it("a name of the caller's own, and a label a component draws", async () => {
+    const result = await parity({
+      reference: (
+        <div>
+          <h2 id="heading">Disk</h2>
+          <CossProgress aria-labelledby="heading" value={40} />
+          <CossProgress value={40}>
+            <CossProgressLabel>Memory</CossProgressLabel>
+          </CossProgress>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.children(
+          h.h2.id("heading").children("Disk"),
+          Progress(h, {
+            key: "disk",
+            props: { value: 40 },
+            view: (progress) => ProgressRoot(h, progress).attr("aria-labelledby", "heading")
+          }),
+          Progress(h, {
+            key: "memory",
+            props: { value: 40 },
+            view: (progress) =>
+              ProgressRoot(h, progress).children(Tooltip(h, { props: { open: false }, view: () => ProgressLabel(h, progress).children("Memory") }))
+          })
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 })

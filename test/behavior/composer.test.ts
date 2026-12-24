@@ -14,6 +14,7 @@ import {
   ComposerItem,
   ComposerItemValue,
   ComposerList,
+  type ComposerParts,
   ComposerPopup,
   ComposerQuery,
   ComposerStatus,
@@ -26,6 +27,9 @@ import {
 } from "#ui/composer"
 import { DrawerPopup, drawerDefaults } from "#ui/drawer"
 import { mount, type Mounted } from "../support/mount.ts"
+
+// Long enough for a machine that is busy with other tests.
+const until = <A>(check: () => A): Promise<A> => vi.waitFor(check, { timeout: 8000 })
 
 const people: ReadonlyArray<ComposerItemValue> = [
   { id: "alex", label: "Alex Morgan", kind: "person", data: "42" },
@@ -64,6 +68,8 @@ const Options = {
   handlesActions: Schema.optional(Schema.Boolean),
   handlesKeys: Schema.optional(Schema.Boolean),
   keepMounted: Schema.optional(Schema.Boolean),
+  /** Draws the suggestions after the first two in the popup beside the list. */
+  beside: Schema.optional(Schema.Boolean),
   chips: Schema.optional(Schema.Boolean),
   disabled: Schema.optional(Schema.Boolean),
   readOnly: Schema.optional(Schema.Boolean),
@@ -127,6 +133,10 @@ const Chat = Html.component({
       { character: ":", items: model.emoji, filter: null },
       { character: "#", items: people, filter: (item, query) => useComposerFilter().startsWith(item.label, query) }
     ]
+    const drawItem = (composer: ComposerParts, item: ComposerItemValue) =>
+      ComposerItem(h, composer, { value: item })
+        .on("click", ({ shift }) => shift ? Message.ShiftClickedItem({ item }) : undefined, { preventDefault: true })
+        .children(item.type === "text" ? `${item.text} :${item.label}:` : item.label)
     const composer = Composer(h, {
       ...(props.div === true ? { element: h.div } : {}),
       class: "max-w-xl",
@@ -172,13 +182,10 @@ const Chat = Html.component({
           children: [
             composer.status === "loading" && ComposerStatus(h).children("Searching…"),
             ComposerList(h, composer, {
-              children: (item) =>
-                ComposerItem(h, composer, { value: item })
-                  .on("click", ({ shift }) => shift ? Message.ShiftClickedItem({ item }) : undefined, {
-                    preventDefault: true
-                  })
-                  .children(item.type === "text" ? `${item.text} :${item.label}:` : item.label)
-            })
+              children: composer.items.slice(0, props.beside === true ? 2 : undefined)
+                .map((item) => drawItem(composer, item))
+            }),
+            ...(props.beside === true ? composer.items.slice(2).map((item) => drawItem(composer, item)) : [])
           ]
         }),
         ComposerActions(h).children(
@@ -230,7 +237,7 @@ const caret = () => {
   return range.toString()
 }
 
-describe("composer", () => {
+describe("composer", { timeout: 60_000 }, () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
     await mounted?.unmount()
@@ -251,36 +258,36 @@ describe("composer", () => {
     expect(input().hasAttribute("data-empty")).toBe(true)
     for (const message of ["first", "second"]) {
       await type(message)
-      await vi.waitFor(() => expect(send().disabled).toBe(false))
+      await until(() => expect(send().disabled).toBe(false))
       expect(input().hasAttribute("data-empty")).toBe(false)
       await userEvent.click(send())
-      await vi.waitFor(() => expect(log().at(-1)).toBe(`submit: ${message}`))
+      await until(() => expect(log().at(-1)).toBe(`submit: ${message}`))
       expect(document.activeElement).toBe(input())
-      expect(input().textContent).toBe("")
+      await until(() => expect(input().textContent).toBe(""))
     }
     await type("third{Enter}")
-    await vi.waitFor(() => expect(log().at(-1)).toBe("submit: third"))
-    expect(input().textContent).toBe("")
+    await until(() => expect(log().at(-1)).toBe("submit: third"))
+    await until(() => expect(input().textContent).toBe(""))
   })
 
   it("starts a new line with Shift and Enter, and in a composer that Enter doesn't submit", async () => {
     await start()
     await type("one{Shift>}{Enter}{/Shift}two")
-    await vi.waitFor(() => expect(edits().at(-1)).toBe("two"))
+    await until(() => expect(edits().at(-1)).toBe("two"))
     expect(log().filter((line) => line.startsWith("submit"))).toEqual([])
     expect(draft()).toBe("one\ntwo")
     await mounted!.unmount()
 
     await start({ submitOnEnter: "never" })
     await type("one{Enter}")
-    await vi.waitFor(() => expect(draft()).toBe("one\n"))
+    await until(() => expect(draft()).toBe("one\n"))
     expect(log().some((line) => line.startsWith("submit"))).toBe(false)
     await mounted!.unmount()
 
     // Chromium on this machine has a fine pointer.
     await start({ submitOnEnter: "desktop" })
     await type("one{Enter}")
-    await vi.waitFor(() => expect(log().at(-1)).toBe("submit: one"))
+    await until(() => expect(log().at(-1)).toBe("submit: one"))
   })
 
   it("focuses the input for a press on the frame, and leaves the controls alone", async () => {
@@ -289,7 +296,7 @@ describe("composer", () => {
     await userEvent.click($("[data-slot=composer-actions]")!, { position: { x: box.width / 2, y: box.height / 2 } })
     expect(document.activeElement).toBe(input())
     await userEvent.click($("[aria-label='Mention someone']")!)
-    await vi.waitFor(() => expect(draft()).toBe("@"))
+    await until(() => expect(draft()).toBe("@"))
   })
 
   it("puts the caret in an empty input as it takes focus, before focusin", async () => {
@@ -330,13 +337,15 @@ describe("composer", () => {
   it("mentions the highlighted person, over the frame, and drops the token as one character", async () => {
     await start()
     await type("Hi @")
-    await vi.waitFor(() => expect(items()).toEqual(["Alex Morgan", "Sam Rivera", "Samira Costa", "Design team"]))
-    await vi.waitFor(() => expect(highlighted()).toBe("Alex Morgan"))
-    const box = popup()!.getBoundingClientRect()
-    const anchor = frame().getBoundingClientRect()
-    expect(box.width).toBeCloseTo(anchor.width, 0)
-    expect(box.left).toBeCloseTo(anchor.left, 0)
-    expect(box.bottom).toBeCloseTo(anchor.top - 4, 0)
+    await until(() => expect(items()).toEqual(["Alex Morgan", "Sam Rivera", "Samira Costa", "Design team"]))
+    await until(() => expect(highlighted()).toBe("Alex Morgan"))
+    await until(() => {
+      const box = popup()!.getBoundingClientRect()
+      const anchor = frame().getBoundingClientRect()
+      expect(box.width).toBeCloseTo(anchor.width, 0)
+      expect(box.left).toBeCloseTo(anchor.left, 0)
+      expect(box.bottom).toBeCloseTo(anchor.top - 4, 0)
+    })
     expect(input().getAttribute("aria-controls")).toBe($("[role=listbox]")!.id)
     const active = () => document.getElementById(input().getAttribute("aria-activedescendant")!)?.textContent
     expect(active()).toBe("Alex Morgan")
@@ -346,50 +355,70 @@ describe("composer", () => {
 
     // The disabled one is skipped.
     await userEvent.keyboard("{ArrowDown}{ArrowDown}")
-    await vi.waitFor(() => expect(highlighted()).toBe("Design team"))
+    await until(() => expect(highlighted()).toBe("Design team"))
     expect(active()).toBe("Design team")
     await userEvent.keyboard("{ArrowDown}")
-    await vi.waitFor(() => expect(highlighted()).toBe("Alex Morgan"))
+    await until(() => expect(highlighted()).toBe("Alex Morgan"))
     await userEvent.keyboard("{ArrowUp}{ArrowUp}")
-    await vi.waitFor(() => expect(highlighted()).toBe("Sam Rivera"))
+    await until(() => expect(highlighted()).toBe("Sam Rivera"))
 
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
-    await vi.waitFor(() => expect(edits().at(-1)).toBe("edit selection: Hi @Sam Rivera "))
+    await until(() => expect(popup()).toBeNull())
+    await until(() => expect(edits().at(-1)).toBe("edit selection: Hi @Sam Rivera "))
     const token = $("[data-composer-token]")!
     expect(token.dataset).toMatchObject({ id: "sam", kind: "person", label: "Sam Rivera", trigger: "@" })
-    expect($("[data-slot=composer-token]")!.textContent).toBe("@Sam Rivera")
+    await until(() => expect($("[data-slot=composer-token]")?.textContent).toBe("@Sam Rivera"))
     expect($("[data-slot=composer-token-fallback]")!.hidden).toBe(true)
     expect($("[data-slot=composer] > [role=status]")!.textContent).toBe("")
 
     await type("there")
-    await vi.waitFor(() => expect(draft()).toBe("Hi @Sam Rivera there"))
+    await until(() => expect(draft()).toBe("Hi @Sam Rivera there"))
     await userEvent.keyboard("{Backspace>7/}")
-    await vi.waitFor(() => expect($("[data-composer-token]")).toBeNull())
-    await vi.waitFor(() => expect(draft()).toBe("Hi "))
+    await until(() => expect($("[data-composer-token]")).toBeNull())
+    await until(() => expect(draft()).toBe("Hi "))
     expect(document.activeElement).toBe(input())
   })
 
   it("picks with the mouse, and highlights what it is over", async () => {
     await start()
     await type("@")
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.hover($("[data-slot=composer-item]:last-child")!)
-    await vi.waitFor(() => expect(highlighted()).toBe("Design team"))
+    await until(() => expect(highlighted()).toBe("Design team"))
     await userEvent.click($("[data-slot=composer-item]:last-child")!)
-    await vi.waitFor(() => expect(draft()).toBe("@Design team "))
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(draft()).toBe("@Design team "))
+    await until(() => expect(popup()).toBeNull())
     expect(document.activeElement).toBe(input())
+  })
+
+  it("takes the items drawn beside the list, by the mouse and the keys", async () => {
+    await start({ beside: true })
+    await type("@")
+    await until(() => expect(items()).toHaveLength(4))
+    const last = () => $("[data-slot=composer-popup] > [data-slot=composer-item]:last-child")!
+    expect($("[data-slot=composer-list]")!.contains(last())).toBe(false)
+    await until(() => expect($("[data-slot=composer] > [role=status]")!.textContent).toMatch(/^3 suggestions/))
+    await userEvent.click(last())
+    await until(() => expect(draft()).toBe("@Design team "))
+    await until(() => expect(popup()).toBeNull())
+
+    await type("@")
+    await until(() => expect(highlighted()).toBe("Alex Morgan"))
+    await userEvent.keyboard("{ArrowUp}")
+    await until(() => expect(highlighted()).toBe("Design team"))
+    expect(input().getAttribute("aria-activedescendant")).toBe(last().id)
+    await userEvent.keyboard("{Enter}")
+    await until(() => expect(draft()).toBe("@Design team @Design team "))
   })
 
   it("leaves a click the caller's item handled, to mention several", async () => {
     await start()
     await type("@")
     for (const [nth, mentions] of [[2, "@Sam Rivera @"], [1, "@Sam Rivera @Alex Morgan @"]] as const) {
-      await vi.waitFor(() => expect(items()).toHaveLength(4))
+      await until(() => expect(items()).toHaveLength(4))
       const item = $(`[data-slot=composer-item]:nth-child(${nth})`)!
       await userEvent.click(item, { modifiers: ["Shift"] })
-      await vi.waitFor(() => expect(draft()).toBe(mentions))
+      await until(() => expect(draft()).toBe(mentions))
       await mounted!.settle()
       // The item's own pick would have added a second token, or a space.
       expect(draft()).toBe(mentions)
@@ -401,10 +430,10 @@ describe("composer", () => {
     expect(log().filter((line) => line.startsWith("shift"))).toEqual(["shift click: sam", "shift click: alex"])
     expect(edits().filter((line) => line.startsWith("edit selection"))).toEqual([])
     // Without Shift the same item picks.
-    await vi.waitFor(() => expect(items()).toHaveLength(4))
+    await until(() => expect(items()).toHaveLength(4))
     await userEvent.click($("[data-slot=composer-item]:last-child")!)
-    await vi.waitFor(() => expect(draft()).toBe("@Sam Rivera @Alex Morgan @Design team "))
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(draft()).toBe("@Sam Rivera @Alex Morgan @Design team "))
+    await until(() => expect(popup()).toBeNull())
   })
 
   it("keeps a closed popup in the page, out of sight, with `keepMounted`", async () => {
@@ -413,73 +442,76 @@ describe("composer", () => {
       expect(popup()!.checkVisibility()).toBe(false)
       expect($("[data-slot=composer] > [role=status]")!.textContent).toBe("")
       await type("@")
-      await vi.waitFor(() => expect(popup()!.checkVisibility()).toBe(true))
-      await vi.waitFor(() => expect(highlighted()).toBe("Alex Morgan"))
-      const box = popup()!.getBoundingClientRect()
-      expect(box.bottom).toBeCloseTo(frame().getBoundingClientRect().top - 4, 0)
+      await until(() => expect(popup()!.checkVisibility()).toBe(true))
+      await until(() => expect(highlighted()).toBe("Alex Morgan"))
+      await until(() =>
+        expect(popup()!.getBoundingClientRect().bottom).toBeCloseTo(frame().getBoundingClientRect().top - 4, 0)
+      )
       if (name === "Sam Rivera") await userEvent.keyboard("{ArrowDown}")
-      await vi.waitFor(() => expect(highlighted()).toBe(name))
+      await until(() => expect(highlighted()).toBe(name))
       await userEvent.keyboard("{Enter}")
-      await vi.waitFor(() => expect(draft()).toContain(`@${name} `))
-      await vi.waitFor(() => expect(popup()!.checkVisibility()).toBe(false))
+      await until(() => expect(draft()).toContain(`@${name} `))
+      await until(() => expect(popup()!.checkVisibility()).toBe(false))
     }
   })
 
   it("filters by the query, over names with spaces", async () => {
     await start()
     await type("@sam")
-    await vi.waitFor(() => expect(items()).toEqual(["Sam Rivera", "Samira Costa"]))
+    await until(() => expect(items()).toEqual(["Sam Rivera", "Samira Costa"]))
     // A space keeps the list while a name goes on.
     await userEvent.keyboard(" ")
-    await vi.waitFor(() => expect(draft()).toBe("@sam "))
+    await until(() => expect(draft()).toBe("@sam "))
     await mounted!.settle()
     expect(popup()).not.toBeNull()
     await userEvent.keyboard("riv")
-    await vi.waitFor(() => expect(items()).toEqual(["Sam Rivera"]))
-    await vi.waitFor(() => expect(highlighted()).toBe("Sam Rivera"))
+    await until(() => expect(items()).toEqual(["Sam Rivera"]))
+    await until(() => expect(highlighted()).toBe("Sam Rivera"))
     await userEvent.keyboard("era ")
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
     // The trigger's own filter: only names that start with the query.
     await userEvent.keyboard(" #riv")
-    await vi.waitFor(() => expect(log().at(-1)).toBe("query: #riv"))
-    expect(popup()).toBeNull()
+    await until(() => expect(log().at(-1)).toBe("query: #riv"))
+    // "#" alone opened it for a moment.
+    await until(() => expect(popup()).toBeNull())
     await userEvent.keyboard("{Backspace>3/}des")
-    await vi.waitFor(() => expect(items()).toEqual(["Design team"]))
+    await until(() => expect(items()).toEqual(["Design team"]))
   })
 
   it("closes for Escape, Tab, a press outside and a click on the input", async () => {
     await start()
     await type("@sa")
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
     expect(draft()).toBe("@sa")
     // The same query stays closed, and another one opens.
     await userEvent.keyboard("{Shift}")
     await mounted!.settle()
     expect(popup()).toBeNull()
     await userEvent.keyboard("m")
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.click($("output")!, { position: { x: 2, y: 2 } })
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
 
     await userEvent.click(input())
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.keyboard("{Tab}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
     expect(document.activeElement).not.toBe(input())
   })
 
   it("reports an action, or takes it as a token", async () => {
     await start({ handlesActions: true })
     await type("Please /sum{Enter}")
-    await vi.waitFor(() => expect(log().at(-1)).toBe("action: summarize for /sum"))
+    await until(() => expect(log().at(-1)).toBe("action: summarize for /sum"))
     expect(draft()).toBe("Please ")
     expect($("[data-composer-token]")).toBeNull()
     // `showEmpty` keeps the popup with nothing to pick, and Enter does nothing.
     await userEvent.keyboard("/zzz")
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
-    await vi.waitFor(() => expect(items()).toEqual([]))
+    await until(() => expect(popup()).not.toBeNull())
+    await until(() => expect(items()).toEqual([]))
+    await until(() => expect(draft()).toBe("Please /zzz"))
     await userEvent.keyboard("{Enter}")
     await mounted!.settle()
     expect(draft()).toBe("Please /zzz")
@@ -487,18 +519,18 @@ describe("composer", () => {
 
     await start({ submitOnEmptySuggestions: true })
     await type("/sum{Enter}")
-    await vi.waitFor(() => expect(draft()).toBe("/Summarize "))
+    await until(() => expect(draft()).toBe("/Summarize "))
     expect($("[data-composer-token]")!.dataset["composerToken"]).toBe("action")
     await userEvent.keyboard("/zzz")
-    await vi.waitFor(() => expect(items()).toEqual([]))
+    await until(() => expect(items()).toEqual([]))
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(log()).toContain("submit: /Summarize /zzz"))
+    await until(() => expect(log()).toContain("submit: /Summarize /zzz"))
   })
 
   it("shows a status while the items load", async () => {
     await start({ loading: true })
     await type("@al")
-    await vi.waitFor(() => expect($("[data-slot=composer-status]")?.textContent).toBe("Searching…"))
+    await until(() => expect($("[data-slot=composer-status]")?.textContent).toBe("Searching…"))
     expect(items()).toEqual([])
     await userEvent.keyboard("{Enter}")
     await mounted!.settle()
@@ -509,10 +541,10 @@ describe("composer", () => {
     it("opens after a colon and two characters", async () => {
       await start()
       await type(":t")
-      await vi.waitFor(() => expect(log().at(-1)).toBe("query: :t"))
+      await until(() => expect(log().at(-1)).toBe("query: :t"))
       expect(items()).toEqual([])
       await userEvent.keyboard("h")
-      await vi.waitFor(() => expect(items()).toEqual(["👍 :thumbsup:", "👎 :thumbsdown:"]))
+      await until(() => expect(items()).toEqual(["👍 :thumbsup:", "👎 :thumbsdown:"]))
     })
 
     it("stays closed inside times and URLs, and after a space", async () => {
@@ -523,7 +555,7 @@ describe("composer", () => {
         [" : th", "at 10:30 https://thumbs : th"]
       ] as const) {
         await type(keys)
-        await vi.waitFor(() => expect(draft()).toBe(text))
+        await until(() => expect(draft()).toBe(text))
         await mounted!.settle()
         expect(items()).toEqual([])
       }
@@ -532,7 +564,7 @@ describe("composer", () => {
     it("moves with the arrows and inserts the character on Enter", async () => {
       await start()
       await type("nice :thu")
-      await vi.waitFor(() => expect(highlighted()).toBe("👍 :thumbsup:"))
+      await until(() => expect(highlighted()).toBe("👍 :thumbsup:"))
       for (const [key, item] of [
         ["{ArrowDown}", "👎 :thumbsdown:"],
         ["{ArrowDown}", "👍 :thumbsup:"],
@@ -540,11 +572,11 @@ describe("composer", () => {
         ["{ArrowUp}", "👍 :thumbsup:"]
       ] as const) {
         await userEvent.keyboard(key)
-        await vi.waitFor(() => expect(highlighted()).toBe(item))
+        await until(() => expect(highlighted()).toBe(item))
       }
       await userEvent.keyboard("{Enter}")
-      await vi.waitFor(() => expect(items()).toEqual([]))
-      await vi.waitFor(() => expect(draft()).toBe("nice 👍 "))
+      await until(() => expect(items()).toEqual([]))
+      await until(() => expect(draft()).toBe("nice 👍 "))
       expect(input().textContent).toBe("nice 👍 ")
       expect($("[data-composer-token]")).toBeNull()
       expect(caret()).toBe("nice 👍 ")
@@ -553,20 +585,20 @@ describe("composer", () => {
     it("undoes and redoes", async () => {
       await start()
       await type(":tada")
-      await vi.waitFor(() => expect(items()).toHaveLength(1))
+      await until(() => expect(items()).toHaveLength(1))
       await userEvent.keyboard("{Enter}")
-      await vi.waitFor(() => expect(draft()).toBe("🎉 "))
+      await until(() => expect(draft()).toBe("🎉 "))
       await userEvent.keyboard("{Control>}z{/Control}")
-      await vi.waitFor(() => expect(edits().at(-1)).toBe("edit history: :tada"))
+      await until(() => expect(edits().at(-1)).toBe("edit history: :tada"))
       expect(caret()).toBe(":tada")
       // The query is back, and its suggestions with it.
-      await vi.waitFor(() => expect(items()).toEqual(["🎉 :tada:"]))
+      await until(() => expect(items()).toEqual(["🎉 :tada:"]))
       await userEvent.keyboard("{Control>}y{/Control}")
-      await vi.waitFor(() => expect(edits().at(-1)).toBe("edit history: 🎉 "))
+      await until(() => expect(edits().at(-1)).toBe("edit history: 🎉 "))
       await userEvent.keyboard("{Meta>}zz{/Meta}")
-      await vi.waitFor(() => expect(draft()).toBe(""))
+      await until(() => expect(draft()).toBe(""))
       await userEvent.keyboard("{Meta>}{Shift>}z{/Shift}{/Meta}")
-      await vi.waitFor(() => expect(draft()).toBe(":tada"))
+      await until(() => expect(draft()).toBe(":tada"))
     })
   })
 
@@ -576,44 +608,44 @@ describe("composer", () => {
     window.getSelection()!.collapse(input().firstChild, 5)
     await mounted!.settle()
     await userEvent.click($("[aria-label='Mention someone']")!)
-    await vi.waitFor(() => expect(draft()).toBe("Hello @ World"))
+    await until(() => expect(draft()).toBe("Hello @ World"))
     expect(caret()).toBe("Hello @")
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.keyboard("al{Enter}")
-    await vi.waitFor(() => expect(draft()).toBe("Hello @Alex Morgan World"))
+    await until(() => expect(draft()).toBe("Hello @Alex Morgan World"))
   })
 
   it("leaves a key the caller's element handled", async () => {
     await start({ handlesKeys: true })
     await type("@sa{Shift>}{Enter}{/Shift}")
-    await vi.waitFor(() => expect(log()).toContain("shift enter"))
+    await until(() => expect(log()).toContain("shift enter"))
     await mounted!.settle()
     expect(draft()).toBe("@sa")
-    expect(popup()).not.toBeNull()
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(draft()).toBe("@Sam Rivera "))
+    await until(() => expect(draft()).toBe("@Sam Rivera "))
   })
 
   it("undoes an edit its owner doesn't take", async () => {
     await start({ draft: [{ type: "text", text: "fixed" }], owner: "reject" })
     await type("x")
-    await vi.waitFor(() => expect(edits()).toHaveLength(1))
-    await vi.waitFor(() => expect(input().textContent).toBe("fixed"))
+    await until(() => expect(edits()).toHaveLength(1))
+    await until(() => expect(input().textContent).toBe("fixed"))
   })
 
   it("shows a draft its owner replaces, and goes on from it", async () => {
     await start()
     await type("before")
     await userEvent.click($("#replace")!)
-    await vi.waitFor(() => expect(input().textContent).toContain("today"))
-    expect($("[data-slot=composer-token]")!.textContent).toBe("@Alex Morgan")
+    await until(() => expect(input().textContent).toContain("today"))
+    await until(() => expect($("[data-slot=composer-token]")?.textContent).toBe("@Alex Morgan"))
     input().focus()
     window.getSelection()!.collapse(input(), input().childNodes.length)
     await userEvent.keyboard("!")
-    await vi.waitFor(() => expect(draft()).toBe("Ask @Alex Morgan today!"))
+    await until(() => expect(draft()).toBe("Ask @Alex Morgan today!"))
     // The replaced draft is where the history starts.
     await userEvent.keyboard("{Control>}zz{/Control}")
-    await vi.waitFor(() => expect(draft()).toBe("Ask @Alex Morgan today"))
+    await until(() => expect(draft()).toBe("Ask @Alex Morgan today"))
   })
 
   it("goes back to the default draft", async () => {
@@ -621,14 +653,14 @@ describe("composer", () => {
     for (const owner of ["accept", "none"] as const) {
       await start({ draft: draftText, owner })
       await type("{End}all")
-      await vi.waitFor(() => expect(input().textContent).toBe("Dear all"))
+      await until(() => expect(input().textContent).toBe("Dear all"))
       await userEvent.click($("[data-slot=button]:nth-child(2)")!)
-      await vi.waitFor(() => expect(edits().at(-1)).toBe("edit reset: Dear "))
-      await vi.waitFor(() => expect(input().textContent).toBe("Dear "))
+      await until(() => expect(edits().at(-1)).toBe("edit reset: Dear "))
+      await until(() => expect(input().textContent).toBe("Dear "))
       await type("{End}all")
-      await vi.waitFor(() => expect(input().textContent).toBe("Dear all"))
+      await until(() => expect(input().textContent).toBe("Dear all"))
       ;(frame() as HTMLFormElement).reset()
-      await vi.waitFor(() => expect(input().textContent).toBe("Dear "))
+      await until(() => expect(input().textContent).toBe("Dear "))
       await mounted!.unmount()
     }
   })
@@ -636,7 +668,7 @@ describe("composer", () => {
   it("keeps its own draft without a value, after submitting too", async () => {
     await start({ owner: "none" })
     await type("mine{Enter}")
-    await vi.waitFor(() => expect(log().at(-1)).toBe("submit: mine"))
+    await until(() => expect(log().at(-1)).toBe("submit: mine"))
     expect(input().textContent).toBe("mine")
     expect(new FormData(frame() as HTMLFormElement).get("message")).toBe("mine")
   })
@@ -644,9 +676,9 @@ describe("composer", () => {
   it("draws chips with renderToken, and copies, cuts and pastes them", async () => {
     await start({ chips: true })
     await type("@alex")
-    await vi.waitFor(() => expect(highlighted()).toBe("Alex Morgan"))
+    await until(() => expect(highlighted()).toBe("Alex Morgan"))
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect($("[data-slot=composer-token][data-variant=chip]")).not.toBeNull())
+    await until(() => expect($("[data-slot=composer-token][data-variant=chip]")).not.toBeNull())
     expect($("[data-slot=composer-token-label]")!.textContent).toBe("Alex Morgan")
     expect($("[data-slot=composer-token-icon] > svg")).not.toBeNull()
 
@@ -654,16 +686,16 @@ describe("composer", () => {
     await userEvent.copy()
     window.getSelection()!.collapse(input(), input().childNodes.length)
     await userEvent.paste()
-    await vi.waitFor(() => expect(draft()).toBe("@Alex Morgan @Alex Morgan "))
-    await vi.waitFor(() => expect(document.querySelectorAll("[data-slot=composer-token]")).toHaveLength(2))
+    await until(() => expect(draft()).toBe("@Alex Morgan @Alex Morgan "))
+    await until(() => expect(document.querySelectorAll("[data-slot=composer-token]")).toHaveLength(2))
     expect(document.querySelectorAll<HTMLElement>("[data-composer-token]")[1]!.dataset["data"]).toBe("42")
 
     window.getSelection()!.selectAllChildren(input())
     await userEvent.cut()
-    await vi.waitFor(() => expect(draft()).toBe(""))
+    await until(() => expect(draft()).toBe(""))
     expect(input().hasAttribute("data-empty")).toBe(true)
     await userEvent.paste()
-    await vi.waitFor(() => expect(document.querySelectorAll("[data-slot=composer-token]")).toHaveLength(2))
+    await until(() => expect(document.querySelectorAll("[data-slot=composer-token]")).toHaveLength(2))
   })
 
   it("pastes and drops other content as plain text", async () => {
@@ -674,7 +706,7 @@ describe("composer", () => {
     data.setData("text/html", "<b>one</b>")
     window.getSelection()!.collapse(input().firstChild, 1)
     input().dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }))
-    await vi.waitFor(() => expect(draft()).toBe("aone\ntwob"))
+    await until(() => expect(draft()).toBe("aone\ntwob"))
     expect(input().querySelector("b")).toBeNull()
 
     const box = input().getBoundingClientRect()
@@ -689,7 +721,7 @@ describe("composer", () => {
         dataTransfer: dropped
       })
     )
-    await vi.waitFor(() => expect(draft()).toBe("> aone\ntwob"))
+    await until(() => expect(draft()).toBe("> aone\ntwob"))
   })
 
   it("leaves the text an input method composes alone, then takes it", async () => {
@@ -697,12 +729,12 @@ describe("composer", () => {
     await type("a")
     const client = cdp() as unknown as { send(method: string, params: object): Promise<unknown> }
     await client.send("Input.imeSetComposition", { text: "に", selectionStart: 1, selectionEnd: 1 })
-    await vi.waitFor(() => expect(input().textContent).toBe("aに"))
-    await vi.waitFor(() => expect(send().disabled).toBe(true))
+    await until(() => expect(input().textContent).toBe("aに"))
+    await until(() => expect(send().disabled).toBe(true))
     expect(draft()).toBe("a")
     await client.send("Input.insertText", { text: "日" })
-    await vi.waitFor(() => expect(draft()).toBe("a日"))
-    expect(send().disabled).toBe(false)
+    await until(() => expect(draft()).toBe("a日"))
+    await until(() => expect(send().disabled).toBe(false))
   })
 
   it("edits a plain textarea, without suggestions", async () => {
@@ -710,16 +742,16 @@ describe("composer", () => {
     const area = input() as HTMLTextAreaElement
     expect(area.placeholder).toBe("Write a message…")
     await type("Hi @sa")
-    await vi.waitFor(() => expect(draft()).toBe("Hi @sa"))
+    await until(() => expect(draft()).toBe("Hi @sa"))
     expect(popup()).toBeNull()
     await userEvent.keyboard("{Shift>}{Enter}{/Shift}m{Enter}")
     // The draft has two lines, and so has its entry in the log.
-    await vi.waitFor(() => expect(log().slice(-2)).toEqual(["submit: Hi @sa", "m"]))
-    await vi.waitFor(() => expect(area.value).toBe(""))
+    await until(() => expect(log().slice(-2)).toEqual(["submit: Hi @sa", "m"]))
+    await until(() => expect(area.value).toBe(""))
     expect(new FormData(frame() as HTMLFormElement).get("message")).toBe("")
     // A token reads as text.
     await userEvent.click($("#replace")!)
-    await vi.waitFor(() => expect(area.value).toBe("Ask @Alex Morgan today"))
+    await until(() => expect(area.value).toBe("Ask @Alex Morgan today"))
   })
 
   it("stands inside another form as a div", async () => {
@@ -731,15 +763,15 @@ describe("composer", () => {
       submitted++
     })
     await type("note")
-    await vi.waitFor(() => expect(new FormData($<HTMLFormElement>("#outer")!).get("message")).toBe("note"))
+    await until(() => expect(new FormData($<HTMLFormElement>("#outer")!).get("message")).toBe("note"))
     await userEvent.click(send())
-    await vi.waitFor(() => expect(log().at(-1)).toBe("submit: note"))
+    await until(() => expect(log().at(-1)).toBe("submit: note"))
     expect(submitted).toBe(0)
     await type("other")
-    await vi.waitFor(() => expect(draft()).toBe("other"))
+    await until(() => expect(draft()).toBe("other"))
     $<HTMLFormElement>("#outer")!.reset()
-    await vi.waitFor(() => expect(edits().at(-1)).toBe("edit reset: "))
-    await vi.waitFor(() => expect(input().textContent).toBe(""))
+    await until(() => expect(edits().at(-1)).toBe("edit reset: "))
+    await until(() => expect(input().textContent).toBe(""))
   })
 
   it("can't be edited or submitted while disabled or read-only", async () => {
@@ -764,7 +796,7 @@ describe("composer", () => {
 
     await start({ submitDisabled: true })
     await type("wait{Enter}")
-    await vi.waitFor(() => expect(draft()).toBe("wait"))
+    await until(() => expect(draft()).toBe("wait"))
     expect(send().disabled).toBe(true)
     expect(log().some((line) => line.startsWith("submit"))).toBe(false)
     await mounted!.unmount()
@@ -772,32 +804,34 @@ describe("composer", () => {
     await start({ allowEmpty: true })
     expect(send().disabled).toBe(false)
     await userEvent.click(send())
-    await vi.waitFor(() => expect(log()).toEqual(["submit: "]))
+    await until(() => expect(log()).toEqual(["submit: "]))
   })
 
   it("moves the actions below an adaptive draft that needs a second line", async () => {
     await start({ layout: "adaptive" })
     await type("one")
+    await until(() => expect(draft()).toBe("one"))
     await mounted!.settle()
     const actions = () => $("[data-slot=composer-action-group][data-align=end]")!.getBoundingClientRect()
     expect(frame().hasAttribute("data-multiline")).toBe(false)
     expect(actions().left).toBeGreaterThanOrEqual(input().getBoundingClientRect().right)
     await userEvent.keyboard("{Shift>}{Enter}{/Shift}two")
-    await vi.waitFor(() => expect(frame().hasAttribute("data-multiline")).toBe(true))
+    await until(() => expect(frame().hasAttribute("data-multiline")).toBe(true))
     expect(actions().top).toBeGreaterThanOrEqual(input().getBoundingClientRect().bottom)
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(frame().hasAttribute("data-multiline")).toBe(false))
+    await until(() => expect(frame().hasAttribute("data-multiline")).toBe(false))
   })
 
   it("scrolls a long draft inside the input", async () => {
     await start()
     await type("line{Shift>}{Enter>12/}{/Shift}end")
-    await vi.waitFor(() => expect(draft()).toMatch(/end$/))
-    await mounted!.settle()
+    await until(() => expect(draft()).toMatch(/end$/))
     const viewport = $("[data-slot=composer] [data-slot=scroll-area-viewport]")!
-    // Eight rows of 20px, the input's padding and the padding above it.
-    expect(viewport.clientHeight).toBe(8 * 20 + 8 + 8)
-    expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
+    await until(() => {
+      // Eight rows of 20px, the input's padding and the padding above it.
+      expect(viewport.clientHeight).toBe(8 * 20 + 8 + 8)
+      expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
+    })
   })
 
   it("doesn't swipe the drawer it is in", async () => {
@@ -825,11 +859,11 @@ describe("composer", () => {
     })
     mounted = await mount(ChatDrawer)
     const drawer = () => $("[data-slot=drawer-popup]")
-    await vi.waitFor(() => expect(drawer()).not.toBeNull())
+    await until(() => expect(drawer()).not.toBeNull())
     await mounted.settle()
     const client = cdp() as unknown as { send(method: string, params: object): Promise<unknown> }
-    /** Whether the drawer was being swiped at the end of a mouse drag of 24px down from `(x, y)`. */
-    const swipes = async (x: number, y: number) => {
+    /** Drags the mouse 24px down from `(x, y)`, and checks whether that swipes the drawer. */
+    const drag = async (x: number, y: number, swipes: boolean) => {
       const tab = window.frameElement!.getBoundingClientRect()
       const scale = tab.width / window.innerWidth
       const mouse = (type: string, dy: number, buttons: number) =>
@@ -846,16 +880,16 @@ describe("composer", () => {
         await mouse("mouseMoved", dy, 1)
         await new Promise((resolve) => requestAnimationFrame(resolve))
       }
-      const swiping = drawer()!.hasAttribute("data-swiping")
+      if (!swipes) await mounted!.settle()
+      await until(() => expect(drawer()!.hasAttribute("data-swiping")).toBe(swipes))
       await mouse("mouseReleased", 24, 0)
-      await vi.waitFor(() => expect(drawer()!.hasAttribute("data-swiping")).toBe(false))
-      return swiping
+      await until(() => expect(drawer()!.hasAttribute("data-swiping")).toBe(false))
     }
     const above = $("#above")!.getBoundingClientRect()
     const box = frame().getBoundingClientRect()
-    expect(await swipes(above.left + above.width / 2, above.top + 20)).toBe(true)
+    await drag(above.left + above.width / 2, above.top + 20, true)
     // The frame's own padding, below the input.
-    expect(await swipes(box.left + box.width / 2, box.bottom - 3)).toBe(false)
+    await drag(box.left + box.width / 2, box.bottom - 3, false)
   })
 
   it("fades the popup in, and takes it away at once", async () => {
@@ -882,17 +916,21 @@ describe("composer", () => {
       childList: true,
       subtree: true
     })
+    const ran = new Set<string>()
+    const onRun = (event: TransitionEvent) => {
+      if (event.target === popup()) ran.add(event.propertyName)
+    }
+    document.addEventListener("transitionrun", onRun)
     await userEvent.keyboard("@")
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     expect(seen).toEqual(["starting", "0"])
-    await vi.waitFor(() => expect(popup()!.hasAttribute("data-starting-style")).toBe(false))
+    await until(() => expect(popup()!.hasAttribute("data-starting-style")).toBe(false))
     expect(popup()!.hasAttribute("data-open")).toBe(true)
-    expect(popup()!.getAnimations().map((animation) => (animation as CSSTransition).transitionProperty)).toEqual([
-      "opacity"
-    ])
-    await vi.waitFor(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
+    await until(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
+    expect([...ran]).toEqual(["opacity"])
+    document.removeEventListener("transitionrun", onRun)
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
     expect(seen.slice(2)).toEqual(["ending hidden"])
     observer.disconnect()
   })

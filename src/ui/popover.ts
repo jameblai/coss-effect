@@ -4,6 +4,7 @@ import type { Html } from "effect/ui/html"
 import type { Popover } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
+import { placeByTriggerEdge, popupInBody } from "#lib/popup"
 
 /** What a kit `Popover`'s `view` closure receives. */
 export type PopoverParts = Component.Headless.Parts<typeof Popover>
@@ -12,6 +13,7 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
+/** The options of `PopoverTrigger`. */
 export interface PopoverTriggerOptions<Msg> extends ClassOption {
   /** The caller's `h.button`, with an `id` when the popover has several triggers. `h.button` when left out. */
   readonly element?: ReturnType<Html.H<Msg>["button"]["attr"]> | undefined
@@ -28,6 +30,12 @@ export interface PopoverTriggerOptions<Msg> extends ClassOption {
 /**
  * The button that opens the popover. To give it a look, pass it to `Button`:
  * `Button(h, { element: PopoverTrigger(h, popover), variant: "outline" }).children("Open")`.
+ *
+ * A container that styles its direct children, such as a `Group`, a
+ * `CardFooter` or an `InputGroupAddon`, has to hold the trigger itself, with no
+ * `<div>` around the trigger and the popup. Call the kit's `Popover` around the
+ * container and return the container from its view:
+ * `Popover(h, { props, onEmit, view: (popover) => CardFooter(h).children(PopoverTrigger(h, popover).children("Open"), PopoverPopup(h, popover)?.children("Content")) })`.
  */
 export const PopoverTrigger = <Msg>(h: Html.H<Msg>, popover: PopoverParts, options: PopoverTriggerOptions<Msg> = {}) =>
   popover.trigger({
@@ -38,6 +46,7 @@ export const PopoverTrigger = <Msg>(h: Html.H<Msg>, popover: PopoverParts, optio
     disabled: options.disabled
   })
 
+/** The options of `PopoverPopup`. */
 export interface PopoverPopupOptions<Msg> extends ClassOption {
   /**
    * The caller's `h.div` for the popup itself, to give it attributes such as an
@@ -54,21 +63,22 @@ export interface PopoverPopupOptions<Msg> extends ClassOption {
  */
 export const popoverDefaults = { sideOffset: 4 } as const
 
-// The kit's viewport pins the popup to the positioner's edge above and to the left of the trigger, so it
-// grows away from the trigger. That edge lies over the gap, which is padding on the positioner: the same
-// margin on the popup keeps the gap open.
-const KeepPopoverGap = Mount.makeStream("KeepPopoverGap", {}, (positioner: HTMLElement) =>
+// The kit's viewport pins the popup to the edge of the positioner that faces the trigger, which lies over the
+// gap above and to the left of the trigger, as the gap is padding on the positioner. The same margin on the
+// popup keeps the gap open.
+const HoldPopoverEdge = Mount.makeStream("HoldPopoverEdge", {}, (positioner: HTMLElement) =>
   Stream.callback<never>(() =>
     Effect.acquireRelease(
       Effect.sync(() => {
         const follow = () => {
+          placeByTriggerEdge(positioner)
           const popup = positioner.firstElementChild
           if (!(popup instanceof HTMLElement)) return
           popup.style.marginBottom = positioner.style.paddingBottom
           popup.style.marginRight = positioner.style.paddingRight
         }
         const observer = new MutationObserver(follow)
-        observer.observe(positioner, { attributes: true, attributeFilter: ["style"] })
+        observer.observe(positioner, { attributes: true, attributeFilter: ["style", "data-side"] })
         follow()
         return observer
       }),
@@ -92,10 +102,6 @@ const namedBox = (attrs: Readonly<Record<string, string>>): Record<string, strin
  * back as a prop, and choose the content by `popover.triggerId`. The box then
  * resizes and the content cross-fades as it moves between them. A trigger in
  * another part of the page is the kit's own `PopoverTrigger`.
- *
- * The popup is drawn in place, so it inherits the text styles, the cursor and
- * `user-select` of the element around it: keep it out of styled containers,
- * such as an input group's addon.
  */
 export const PopoverPopup = <Msg>(h: Html.H<Msg>, popover: PopoverParts, options: PopoverPopupOptions<Msg> = {}) => {
   const portal = popover.portal(h.div)
@@ -108,8 +114,8 @@ export const PopoverPopup = <Msg>(h: Html.H<Msg>, popover: PopoverParts, options
       )
       .attrs({ "data-slot": "popover-positioner", hidden: popover.mounted ? undefined : "" })
       // The measured size is the popup's: the gap, which is padding, comes on top of it.
-      .style({ boxSizing: "content-box", pointerEvents: popover.open ? undefined : "none" })
-      .onMount(KeepPopoverGap())
+      .style({ ...popupInBody, boxSizing: "content-box", pointerEvents: popover.open ? undefined : "none" })
+      .onMount(HoldPopoverEdge())
   )
   const popup = popover.popup(
     styled(

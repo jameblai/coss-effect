@@ -1,7 +1,7 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 
 interface ClassOption {
   readonly class?: string | undefined
@@ -13,7 +13,7 @@ export interface TableOptions<Msg> extends ClassOption {
   /** `"card"` draws the body as a raised card with rounded corners, for a table inside a frame. */
   readonly variant?: TableVariant | undefined
   /** The caller's element for the scroll container around the table, such as `h.section`. `h.div` when left out. */
-  readonly element?: (Parameters<typeof styled>[0] & View.BuilderRef<Msg>) | undefined
+  readonly element?: (Styleable & View.BuilderRef<Msg>) | undefined
 }
 
 /**
@@ -35,9 +35,11 @@ export const Table = <Msg>(h: Html.H<Msg>, options: TableOptions<Msg> = {}) => {
     .forward((table) => container.children(table))
 }
 
+/** The `<thead>`: `TableHeader(h).children(TableRow(h).children(TableHead(h).children("Name")))`. */
 export const TableHeader = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.thead.class(cn("[&_tr]:border-b", options.class)).attr("data-slot", "table-header")
 
+/** The `<tbody>`: `TableBody(h).children(TableRow(h).children(TableCell(h).children("Ada")))`. */
 export const TableBody = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.tbody
     .class(cn(
@@ -46,6 +48,7 @@ export const TableBody = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
     ))
     .attr("data-slot", "table-body")
 
+/** The `<tfoot>`, for totals. Chain `TableRow`s on it. */
 export const TableFooter = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.tfoot
     .class(cn(
@@ -81,6 +84,7 @@ export const TableCell = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
     ))
     .attr("data-slot", "table-cell")
 
+/** What the table shows, in small text under it: `TableCaption(h).children("Recent invoices")`. */
 export const TableCaption = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.caption
     .class(cn("in-data-[variant=card]:my-4 mt-4 text-muted-foreground text-sm", options.class))

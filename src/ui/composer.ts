@@ -21,7 +21,8 @@ import {
   ComposerPopover,
   type RenderComposerToken
 } from "#lib/composer-editor"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
+import { popupInBody } from "#lib/popup"
 import { ScrollArea } from "#ui/scroll-area"
 
 /**
@@ -40,13 +41,16 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
+/** Where a composer has its actions. */
 export type ComposerLayout = "stacked" | "adaptive"
+/** How a `ComposerToken` looks. */
 export type ComposerTokenVariant = "default" | "chip"
 
 type FrameElement<Msg> =
   | ReturnType<Html.H<Msg>["form"]["attr"]>
   | ReturnType<Html.H<Msg>["div"]["attr"]>
 
+/** The options of a `Composer`. */
 export interface ComposerOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
   /** Tells two composers drawn by one view apart. */
   readonly key?: string | undefined
@@ -185,6 +189,7 @@ type InputElement<Msg> =
   | ReturnType<Html.H<Msg>["div"]["attr"]>
   | ReturnType<Html.H<Msg>["textarea"]["attr"]>
 
+/** The options of a `ComposerInput`. */
 export interface ComposerInputOptions<Msg> extends ClassOption {
   /**
    * The caller's `h.div`, with an `aria-label` and other attributes, or an `h.textarea` for a draft that is
@@ -271,6 +276,7 @@ export const ComposerToken = <Msg, C extends View.Children<Msg> = []>(
     )
 }
 
+/** The options of a `ComposerPopup`. */
 export interface ComposerPopupProps<Msg, C extends View.Children<Msg>>
   extends ClassOption, Pick<PopoverProps, "side" | "align" | "sideOffset" | "alignOffset" | "anchor">
 {
@@ -314,8 +320,7 @@ export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
             h.div
               .class(cn("z-50 w-(--anchor-width)", options.positionerClass))
               .attrs({ "data-slot": "composer-positioner", hidden: popover.mounted ? undefined : "" })
-              // The popup is drawn inside the frame, whose text cursor it would inherit.
-              .style({ cursor: "auto" })
+              .style(popupInBody)
           )
           .children(
             popover
@@ -398,8 +403,6 @@ export const ComposerItem = <Msg, R = never>(
   )
 }
 
-type Styleable = Parameters<typeof styled>[0]
-
 /**
  * A line of text in the popup, such as "Searching…", that is also read out.
  * Pass `element` to draw it as another tag: `ComposerStatus(h, { element: h.p })`.
@@ -423,7 +426,14 @@ export function ComposerStatus<Msg>(
   return element.elementAttrs["role"] === undefined ? status.attr("role", "status") : status
 }
 
-/** The row of controls. Put it after the input, with one or two `ComposerActionGroup`s in it. */
+/**
+ * The row of controls. Put it after the input, with one or two
+ * `ComposerActionGroup`s in it, and nothing around them: an adaptive composer
+ * places the input and the groups on one grid. For a control that opens a
+ * popup, call the kit component around the group and return the group from
+ * its `view`, instead of a `<div>` around the trigger and its popup:
+ * `Tooltip(h, { ..., view: (tooltip) => ComposerActionGroup(h).children(TooltipTrigger(h, tooltip), TooltipPopup(h, tooltip).children("Attach")) })`.
+ */
 export const ComposerActions = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.div
     .class(cn(
@@ -432,7 +442,7 @@ export const ComposerActions = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) 
     ))
     .attr("data-slot", "composer-actions")
 
-/** Controls at the `"start"` or the `"end"` of the row. */
+/** Controls at the `"start"` or the `"end"` of the row. `ComposerActions` shows how to put one with a popup in it. */
 export const ComposerActionGroup = <Msg>(
   h: Html.H<Msg>,
   options: ClassOption & { readonly align?: "start" | "end" | undefined } = {}

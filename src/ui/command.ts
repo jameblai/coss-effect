@@ -10,6 +10,7 @@ import {
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { SearchIcon } from "#lib/icons"
+import { popupInBody } from "#lib/popup"
 import {
   AutocompleteEmpty,
   AutocompleteGroup,
@@ -54,7 +55,8 @@ const hiddenWhile = (dialog: CommandDialogParts): "" | undefined => dialog.mount
 type ButtonBuilder<Msg> = ReturnType<Html.H<Msg>["button"]["attr"]>
 
 /** The layer above the page that holds the palette. `CommandDialogPopup` draws it. `undefined` while the dialog is closed. */
-export const CommandDialogPortal = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) => dialog.portal(h.div)
+export const CommandDialogPortal = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
+  dialog.portal(h.div.style(popupInBody))
 
 /** What the trigger is drawn from: a dialog's parts, or a `CommandCreateHandle` for a dialog drawn elsewhere. */
 export interface CommandDialogTriggerParts<Msg> {
@@ -85,6 +87,7 @@ export const CommandCreateHandle = <Msg>(
     })
 })
 
+/** The options of `CommandDialogTrigger`. */
 export interface CommandDialogTriggerOptions<Msg> extends ClassOption {
   /** The caller's `h.button`, with an `id` when the dialog has several triggers. `h.button` when left out. */
   readonly element?: ButtonBuilder<Msg> | undefined
@@ -93,6 +96,11 @@ export interface CommandDialogTriggerOptions<Msg> extends ClassOption {
 /**
  * The button that opens the palette. To give it a look, pass it to `Button`:
  * `Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children("Search")`.
+ *
+ * Some containers' classes go by their direct children, such as an
+ * `InputGroupAddon`'s and a `CardFooter`'s. Return the container itself from
+ * the dialog's `view`, with no element of your own around the button and the popup:
+ * `view: (dialog) => CardFooter(h).children(Button(h, { element: CommandDialogTrigger(h, dialog) }), CommandDialogPopup(h, dialog)?.children(...))`.
  */
 export const CommandDialogTrigger = <Msg>(
   h: Html.H<Msg>,
@@ -173,6 +181,7 @@ const FocusCommandInput = Mount.make("CommandInput.focus", {}, (input: HTMLInput
     return Component.noop
   }))
 
+/** The options of `CommandInput`. */
 export interface CommandInputOptions<Msg, R = never> extends AutocompleteInputOptions<Msg, R> {
   /** Focuses the input when it appears, and each time the dialog around it opens. On unless `false`. */
   readonly autoFocus?: boolean | undefined
@@ -196,7 +205,7 @@ export const CommandInput = <Msg, R = never>(
     ...command,
     clear: ((options) => command.clear(options)?.attr("data-popup-open", "")) as CommandParts["clear"],
     inputGroup: ((element) => command.inputGroup(element).attrs(shown)) as CommandParts["inputGroup"],
-    trigger: ((element) => command.trigger(element).attrs(shown)) as CommandParts["trigger"]
+    trigger: ((element) => command.trigger(element).attrs({ ...shown, "aria-expanded": "true" })) as CommandParts["trigger"]
   }
   return AutocompleteInput(h, parts, {
     ...input,
@@ -235,7 +244,12 @@ export const CommandList = <Msg, C extends View.Children<Msg> = []>(
 export const CommandEmpty = <Msg>(h: Html.H<Msg>, command: CommandParts, options: ClassOption = {}) =>
   AutocompleteEmpty(h, command, { class: cn("not-empty:py-6", options.class) }).attr("data-slot", "command-empty")
 
-/** The raised sheet around `CommandEmpty` and `CommandList`, between the input and the footer. */
+/**
+ * The raised sheet around `CommandEmpty` and `CommandList`, between the input
+ * and the footer. Its bottom corners go by what comes right after it: with a
+ * `CommandFooter`, make that its next sibling, with no element around either:
+ * `CommandDialogPopup(h, dialog)?.children(CommandInput(h, command), CommandPanel(h).children(...), CommandFooter(h).children(...))`.
+ */
 export const CommandPanel = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.div.class(cn(
     "relative -mx-px not-has-[+[data-slot=command-footer]]:-mb-px min-h-0 rounded-t-xl not-has-[+[data-slot=command-footer]]:rounded-b-2xl border border-b-0 bg-popover bg-clip-padding shadow-xs/5 [clip-path:inset(0_1px)] not-has-[+[data-slot=command-footer]]:[clip-path:inset(0_1px_1px_1px_round_0_0_calc(var(--radius-2xl)-1px)_calc(var(--radius-2xl)-1px))] before:pointer-events-none before:absolute before:inset-0 before:rounded-t-[calc(var(--radius-xl)-1px)] **:data-[slot=scroll-area-scrollbar]:mt-2",

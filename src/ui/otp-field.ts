@@ -3,7 +3,7 @@ import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { InputElement, OTPField } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 import { Separator, type SeparatorOptions } from "#ui/separator"
 
 /** What a kit `OTPField`'s `view` closure receives. */
@@ -15,16 +15,19 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
-export interface OTPFieldRootOptions<Msg> extends ClassOption {
+/** The plain builder of `h.div`. */
+type DivOf<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
+
+export interface OTPFieldRootOptions<E> extends ClassOption {
   /** Sizes every slot inside. `"default"` unless set. */
   readonly size?: OTPFieldSize | undefined
   /**
-   * The caller's `h.div`, to stack another part on it. `h.div` when left out.
-   * In a field with a `FieldLabel`, `field.root(h.div)`. Only in a field named
-   * by a `field.legend` instead, `field.group(h.div)`: the group points at the
-   * legend's id.
+   * The caller's element, to draw another tag or stack another part on it.
+   * `h.div` when left out. In a field with a `FieldLabel`,
+   * `field.focusWithin(h.div)`. Only in a field named by a `field.legend`
+   * instead, `field.group(h.div)`: the group points at the legend's id.
    */
-  readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
+  readonly element?: E | undefined
 }
 
 /**
@@ -35,7 +38,9 @@ export interface OTPFieldRootOptions<Msg> extends ClassOption {
  * the kit's props.
  *
  * In a field, give the field and the code the same `id`, so the label names
- * the first slot and a press on it lands there:
+ * the first slot and a press on it lands there. Draw the root on
+ * `field.focusWithin`, so the field knows when a slot has focus and when the
+ * code was left:
  *
  * ```ts
  * Field(h, {
@@ -47,7 +52,7 @@ export interface OTPFieldRootOptions<Msg> extends ClassOption {
  *         props: { id: "code", length: 6, value: model.code, disabled: field.disabled },
  *         onEmit,
  *         view: (otpField) =>
- *           OTPFieldRoot(h, otpField, { element: field.root(h.div) }).children(
+ *           OTPFieldRoot(h, otpField, { element: field.focusWithin(h.div) }).children(
  *             Array.from({ length: otpField.length }, (_, index) =>
  *               OTPFieldInput(h, otpField, { index, element: field.member(h.input) }))
  *           )
@@ -56,19 +61,19 @@ export interface OTPFieldRootOptions<Msg> extends ClassOption {
  * })
  * ```
  */
-export const OTPFieldRoot = <Msg>(
+export const OTPFieldRoot = <Msg, E extends Styleable = DivOf<Msg>>(
   h: Html.H<Msg>,
   otpField: OTPFieldParts,
-  options: OTPFieldRootOptions<Msg> = {}
-) =>
-  otpField.root(
-    styled(
-      options.element ?? h.div,
-      "otp-field",
-      "flex items-center gap-2 has-disabled:opacity-64 has-disabled:**:data-[slot=otp-field-input]:shadow-none has-disabled:**:data-[slot=otp-field-input]:before:shadow-none!",
-      options.class
-    ).attr("data-size", options.size ?? "default")
-  )
+  options: OTPFieldRootOptions<E> = {}
+): ReturnType<E["attr"]> => {
+  const root = styled(
+    options.element ?? h.div,
+    "otp-field",
+    "flex items-center gap-2 has-disabled:opacity-64 has-disabled:**:data-[slot=otp-field-input]:shadow-none has-disabled:**:data-[slot=otp-field-input]:before:shadow-none!",
+    options.class
+  ) as DivOf<Msg>
+  return otpField.root(root.attr("data-size", options.size ?? "default")) as ReturnType<E["attr"]>
+}
 
 export interface OTPFieldInputOptions<Msg, R = never> extends ClassOption {
   /** The slot's place in the code, from 0. */

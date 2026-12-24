@@ -108,6 +108,10 @@ const scope = ["[data-slot=autocomplete-input-group]", "[data-slot=autocomplete-
 const dismiss = "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]"
 const remove = { reference: [dismiss], effect: [dismiss] }
 
+// The popup is drawn inside this on the Effect side alone, as in a styled heading, cell or addon: none of it may reach it.
+const styledAncestor =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
 interface CossRootProps {
   readonly autoHighlight?: boolean | "always"
   readonly disabled?: boolean
@@ -604,6 +608,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -612,6 +617,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -650,6 +656,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -658,6 +665,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -692,6 +700,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -700,6 +709,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "pineapple"",
@@ -729,6 +739,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -737,6 +748,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -764,6 +776,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "394px auto auto 384px"",
@@ -772,6 +785,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 394px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -809,6 +823,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "394px auto auto 384px"",
@@ -817,6 +832,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 394px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -854,6 +870,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -862,6 +879,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -903,6 +921,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 256px"",
@@ -911,6 +930,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(256px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -948,6 +968,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "344px auto auto -132px"",
@@ -956,6 +977,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(-132px, 344px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -993,6 +1015,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "215px auto auto 900px"",
@@ -1001,6 +1024,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(900px, 215px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1041,6 +1065,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "392px auto auto 396px"",
@@ -1049,6 +1074,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(396px, 392px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1086,6 +1112,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "394px auto auto 384px"",
@@ -1094,6 +1121,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 394px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1133,6 +1161,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1141,6 +1170,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "tag-1"",
@@ -1199,6 +1229,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1207,6 +1238,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "tag-1"",
@@ -1244,6 +1276,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1252,6 +1285,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1294,6 +1328,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1302,6 +1337,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1343,6 +1379,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1351,6 +1388,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
       ]
@@ -1379,6 +1417,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1387,6 +1426,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1432,6 +1472,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1440,6 +1481,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1477,6 +1519,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "div > autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -1485,6 +1528,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -1592,6 +1636,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -1600,6 +1645,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[1]: data-combobox-item (absent) is "Open"",
@@ -1640,6 +1686,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -1648,6 +1695,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-group[1] > autocomplete-item[1]: data-combobox-item (absent) is "Open"",
@@ -1727,6 +1775,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -1735,6 +1784,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-row[1] > autocomplete-item[1]: data-combobox-item (absent) is "1"",
@@ -1802,6 +1852,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -1810,6 +1861,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "tag-1"",
@@ -1919,6 +1971,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -1927,6 +1980,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "2"",
@@ -1988,6 +2042,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > span: aria-label "Dismiss" is (absent)",
         "autocomplete-input-group > span: role "button" is (absent)",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -1996,6 +2051,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -2075,6 +2131,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
         "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "378px auto auto 384px"",
@@ -2083,6 +2140,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 378px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -2122,6 +2180,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
         "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "380px auto auto 384px"",
@@ -2130,6 +2189,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 380px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -2169,6 +2229,7 @@ describe("autocomplete popup", () => {
         "div > autocomplete-input-group > autocomplete-trigger: aria-hidden "true" is (absent)",
         "div > autocomplete-input-group > autocomplete-trigger: aria-label (absent) is "Open popup"",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "382px auto auto 384px"",
@@ -2177,6 +2238,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(384px, 382px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
@@ -2242,6 +2304,7 @@ describe("autocomplete popup", () => {
         "autocomplete-input-group > autocomplete-clear: aria-hidden "true" is (absent)",
         "autocomplete-input-group > autocomplete-clear: aria-label (absent) is "Clear"",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
         "div[2] > autocomplete-positioner: style inset (absent) is "36px auto auto 5px"",
@@ -2250,6 +2313,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style overflow (absent) is "visible"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
         "div[2] > autocomplete-positioner: style transform "translate(5px, 36px)" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
       ]
     `)
@@ -2299,6 +2363,7 @@ describe("autocomplete popup", () => {
         "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
         "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss" hidden> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
         "div[2] > autocomplete-positioner: popover (absent) is "manual"",
+        "div[2] > autocomplete-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
         "div[2] > autocomplete-positioner: style --transform-origin "1px -4px" is (absent)",
         "div[2] > autocomplete-positioner: style background-color (absent) is "transparent"",
         "div[2] > autocomplete-positioner: style color (absent) is "inherit"",
@@ -2310,6 +2375,7 @@ describe("autocomplete popup", () => {
         "div[2] > autocomplete-positioner: style pointer-events "none" is (absent)",
         "div[2] > autocomplete-positioner: style position "fixed" is "absolute"",
         "div[2] > autocomplete-positioner: style top "0px" is (absent)",
+        "div[2] > autocomplete-positioner: style user-select (absent) is "none"",
         "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
       ]
     `)
@@ -2346,10 +2412,7 @@ describe("autocomplete popup", () => {
     expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
-        "div > autocomplete-input-group: data-popup-side (absent) is "bottom"",
-        "div > autocomplete-input-group > input-control > autocomplete-input: data-popup-side (absent) is "bottom"",
         "div > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-        "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list: aria-activedescendant "@autocomplete-item[1]" is (absent)",
         "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
         "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
         "div > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
@@ -2380,4 +2443,64 @@ it("autocompleteFilter matches as useAutocompleteFilter does", () => {
       }
     }
   }
+})
+
+describe("autocomplete inside a styled ancestor", () => {
+  it("the popup takes none of its text styles", async () => {
+    const result = await parity({
+      reference: (
+        <div className="flex h-[45rem] items-center px-96">
+          <CossAutocomplete items={items} limit={3} open>
+            <CossAutocompleteInput aria-label="Search items" />
+            <CossAutocompletePopup>
+              Plain text
+              <CossAutocompleteEmpty>No items found.</CossAutocompleteEmpty>
+              <CossAutocompleteList>
+                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+              </CossAutocompleteList>
+              <CossAutocompleteStatus>3 shown</CossAutocompleteStatus>
+            </CossAutocompletePopup>
+          </CossAutocomplete>
+        </div>
+      ),
+      effect: (h) =>
+        Autocomplete(h, {
+          props: { ...autocompleteDefaults, open: true, items, limit: 3, value: "" },
+          onEmit: ignore,
+          view: (autocomplete) =>
+            h.div.class(styledAncestor).children(
+              h.div.class("flex h-[45rem] items-center px-96").children(
+                AutocompleteInput(h, autocomplete).attr("aria-label", "Search items"),
+                AutocompletePopup(h, autocomplete)?.children(
+                  "Plain text",
+                  AutocompleteEmpty(h, autocomplete).children("No items found."),
+                  AutocompleteList(h, autocomplete, {
+                    children: autocomplete.items.map((item) =>
+                      AutocompleteItem(h, autocomplete, { value: item.value }).children(item.label)
+                    )
+                  }),
+                  AutocompleteStatus(h, autocomplete).children("3 shown")
+                )
+              )
+            )
+        }),
+      interact: unmarked,
+      // The box around the popup is what a plain element of the positioner is.
+      scope: ["[data-slot=autocomplete-positioner] > span"],
+      remove
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "reference only: <span role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
+        "effect only: <span data-combobox-inside="…" role="button" aria-label="Dismiss"> (removed by "[data-slot=autocomplete-positioner] [role=button][aria-label=Dismiss]")",
+        "div[2] > autocomplete-positioner > span > autocomplete-popup: id (absent) is "(generated)"",
+        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
+        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[1]: data-combobox-item (absent) is "apple"",
+        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[2]: data-combobox-item (absent) is "banana"",
+        "div[2] > autocomplete-positioner > span > autocomplete-popup > div > scroll-area-viewport > scroll-area-content > autocomplete-list > autocomplete-item[3]: data-combobox-item (absent) is "orange"",
+      ]
+    `)
+  })
 })

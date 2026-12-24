@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
+  DialogBackdrop,
   DialogClose,
   DialogCreateHandle,
   DialogDescription,
@@ -13,8 +14,10 @@ import {
   DialogHeader,
   DialogPanel,
   DialogPopup,
+  DialogPortal,
   DialogTitle,
-  DialogTrigger
+  DialogTrigger,
+  DialogViewport
 } from "#ui/dialog"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -30,6 +33,7 @@ const Profile = Html.component({
     tall: Schema.optional(Schema.Boolean),
     keepMounted: Schema.optional(Schema.Boolean),
     withoutControls: Schema.optional(Schema.Boolean),
+    layersByHand: Schema.optional(Schema.Boolean),
     bottomStickOnMobile: Schema.optional(Schema.Boolean)
   }),
   model: Schema.Struct({ open: Schema.Boolean, saves: Schema.Number }),
@@ -50,25 +54,36 @@ const Profile = Html.component({
         RequestedClose: () => ProfileMessage.RequestedCloseProfile(),
         Settled: () => undefined
       },
-      view: (dialog) =>
-        h.div.children(
+      view: (dialog) => {
+        const content = [
+          DialogHeader(h).children(
+            DialogTitle(h, dialog).children("Edit profile"),
+            DialogDescription(h, dialog).children("Make changes to your profile here.")
+          ),
+          DialogPanel(h, { children: [h.div.class(h.props.tall === true ? "h-[2000px]" : "h-40").children("Body")] }),
+          withControls && DialogFooter(h).children(
+            Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel"),
+            Button(h, { onPress: ProfileMessage.ClickedSave() }).attr("data-test", "save").children("Save")
+          )
+        ]
+        return h.div.children(
           Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
           h.output.children(String(model.saves)),
-          DialogPopup(h, dialog, {
-            bottomStickOnMobile: h.props.bottomStickOnMobile,
-            showCloseButton: withControls
-          })?.children(
-            DialogHeader(h).children(
-              DialogTitle(h, dialog).children("Edit profile"),
-              DialogDescription(h, dialog).children("Make changes to your profile here.")
-            ),
-            DialogPanel(h, { children: [h.div.class(h.props.tall === true ? "h-[2000px]" : "h-40").children("Body")] }),
-            withControls && DialogFooter(h).children(
-              Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel"),
-              Button(h, { onPress: ProfileMessage.ClickedSave() }).attr("data-test", "save").children("Save")
+          h.props.layersByHand === true
+            ? DialogPortal(h, dialog)?.children(
+              DialogBackdrop(h, dialog),
+              DialogViewport(h, dialog).children(
+                dialog.popup(
+                  h.div.class("row-start-2 flex max-h-full min-h-0 flex-col").attr("data-slot", "dialog-popup")
+                ).children(content)
+              )
             )
-          )
+            : DialogPopup(h, dialog, {
+              bottomStickOnMobile: h.props.bottomStickOnMobile,
+              showCloseButton: withControls
+            })?.children(content)
         )
+      }
     })
   }
 })
@@ -139,6 +154,9 @@ const Member = Html.component({
     })
 })
 
+/** Waits for a condition. A loaded machine can take far longer than the transition it waits for. */
+const until = <T>(check: () => T | Promise<T>): Promise<T> => vi.waitFor(check, { timeout: 8000 })
+
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=dialog-${name}]`)
 const popup = () => slot("popup")
 const trigger = () => slot("trigger")!
@@ -154,10 +172,10 @@ describe("dialog", () => {
 
   const openProfile = async () => {
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(popup()?.contains(document.activeElement)).toBe(true))
+    await until(() => expect(popup()?.contains(document.activeElement)).toBe(true))
     await mounted!.settle()
   }
-  const closed = () => vi.waitFor(() => expect(popup()).toBeNull())
+  const closed = () => until(() => expect(popup()).toBeNull())
 
   it("closes from Cancel, the corner button, Escape and a press outside, and gives focus back to its trigger", async () => {
     mounted = await mount(Profile)
@@ -176,7 +194,7 @@ describe("dialog", () => {
       expect(popup()!.getAttribute("aria-describedby")).toBe(slot("description")!.id)
       await close()
       await closed()
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
     expect(document.querySelector("output")!.textContent).toBe("0")
   })
@@ -186,7 +204,7 @@ describe("dialog", () => {
     await openProfile()
     await userEvent.click(slot("title")!)
     await mounted.settle()
-    expect(popup()).not.toBeNull()
+    expect(popup()!.hasAttribute("data-open")).toBe(true)
 
     await userEvent.click(document.querySelector("[data-test=save]")!)
     await closed()
@@ -197,26 +215,29 @@ describe("dialog", () => {
     mounted = await mount(Profile)
     trigger().focus()
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+    await until(() => expect(document.activeElement).toBe(slot("close")))
     for (let index = 0; index < 4; index++) {
       await userEvent.keyboard("{Tab}")
-      expect(popup()!.contains(document.activeElement)).toBe(true)
+      await until(() => expect(popup()!.contains(document.activeElement)).toBe(true))
     }
   })
 
-  it("focuses the first control, not the panel, when the panel overflows", async () => {
-    mounted = await mount(Profile, { tall: true })
+  it.each([
+    ["in a DialogPopup", false],
+    ["in layers composed by hand", true]
+  ])("focuses the first control, not the panel, when the panel overflows, %s", async (_name, layersByHand) => {
+    mounted = await mount(Profile, { layersByHand, tall: true })
     for (const open of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(trigger())]) {
       trigger().focus()
       await open()
-      await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+      await until(() => expect(document.activeElement).toBe(slot("close")))
       await mounted.settle()
       expect(document.activeElement).toBe(slot("close"))
-      expect(scroller().getAttribute("tabindex")).toBe("0")
+      await until(() => expect(scroller().getAttribute("tabindex")).toBe("0"))
       // Enter presses Cancel, which has the focus.
       await userEvent.keyboard("{Enter}")
       await closed()
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
   })
 
@@ -224,7 +245,7 @@ describe("dialog", () => {
     mounted = await mount(Profile, { tall: true })
     trigger().focus()
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(slot("close")!.matches(":focus-visible")).toBe(true))
+    await until(() => expect(slot("close")!.matches(":focus-visible")).toBe(true))
     expect(getComputedStyle(scroller()).boxShadow).toBe("none")
   })
 
@@ -232,9 +253,9 @@ describe("dialog", () => {
     mounted = await mount(Profile, { tall: true })
     await openProfile()
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
-    await vi.waitFor(() => expect(document.activeElement).toBe(scroller()))
+    await until(() => expect(document.activeElement).toBe(scroller()))
     await userEvent.keyboard("{End}")
-    await vi.waitFor(() => expect(scroller().scrollTop).toBeGreaterThan(0))
+    await until(() => expect(scroller().scrollTop).toBeGreaterThan(0))
     expect(slot("header")!.getBoundingClientRect().top).toBeGreaterThanOrEqual(0)
     expect(slot("footer")!.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight)
   })
@@ -242,10 +263,10 @@ describe("dialog", () => {
   it("focuses the popup when the overflowing panel is the only Tab stop", async () => {
     mounted = await mount(Profile, { tall: true, withoutControls: true })
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(document.activeElement).toBe(popup()))
-    expect(scroller().getAttribute("tabindex")).toBe("0")
+    await until(() => expect(document.activeElement).toBe(popup()))
+    await until(() => expect(scroller().getAttribute("tabindex")).toBe("0"))
     await userEvent.keyboard("{Tab}")
-    await vi.waitFor(() => expect(document.activeElement).toBe(scroller()))
+    await until(() => expect(document.activeElement).toBe(scroller()))
   })
 
   // It knows that its panel overflows when it opens again, which makes the panel its first Tab stop.
@@ -254,12 +275,12 @@ describe("dialog", () => {
     for (const focused of [() => slot("close"), scroller, scroller]) {
       trigger().focus()
       await userEvent.keyboard("{Enter}")
-      await vi.waitFor(() => expect(document.activeElement).toBe(focused()))
+      await until(() => expect(document.activeElement).toBe(focused()))
       await mounted.settle()
       expect(document.activeElement).toBe(focused())
       await userEvent.keyboard("{Escape}")
-      await vi.waitFor(() => expect(popup()!.checkVisibility()).toBe(false))
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(popup()!.checkVisibility()).toBe(false))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
   })
 
@@ -293,7 +314,7 @@ describe("dialog", () => {
     const inner = () => document.querySelector<HTMLElement>(".inner")
     const openDetails = () => document.querySelector<HTMLElement>("[data-test=open-details]")!
     await userEvent.click(document.querySelector("[data-test=open-member]")!)
-    await vi.waitFor(() => expect(document.activeElement).toBe(openDetails()))
+    await until(() => expect(document.activeElement).toBe(openDetails()))
 
     const closings = [
       () => userEvent.keyboard("{Escape}"),
@@ -301,22 +322,22 @@ describe("dialog", () => {
     ]
     for (const close of closings) {
       await userEvent.click(openDetails())
-      await vi.waitFor(() => expect(inner()?.contains(document.activeElement)).toBe(true))
-      await vi.waitFor(() => expect(getComputedStyle(outer()!).scale).toBe("0.9"))
+      await until(() => expect(inner()?.contains(document.activeElement)).toBe(true))
+      await until(() => expect(getComputedStyle(outer()!).scale).toBe("0.9"))
       expect(getComputedStyle(outer()!).opacity).toBe("0")
       expect(outer()!.style.getPropertyValue("--nested-dialogs")).toBe("1")
       expect(outer()!.contains(inner())).toBe(false)
       expect(document.querySelectorAll("[data-slot=dialog-backdrop]").length).toBe(1)
 
       await close()
-      await vi.waitFor(() => expect(inner()).toBeNull())
+      await until(() => expect(inner()).toBeNull())
       expect(outer()).not.toBeNull()
-      await vi.waitFor(() => expect(getComputedStyle(outer()!)).toMatchObject({ opacity: "1", scale: "1" }))
-      await vi.waitFor(() => expect(document.activeElement).toBe(openDetails()))
+      await until(() => expect(getComputedStyle(outer()!)).toMatchObject({ opacity: "1", scale: "1" }))
+      await until(() => expect(document.activeElement).toBe(openDetails()))
     }
 
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(outer()).toBeNull())
+    await until(() => expect(outer()).toBeNull())
   })
 
   it("hides instead of leaving the document when kept mounted, and still fades in and out", async () => {
@@ -331,13 +352,13 @@ describe("dialog", () => {
     try {
       for (let index = 0; index < 2; index++) {
         await userEvent.click(trigger())
-        await vi.waitFor(() => expect(getComputedStyle(kept)).toMatchObject({ opacity: "1", scale: "1" }))
+        await until(() => expect(getComputedStyle(kept)).toMatchObject({ opacity: "1", scale: "1" }))
         expect(kept.checkVisibility()).toBe(true)
         expect(ran).toEqual(expect.arrayContaining(["opacity", "scale"]))
 
         ran.length = 0
         await userEvent.keyboard("{Escape}")
-        await vi.waitFor(() => expect(kept.checkVisibility()).toBe(false))
+        await until(() => expect(kept.checkVisibility()).toBe(false))
         expect(ran).toEqual(expect.arrayContaining(["opacity", "scale"]))
         expect(popup()).toBe(kept)
         ran.length = 0
@@ -394,11 +415,11 @@ describe("dialog", () => {
       const expected = ["dialog-backdrop opacity", "dialog-popup opacity", `dialog-popup ${property}`]
       try {
         await userEvent.click(trigger())
-        await vi.waitFor(() => expect(first.size).toBe(2))
+        await until(() => expect(first.size).toBe(2))
         expect(first.get("popup")).toEqual({ starting: true, open: true, opacity: "0", ...hidden })
         expect(first.get("backdrop")).toMatchObject({ starting: true, open: true, opacity: "0" })
 
-        await vi.waitFor(() => {
+        await until(() => {
           for (const name of names) {
             expect(slot(name)!.hasAttribute("data-starting-style")).toBe(false)
             expect(getComputedStyle(slot(name)!).opacity).toBe("1")

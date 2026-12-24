@@ -2,6 +2,7 @@ import type { Html } from "effect/ui/html"
 import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
+import { popupInBody } from "#lib/popup"
 import {
   DialogCreateHandle,
   type DialogHandleOptions,
@@ -25,21 +26,31 @@ const hiddenUnlessShown = (alertDialog: AlertDialogParts): "" | undefined => ale
  * dialog drawn somewhere else in the page. Give the alert dialog the same `id`:
  * `AlertDialogTrigger(h, AlertDialogCreateHandle(h, { id: "delete", open: model.confirming, onPress: Message.RequestedDelete() }))`.
  */
-export const AlertDialogCreateHandle = <Msg>(h: Html.H<Msg>, options: DialogHandleOptions<Msg>): DialogTriggerParts =>
-  DialogCreateHandle(h, options)
+export const AlertDialogCreateHandle = <Msg>(
+  h: Html.H<Msg>,
+  options: DialogHandleOptions<Msg>
+): DialogTriggerParts<Msg> => DialogCreateHandle(h, options)
 
 /**
  * The layer above the page that holds the alert dialog. `AlertDialogPopup`
  * draws it. `undefined` while the alert dialog is closed, unless the kit
- * `AlertDialog`'s `keepMounted` prop keeps it in the document.
+ * `AlertDialog`'s `keepMounted` prop keeps it in the document. It holds the
+ * one `onMount` an element takes: put a mount of your own on the viewport or
+ * the popup.
  */
-export const AlertDialogPortal = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) => alertDialog.portal(h.div)
+export const AlertDialogPortal = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
+  alertDialog.portal(h.div.style(popupInBody).onMount(SkipScrollAreasOnOpen()))
 
 /**
  * The button that opens the alert dialog. To give it a look, pass it to `Button`:
  * `Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "destructive-outline" }).children("Delete")`.
+ *
+ * In a container styled by its direct children, such as `Group`, don't
+ * wrap the trigger and the popup in a `<div>`: call `AlertDialog` around the
+ * container and return the container from its `view`,
+ * `view: (alertDialog) => Group(h).children(AlertDialogTrigger(h, alertDialog).children("Delete"), AlertDialogPopup(h, alertDialog)?.children(...))`.
  */
-export const AlertDialogTrigger = <Msg>(h: Html.H<Msg>, alertDialog: DialogTriggerParts) =>
+export const AlertDialogTrigger = <Msg>(h: Html.H<Msg>, alertDialog: DialogTriggerParts<Msg>) =>
   alertDialog.trigger(h.button.attr("data-slot", "alert-dialog-trigger"))
 
 /**
@@ -65,6 +76,7 @@ export const AlertDialogViewport = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialo
       .attrs({ "data-slot": "alert-dialog-viewport", hidden: hiddenUnlessShown(alertDialog) })
   )
 
+/** What `AlertDialogPopup` takes. */
 export interface AlertDialogPopupOptions extends ClassOption {
   /** On a small screen, the popup sits at the bottom edge as a sheet. On unless `false`. */
   readonly bottomStickOnMobile?: boolean | undefined
@@ -101,7 +113,7 @@ export const AlertDialogPopup = <Msg>(
         AlertDialogBackdrop(h, alertDialog),
         AlertDialogViewport(h, alertDialog, {
           class: cn(bottomStickOnMobile && "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12")
-        }).onMount(SkipScrollAreasOnOpen()).children(popup)
+        }).children(popup)
       )
     )
 }
@@ -112,6 +124,7 @@ export const AlertDialogHeader = <Msg>(h: Html.H<Msg>, options: ClassOption = {}
     .class(cn("flex flex-col gap-2 p-6 text-center max-sm:pb-4 sm:text-left", options.class))
     .attr("data-slot", "alert-dialog-header")
 
+/** What `AlertDialogFooter` takes. */
 export interface AlertDialogFooterOptions extends ClassOption {
   /** `"bare"` drops the top border and the tinted background. */
   readonly variant?: "default" | "bare" | undefined
@@ -154,4 +167,5 @@ export const AlertDialogDescription = <Msg>(
 export const AlertDialogClose = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
   alertDialog.close(h.button.attr("data-slot", "alert-dialog-close"))
 
+/** Other names of `AlertDialogBackdrop` and `AlertDialogPopup`. */
 export { AlertDialogBackdrop as AlertDialogOverlay, AlertDialogPopup as AlertDialogContent }

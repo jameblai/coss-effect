@@ -1,9 +1,12 @@
-import { type Component, View } from "effect/ui"
+import { Effect, Schema } from "effect"
+import { Component, Mount, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ButtonElement, Select } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "#lib/icons"
+import { OpenFromLabel } from "#lib/open-from-label"
+import { popupInBody } from "#lib/popup"
 
 /** What a kit `Select`'s `view` closure receives. */
 export type SelectParts = Component.Headless.Parts<typeof Select>
@@ -31,13 +34,16 @@ const triggerSizes = {
   sm: "min-h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:min-h-7"
 } as const
 
+/** The heights of a trigger: `"default"`, `"sm"` and `"lg"`. */
 export type SelectTriggerSize = keyof typeof triggerSizes
 
+/** The options of `selectTriggerVariants`. `SelectTrigger` and `SelectButton` take them too. */
 export interface SelectTriggerVariantOptions extends ClassOption {
+  /** `"default"` when left out. */
   readonly size?: SelectTriggerSize | undefined
 }
 
-/** The trigger's classes, for an element that should look like one. */
+/** The trigger's classes, for an element that should look like one: `h.a.class(selectTriggerVariants({ size: "sm" }))`. */
 export const selectTriggerVariants = (options: SelectTriggerVariantOptions = {}): string =>
   cn(triggerBase, triggerSizes[options.size ?? "default"], options.class)
 
@@ -62,6 +68,12 @@ const withChildrenIn = <Msg, R>(
   }
 }
 
+// The inputs that submit the value of a kit trigger with a `name` are among its children, as `ComboboxTrigger` has them.
+const isHiddenInput = (node: View.Node<unknown, unknown>): boolean =>
+  node._tag === "Element" && node.tag === "input" &&
+  (node.attrs["type"] === "hidden" || node.attrs["aria-hidden"] === "true")
+
+/** The options of `SelectButton`. */
 export interface SelectButtonOptions<Msg, R = never> extends SelectTriggerVariantOptions {
   /** The caller's `h.button`, to give the look to a kit trigger: `SelectButton(h, { element: menu.trigger(h.button) })`. */
   readonly element?: ButtonElement<Msg, R> | undefined
@@ -77,8 +89,9 @@ export const SelectButton = <Msg, R = never>(
   options: SelectButtonOptions<Msg, R> = {}
 ): ButtonElement<Msg, R> => {
   const element: ButtonElement<Msg, R> = options.element ?? h.button.attr("type", "button")
-  return element.forward((node) =>
-    withChildrenIn(
+  return element.forward((node) => {
+    const content = node.content ?? []
+    return withChildrenIn(
       View.build(
         node
           // The classes already on `element` act as the button's own `class`.
@@ -90,22 +103,59 @@ export const SelectButton = <Msg, R = never>(
       View.children<Msg>([
         h.span
           .class("flex-1 truncate in-data-placeholder:text-muted-foreground/72")
-          .children(node.content ?? []),
-        ChevronsUpDownIcon(h, { class: selectTriggerIconClassName })
+          .children(content.filter((child) => !isHiddenInput(child))),
+        ChevronsUpDownIcon(h, { class: selectTriggerIconClassName }),
+        content.filter(isHiddenInput)
       ])
     )
-  )
+  })
 }
 
+/** The options of `SelectTrigger`. */
 export interface SelectTriggerOptions<Msg> extends SelectTriggerVariantOptions {
   /** The caller's `h.button`, to stack another part on the trigger: `element: field.member(h.button)`. */
   readonly element?: ReturnType<Html.H<Msg>["button"]["attr"]> | undefined
+}
+
+// The kit wraps the trigger of a select with a `name`, `form`, `required` or `autoComplete` in a boxless span
+// with the inputs that submit the value. A part is one element, so the inputs go inside the button instead:
+// in a span around it they would keep it from its container's child and sibling classes.
+const withInputsInside = <Msg, R>(node: View.Element<Msg, R>): View.Element<Msg, R> => {
+  if (node.tag === "button") return node
+  const [trigger, ...inputs] = node.children
+  return trigger?._tag === "Element" ? { ...trigger, children: [...trigger.children, ...inputs] } : node
 }
 
 /**
  * The button that opens the popup, with its chevrons. Put a `SelectValue`
  * inside, and an `aria-label` on it when there is no `SelectLabel`:
  * `SelectTrigger(h, select).attr("aria-label", "Theme").children(SelectValue(h, select))`.
+ *
+ * In a field, a `FieldLabel` names the trigger, and a click on it opens the
+ * select, once the kit's `Field` and `Select` have the same `id`:
+ *
+ * ```ts
+ * Field(h, {
+ *   props: { id: "framework" },
+ *   view: (field) =>
+ *     Select(h, {
+ *       props: { ...selectDefaults, id: "framework", items, open, value },
+ *       onEmit,
+ *       view: (select) =>
+ *         field.focusWithin(FieldRoot(h, field)).children(
+ *           FieldLabel(h, field).children("Framework"),
+ *           SelectTrigger(h, select, { element: field.member(h.button) }).children(SelectValue(h, select)),
+ *           SelectPopup(h, select)?.children(items.map(({ label, value }) => SelectItem(h, select, { value }).children(label)))
+ *         )
+ *     })
+ * })
+ * ```
+ *
+ * A container that styles its direct children, such as a `Group`, a `Field` or
+ * a `CardFooter`, has to hold the trigger itself, with no `<div>` around the
+ * trigger and the popup. Call the kit's `Select` around the container and
+ * return the container from its view, as above. The inputs that submit the
+ * value of a select with a `name` are inside the button.
  */
 export const SelectTrigger = <Msg>(h: Html.H<Msg>, select: SelectParts, options: SelectTriggerOptions<Msg> = {}) =>
   select
@@ -118,13 +168,16 @@ export const SelectTrigger = <Msg>(h: Html.H<Msg>, select: SelectParts, options:
       ).attr("tabindex", select.disabled ? "-1" : undefined)
     )
     .forward((node) =>
-      node.children(
-        select
-          .icon(h.span.attr("data-slot", "select-icon"))
-          .children(ChevronsUpDownIcon(h, { class: selectTriggerIconClassName }))
+      withInputsInside(
+        View.build(node, [
+          select
+            .icon(h.span.attr("data-slot", "select-icon").onMount(OpenFromLabel()))
+            .children(ChevronsUpDownIcon(h, { class: selectTriggerIconClassName }))
+        ])
       )
     )
 
+/** The options of `SelectValue`. */
 export interface SelectValueOptions extends ClassOption {
   /** The text while nothing is selected. The select's own `placeholder` prop does the same. */
   readonly placeholder?: string | undefined
@@ -147,6 +200,7 @@ export const SelectValue = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
         : node
     )
 
+/** The options of `SelectPopup`. */
 export interface SelectPopupOptions<Msg> extends ClassOption {
   /**
    * The caller's `h.div` for the popup itself, to give it attributes: what
@@ -154,6 +208,25 @@ export interface SelectPopupOptions<Msg> extends ClassOption {
    */
   readonly element?: DivElement<Msg> | undefined
 }
+
+// The popup is at least as wide as the trigger, through `--anchor-width`. The kit lines the popup up with the
+// trigger before it writes that variable, and right to left the width it had then decides where it starts.
+const WidenBeforeAligning = Mount.make(
+  "SelectPopup.widenBeforeAligning",
+  { args: { triggerId: Schema.String } },
+  (positioner: HTMLElement, { triggerId }) =>
+    Effect.sync(() => {
+      const root = positioner.getRootNode() as Document | ShadowRoot
+      const trigger = root.getElementById(triggerId)?.getBoundingClientRect()
+      if (trigger !== undefined) {
+        // Rounded to device pixels as the kit does, so its own write changes nothing.
+        const ratio = window.devicePixelRatio || 1
+        const width = (Math.round(trigger.right * ratio) - Math.round(trigger.left * ratio)) / ratio
+        positioner.style.setProperty("--anchor-width", `${width}px`)
+      }
+      return Component.noop
+    })
+)
 
 /**
  * The list of options, with the popup around it, its scroll arrows and the
@@ -168,12 +241,21 @@ export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
   if (!select.mounted) return undefined
   // The gap an aligned popup keeps to the viewport's edges, which a reset of all margins would take away.
   const margin = select.alignedWithTrigger ? { marginTop: "10px", marginBottom: "10px" } : {}
+  const triggerId = select.trigger(h.button).elementAttrs["id"] ?? ""
   const positioner = select.positioner(
     h.div
       .class("z-50 select-none")
       .attr("data-slot", "select-positioner")
-      // Undoes the browser's own look for a popover.
-      .style({ background: "transparent", color: "inherit", overflow: "visible", ...margin })
+      .style({
+        ...popupInBody,
+        userSelect: "none",
+        // Undoes the browser's own look for a popover.
+        background: "transparent",
+        color: "inherit",
+        overflow: "visible",
+        ...margin
+      })
+      .onMount(WidenBeforeAligning({ triggerId }))
   )
   const popup = select.popup(
     styled(
@@ -279,6 +361,7 @@ export const SelectSeparator = <Msg>(h: Html.H<Msg>, select: SelectParts, option
     // A listbox holds options and groups only, so the rule is left out for screen readers.
     .attrs({ "aria-orientation": undefined, role: "presentation" })
 
+/** The options of `SelectGroup` and `SelectGroupLabel`. */
 export interface SelectGroupOptions extends ClassOption {
   /** Any name that tells the select's groups apart. The group and its label share it. */
   readonly group: string

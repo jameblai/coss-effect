@@ -102,7 +102,9 @@ describe("badge", () => {
       reference: <CossBadge render={<a href="/" />} variant="outline">Badge</CossBadge>,
       effect: (h) => Badge(h, { element: h.a.attr("href", "/"), variant: "outline" }).children("Badge"),
       interact: async (body) => {
-        await userEvent.hover(body.querySelector("[data-slot=badge]")!)
+        const target = body.querySelector("[data-slot=badge]")!
+        await userEvent.hover(target)
+        await expect.poll(() => target.matches(":hover")).toBe(true)
       }
     })
     expect(result.design).toEqual([])

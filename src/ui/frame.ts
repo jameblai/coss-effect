@@ -21,7 +21,7 @@ export const Frame = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
     )
     .attr("data-slot", "frame")
 
-/** A raised panel inside a frame. Panels in a row are spaced apart. */
+/** A raised panel inside a frame. Panels that follow each other are spaced apart: put no `<div>` around one. */
 export const FramePanel = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
   h.div
     .attr(
@@ -37,15 +37,16 @@ export const FramePanel = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
 export const FrameHeader = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
   h.header.attr("class", cn("flex flex-col px-5 py-4", options.class)).attr("data-slot", "frame-panel-header")
 
-/** The frame's heading, in its `FrameHeader`. */
+/** The frame's heading, in its `FrameHeader`: `FrameTitle(h).children("Orders")`. */
 export const FrameTitle = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
   h.div.attr("class", cn("font-semibold text-sm", options.class)).attr("data-slot", "frame-panel-title")
 
+/** A muted line under the `FrameTitle`: `FrameDescription(h).children("Every order this week")`. */
 export const FrameDescription = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
   h.div
     .attr("class", cn("text-muted-foreground text-sm", options.class))
     .attr("data-slot", "frame-panel-description")
 
-/** The frame's `<footer>`. */
+/** The frame's `<footer>`, under its panels: `FrameFooter(h).children(...)`. */
 export const FrameFooter = <Msg>(h: Html.H<Msg>, options: FrameOptions = {}) =>
   h.footer.attr("class", cn("px-5 py-4", options.class)).attr("data-slot", "frame-panel-footer")

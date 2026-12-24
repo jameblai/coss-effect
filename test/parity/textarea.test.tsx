@@ -87,6 +87,33 @@ describe("textarea", () => {
     `)
   })
 
+  it("disabled by its attribute", async () => {
+    const result = await parity({
+      reference: (
+        <div>
+          <CossTextarea aria-label="Chained" disabled />
+          <CossTextarea aria-label="On the element" disabled />
+          <CossTextarea aria-label="With a value" disabled readOnly value="Ada" />
+        </div>
+      ),
+      effect: (h) =>
+        h.div.children(
+          Textarea(h).attrs({ "aria-label": "Chained", disabled: "" }),
+          Textarea(h, { element: h.textarea.disabled(true) }).attr("aria-label", "On the element"),
+          Textarea(h, { props: { value: "Ada" } }).attrs({ "aria-label": "With a value", disabled: "", readonly: "" })
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > textarea-control[1] > textarea: id "(generated)" is (absent)",
+        "div > textarea-control[2] > textarea: id "(generated)" is (absent)",
+        "div > textarea-control[3] > textarea: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+
   it("read-only with a value", async () => {
     const value = "This is a read-only textarea"
     const result = await parity({

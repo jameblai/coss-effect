@@ -1,20 +1,26 @@
-import { Effect } from "effect"
+import { Effect, Schema, Stream } from "effect"
 import { Component, Mount, type View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import {
   Checkbox as KitCheckbox,
   type CheckboxProps,
-  DialogTrigger,
-  type DialogTriggerPress,
+  type DialogTriggerElement,
   type Drawer,
   type DrawerSwipeDirection,
   type RadioGroup
 } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 import { ChevronRightIcon, XIcon } from "#lib/icons"
+import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
-import { type DialogTitleElement, SkipScrollAreasOnOpen } from "#ui/dialog"
+import {
+  DialogCreateHandle,
+  type DialogHandleOptions,
+  type DialogTitleElement,
+  type DialogTriggerParts,
+  SkipScrollAreasOnOpen
+} from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
 
 /** What a kit `Drawer`'s `view` closure receives. */
@@ -37,8 +43,6 @@ interface PositionOption {
   /** The edge the drawer sits on. The one its `swipeDirection` names unless set: set it in a right-to-left page. */
   readonly position?: DrawerPosition | undefined
 }
-
-type Styleable = Parameters<typeof styled>[0]
 
 /** `hidden` for a layer kept in the document (`keepMounted`) while nothing shows. */
 const hiddenUnlessShown = (drawer: DrawerParts): "" | undefined => drawer.mounted ? undefined : ""
@@ -83,18 +87,79 @@ const positionOf = (drawer: DrawerParts, options: PositionOption): DrawerPositio
   options.position ?? positions[drawer.swipeDirection]
 
 /**
+ * Gives the popup the focus as the drawer opens, unless something drawn in it
+ * has `autofocus`. It marks the popup with `autofocus` itself just before the
+ * drawer shows, when all that is drawn in it is there to be asked. The kit
+ * reads the mark in the first frame of the opening, and it goes after that.
+ */
+const FocusDrawerPopup = Mount.make(
+  "DrawerPortal.focusDrawerPopup",
+  { args: { open: Schema.Boolean, starting: Schema.Boolean }, beforeCommit: true },
+  (portal: HTMLElement, _args, changes) => {
+    const own = (selector: string) =>
+      Array.from(portal.querySelectorAll<HTMLElement>(selector)).find((element) =>
+        element.closest("[data-dialog-portal]") === portal
+      )
+    let opened = false
+    let openings = 0
+    let marked: HTMLElement | undefined
+    const unmark = () => {
+      marked?.removeAttribute("autofocus")
+      marked = undefined
+    }
+    return Stream.runForEach(changes, ({ open, starting }) =>
+      Effect.sync(() => {
+        if (!open) unmark()
+        else if (!opened && own("[autofocus]") === undefined) {
+          marked = own("[role=dialog]")
+          marked?.setAttribute("autofocus", "")
+        }
+        if (open && !opened) openings++
+        opened = open
+        if (!open || starting) return
+        // The kit has asked for the frame it moves the focus in by now: the frame after the next one is later.
+        const opening = openings
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            if (openings === opening) unmark()
+          })
+        )
+      })).pipe(Effect.as(Component.noop))
+  }
+)
+
+/** What `DrawerPortal` takes. `DrawerPopup` takes it too. */
+export interface DrawerPortalOptions {
+  /**
+   * The popup itself takes the focus as the drawer opens, unless a control in
+   * it has `autofocus`, which `drawer.initialFocus` sets. `false` gives it to
+   * that control, or else to the first one.
+   */
+  readonly focusPopup?: boolean | undefined
+}
+
+/**
  * The layer above the page that holds the drawer. `DrawerPopup` draws it.
  * `undefined` while the drawer is closed, unless the kit `Drawer`'s
- * `keepMounted` prop keeps it in the document.
+ * `keepMounted` prop keeps it in the document. It holds the one `onMount` an
+ * element takes: put a mount of your own on the popup.
  */
-export const DrawerPortal = <Msg>(h: Html.H<Msg>, drawer: DrawerParts) => drawer.portal(h.div)
-
-type TriggerElement<Msg> = Html.Element<Msg, never, Html.EventsOf<"button">, HTMLButtonElement, "button">
+export const DrawerPortal = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: DrawerPortalOptions = {}) => {
+  // Absent with the kit's `initialFocus: false`, which leaves the focus alone.
+  const focuses = drawer.initialFocus(h.div).elementAttrs["autofocus"] !== undefined
+  return drawer.portal(
+    h.div
+      .style(popupInBody)
+      .onMount(
+        options.focusPopup === false || !focuses
+          ? SkipScrollAreasOnOpen()
+          : FocusDrawerPopup({ open: drawer.open, starting: drawer.transitionStatus === "starting" })
+      )
+  )
+}
 
 /** What the triggers are drawn from: a drawer's parts, or a `DrawerCreateHandle` for a drawer drawn elsewhere. */
-export interface DrawerTriggerParts {
-  readonly trigger: DrawerParts["trigger"]
-}
+export type DrawerTriggerParts<Msg> = DialogTriggerParts<Msg>
 
 /**
  * Stands in for a drawer's parts in `DrawerTrigger` and `DrawerMenuTrigger`,
@@ -103,35 +168,27 @@ export interface DrawerTriggerParts {
  */
 export const DrawerCreateHandle = <Msg>(
   h: Html.H<Msg>,
-  options: {
-    /** The drawer's `id` prop. */
-    readonly id: string
-    /** Whether the drawer is open for this trigger. */
-    readonly open: boolean
-    /** What a press sends. Store the press's `method` as the drawer's `openMethod`, so an open by touch is treated as one. */
-    readonly onPress: NoInfer<Msg> | ((press: DialogTriggerPress) => NoInfer<Msg>)
-  }
-): DrawerTriggerParts => ({
-  trigger: ((element: TriggerElement<Msg>) =>
-    DialogTrigger(h, {
-      element,
-      props: { open: options.open, popupId: options.id },
-      onPress: options.onPress
-    })) as unknown as DrawerParts["trigger"]
-})
+  options: DialogHandleOptions<Msg>
+): DrawerTriggerParts<Msg> => DialogCreateHandle(h, options)
 
+/** What `DrawerTrigger` and `DrawerMenuTrigger` take. */
 export interface DrawerTriggerOptions<Msg> extends ClassOption {
   /** The caller's `h.button`, with an `id` when the drawer has several triggers. `h.button` when left out. */
-  readonly element?: ReturnType<Html.H<Msg>["button"]["attr"]> | undefined
+  readonly element?: DialogTriggerElement<Msg> | undefined
 }
 
 /**
  * The button that opens the drawer. To give it a look, pass it to `Button`:
  * `Button(h, { element: DrawerTrigger(h, drawer), variant: "outline" }).children("Open")`.
+ *
+ * In a container styled by its direct children, such as `Group`, don't
+ * wrap the trigger and the popup in a `<div>`: call `Drawer` around the
+ * container and return the container from its `view`,
+ * `view: (drawer) => Group(h).children(DrawerTrigger(h, drawer).children("Open"), DrawerPopup(h, drawer)?.children(...))`.
  */
 export const DrawerTrigger = <Msg>(
   h: Html.H<Msg>,
-  drawer: DrawerTriggerParts,
+  drawer: DrawerTriggerParts<Msg>,
   options: DrawerTriggerOptions<Msg> = {}
 ) => drawer.trigger(styled(options.element ?? h.button, "drawer-trigger", options.class))
 
@@ -283,10 +340,10 @@ const swipeProgressOf = (popup: HTMLElement): number => {
 }
 
 // The popup a nested drawer covers: the one it is drawn in, or the open one drawn before it.
-const popupBelow = (portal: HTMLElement): HTMLElement | null =>
-  portal.parentElement?.closest<HTMLElement>(popupSelector) ??
-    Array.from(portal.ownerDocument.querySelectorAll<HTMLElement>(`${popupSelector}[data-open]`)).findLast((popup) =>
-      (popup.compareDocumentPosition(portal) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+const popupBelow = (viewport: HTMLElement): HTMLElement | null =>
+  viewport.parentElement?.closest<HTMLElement>(popupSelector) ??
+    Array.from(viewport.ownerDocument.querySelectorAll<HTMLElement>(`${popupSelector}[data-open]`)).findLast((popup) =>
+      (popup.compareDocumentPosition(viewport) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
     ) ?? null
 
 const isHeightTransition = (animation: Animation): boolean =>
@@ -307,10 +364,10 @@ const animateHeight = (popup: HTMLElement, from: number, to: number): Animation 
  * goes back to its own smoothly. Its own height is `auto`, which a transition
  * can't start from or end at.
  */
-const MoveDrawerBelow = Mount.make("DrawerPopup.moveDrawerBelow", {}, (portal: HTMLElement) =>
+const MoveDrawerBelow = Mount.make("DrawerPopup.moveDrawerBelow", {}, (viewport: HTMLElement) =>
   Effect.callback<Component.Noop>((_resume, signal) => {
-    const popup = portal.querySelector<HTMLElement>(popupSelector)
-    const below = popupBelow(portal)
+    const popup = viewport.querySelector<HTMLElement>(popupSelector)
+    const below = popupBelow(viewport)
     if (popup === null || below === null) return
     const setProgress = (progress: number): void => {
       const value = String(progress)
@@ -346,17 +403,13 @@ const MoveDrawerBelow = Mount.make("DrawerPopup.moveDrawerBelow", {}, (portal: H
     })
   }))
 
-export interface DrawerPopupOptions extends ClassOption, PositionOption {
+/** What `DrawerPopup` takes. */
+export interface DrawerPopupOptions extends ClassOption, PositionOption, DrawerPortalOptions {
   readonly variant?: DrawerVariant | undefined
   /** A close button in the popup's corner. */
   readonly showCloseButton?: boolean | undefined
   /** A grab bar on the edge the drawer is dragged by. */
   readonly showBar?: boolean | undefined
-  /**
-   * The popup itself takes the focus as the drawer opens. `false` gives it to
-   * the element marked with `drawer.initialFocus`, or else to the first control.
-   */
-  readonly focusPopup?: boolean | undefined
 }
 
 /**
@@ -371,30 +424,30 @@ export interface DrawerPopupOptions extends ClassOption, PositionOption {
  * are spaced by which others it holds, and one drawn inside it counts too.
  */
 export const DrawerPopup = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: DrawerPopupOptions = {}) => {
-  const portal = DrawerPortal(h, drawer)
+  const portal = DrawerPortal(h, drawer, options)
   if (portal === undefined) return undefined
   const position = positionOf(drawer, options)
   const variant = options.variant ?? "default"
   // The kit always writes the measured height, which would stop the popup from following its content.
   const keepsHeight = drawer.nestedDrawers > 0 || drawer.transitionStatus === "ending"
-  const element = options.focusPopup === false ? h.div : drawer.initialFocus(h.div)
   return drawer.popup(
-    element
+    h.div
       .class(popupClass(position, variant, options.class))
       .attrs({ "data-slot": "drawer-popup", hidden: hiddenUnlessShown(drawer) })
       // Set before the part, so it runs last: the popup is complete, with the caller's children and the kit's style.
       .forward((popup) => {
         const { style } = popup.elementAttrs
-        const layer = portal.style({
+        const viewport = DrawerViewport(h, drawer, { position, variant })
+        return portal.style({
+          ...popupInBody,
           // A drawer drawn inside another's popup would inherit its heights.
           "--drawer-height": "initial",
           "--drawer-frontmost-height": "initial",
           // The kit sets it on the viewport while the keyboard shows, and removes it after.
           ...(position === "bottom" ? { "--drawer-keyboard-inset": "0px" } : {})
-        })
-        return (drawer.nested && drawer.mounted ? layer.onMount(MoveDrawerBelow()) : layer).children(
+        }).children(
           DrawerBackdrop(h, drawer),
-          DrawerViewport(h, drawer, { position, variant }).onMount(SkipScrollAreasOnOpen()).children(
+          (drawer.nested && drawer.mounted ? viewport.onMount(MoveDrawerBelow()) : viewport).children(
             popup
               .attr("style", `${keepsHeight ? style : styleWithout(style, "--drawer-height")};--drawer-swipe-progress:0`)
               .children(
@@ -563,6 +616,13 @@ export const DrawerMenu = <Msg, E extends Styleable = Html.H<Msg>["nav"]>(
   options: ElementOptions<E> = {}
 ): ReturnType<E["attr"]> => styled((options.element ?? h.nav) as E, "drawer-menu", "-m-2 flex flex-col", options.class)
 
+/** An element builder of `h` with the attributes a menu item writes. */
+interface MenuItemElement {
+  readonly elementAttrs: Readonly<Record<string, string>>
+  attr(name: "class" | "data-slot" | "data-variant" | "disabled" | "type", value: string | undefined): unknown
+}
+
+/** What `DrawerMenuItem` takes. */
 export interface DrawerMenuItemOptions<E> extends ElementOptions<E> {
   readonly variant?: "default" | "destructive" | undefined
   readonly disabled?: boolean | undefined
@@ -572,22 +632,22 @@ export interface DrawerMenuItemOptions<E> extends ElementOptions<E> {
  * An action of a `DrawerMenu`. It leaves the drawer open: for one that closes
  * it, pass `element: DrawerClose(h, drawer)`. For a link, `element: h.a.attr("href", "/x")`.
  */
-export const DrawerMenuItem = <Msg, E extends Styleable = Html.H<Msg>["button"]>(
+export const DrawerMenuItem = <Msg, E extends MenuItemElement = Html.H<Msg>["button"]>(
   h: Html.H<Msg>,
   options: DrawerMenuItemOptions<E> = {}
 ): ReturnType<E["attr"]> => {
   const element = (options.element ?? h.button) as E
-  const item = styled(
-    element,
+  const attributes = [
+    ["data-variant", options.variant ?? "default"],
+    ["disabled", options.disabled === true ? "" : element.elementAttrs["disabled"]],
+    ["type", element.elementAttrs["type"] ?? "button"]
+  ] as const
+  return styled(
+    attributes.reduce((node, [name, value]) => node.attr(name, value) as E, element),
     "drawer-menu-item",
     "flex min-h-9 w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-base text-foreground outline-none hover:bg-accent hover:text-accent-foreground disabled:pointer-events-none disabled:opacity-64 data-[variant=destructive]:text-destructive-foreground sm:min-h-8 sm:text-sm [&>svg:not([class*='opacity-'])]:opacity-80 [&>svg:not([class*='size-'])]:size-4.5 sm:[&>svg:not([class*='size-'])]:size-4 [&>svg]:pointer-events-none [&>svg]:-mx-0.5 [&>svg]:shrink-0",
     options.class
-  ) as unknown as Html.H<Msg>["button"]
-  return item.attrs({
-    "data-variant": options.variant ?? "default",
-    disabled: options.disabled === true ? "" : element.elementAttrs["disabled"],
-    type: element.elementAttrs["type"] ?? "button"
-  }) as unknown as ReturnType<E["attr"]>
+  )
 }
 
 /** A line between the items of a `DrawerMenu`. */
@@ -619,10 +679,12 @@ export const DrawerMenuGroupLabel = <Msg, E extends Styleable = Html.H<Msg>["div
 /**
  * A menu item that opens a nested drawer, with a chevron at its end:
  * `DrawerMenuTrigger(h, DrawerCreateHandle(h, { id: "playlists", open, onPress })).children("Add to Playlist")`.
+ * Draw the nested drawer after the outer `DrawerPopup`, with no `<div>` around
+ * the item for it: `h.div.children(DrawerPopup(h, actions)?.children(...), playlistsDrawer)`.
  */
 export const DrawerMenuTrigger = <Msg>(
   h: Html.H<Msg>,
-  drawer: DrawerTriggerParts,
+  drawer: DrawerTriggerParts<Msg>,
   options: DrawerTriggerOptions<Msg> = {}
 ) =>
   drawer
@@ -654,12 +716,13 @@ const tick = <Msg>(h: Html.H<Msg>) =>
     })
     .children(h.path.attr("d", "M5.252 12.7 10.2 18.63 18.748 5.37"))
 
-type MenuButton<Msg> = Html.Element<Msg, never, Html.EventsOf<"button">, HTMLButtonElement, "button">
+type MenuButton<Msg> = DialogTriggerElement<Msg>
 
 // The kit draws the item as a `<button>`, which centres its text unless told otherwise.
 const alignedToStart = <Msg>(item: MenuButton<Msg>): MenuButton<Msg> =>
   item.attr("style", ["text-align:start", item.elementAttrs["style"]].filter((style) => style !== undefined).join(";"))
 
+/** What `DrawerMenuCheckboxItem` takes. */
 export interface DrawerMenuCheckboxItemOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
   /** Tells two checkbox items drawn by one view apart. */
   readonly key?: string | undefined
@@ -736,6 +799,7 @@ export const DrawerMenuRadioGroup = <Msg>(
   options: ClassOption = {}
 ) => radioGroup.root(styled(h.div, "drawer-menu-radio-group", "flex flex-col", options.class))
 
+/** What `DrawerMenuRadioItem` takes. */
 export interface DrawerMenuRadioItemOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
   /** The `value` of one of the group's `items`. Disable it there. */
   readonly value: string

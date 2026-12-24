@@ -25,6 +25,11 @@ export interface ToggleGroupRootOptions extends ToggleGroupContext {
  * The group's box. `variant: "outline"` joins the items into one bordered
  * control; the direction comes from the kit's `orientation` prop:
  * `ToggleGroupRoot(h, toggleGroup, { variant: "outline" }).children(items)`.
+ *
+ * It styles its direct children, so a wrapper around one item breaks the
+ * joined corners. Call a kit component that an item belongs to around the
+ * group, and return the group, or a wrapper of it, from that view:
+ * `Tooltip(h, { ..., view: (tooltip) => h.div.children(ToggleGroup(h, ...), TooltipPopup(h, tooltip)) })`.
  */
 export const ToggleGroupRoot = <Msg>(h: Html.H<Msg>, toggleGroup: ToggleGroupParts, options: ToggleGroupRootOptions = {}) => {
   const variant = options.variant ?? "default"
@@ -60,6 +65,34 @@ export interface ToggleGroupItemOptions<Msg> extends ToggleGroupContext {
  * One toggle of the group, drawn like `Toggle`. Pass the group's look and
  * the item's value, then chain its label or icon:
  * `ToggleGroupItem(h, toggleGroup, { value: "bold" }).attr("aria-label", "Bold").children(icon)`.
+ *
+ * Items with tooltips share one `Tooltip`, drawn around the whole group: give
+ * each item a trigger with an `id`, and choose the text by `tooltip.triggerId`:
+ *
+ * ```ts
+ * Tooltip(h, {
+ *   props: { open: model.hint !== null, triggerId: model.hint ?? undefined, ...tooltipDefaults },
+ *   onEmit,
+ *   view: (tooltip) =>
+ *     h.div.class("contents").children(
+ *       ToggleGroup(h, {
+ *         props,
+ *         onEmit: ({ value }) => ToggledMarks({ value }),
+ *         view: (toggleGroup) =>
+ *           ToggleGroupRoot(h, toggleGroup, { variant: "outline" }).children(
+ *             marks.map(({ icon, value }) =>
+ *               ToggleGroupItem(h, toggleGroup, {
+ *                 value,
+ *                 variant: "outline",
+ *                 element: TooltipTrigger(h, tooltip, { element: h.button.attr("id", value) })
+ *               }).children(icon(h))
+ *             )
+ *           )
+ *       }),
+ *       TooltipPopup(h, tooltip).children(labels[tooltip.triggerId ?? ""])
+ *     )
+ * })
+ * ```
  */
 export const ToggleGroupItem = <Msg>(h: Html.H<Msg>, toggleGroup: ToggleGroupParts, options: ToggleGroupItemOptions<Msg>) => {
   const variant = options.variant ?? "default"

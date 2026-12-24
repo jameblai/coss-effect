@@ -302,7 +302,7 @@ describe("number-field", () => {
     await mouse("mouseReleased", x + 5, y)
     await expect.poll(cursor).toBeNull()
     expect(part("quantity", "group").hasAttribute("data-scrubbing")).toBe(false)
-    expect(committed()).toBe("10")
+    await expect.poll(committed).toBe("10")
   })
 
   it("a vertical scrub area goes up as the pointer does, past its pixel sensitivity, without a pointer lock too", async () => {

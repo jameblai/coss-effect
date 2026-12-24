@@ -20,14 +20,16 @@ import {
 } from "@coss/ui/components/select"
 import { DayButton as CossDayButton } from "@daypicker/react"
 import { DateTime, Effect, Schema } from "effect"
+import { UiSchema } from "effect/ui"
 import { Html, HtmlServer } from "effect/ui/html"
 import { Popover, Select } from "effect/ui/kit"
 import { CalendarIcon as CossCalendarIcon } from "lucide-react"
-import type { ComponentProps, ReactNode } from "react"
+import { type ComponentProps, type ReactNode, useState } from "react"
 import { flushSync } from "react-dom"
 import { createRoot } from "react-dom/client"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
+import * as calendarLocales from "#lib/calendar-locales"
 import { Icon } from "#lib/icons"
 import { Badge } from "#ui/badge"
 import { Button } from "#ui/button"
@@ -398,60 +400,222 @@ describe("calendar: days", () => {
   })
 
   // `parity` sends all the keys inside one `act`, which holds the reference's effects back until the last of them, so a
-  // key after a move the reference has to correct goes to the wrong day there. Here each key waits for the one before.
-  it("one key at a time, the focus and the tab stop after each", async () => {
-    const walk = async (start: string, keys: ReadonlyArray<string>) => {
-      const seen: Array<string> = []
-      const look = (key: string) => {
-        const dayAt = (element: Element | null | undefined) => element?.closest("td")?.getAttribute("data-day")
-        const marked = Array.from(document.querySelectorAll("td[data-focused]"), dayAt)
-        const stop = dayAt(document.querySelector("td button[tabindex='0']"))
-        seen.push(`${key} focus ${dayAt(document.activeElement)} marked ${marked} stop ${stop}`)
+  // key after a move the reference has to correct goes to the wrong day there. Here each step waits for the one before,
+  // and both sides keep a selection.
+  describe("one step at a time: the focus, the tab stop, the months and every day after each", () => {
+    type Setup = (day: (day: string) => Date | DateTime.Utc) => Record<string, unknown>
+    /** What to do, and which day a `"click"` goes to, from 0 to 1 of those that can be pressed. */
+    type Step = readonly [action: string, place: number]
+
+    const look = () => {
+      const dayAt = (element: Element | null) => {
+        const cell = element?.closest("td")
+        return cell == null
+          ? element?.getAttribute("aria-label") ?? element?.tagName
+          : `${cell.getAttribute("data-day")} in ${cell.closest("table")!.getAttribute("aria-label")}`
       }
-      const settle = async () => {
-        for (let frame = 0; frame < 4; frame++) await new Promise((resolve) => requestAnimationFrame(resolve))
+      return {
+        focus: dayAt(document.activeElement),
+        marked: Array.from(document.querySelectorAll("td[data-focused]"), dayAt),
+        stop: Array.from(document.querySelectorAll("td button[tabindex='0']"), dayAt),
+        months: Array.from(document.querySelectorAll("table"), (table) => table.getAttribute("aria-label")),
+        days: Array.from(document.querySelectorAll("td"), (cell) => {
+          const button = cell.querySelector("button")
+          return [cell.getAttribute("data-day"), cell.className, button?.disabled, button?.getAttribute("aria-label")].join(" ")
+        })
       }
-      dayOf(document.body, start).focus()
-      for (const key of keys) {
-        await userEvent.keyboard(key)
-        await settle()
-        look(key)
-      }
-      return seen
     }
-    const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-    const cases: ReadonlyArray<readonly [ReferenceProps, Options, string, ReadonlyArray<string>]> = [
-      [{ month: js(today) }, { month: utc(today) }, "2026-07-30", ["{PageDown}", "{ArrowRight}", "{PageDown}", "{ArrowDown}"]],
-      [{ month: js(today) }, { month: utc(today) }, "2026-07-30", ["{ArrowDown}", "{ArrowUp}", "{PageUp}", "{Home}"]],
-      [
-        { disabled: [js("2026-07-31"), js("2026-08-01")] },
-        { disabled: [utc("2026-07-31"), utc("2026-08-01")] },
-        "2026-07-30",
-        ["{ArrowRight}", "{ArrowLeft}", "{PageDown}", "{End}", "{ArrowUp}"]
-      ]
-    ]
-    for (const [referenceProps, options, start, keys] of cases) {
+
+    const take = async ([action, place]: Step) => {
+      const clickable = action === "click"
+        ? Array.from(document.querySelectorAll<HTMLElement>("td button:enabled"))
+        : [document.querySelector<HTMLElement>(`[aria-label='Go to the ${action} Month']`)]
+      const target = clickable[Math.floor(place * clickable.length)]
+      if (action !== "click" && target == null) return userEvent.keyboard(action)
+      // The browser driver waits for a button that says it is disabled, a person clicks it all the same.
+      if (target?.getAttribute("aria-disabled") === "true") {
+        target.focus()
+        return target.click()
+      }
+      if (target != null) await userEvent.click(target)
+    }
+
+    /** The reference's effects run a moment after the event: waits until nothing changes from one frame to the next. */
+    const rested = async () => {
+      let before = ""
+      for (;;) {
+        await new Promise((resolve) => requestAnimationFrame(resolve))
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        const seen = look()
+        const now = JSON.stringify(seen)
+        if (now === before) return seen
+        before = now
+      }
+    }
+
+    const walk = async (setup: Setup, start: string | undefined, steps: ReadonlyArray<Step>) => {
+      const enter = () =>
+        (start === undefined ? document.querySelector<HTMLElement>("td button[tabindex='0']")! : dayOf(document.body, start))
+          .focus()
+      const Uncontrolled = () => {
+        const [selected, setSelected] = useState<unknown>(undefined)
+        return <Reference {...setup(js)} onSelect={setSelected} selected={selected} />
+      }
+      const expected: Array<ReturnType<typeof look>> = []
+      const environment = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
       document.body.innerHTML = "<div id=reference></div>"
       environment.IS_REACT_ACT_ENVIRONMENT = false
       const root = createRoot(document.getElementById("reference")!)
-      let expected: ReadonlyArray<string>
       try {
-        flushSync(() => root.render(<Reference {...referenceProps} />))
-        expected = await walk(start, keys)
+        flushSync(() => root.render(<Uncontrolled />))
+        enter()
+        expected.push(await rested())
+        for (const step of steps) {
+          await take(step)
+          expected.push(await rested())
+        }
         flushSync(() => root.unmount())
       } finally {
         environment.IS_REACT_ACT_ENVIRONMENT = true
       }
-      const Host = Html.component({ name: "Host", model: Schema.Struct({}), message: Schema.Never }).make({
-        init: () => ({}),
-        update: ($) => $.model,
-        view: (h) => calendar(h, options)
+      expect(expected[0]!.focus).toContain(" in ")
+
+      const Picked = UiSchema.TaggedEnum({ PickedDays: { selected: Schema.Unknown } })
+      const Host = Html.component({
+        name: "Host",
+        model: Schema.Struct({ selected: Schema.Unknown }),
+        message: Picked
+      }).make({
+        init: () => ({ selected: undefined }),
+        update: { PickedDays: ($, { selected }) => $.evolve({ selected }) },
+        view: (h, model) =>
+          Calendar(h, {
+            today: utc(today),
+            ...setup(utc),
+            selected: model.selected,
+            onSelect: (selected: unknown) => Picked.PickedDays({ selected })
+          } as CalendarOptions<typeof Picked.Type>)
       })
       const mounted = await mount(Host)
-      const actual = await walk(start, keys)
+      const agrees = (index: number) =>
+        vi.waitFor(
+          () => expect(look(), `after ${steps.slice(0, index).map(([action]) => action).join("")}`).toEqual(expected[index]),
+          { timeout: 5000 }
+        )
+      enter()
+      await agrees(0)
+      for (const [index, step] of steps.entries()) {
+        await take(step)
+        await agrees(index + 1)
+      }
       await mounted.unmount()
-      expect(expected.join()).toContain("focus 2026-")
-      expect(actual).toEqual(expected)
+    }
+
+    const press = (...keys: ReadonlyArray<string>): ReadonlyArray<Step> => keys.map((key) => [key, 0])
+
+    it("a month the caller doesn't go to", async () => {
+      const setup: Setup = (day) => ({ month: day(today) })
+      await walk(setup, "2026-07-30", press("{PageDown}", "{ArrowRight}", "{PageDown}", "{ArrowDown}"))
+      await walk(setup, "2026-07-30", press("{ArrowDown}", "{ArrowUp}", "{PageUp}", "{Home}"))
+    })
+
+    it("over disabled days at a month's end", async () => {
+      await walk(
+        (day) => ({ disabled: [day("2026-07-31"), day("2026-08-01")] }),
+        "2026-07-30",
+        press("{ArrowRight}", "{ArrowLeft}", "{PageDown}", "{End}", "{ArrowUp}")
+      )
+    })
+
+    it("a leap day, by months and by years", async () => {
+      await walk(
+        (day) => ({ today: day("2028-02-29"), fixedWeeks: false }),
+        "2028-02-29",
+        press(
+          "{Shift>}{PageDown}{/Shift}",
+          "{Shift>}{PageUp}{/Shift}",
+          "{ArrowRight}",
+          "{ArrowRight}",
+          "{PageUp}",
+          "{PageUp}",
+          "{PageDown}",
+          "{Shift>}{ArrowUp}{/Shift}"
+        )
+      )
+    })
+
+    const actions = [
+      ...["{ArrowLeft}", "{ArrowRight}", "{ArrowUp}", "{ArrowDown}", "{Home}", "{End}", "{PageUp}", "{PageDown}"],
+      ...["{ArrowLeft}", "{ArrowRight}", "{ArrowUp}", "{ArrowDown}"].map((key) => `{Shift>}${key}{/Shift}`),
+      ...["{Enter}", "{Enter}", " ", "click", "click", "Next", "Previous", "{Tab}", "{Shift>}{Tab}{/Shift}"]
+    ]
+
+    /** Steps drawn by lot, the same for the same seed. */
+    const drawn = (seed: number, count: number): ReadonlyArray<Step> => {
+      let state = seed
+      const next = () => {
+        state = (Math.imul(state, 1103515245) + 12345) & 0x7fffffff
+        return state / 0x80000000
+      }
+      return Array.from({ length: count }, () => [actions[Math.floor(next() * actions.length)]!, next()])
+    }
+
+    const setups: Readonly<Record<string, Setup>> = {
+      "a range over two months": () => ({ mode: "range", numberOfMonths: 2 }),
+      "weeks from Monday": () => ({ weekStartsOn: 1 }),
+      "a range of 2 to 9 nights without weekends, weeks from Saturday": (day) => ({
+        mode: "range",
+        min: 2,
+        max: 9,
+        excludeDisabled: true,
+        disabled: [{ dayOfWeek: [0, 6] }, day("2026-07-22")],
+        weekStartsOn: 6
+      }),
+      "one to four days, between two months, two at a time": (day) => ({
+        mode: "multiple",
+        min: 1,
+        max: 4,
+        startMonth: day("2026-05-15"),
+        endMonth: day("2026-10-03"),
+        numberOfMonths: 2,
+        pagedNavigation: true
+      }),
+      "a range that starts over, right to left, with hidden days": (day) => ({
+        mode: "range",
+        resetOnSelect: true,
+        showOutsideDays: false,
+        fixedWeeks: false,
+        hidden: { from: day("2026-07-28"), to: day("2026-08-02") },
+        dir: "rtl"
+      }),
+      "a required day from today on, three months in reverse, by ISO weeks": (day) => ({
+        required: true,
+        disabled: { before: day(today) },
+        numberOfMonths: 3,
+        reverseMonths: true,
+        ISOWeek: true
+      }),
+      "a range from June to a day in August": (day) => ({
+        mode: "range",
+        disabled: { before: day("2026-06-10"), after: day("2026-08-20") },
+        startMonth: day("2026-06-01")
+      }),
+      "a range with navigation disabled": (day) => ({
+        mode: "range",
+        required: true,
+        disableNavigation: true,
+        numberOfMonths: 2,
+        disabled: [day("2026-07-20"), day("2026-08-01")]
+      }),
+      "a range in months the caller doesn't change": (day) => ({
+        mode: "range",
+        min: 1,
+        month: day("2026-07-01"),
+        numberOfMonths: 2
+      })
+    }
+    for (const [index, [name, setup]] of Object.entries(setups).entries()) {
+      it(name, () => walk(setup, undefined, drawn(index + 1, 18)), 60_000)
     }
   })
 
@@ -1108,14 +1272,12 @@ const expectPicker = async (options: {
     scope
   })
   expect(result.design).toEqual([])
-  // The popup box's own variables are the popover's business (see `popover.test.tsx`), pinned by each
-  // test below. The calendar inside and the trigger are exact.
-  expect(result.rendered.filter((line) => !/> popover-popup: /.test(line))).toEqual([])
   return result
 }
 
 describe("calendar: languages", () => {
   const locales = Object.values(cossLocales) as ReadonlyArray<{ readonly code: string }>
+  const ported = (code: string) => Object.values(calendarLocales).find(({ tag }) => tag === code)!
   const spoken = { captionLayout: "dropdown", showWeekNumber: true } as const
 
   for (const code of ["de", "es", "fr", "it", "ja", "zh-CN", "ar", "pt-BR", "en-GB"]) {
@@ -1123,7 +1285,7 @@ describe("calendar: languages", () => {
       const locale = locales.find((locale) => locale.code === code)
       const result = await compare(
         { ...spoken, locale, selected: js(today) },
-        { ...spoken, locale: code, selected: utc(today) }
+        { ...spoken, locale: ported(code), selected: utc(today) }
       )
       expect(result.referenceHtml).toContain(`lang="${code}"`)
       expect(result.referenceHtml).not.toContain(code === "en-GB" ? "undefined" : "Navigation bar")
@@ -1144,6 +1306,9 @@ describe("calendar: languages", () => {
   it("says the same as the reference in each of its 95 languages", async () => {
     const months = { captionLayout: "dropdown-months", numberOfMonths: 12, showWeekNumber: true } as const
     expect(locales).toHaveLength(95)
+    // Under the same names, so an import from one is an import from the other.
+    expect(Object.entries(calendarLocales).map(([name, { tag }]) => [name, tag]))
+      .toEqual(Object.keys(cossLocales).map((name, index) => [name, locales[index]!.code]))
     for (const locale of locales) {
       const container = document.createElement("div")
       const root = createRoot(container)
@@ -1151,7 +1316,7 @@ describe("calendar: languages", () => {
       const Year = Html.component({ name: "Year", model: Schema.Null, message: Schema.Never }).make({
         init: () => null,
         update: ($) => $.model,
-        view: (h) => calendar(h, { ...months, defaultMonth: utc("2026-01-01"), locale: locale.code })
+        view: (h) => calendar(h, { ...months, defaultMonth: utc("2026-01-01"), locale: ported(locale.code) })
       })
       const { html } = await Effect.runPromise(HtmlServer.renderToHtml(Year, {}))
       const effect = new DOMParser().parseFromString(html, "text/html")
@@ -1167,6 +1332,27 @@ describe("calendar: languages", () => {
       expect(result.design).toEqual([])
       expect(result.rendered).toEqual([])
       expect(result.deviations).toEqual([])
+    }
+  })
+
+  it("Portugal numbers its weeks from Sunday, and week 1 is the first with four days", async () => {
+    const { pt } = calendarLocales
+    const portuguese = locales.find(({ code }) => code === "pt")!
+    for (const month of ["2025-12-01", "2026-01-01", "2026-12-01"]) {
+      for (const locale of [pt, { ...pt, tag: "pt-PT" }, "pt-PT"]) {
+        const result = await compare({ locale: portuguese, month: js(month), showWeekNumber: true }, {
+          locale,
+          month: utc(month),
+          showWeekNumber: true
+        })
+        const weeks = (html: string) =>
+          Array.from(
+            new DOMParser().parseFromString(html, "text/html").querySelectorAll("tbody th, tbody td"),
+            (cell) => cell.textContent
+          )
+        expect(weeks(result.effectHtml)).toEqual(weeks(result.referenceHtml))
+        if (locale === pt) expect(result.deviations).toEqual([])
+      }
     }
   })
 
@@ -1211,7 +1397,7 @@ describe("date picker", () => {
             )
         })
     })
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
@@ -1250,7 +1436,7 @@ describe("date picker", () => {
             )
         })
     })
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
@@ -1294,7 +1480,7 @@ describe("date picker", () => {
             )
         })
     })
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
@@ -1401,7 +1587,7 @@ describe("date picker", () => {
             )
         })
     })
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",
@@ -1430,7 +1616,7 @@ describe("date picker", () => {
             )
         })
     })
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
     expect(result.deviations).toMatchInlineSnapshot(`
       [
         "div[2] > popover-positioner > popover-popup: style --nested-dialogs (absent) is "0"",

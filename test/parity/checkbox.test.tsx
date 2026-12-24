@@ -581,6 +581,52 @@ describe("checkbox", () => {
     `)
   })
 
+  it("disabled in an invalid field", async () => {
+    const result = await parity({
+      reference: (
+        <CossField invalid>
+          <CossFieldLabel><CossCheckbox disabled /> Accept terms</CossFieldLabel>
+        </CossField>
+      ),
+      effect: (h) =>
+        Field(h, {
+          props: { invalid: true },
+          view: (field) =>
+            FieldRoot(h, field).children(
+              FieldLabel(h, field).children(
+                Checkbox(h, { props: { disabled: true }, element: field.control(h.button) }),
+                " Accept terms"
+              )
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > field-label > checkbox: appearance "none" is "button"",
+        "field > field-label > checkbox: text-align "start" is "center"",
+        "field > field-label > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    // The control points at the field's error, which this field doesn't draw.
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > field-label: for "(missing)" is "@checkbox"",
+        "field > field-label: id "(generated)" is (absent)",
+        "field > field-label > checkbox: tag <span> is <button>",
+        "field > field-label > checkbox: aria-describedby (absent) is "(missing)"",
+        "field > field-label > checkbox: aria-disabled "true" is (absent)",
+        "field > field-label > checkbox: aria-labelledby "@field-label" is (absent)",
+        "field > field-label > checkbox: disabled (absent) is """,
+        "field > field-label > checkbox: style vertical-align (absent) is "1px"",
+        "field > field-label > checkbox: tabindex "-1" is (absent)",
+        "field > field-label > checkbox: type (absent) is "button"",
+      ]
+    `)
+  })
+
   it("in a disabled field, checked", async () => {
     const result = await parity({
       reference: (
@@ -768,6 +814,130 @@ describe("checkbox", () => {
         "div > checkbox: id "(generated)" is (absent)",
         "div > checkbox: tabindex "0" is (absent)",
         "div > checkbox: type (absent) is "button"",
+      ]
+    `)
+  })
+
+  it("a cursor and an alignment of the caller's behind a variant, on lines of text", async () => {
+    const result = await parity({
+      reference: (
+        <div className="cursor-pointer">
+          <p><CossCheckbox className="hover:cursor-help sm:cursor-crosshair" /> Screen</p>
+          <p><CossCheckbox className="sm:align-middle" /> Aligned</p>
+          <p><CossCheckbox className="data-unchecked:cursor-zoom-in" /> Unchecked</p>
+          <p><CossCheckbox className="data-unchecked:cursor-zoom-in" defaultChecked /> Checked</p>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("cursor-pointer").children(
+          h.p.children(Checkbox(h, { key: "screen", class: "hover:cursor-help sm:cursor-crosshair" }), " Screen"),
+          h.p.children(Checkbox(h, { key: "aligned", class: "sm:align-middle" }), " Aligned"),
+          h.p.children(Checkbox(h, { key: "unchecked", class: "data-unchecked:cursor-zoom-in" }), " Unchecked"),
+          h.p.children(
+            Checkbox(h, { key: "checked", class: "data-unchecked:cursor-zoom-in", props: { checked: true } }),
+            " Checked"
+          )
+        )
+    })
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > p[1] > checkbox: appearance "none" is "button"",
+        "div > p[1] > checkbox: text-align "start" is "center"",
+        "div > p[1] > checkbox: vertical-align "baseline" is "1px"",
+        "div > p[2] > checkbox: appearance "none" is "button"",
+        "div > p[2] > checkbox: text-align "start" is "center"",
+        "div > p[3] > checkbox: appearance "none" is "button"",
+        "div > p[3] > checkbox: text-align "start" is "center"",
+        "div > p[3] > checkbox: vertical-align "baseline" is "1px"",
+        "div > p[4] > checkbox: appearance "none" is "button"",
+        "div > p[4] > checkbox: text-align "start" is "center"",
+        "div > p[4] > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > p[1] > checkbox: tag <span> is <button>",
+        "div > p[1] > checkbox: id "(generated)" is (absent)",
+        "div > p[1] > checkbox: style vertical-align (absent) is "1px"",
+        "div > p[1] > checkbox: tabindex "0" is (absent)",
+        "div > p[1] > checkbox: type (absent) is "button"",
+        "div > p[2] > checkbox: tag <span> is <button>",
+        "div > p[2] > checkbox: id "(generated)" is (absent)",
+        "div > p[2] > checkbox: style cursor (absent) is "inherit"",
+        "div > p[2] > checkbox: tabindex "0" is (absent)",
+        "div > p[2] > checkbox: type (absent) is "button"",
+        "div > p[3] > checkbox: tag <span> is <button>",
+        "div > p[3] > checkbox: id "(generated)" is (absent)",
+        "div > p[3] > checkbox: style vertical-align (absent) is "1px"",
+        "div > p[3] > checkbox: tabindex "0" is (absent)",
+        "div > p[3] > checkbox: type (absent) is "button"",
+        "div > p[4] > checkbox: tag <span> is <button>",
+        "div > p[4] > checkbox: id "(generated)" is (absent)",
+        "div > p[4] > checkbox: style cursor (absent) is "inherit"",
+        "div > p[4] > checkbox: style vertical-align (absent) is "1px"",
+        "div > p[4] > checkbox: tabindex "0" is (absent)",
+        "div > p[4] > checkbox: type (absent) is "button"",
+        "div > p[4] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
+      ]
+    `)
+  })
+
+  it("other borders and paddings, on lines of text", async () => {
+    const classes = ["border-2", "border-0", "p-0.5", "border-b-4 pb-1"]
+    const result = await parity({
+      reference: <div>{classes.map((name) => <p key={name}><CossCheckbox className={name} /> {name}</p>)}</div>,
+      effect: (h) =>
+        h.div.children(classes.map((name) => h.p.key(name).children(Checkbox(h, { key: name, class: name }), " ", name)))
+    })
+    // No box differs: the lift is the bottom border and padding of each.
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
+    // inline style that puts the button on a text line where the span is.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > p[1] > checkbox: appearance "none" is "button"",
+        "div > p[1] > checkbox: text-align "start" is "center"",
+        "div > p[1] > checkbox: vertical-align "baseline" is "2px"",
+        "div > p[2] > checkbox: appearance "none" is "button"",
+        "div > p[2] > checkbox: text-align "start" is "center"",
+        "div > p[2] > checkbox: vertical-align "baseline" is "0px"",
+        "div > p[3] > checkbox: appearance "none" is "button"",
+        "div > p[3] > checkbox: text-align "start" is "center"",
+        "div > p[3] > checkbox: vertical-align "baseline" is "3px"",
+        "div > p[4] > checkbox: appearance "none" is "button"",
+        "div > p[4] > checkbox: text-align "start" is "center"",
+        "div > p[4] > checkbox: vertical-align "baseline" is "8px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div > p[1] > checkbox: tag <span> is <button>",
+        "div > p[1] > checkbox: id "(generated)" is (absent)",
+        "div > p[1] > checkbox: style cursor (absent) is "inherit"",
+        "div > p[1] > checkbox: style vertical-align (absent) is "2px"",
+        "div > p[1] > checkbox: tabindex "0" is (absent)",
+        "div > p[1] > checkbox: type (absent) is "button"",
+        "div > p[2] > checkbox: tag <span> is <button>",
+        "div > p[2] > checkbox: id "(generated)" is (absent)",
+        "div > p[2] > checkbox: style cursor (absent) is "inherit"",
+        "div > p[2] > checkbox: style vertical-align (absent) is "0px"",
+        "div > p[2] > checkbox: tabindex "0" is (absent)",
+        "div > p[2] > checkbox: type (absent) is "button"",
+        "div > p[3] > checkbox: tag <span> is <button>",
+        "div > p[3] > checkbox: id "(generated)" is (absent)",
+        "div > p[3] > checkbox: style cursor (absent) is "inherit"",
+        "div > p[3] > checkbox: style vertical-align (absent) is "3px"",
+        "div > p[3] > checkbox: tabindex "0" is (absent)",
+        "div > p[3] > checkbox: type (absent) is "button"",
+        "div > p[4] > checkbox: tag <span> is <button>",
+        "div > p[4] > checkbox: id "(generated)" is (absent)",
+        "div > p[4] > checkbox: style cursor (absent) is "inherit"",
+        "div > p[4] > checkbox: style vertical-align (absent) is "8px"",
+        "div > p[4] > checkbox: tabindex "0" is (absent)",
+        "div > p[4] > checkbox: type (absent) is "button"",
       ]
     `)
   })

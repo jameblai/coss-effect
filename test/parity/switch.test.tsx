@@ -380,6 +380,51 @@ describe("switch", () => {
     `)
   })
 
+  it("disabled in an invalid field", async () => {
+    const result = await parity({
+      reference: (
+        <CossField invalid>
+          <CossFieldLabel><CossSwitch disabled /> Accept terms</CossFieldLabel>
+        </CossField>
+      ),
+      effect: (h) =>
+        Field(h, {
+          props: { invalid: true },
+          view: (field) =>
+            FieldRoot(h, field).children(
+              FieldLabel(h, field).children(
+                Switch(h, { props: { disabled: true }, element: field.control(h.button) }),
+                " Accept terms"
+              )
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > field-label > switch: appearance "none" is "button"",
+        "field > field-label > switch: text-align "start" is "center"",
+      ]
+    `)
+    // The control points at the field's error, which this field doesn't draw.
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "field > field-label: for "(missing)" is "@switch"",
+        "field > field-label: id "(generated)" is (absent)",
+        "field > field-label > switch: tag <span> is <button>",
+        "field > field-label > switch: aria-describedby (absent) is "(missing)"",
+        "field > field-label > switch: aria-disabled "true" is (absent)",
+        "field > field-label > switch: aria-labelledby "@field-label" is (absent)",
+        "field > field-label > switch: disabled (absent) is """,
+        "field > field-label > switch: tabindex "-1" is (absent)",
+        "field > field-label > switch: type (absent) is "button"",
+        "field > field-label > switch > switch-thumb: aria-hidden (absent) is "true"",
+        "field > field-label > switch > switch-thumb: data-invalid "" is (absent)",
+      ]
+    `)
+  })
+
   it("in a disabled field", async () => {
     const result = await parity({
       reference: (
@@ -421,6 +466,50 @@ describe("switch", () => {
         "field > field-label > switch: tabindex "-1" is (absent)",
         "field > field-label > switch: type (absent) is "button"",
         "field > field-label > switch > switch-thumb: aria-hidden (absent) is "true"",
+      ]
+    `)
+  })
+
+  it("a cursor of the caller's behind a variant", async () => {
+    const result = await parity({
+      reference: (
+        <CossLabel className="cursor-pointer">
+          <CossSwitch className="data-unchecked:cursor-zoom-in" />
+          <CossSwitch className="data-unchecked:cursor-zoom-in" defaultChecked />
+        </CossLabel>
+      ),
+      effect: (h) =>
+        Label(h, { class: "cursor-pointer" }).children(
+          Switch(h, { class: "data-unchecked:cursor-zoom-in" }),
+          Switch(h, { class: "data-unchecked:cursor-zoom-in", props: { checked: true } })
+        )
+    })
+    expect(result.design).toEqual([])
+    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "label > switch[1]: appearance "none" is "button"",
+        "label > switch[1]: text-align "start" is "center"",
+        "label > switch[2]: appearance "none" is "button"",
+        "label > switch[2]: text-align "start" is "center"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "label: id "(generated)" is (absent)",
+        "label > switch[1]: tag <span> is <button>",
+        "label > switch[1]: aria-labelledby "@label" is (absent)",
+        "label > switch[1]: id "(generated)" is (absent)",
+        "label > switch[1]: tabindex "0" is (absent)",
+        "label > switch[1]: type (absent) is "button"",
+        "label > switch[1] > switch-thumb: aria-hidden (absent) is "true"",
+        "label > switch[2]: tag <span> is <button>",
+        "label > switch[2]: aria-labelledby "@label" is (absent)",
+        "label > switch[2]: id "(generated)" is (absent)",
+        "label > switch[2]: style cursor (absent) is "inherit"",
+        "label > switch[2]: tabindex "0" is (absent)",
+        "label > switch[2]: type (absent) is "button"",
+        "label > switch[2] > switch-thumb: aria-hidden (absent) is "true"",
       ]
     `)
   })

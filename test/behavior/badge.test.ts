@@ -56,8 +56,7 @@ describe("badge", () => {
     expect(box.height).toBeGreaterThan(0)
 
     await userEvent.click(document.querySelector("[aria-label='Remove badge']")!)
-    await mounted.settle()
-    expect(badges().map((badge) => badge.textContent)).toEqual(["Filter"])
+    await expect.poll(() => badges().map((badge) => badge.textContent)).toEqual(["Filter"])
   })
 
   it("drawn as a button, keeps the element's click and toggles its look", async () => {
@@ -68,13 +67,11 @@ describe("badge", () => {
     expect(getComputedStyle(filter()).cursor).toBe("pointer")
 
     await userEvent.click(filter())
-    await mounted.settle()
-    expect(filter().getAttribute("aria-pressed")).toBe("true")
+    await expect.poll(() => filter().getAttribute("aria-pressed")).toBe("true")
     expect(filter().className).toContain("bg-primary")
 
     filter().focus()
     await userEvent.keyboard("{Enter}")
-    await mounted.settle()
-    expect(filter().getAttribute("aria-pressed")).toBe("false")
+    await expect.poll(() => filter().getAttribute("aria-pressed")).toBe("false")
   })
 })

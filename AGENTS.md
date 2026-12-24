@@ -34,6 +34,13 @@ src/ui/<slug>.ts            THE PRODUCT: one file per coss ui component, same sl
 src/lib/cn.ts               cn(): joins classes, tailwind-merge resolves conflicts
 src/lib/element.ts          styled(): data-slot + merged classes on a builder
 src/lib/icons.ts            the lucide icons the components draw, as inline SVG
+src/lib/popup.ts            popupInBody: the inline text reset of a popup shown in place
+src/lib/inline-box.ts       makes a kit <button> control sit and point as an inline box does
+src/lib/menu-parts.ts       what the menu and the context menu share
+src/lib/open-from-label.ts  makes a label's click open a select or a combobox drawn as a button
+src/lib/value-bar.ts        what the progress bar and the meter share
+src/lib/calendar-locales.ts the calendar's languages, one constant each: only imported ones are bundled
+src/lib/composer-*.ts       the composer's document model and editor
 src/styles/globals.css      coss ui's theme tokens (light and dark)
 test/parity/<slug>.test.tsx the port against the reference, in real Chromium
 test/behavior/<slug>.test.ts the port driven with real clicks and keys
@@ -140,7 +147,7 @@ Read these before fighting the kit.
 - `styled(element, slot, ...classes)` joins the component's classes with
   `cn` and puts classes already on `element` **first, unmerged**, which is
   what a coss `render={<a className="x" />}` does. Don't write a local copy.
-  Type an `element` option as `E extends Parameters<typeof styled>[0]` and
+  Type an `element` option as `E extends Styleable` and
   return `ReturnType<E["attr"]>` (a bare `h.div` is a callable shorthand: the
   result is its plain builder).
 - Three React compositions, three Effect spellings:
@@ -304,6 +311,44 @@ Read these before fighting the kit.
 - Motion tests: attach `transitionrun` listeners before opening, read state
   in a `MutationObserver`, and call a popup at rest only when
   `getAnimations()` is empty. Don't sample frames.
+
+**What the verification round added**
+
+- A popup shown in place inherits the text styles around its trigger (a
+  table cell's `whitespace-nowrap`, an addon's `cursor-text`). Every
+  top-layer element (a positioner; the **portal** of a dialog, sheet or
+  drawer; the toast viewport) spreads `popupInBody` from `#lib/popup` first
+  in its inline style, then its own declarations. The harness reports it as
+  one deviation line. It can't reset the font family.
+- A kit view returns one node. Wrapping a trigger and its popup in a `<div>`
+  breaks coss's direct-child selectors (`has-[>button]` on an addon, a
+  group's siblings, a card footer). The idiom, for consumers and tests: call
+  the kit component **around** the styled container and return the container
+  from its view. A popup with no trigger goes outside such containers.
+- `field.member` doesn't follow the focus: a control made of members (a
+  checkbox or radio group, an OTP field, a select) needs
+  `field.focusWithin(...)` around them, or the field is never focused or
+  touched. A label connects to a control with a popup only when the kit
+  `Field` and the control's kit component get the same `id` prop.
+- A view function that owns a boolean state reads the native attribute from
+  `node.elementAttrs` in its forward, so one chained after the call counts
+  (`Input(h).attrs({ disabled: "" })`).
+- The kit reads `[autofocus]` once, in the first frame of a popup's
+  opening. A mark the port adds for it can be removed two frames after
+  `transitionStatus` stops being `"starting"`: see `FocusDrawerPopup` in
+  `src/ui/drawer.ts`.
+- `src/ui/calendar.ts` has its own component for the shown month, focus and
+  keys: the kit's `Calendar` owns the tab stop and doesn't skip unavailable
+  days as coss's does.
+- `Group` keeps coss's sibling selectors right around popups drawn in place
+  by recognising them: a tooltip's popup by its component name
+  (`TooltipPresence`), the kit's `NumberField`, and the kit marks
+  `data-dialog-portal`, `data-dialog-trigger`, `data-menu-trigger`,
+  `data-preview-card-trigger`, `data-combobox-inside`,
+  `data-combobox-positioner` and ids ending in `-trigger` / `-popup`. Its
+  parity test has a case per popup: a rename there fails a test.
+- A `rendered` list that is empty is asserted with `toEqual([])`, never an
+  inline snapshot of `[]`, which `-u` would rewrite.
 
 **Animation**
 

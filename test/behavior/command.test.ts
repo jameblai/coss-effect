@@ -173,7 +173,7 @@ describe("command", () => {
     expect(popup()).toBeNull()
     await open()
     await vi.waitFor(() => expect(highlighted()).toEqual(["Linear"]))
-    expect(input().getAttribute("aria-activedescendant")).toBe(item("Linear").id)
+    await vi.waitFor(() => expect(input().getAttribute("aria-activedescendant")).toBe(item("Linear").id))
     expect(popup()!.getAttribute("role")).toBe("dialog")
     expect(trigger().getAttribute("aria-expanded")).toBe("true")
 
@@ -196,7 +196,7 @@ describe("command", () => {
     await userEvent.keyboard("ip")
     await vi.waitFor(() => expect(labels()).toEqual(["Clipboard History", "Create Snippet"]))
     expect(all("command-group-label").map((label) => label.textContent)).toEqual(["Commands"])
-    expect(highlighted()).toEqual(["Clipboard History"])
+    await vi.waitFor(() => expect(highlighted()).toEqual(["Clipboard History"]))
     expect(slot("command-empty")!.getBoundingClientRect().height).toBe(0)
 
     await userEvent.keyboard("zz")
@@ -211,7 +211,7 @@ describe("command", () => {
 
     await userEvent.keyboard("{Backspace}{Backspace}{Backspace}{Backspace}")
     await vi.waitFor(() => expect(labels()).toHaveLength(6))
-    expect(highlighted()).toEqual(["Linear"])
+    await vi.waitFor(() => expect(highlighted()).toEqual(["Linear"]))
   })
 
   it("moves with the arrow keys, wrapping at both ends, and runs a command with Enter", async () => {
@@ -226,12 +226,12 @@ describe("command", () => {
     await vi.waitFor(() => expect(highlighted()).toEqual(["Linear"]))
     await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}")
     await closed()
-    expect(ran()).toBe("Slack")
+    await vi.waitFor(() => expect(ran()).toBe("Slack"))
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
 
     // It opens again from the start.
     await open()
-    expect(input().value).toBe("")
+    await vi.waitFor(() => expect(input().value).toBe(""))
     await vi.waitFor(() => expect(labels()).toHaveLength(6))
   })
 
@@ -242,7 +242,7 @@ describe("command", () => {
     await vi.waitFor(() => expect(highlighted()).toEqual(["Create Snippet"]))
     await userEvent.keyboard("{Enter}")
     await closed()
-    expect(ran()).toBe("Create Snippet")
+    await vi.waitFor(() => expect(ran()).toBe("Create Snippet"))
   })
 
   it("the pointer highlights a command, which stays when it leaves, and a click runs it", async () => {
@@ -256,7 +256,7 @@ describe("command", () => {
     expect(highlighted()).toEqual(["Slack"])
     await userEvent.click(item("Figma"))
     await closed()
-    expect(ran()).toBe("Figma")
+    await vi.waitFor(() => expect(ran()).toBe("Figma"))
   })
 
   it("a disabled command doesn't run", async () => {

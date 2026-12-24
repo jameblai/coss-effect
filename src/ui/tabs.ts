@@ -14,7 +14,9 @@ import {
 /** What a kit `Tabs`'s `view` closure receives. */
 export type TabsParts = Component.Headless.Parts<typeof Tabs>
 
+/** The look of a `TabsList`: a pill on a muted surface, or a line under the active tab. */
 export type TabsVariant = "default" | "underline"
+/** The height of a `TabsList`'s tabs: `"sm"`, `"default"` or `"lg"`. */
 export type TabsSize = SegmentedControlSize
 
 interface ClassOption {
@@ -37,7 +39,11 @@ const drawnBy = (tabs: TabsParts): DrawnTabs => {
   return drawn
 }
 
-/** Around the list and the panels. A vertical root puts the list beside the panels. */
+/**
+ * Around the list and the panels, beside each other when the kit `Tabs` is
+ * vertical. Draw it in the kit's `view`:
+ * `TabsRoot(h, tabs).children(TabsList(h, tabs).children(...), TabsPanel(h, tabs, { value: "a" })?.children("..."))`.
+ */
 export const TabsRoot = <Msg>(h: Html.H<Msg>, tabs: TabsParts, options: ClassOption = {}) =>
   tabs.root(
     h.div
@@ -45,6 +51,7 @@ export const TabsRoot = <Msg>(h: Html.H<Msg>, tabs: TabsParts, options: ClassOpt
       .attr("data-slot", "tabs")
   )
 
+/** The options of `TabsList`. */
 export interface TabsListOptions extends ClassOption {
   /** `"default"` draws the tabs on a muted surface under a sliding pill; `"underline"` under a sliding line. */
   readonly variant?: TabsVariant | undefined
@@ -56,6 +63,9 @@ export interface TabsListOptions extends ClassOption {
  * The row (or column) of tabs, with the indicator that slides to the active
  * one. Chain the tabs as children:
  * `TabsList(h, tabs).children(TabsTab(h, tabs, { value: "a" }).children("A"))`.
+ * It styles its direct children, so call a component a tab belongs to around
+ * the tabs instead of wrapping the tab in a `<div>`:
+ * `Tooltip(h, { props, onEmit, view: (tooltip) => TabsRoot(h, tabs).children(TabsList(h, tabs).children(...), TooltipPopup(h, tooltip).children("A")) })`.
  */
 export const TabsList = <Msg>(h: Html.H<Msg>, tabs: TabsParts, options: TabsListOptions = {}) => {
   const variant = options.variant ?? "default"
@@ -90,6 +100,7 @@ export const TabsList = <Msg>(h: Html.H<Msg>, tabs: TabsParts, options: TabsList
     )
 }
 
+/** The options of `TabsTab`, next to `element`. */
 export interface TabsTabOptions extends ClassOption {
   /** The value of the entry in the `tabs` prop this tab stands for. */
   readonly value: string
@@ -108,7 +119,8 @@ const tabClass = (size: TabsSize, className: string | undefined): string =>
 /**
  * One tab, a button: `TabsTab(h, tabs, { value: "overview" }).children("Overview")`.
  * Pass `element: h.a.attr("href", "/overview")` for a tab that is a link, or
- * another part to stack the tab on: `element: TooltipTrigger(h, tooltip)`.
+ * another part to stack the tab on: `element: TooltipTrigger(h, tooltip)`, with
+ * the `Tooltip` called around the tabs, as `TabsList` shows.
  */
 export function TabsTab<Msg, R = never>(
   h: Html.H<Msg>,
@@ -138,10 +150,11 @@ export function TabsTab<Msg, R = never>(
         class: node.elementAttrs["class"]?.replace(className, () => tabClass(listSize, options.class)),
         "data-size": listSize
       })
+      const marked = node.elementAttrs["aria-selected"] === "true" ? sized.attr("data-composite-item-active", "") : sized
       // The kit links a tab to its panel, but not from inside another component, such as a tooltip.
       return node.elementAttrs["aria-controls"] === undefined
-        ? sized.attr("aria-controls", drawn.panelIds.get(options.value))
-        : sized
+        ? marked.attr("aria-controls", drawn.panelIds.get(options.value))
+        : marked
     })
   const tab = tabs.tab({ element, value: options.value })
   // An enabled button tab says so, as a disabled one does.
@@ -159,13 +172,20 @@ export const TabsPanel = <Msg>(
   tabs: TabsParts,
   options: ClassOption & { readonly value: string }
 ) => {
+  const { panelIds } = drawnBy(tabs)
+  // Its place among the panels drawn, where the kit writes its tab's place among the tabs.
+  const index = panelIds.size
   const panel = tabs.panel({
-    element: h.div.class(cn("flex-1 outline-none", options.class)).attr("data-slot", "tabs-content"),
+    element: h.div
+      .class(cn("flex-1 outline-none", options.class))
+      .attr("data-slot", "tabs-content")
+      .forward((node) => node.attr("data-index", String(index))),
     value: options.value
   })
   const id = panel?.elementAttrs["id"]
-  if (id !== undefined) drawnBy(tabs).panelIds.set(options.value, id)
+  if (id !== undefined) panelIds.set(options.value, id)
   return panel
 }
 
+/** Other names of `TabsPanel` and `TabsTab`. */
 export { TabsPanel as TabsContent, TabsTab as TabsTrigger }

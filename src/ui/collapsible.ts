@@ -22,6 +22,10 @@ export const CollapsibleRoot = <Msg>(h: Html.H<Msg>, collapsible: CollapsiblePar
  * The button that opens and closes the panel. It has no look of its own: give
  * it one with `class`, or pass it to `Button` as `element`:
  * `Button(h, { element: CollapsibleTrigger(h, collapsible), variant: "ghost" }).children("Details")`.
+ * For a trigger inside a container whose classes look at its direct children,
+ * such as `Card`, return the container from the collapsible's `view`, without
+ * a `<div>` around the parts:
+ * `Collapsible(h, { props, onEmit, view: (collapsible) => Card(h).children(CardFooter(h).children(CollapsibleTrigger(h, collapsible).children("Details"))) })`.
  */
 export const CollapsibleTrigger = <Msg>(h: Html.H<Msg>, collapsible: CollapsibleParts, options: ClassOption = {}) =>
   collapsible.trigger(h.button.attr("class", options.class).attr("data-slot", "collapsible-trigger"))
@@ -41,4 +45,5 @@ export const CollapsiblePanel = <Msg>(h: Html.H<Msg>, collapsible: CollapsiblePa
       .attr("data-slot", "collapsible-panel")
   )
 
+/** Another name of `CollapsiblePanel`. */
 export { CollapsiblePanel as CollapsibleContent }

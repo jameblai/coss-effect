@@ -6,14 +6,17 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
+  SheetBackdrop,
   SheetClose,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetPanel,
   SheetPopup,
+  SheetPortal,
   SheetTitle,
-  SheetTrigger
+  SheetTrigger,
+  SheetViewport
 } from "#ui/sheet"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -31,6 +34,7 @@ const Profile = Html.component({
     side: Side,
     variant: Schema.Literals(["default", "inset"]),
     tall: Schema.Boolean,
+    layersByHand: Schema.Boolean,
     keepMounted: Schema.Boolean
   }),
   model: Schema.Struct({ open: Schema.Boolean, saves: Schema.Number }),
@@ -50,33 +54,51 @@ const Profile = Html.component({
         RequestedClose: () => Message.RequestedCloseProfileSheet(),
         Settled: () => undefined
       },
-      view: (sheet) =>
-        h.div.children(
+      view: (sheet) => {
+        const { side, variant } = h.props
+        const content = [
+          SheetHeader(h).children(
+            SheetTitle(h, sheet).children("Edit profile"),
+            SheetDescription(h, sheet).children("Make changes to your profile here.")
+          ),
+          SheetPanel(h, { children: [h.div.class(h.props.tall ? "h-[2000px]" : "h-40").children("Body")] }),
+          SheetFooter(h).children(
+            Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel"),
+            Button(h, { onPress: Message.ClickedSave() }).attr("data-test", "save").children("Save")
+          )
+        ]
+        return h.div.children(
           Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open Sheet"),
           h.output.children(String(model.saves)),
-          SheetPopup(h, sheet, { side: h.props.side, variant: h.props.variant })?.children(
-            SheetHeader(h).children(
-              SheetTitle(h, sheet).children("Edit profile"),
-              SheetDescription(h, sheet).children("Make changes to your profile here.")
-            ),
-            SheetPanel(h, { children: [h.div.class(h.props.tall ? "h-[2000px]" : "h-40").children("Body")] }),
-            SheetFooter(h).children(
-              Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel"),
-              Button(h, { onPress: Message.ClickedSave() }).attr("data-test", "save").children("Save")
+          h.props.layersByHand
+            ? SheetPortal(h, sheet)?.children(
+              SheetBackdrop(h, sheet),
+              SheetViewport(h, sheet, { side, variant }).children(
+                sheet.popup(h.div.class("flex max-h-full min-h-0 flex-col").attr("data-slot", "sheet-popup"))
+                  .children(content)
+              )
             )
-          )
+            : SheetPopup(h, sheet, { side, variant })?.children(content)
         )
+      }
     })
 })
 
 type Side = typeof Side.Type
 
-const props = (side: Side, options: { variant?: "default" | "inset"; tall?: boolean; keepMounted?: boolean } = {}) => ({
+const props = (
+  side: Side,
+  options: { variant?: "default" | "inset"; tall?: boolean; keepMounted?: boolean; layersByHand?: boolean } = {}
+) => ({
   side,
   variant: options.variant ?? "default",
   tall: options.tall ?? false,
+  layersByHand: options.layersByHand ?? false,
   keepMounted: options.keepMounted ?? false
 })
+
+/** Waits for a condition. A loaded machine can take far longer than the transition it waits for. */
+const until = <T>(check: () => T | Promise<T>): Promise<T> => vi.waitFor(check, { timeout: 8000 })
 
 const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=sheet-${name}]`)
 const popup = () => slot("popup")
@@ -91,10 +113,10 @@ describe("sheet", () => {
 
   const openSheet = async () => {
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(popup()?.contains(document.activeElement)).toBe(true))
+    await until(() => expect(popup()?.contains(document.activeElement)).toBe(true))
     await mounted!.settle()
   }
-  const closed = () => vi.waitFor(() => expect(popup()).toBeNull())
+  const closed = () => until(() => expect(popup()).toBeNull())
 
   it("closes from Cancel, the corner button, Escape and a press outside, and gives focus back to its trigger", async () => {
     mounted = await mount(Profile, props("right"))
@@ -113,7 +135,7 @@ describe("sheet", () => {
       expect(popup()!.getAttribute("aria-describedby")).toBe(slot("description")!.id)
       await close()
       await closed()
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
     expect(document.querySelector("output")!.textContent).toBe("0")
   })
@@ -123,7 +145,7 @@ describe("sheet", () => {
     await openSheet()
     await userEvent.click(slot("title")!)
     await mounted.settle()
-    expect(popup()).not.toBeNull()
+    expect(popup()!.hasAttribute("data-open")).toBe(true)
 
     await userEvent.click(document.querySelector("[data-test=save]")!)
     await closed()
@@ -134,10 +156,10 @@ describe("sheet", () => {
     mounted = await mount(Profile, props("right"))
     trigger().focus()
     await userEvent.keyboard("{Enter}")
-    await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+    await until(() => expect(document.activeElement).toBe(slot("close")))
     for (let index = 0; index < 4; index++) {
       await userEvent.keyboard("{Tab}")
-      expect(popup()!.contains(document.activeElement)).toBe(true)
+      await until(() => expect(popup()!.contains(document.activeElement)).toBe(true))
     }
   })
 
@@ -162,19 +184,24 @@ describe("sheet", () => {
     }
   })
 
-  it("focuses the first control, not the panel, when the panel overflows", async () => {
-    mounted = await mount(Profile, props("right", { tall: true }))
+  it.each([
+    ["in a SheetPopup", false],
+    ["in layers composed by hand", true]
+  ])("focuses the first control, not the panel, when the panel overflows, %s", async (_name, layersByHand) => {
+    mounted = await mount(Profile, props("right", { layersByHand, tall: true }))
     for (const open of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(trigger())]) {
       trigger().focus()
       await open()
-      await vi.waitFor(() => expect(document.activeElement).toBe(slot("close")))
+      await until(() => expect(document.activeElement).toBe(slot("close")))
       await mounted.settle()
       expect(document.activeElement).toBe(slot("close"))
-      expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
+      await until(() =>
+        expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
+      )
       // Enter presses Cancel, which has the focus.
       await userEvent.keyboard("{Enter}")
       await closed()
-      await vi.waitFor(() => expect(document.activeElement).toBe(trigger()))
+      await until(() => expect(document.activeElement).toBe(trigger()))
     }
   })
 
@@ -188,25 +215,38 @@ describe("sheet", () => {
 
     viewport.focus()
     await userEvent.keyboard("{End}")
-    await vi.waitFor(() => expect(viewport.scrollTop).toBeGreaterThan(0))
+    await until(() => expect(viewport.scrollTop).toBeGreaterThan(0))
     expect(slot("header")!.getBoundingClientRect().top).toBe(0)
   })
 
-  it("hides instead of leaving the document when kept mounted, and still slides out", async () => {
+  it("hides instead of leaving the document when kept mounted, and still slides in and out", async () => {
     mounted = await mount(Profile, props("right", { keepMounted: true }), { motion: true })
     const kept = popup()!
     expect(kept.checkVisibility()).toBe(false)
-    for (let index = 0; index < 2; index++) {
-      await userEvent.click(trigger())
-      await vi.waitFor(() => expect(getComputedStyle(kept)).toMatchObject({ opacity: "1", translate: "none" }))
-      expect(kept.checkVisibility()).toBe(true)
-      expect(kept.getBoundingClientRect().right).toBe(innerWidth)
+    const ran: Array<string> = []
+    const onRun = (event: TransitionEvent) => {
+      if (event.target === kept) ran.push(event.propertyName)
+    }
+    document.addEventListener("transitionrun", onRun)
+    try {
+      for (let index = 0; index < 2; index++) {
+        await userEvent.click(trigger())
+        await until(() => {
+          expect(kept.checkVisibility()).toBe(true)
+          expect(getComputedStyle(kept)).toMatchObject({ opacity: "1", translate: "none" })
+        })
+        expect(kept.getBoundingClientRect().right).toBe(innerWidth)
+        expect(ran).toEqual(expect.arrayContaining(["opacity", "translate"]))
 
-      const exit = new Promise((resolve) => kept.addEventListener("transitionend", resolve, { once: true }))
-      await userEvent.keyboard("{Escape}")
-      await exit
-      await vi.waitFor(() => expect(kept.checkVisibility()).toBe(false))
-      expect(popup()).toBe(kept)
+        ran.length = 0
+        await userEvent.keyboard("{Escape}")
+        await until(() => expect(kept.checkVisibility()).toBe(false))
+        expect(ran).toEqual(expect.arrayContaining(["opacity", "translate"]))
+        expect(popup()).toBe(kept)
+        ran.length = 0
+      }
+    } finally {
+      document.removeEventListener("transitionrun", onRun)
     }
   })
 
@@ -240,11 +280,11 @@ describe("sheet", () => {
       document.addEventListener("transitionrun", onRun)
       try {
         await userEvent.click(trigger())
-        await vi.waitFor(() => expect(first.size).toBe(2))
+        await until(() => expect(first.size).toBe(2))
         expect(first.get("popup")).toEqual({ starting: true, open: true, opacity: "0", translate: hidden[side] })
         expect(first.get("backdrop")).toMatchObject({ starting: true, open: true, opacity: "0" })
 
-        await vi.waitFor(() => {
+        await until(() => {
           for (const name of layers) {
             expect(slot(name)!.hasAttribute("data-starting-style")).toBe(false)
             expect(getComputedStyle(slot(name)!).opacity).toBe("1")

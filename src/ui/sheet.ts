@@ -2,8 +2,9 @@ import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Dialog, DialogTriggerElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
+import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
 import { type DialogTitleElement, type DialogTriggerParts, SkipScrollAreasOnOpen } from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
@@ -21,28 +22,30 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
-/** Any element builder of `h`. */
-type Styleable = Parameters<typeof styled>[0]
-
-type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
-
 /** `hidden` for a layer kept in the document (`keepMounted`) while nothing shows. */
 const hiddenUnlessShown = (sheet: SheetParts): "" | undefined => sheet.mounted ? undefined : ""
 
 /**
  * The layer above the page that holds the sheet. `SheetPopup` draws it.
  * `undefined` while the sheet is closed, unless the kit `Dialog`'s
- * `keepMounted` prop keeps it in the document.
+ * `keepMounted` prop keeps it in the document. It holds the one `onMount` an
+ * element takes: put a mount of your own on the viewport or the popup.
  */
-export const SheetPortal = <Msg>(h: Html.H<Msg>, sheet: SheetParts) => sheet.portal(h.div)
+export const SheetPortal = <Msg>(h: Html.H<Msg>, sheet: SheetParts) =>
+  sheet.portal(h.div.style(popupInBody).onMount(SkipScrollAreasOnOpen()))
 
 /**
  * The button that opens the sheet. To give it a look, pass it to `Button`:
  * `Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open")`.
  * For a sheet drawn somewhere else in the page, pass a `DialogCreateHandle`
  * in place of its parts.
+ *
+ * In a container styled by its direct children, such as `Group`, don't
+ * wrap the trigger and the popup in a `<div>`: call `Dialog` around the
+ * container and return the container from its `view`,
+ * `view: (sheet) => Group(h).children(SheetTrigger(h, sheet).children("Open"), SheetPopup(h, sheet)?.children(...))`.
  */
-export const SheetTrigger = <Msg>(h: Html.H<Msg>, sheet: DialogTriggerParts) =>
+export const SheetTrigger = <Msg>(h: Html.H<Msg>, sheet: DialogTriggerParts<Msg>) =>
   sheet.trigger(h.button.attr("data-slot", "sheet-trigger"))
 
 /** A button that closes the sheet. Pass it to `Button` as `element` to give it a look. */
@@ -60,6 +63,7 @@ export const SheetBackdrop = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: C
       .attrs({ "data-slot": "sheet-backdrop", hidden: hiddenUnlessShown(sheet) })
   )
 
+/** What `SheetViewport` takes. */
 export interface SheetViewportOptions extends ClassOption {
   readonly side?: SheetSide | undefined
   readonly variant?: SheetVariant | undefined
@@ -83,6 +87,7 @@ export const SheetViewport = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: S
   )
 }
 
+/** What `SheetPopup` takes for its close button, as `closeProps`. */
 export interface SheetCloseProps<Msg> {
   /** The button's label. `"Close"` unless set. */
   readonly "aria-label"?: string | undefined
@@ -92,6 +97,7 @@ export interface SheetCloseProps<Msg> {
   readonly element?: DialogTriggerElement<Msg> | undefined
 }
 
+/** What `SheetPopup` takes. */
 export interface SheetPopupOptions<Msg = never> extends ClassOption {
   /** The edge of the screen the sheet slides in from. `"right"` unless set. */
   readonly side?: SheetSide | undefined
@@ -141,7 +147,7 @@ export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: Shee
     .forward((popup) =>
       portal.children(
         SheetBackdrop(h, sheet),
-        SheetViewport(h, sheet, { side, variant }).onMount(SkipScrollAreasOnOpen()).children(
+        SheetViewport(h, sheet, { side, variant }).children(
           popup.children(
             options.showCloseButton !== false &&
               Button(h, {
@@ -160,41 +166,31 @@ export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: Shee
 }
 
 /** The title and description at the top. Pass `element` to draw it as another tag. */
-export function SheetHeader<Msg, E extends Styleable>(
+export const SheetHeader = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   h: Html.H<Msg>,
-  options: ClassOption & { readonly element: E }
-): ReturnType<E["attr"]>
-export function SheetHeader<Msg>(h: Html.H<Msg>, options?: ClassOption): DivElement<Msg>
-export function SheetHeader<Msg>(
-  h: Html.H<Msg>,
-  options: ClassOption & { readonly element?: Styleable | undefined } = {}
-): unknown {
-  return styled(
-    options.element ?? h.div,
+  options: ClassOption & { readonly element?: E | undefined } = {}
+): ReturnType<E["attr"]> =>
+  styled(
+    (options.element ?? h.div) as E,
     "sheet-header",
     "flex flex-col gap-2 p-6 in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pb-3 max-sm:pb-4",
     options.class
   )
-}
 
+/** What `SheetFooter` takes. */
 export interface SheetFooterOptions extends ClassOption {
   /** `"bare"` drops the top border and the tinted background. */
   readonly variant?: "default" | "bare" | undefined
 }
 
 /** The row of actions at the bottom. Pass `element` to draw it as another tag. */
-export function SheetFooter<Msg, E extends Styleable>(
+export const SheetFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   h: Html.H<Msg>,
-  options: SheetFooterOptions & { readonly element: E }
-): ReturnType<E["attr"]>
-export function SheetFooter<Msg>(h: Html.H<Msg>, options?: SheetFooterOptions): DivElement<Msg>
-export function SheetFooter<Msg>(
-  h: Html.H<Msg>,
-  options: SheetFooterOptions & { readonly element?: Styleable | undefined } = {}
-): unknown {
+  options: SheetFooterOptions & { readonly element?: E | undefined } = {}
+): ReturnType<E["attr"]> => {
   const variant = options.variant ?? "default"
   return styled(
-    options.element ?? h.div,
+    (options.element ?? h.div) as E,
     "sheet-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end",
     variant === "default" && "border-t bg-muted/72 py-4",
@@ -249,4 +245,5 @@ export const SheetPanel = <Msg, C extends View.Children<Msg> = [], E extends Sty
     ]
   })
 
+/** Other names of `SheetBackdrop` and `SheetPopup`. */
 export { SheetBackdrop as SheetOverlay, SheetPopup as SheetContent }

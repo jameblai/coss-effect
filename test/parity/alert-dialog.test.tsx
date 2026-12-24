@@ -63,6 +63,10 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
 const layers = ["[data-slot=alert-dialog-backdrop]", "[data-slot=alert-dialog-viewport]"]
 
+// The text styles a popup shown in place would take from what is around its trigger.
+const styledAncestor =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
 const open = (h: Html.H<never>, view: (alertDialog: AlertDialogParts) => unknown) =>
   AlertDialog(h, {
     props: { open: true },
@@ -255,6 +259,56 @@ describe("alert-dialog", () => {
               AlertDialogClose(h, alertDialog).children("Plain close")
             )
           )),
+      scope: layers
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "div[2] > alert-dialog-backdrop: aria-hidden "true" is (absent)",
+        "div[2] > alert-dialog-viewport > alert-dialog-popup: aria-modal (absent) is "true"",
+      ]
+    `)
+  })
+
+  it("inside an ancestor with text styles of its own", async () => {
+    const result = await parity({
+      reference: (
+        <CossAlertDialog open>
+          <CossAlertDialogTrigger render={<CossButton variant="outline" />}>Open</CossAlertDialogTrigger>
+          <CossAlertDialogPopup>
+            <CossAlertDialogHeader>
+              <CossAlertDialogTitle>Edit profile</CossAlertDialogTitle>
+              <CossAlertDialogDescription>
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+              </CossAlertDialogDescription>
+            </CossAlertDialogHeader>
+            <CossAlertDialogFooter>
+              Not saved
+              <CossAlertDialogClose render={<CossButton variant="ghost" />}>Cancel</CossAlertDialogClose>
+            </CossAlertDialogFooter>
+          </CossAlertDialogPopup>
+        </CossAlertDialog>
+      ),
+      effect: (h) =>
+        AlertDialog(h, {
+          props: { open: true },
+          onEmit: ignore,
+          view: (alertDialog) =>
+              h.div.class(styledAncestor).children(
+                Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "outline" }).children("Open"),
+                AlertDialogPopup(h, alertDialog)?.children(
+                  AlertDialogHeader(h).children(
+                    AlertDialogTitle(h, alertDialog).children("Edit profile"),
+                    AlertDialogDescription(h, alertDialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                  ),
+                  AlertDialogFooter(h).children(
+                    "Not saved",
+                    Button(h, { element: AlertDialogClose(h, alertDialog), variant: "ghost" }).children("Cancel")
+                  )
+                )
+              )
+        }),
       scope: layers
     })
     expect(result.design).toEqual([])

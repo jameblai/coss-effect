@@ -1,3 +1,4 @@
+import { Button as CossButton } from "@coss/ui/components/button"
 import { Field as CossField, FieldError as CossFieldError } from "@coss/ui/components/field"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import {
@@ -9,13 +10,16 @@ import {
   NumberFieldInput as CossNumberFieldInput,
   NumberFieldScrubArea as CossNumberFieldScrubArea
 } from "@coss/ui/components/number-field"
+import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import type {} from "@vitest/browser-playwright"
 import type { Html } from "effect/ui/html"
 import { Field, NumberField, type NumberFieldProps } from "effect/ui/kit"
 import type { ComponentProps } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { cdp, page, userEvent } from "vitest/browser"
+import { Button } from "#ui/button"
 import { FieldError, FieldRoot } from "#ui/field"
+import { Group, GroupSeparator } from "#ui/group"
 import { Label } from "#ui/label"
 import {
   CursorGrowIcon,
@@ -105,6 +109,10 @@ const grantPointerLock = (): () => void => {
     Reflect.deleteProperty(document.body, "requestPointerLock")
   }
 }
+
+/** Text styles that nothing shown in the top layer may take from what is around it. */
+const styledText =
+  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
 const cursorSelector = "[class~='drop-shadow-[0_1px_1px_#0008]']"
 
@@ -430,15 +438,45 @@ describe("number-field", () => {
         "span: aria-hidden (absent) is "true"",
         "span: id (absent) is "(generated)"",
         "span: popover (absent) is "manual"",
+        "span: style (absent) is the text styles of a child of <body> (popupInBody)",
         "span: style background (absent) is "none"",
         "span: style color (absent) is "inherit"",
-        "span: style cursor (absent) is "auto"",
         "span: style inset (absent) is "0px auto auto 0px"",
         "span: style left "0px" is (absent)",
         "span: style margin (absent) is "0px"",
         "span: style overflow (absent) is "visible"",
         "span: style top "0px" is (absent)",
-        "span: style user-select (absent) is "auto"",
+      ]
+    `)
+  })
+
+  it("the cursor during a scrub, in a styled container", async () => {
+    revoke = grantPointerLock()
+    const result = await parity({
+      ...scrubbed,
+      effect: (h) => h.div.class(styledText).children(scrubbed.effect(h)),
+      scope: cursorSelector
+    })
+    expect(result.design).toEqual([])
+    // The kit's cursor is a popover, in the browser's top layer.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "span: overlay "none" is "auto"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "span: aria-hidden (absent) is "true"",
+        "span: id (absent) is "(generated)"",
+        "span: popover (absent) is "manual"",
+        "span: style (absent) is the text styles of a child of <body> (popupInBody)",
+        "span: style background (absent) is "none"",
+        "span: style color (absent) is "inherit"",
+        "span: style inset (absent) is "0px auto auto 0px"",
+        "span: style left "0px" is (absent)",
+        "span: style margin (absent) is "0px"",
+        "span: style overflow (absent) is "visible"",
+        "span: style top "0px" is (absent)",
       ]
     `)
   })
@@ -638,6 +676,130 @@ describe("number-field", () => {
                 NumberFieldDecrement(h, numberField, { class: "px-1" }).attr("aria-label", "Fewer"),
                 NumberFieldInput(h, numberField, { class: "text-left" }).attr("aria-label", "Quantity"),
                 NumberFieldIncrement(h, numberField, { class: "px-6" }).attr("aria-label", "More")
+              )
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  for (const focused of [false, true]) {
+    for (const { size, width } of [
+      { size: "default", width: 1280 },
+      { size: "sm", width: 480 },
+      { size: "lg", width: 1280 }
+    ] as const) {
+      it(`its root drawn as its group, size ${size}, ${width}px wide${focused ? ", focused" : ""}`, async () => {
+        await page.viewport(width, 800)
+        const result = await parity({
+          reference: (
+            <CossNumberField className="gap-0" defaultValue={10} render={<CossNumberFieldGroup />} size={size}>
+              <CossNumberFieldInput aria-label="Enter the amount" className="text-left" />
+            </CossNumberField>
+          ),
+          effect: (h) =>
+            NumberField(h, {
+              props: { value: 10 },
+              onEmit: ignored,
+              view: (numberField) =>
+                NumberFieldRoot(h, numberField, { class: "gap-0", group: true, size }).children(
+                  NumberFieldInput(h, numberField, { class: "text-left" }).attr("aria-label", "Enter the amount")
+                )
+            }),
+          interact: focused ? focusInput : undefined
+        })
+        expect(result.design).toEqual([])
+        expect(result.rendered).toEqual([])
+        expect(result.deviations).toMatchInlineSnapshot(`[]`)
+      })
+    }
+  }
+
+  it("two roots drawn as their groups, side by side in a group", async () => {
+    const ends = [["Min value", "From"], ["Max value", "To"]] as const
+    const cossEnd = ([label, placeholder]: (typeof ends)[number]) => (
+      <CossNumberField aria-label={label} render={<CossNumberFieldGroup />}>
+        <CossNumberFieldInput className="text-left" placeholder={placeholder} />
+      </CossNumberField>
+    )
+    const end = (h: Html.H<never>, [label, placeholder]: (typeof ends)[number]) =>
+      NumberField(h, {
+        key: label,
+        props: { value: null },
+        onEmit: ignored,
+        view: (numberField) =>
+          NumberFieldRoot(h, numberField, { group: true }).attr("aria-label", label).children(
+            NumberFieldInput(h, numberField, { class: "text-left" }).attr("placeholder", placeholder)
+          )
+      })
+    const result = await parity({
+      reference: (
+        <CossGroup aria-label="Range input">
+          {cossEnd(ends[0])}
+          <CossGroupSeparator />
+          {cossEnd(ends[1])}
+        </CossGroup>
+      ),
+      effect: (h) =>
+        Group(h).attr("aria-label", "Range input").children(end(h, ends[0]), GroupSeparator(h), end(h, ends[1]))
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("called around a group, its root drawn as its group beside a button", async () => {
+    const result = await parity({
+      reference: (
+        <CossGroup aria-label="Payment amount">
+          <CossNumberField className="gap-0" defaultValue={10} render={<CossNumberFieldGroup />}>
+            <CossNumberFieldInput aria-label="Enter the amount" className="text-left" />
+          </CossNumberField>
+          <CossGroupSeparator />
+          <CossButton variant="outline">Send</CossButton>
+        </CossGroup>
+      ),
+      effect: (h) =>
+        NumberField(h, {
+          props: { value: 10 },
+          onEmit: ignored,
+          view: (numberField) =>
+            Group(h).attr("aria-label", "Payment amount").children(
+              NumberFieldRoot(h, numberField, { class: "gap-0", group: true }).children(
+                NumberFieldInput(h, numberField, { class: "text-left" }).attr("aria-label", "Enter the amount")
+              ),
+              GroupSeparator(h),
+              Button(h, { variant: "outline" }).children("Send")
+            )
+        }),
+      interact: focusInput
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("every part of the frame on another tag", async () => {
+    const result = await parity({
+      reference: (
+        <CossNumberField className="gap-3" defaultValue={0} render={<section className="p-1" />}>
+          <CossNumberFieldScrubArea label="Quantity" render={<div className="p-1" />} />
+          <CossNumberFieldGroup render={<fieldset className="p-1" />}>
+            <CossNumberFieldInput />
+          </CossNumberFieldGroup>
+        </CossNumberField>
+      ),
+      effect: (h) =>
+        NumberField(h, {
+          props: { value: 0 },
+          onEmit: ignored,
+          view: (numberField) =>
+            NumberFieldRoot(h, numberField, { class: "gap-3", element: h.section.class("p-1") }).children(
+              NumberFieldScrubArea(h, numberField, { element: h.div.class("p-1"), label: "Quantity" }),
+              NumberFieldGroup(h, numberField, { element: h.fieldset.class("p-1") }).children(
+                NumberFieldInput(h, numberField)
               )
             )
         })

@@ -51,6 +51,16 @@ const Article = Html.component({
     })
 })
 
+// Long enough for a busy machine: every step waits for what it leads to.
+const until = <T>(check: () => T | Promise<T>) => vi.waitFor(check, { timeout: 8000 })
+
+/** Lengthens the transitions, so that a machine that skips frames still draws some of them midway. The next mount removes it. */
+const slowMotion = () => {
+  const style = document.createElement("style")
+  style.textContent = "[data-slot=preview-card-content] { transition-duration: 600ms !important }"
+  document.body.append(style)
+}
+
 /** What an element looks like as it enters the document, the transitions it runs, and whether it was seen closing. */
 const watchMotion = (slot: string) => {
   const seen = {
@@ -96,7 +106,7 @@ describe("preview-card", () => {
     expect(popup()).toBeNull()
 
     await userEvent.hover(link("typography"))
-    await vi.waitFor(() => {
+    await until(() => {
       expect(popup()!.textContent).toBe("Typography is the art of arranging type.")
       expect(link("typography").hasAttribute("data-popup-open")).toBe(true)
       const box = popup()!.getBoundingClientRect()
@@ -107,7 +117,7 @@ describe("preview-card", () => {
     })
 
     await userEvent.hover(link("kerning"))
-    await vi.waitFor(() => {
+    await until(() => {
       expect(popup()?.textContent).toBe("Kerning is the space between two letters.")
       const moved = popup()!.getBoundingClientRect()
       const next = link("kerning").getBoundingClientRect()
@@ -115,26 +125,27 @@ describe("preview-card", () => {
     })
 
     await userEvent.hover(document.body, { position: { x: 5, y: 5 } })
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
   })
 
   it("opens on keyboard focus and closes on Escape", async () => {
     mounted = await mount(Article)
     await userEvent.keyboard("{Tab}")
     expect(document.activeElement).toBe(link("typography"))
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
   })
 
   it("fades and scales in, and out before it is removed", async () => {
     mounted = await mount(Article, {}, { motion: true })
+    slowMotion()
     const motion = watchMotion("preview-card-content")
     try {
       await userEvent.hover(link("typography"))
-      await vi.waitFor(() => expect(popup()).not.toBeNull())
+      await until(() => expect(popup()).not.toBeNull())
       expect(motion.seen.first).toEqual({ starting: true, opacity: "0", scale: "0.98" })
-      await vi.waitFor(() => {
+      await until(() => {
         expect(getComputedStyle(popup()!).opacity).toBe("1")
         expect(getComputedStyle(popup()!).scale).toBe("none")
       })
@@ -142,7 +153,7 @@ describe("preview-card", () => {
 
       motion.seen.ran.clear()
       await userEvent.hover(document.body, { position: { x: 5, y: 5 } })
-      await vi.waitFor(() => expect(popup()).toBeNull())
+      await until(() => expect(popup()).toBeNull())
       expect(motion.seen.ending).toBe(true)
       expect([...motion.seen.ran].toSorted()).toEqual(["opacity", "scale"])
     } finally {

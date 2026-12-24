@@ -5,28 +5,10 @@ import {
   MeterTrack as CossMeterTrack,
   MeterValue as CossMeterValue
 } from "@coss/ui/components/meter"
-import { Meter } from "effect/ui/kit"
+import { Meter, Tooltip } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { MeterIndicator, MeterLabel, MeterRoot, MeterTrack, MeterValue } from "#ui/meter"
 import { parity } from "../support/parity.tsx"
-
-/**
- * The visually hidden `<span>` the kit appends to the root, so NVDA reads the
- * label, is hidden with the kit's own inline style (`position: absolute`,
- * `clip`, `margin: -1px`, `user-select: none`) where Base UI uses
- * `position: fixed` and `clip-path`. The kit draws that node itself, so the
- * port can't restyle it; every case pins the same lines, and nothing else.
- */
-const hiddenLabelRendered = [
-  "div > span: bottom, inset-block-end \"799px\" is \"801px\"",
-  "div > span: clip \"auto\" is \"rect(0px, 0px, 0px, 0px)\"",
-  "div > span: clip-path \"inset(50%)\" is \"none\"",
-  "div > span: inset-inline-end, right \"1279px\" is \"1281px\"",
-  "div > span: margin-block-end, margin-block-start, margin-bottom, margin-inline-end, margin-inline-start, margin-left, margin-right, margin-top \"0px\" is \"-1px\"",
-  "div > span: position \"fixed\" is \"absolute\"",
-  "div > span: user-select \"auto\" is \"none\"",
-  "div > span: box 0,0 1×1 is -1,-1 1×1"
-]
 
 describe("meter", () => {
   it("label, value, track and indicator", async () => {
@@ -56,18 +38,8 @@ describe("meter", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "div > span: style clip-path "inset(50%)" is (absent)",
-        "div > span: style left "0px" is (absent)",
-        "div > span: style margin "0px" is "-1px"",
-        "div > span: style position "fixed" is "absolute"",
-        "div > span: style top "0px" is (absent)",
-        "div > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("default children, with an aria-label", async () => {
@@ -80,19 +52,8 @@ describe("meter", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div: aria-labelledby (absent) is "(missing)"",
-        "div > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "div > span: style clip-path "inset(50%)" is (absent)",
-        "div > span: style left "0px" is (absent)",
-        "div > span: style margin "0px" is "-1px"",
-        "div > span: style position "fixed" is "absolute"",
-        "div > span: style top "0px" is (absent)",
-        "div > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("a custom max and value text", async () => {
@@ -122,18 +83,8 @@ describe("meter", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "div > span: style clip-path "inset(50%)" is (absent)",
-        "div > span: style left "0px" is (absent)",
-        "div > span: style margin "0px" is "-1px"",
-        "div > span: style position "fixed" is "absolute"",
-        "div > span: style top "0px" is (absent)",
-        "div > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("a custom min and max", async () => {
@@ -163,18 +114,8 @@ describe("meter", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "div > span: style clip-path "inset(50%)" is (absent)",
-        "div > span: style left "0px" is (absent)",
-        "div > span: style margin "0px" is "-1px"",
-        "div > span: style position "fixed" is "absolute"",
-        "div > span: style top "0px" is (absent)",
-        "div > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 
   it("every part with a class", async () => {
@@ -202,17 +143,39 @@ describe("meter", () => {
         })
     })
     expect(result.design).toEqual([])
-    expect(result.rendered).toEqual(hiddenLabelRendered)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "div > span: style clip (absent) is "rect(0px, 0px, 0px, 0px)"",
-        "div > span: style clip-path "inset(50%)" is (absent)",
-        "div > span: style left "0px" is (absent)",
-        "div > span: style margin "0px" is "-1px"",
-        "div > span: style position "fixed" is "absolute"",
-        "div > span: style top "0px" is (absent)",
-        "div > span: style user-select (absent) is "none"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
+  })
+
+  it("a name of the caller's own, and a label a component draws", async () => {
+    const result = await parity({
+      reference: (
+        <div>
+          <h2 id="heading">Disk</h2>
+          <CossMeter aria-labelledby="heading" value={40} />
+          <CossMeter value={40}>
+            <CossMeterLabel>Memory</CossMeterLabel>
+          </CossMeter>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.children(
+          h.h2.id("heading").children("Disk"),
+          Meter(h, {
+            key: "disk",
+            props: { value: 40 },
+            view: (meter) => MeterRoot(h, meter).attr("aria-labelledby", "heading")
+          }),
+          Meter(h, {
+            key: "memory",
+            props: { value: 40 },
+            view: (meter) =>
+              MeterRoot(h, meter).children(Tooltip(h, { props: { open: false }, view: () => MeterLabel(h, meter).children("Memory") }))
+          })
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toEqual([])
   })
 })

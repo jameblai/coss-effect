@@ -186,9 +186,6 @@ const withIcons = [
   }
 ]
 
-// Pinned in the snapshots below, all owned by the kit:
-// - `data-composite-item-active`: the reference's composite list marks the tab that holds the tab stop. The kit keeps that in its Model and writes no attribute; no class reads it.
-// - `data-index` on a panel: the reference counts only the panels drawn, the kit gives the tab's index in `tabs`.
 const check = async (result: Awaited<ReturnType<typeof parity>>) => {
   expect(result.design).toEqual([])
   expect(result.rendered).toEqual([])
@@ -198,54 +195,31 @@ describe("tabs", () => {
   it("default (p-tabs-1)", async () => {
     const result = await parity(particle({}, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("the second tab active", async () => {
     const result = await parity(particle({ value: "tab-2" }, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[2]: data-composite-item-active "" is (absent)",
-        "tabs > tabs-content: data-index "0" is "1"",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("small (p-tabs-14)", async () => {
     const result = await parity(particle({ size: "sm" }, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("large (p-tabs-15)", async () => {
     const result = await parity(particle({ size: "lg", value: "tab-3" }, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[3]: data-composite-item-active "" is (absent)",
-        "tabs > tabs-content: data-index "0" is "2"",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("underline (p-tabs-2)", async () => {
     const result = await parity(particle({ variant: "underline", listWrapper: "border-b", value: "tab-2" }, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > div > tabs-list > tabs-tab[2]: data-composite-item-active "" is (absent)",
-        "tabs > tabs-content: data-index "0" is "1"",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("vertical (p-tabs-3)", async () => {
@@ -253,12 +227,7 @@ describe("tabs", () => {
       particle({ orientation: "vertical", rootClass: "w-full", value: "tab-2" }, plainThree)
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[2]: data-composite-item-active "" is (absent)",
-        "tabs > tabs-content: data-index "0" is "1"",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("underline, vertical (p-tabs-4)", async () => {
@@ -272,42 +241,25 @@ describe("tabs", () => {
       }, plainThree)
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > div > tabs-list > tabs-tab[2]: data-composite-item-active "" is (absent)",
-        "tabs > tabs-content: data-index "0" is "1"",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("rounded list (p-tabs-5)", async () => {
     const result = await parity(particle({ listClass: "[--radius:9999px]" }, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("icons and labels (p-tabs-6)", async () => {
     const result = await parity(particle({}, withIcons))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("underline with icons (p-tabs-7)", async () => {
     const result = await parity(particle({ variant: "underline", listWrapper: "border-b" }, withIcons))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > div > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("icons only (p-tabs-8)", async () => {
@@ -323,11 +275,7 @@ describe("tabs", () => {
       )
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("underline, stacked icons (p-tabs-9)", async () => {
@@ -354,11 +302,7 @@ describe("tabs", () => {
       )
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > div > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("badges (p-tabs-10)", async () => {
@@ -384,11 +328,7 @@ describe("tabs", () => {
       )
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("square icon tabs with a corner badge (p-tabs-12)", async () => {
@@ -423,11 +363,7 @@ describe("tabs", () => {
       )
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("underline, vertical, with icons (p-tabs-11)", async () => {
@@ -436,11 +372,7 @@ describe("tabs", () => {
       withIcons
     ))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > div > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   const withTooltips = async (open: boolean) => {
@@ -527,7 +459,6 @@ describe("tabs", () => {
         "effect only: wrapper <div> (unwrapped by ".contents")",
         "effect only: wrapper <div> (unwrapped by ".contents")",
         "effect only: wrapper <div> (unwrapped by ".contents")",
-        "div > tabs > tabs-list > tooltip-trigger[1]: data-composite-item-active "" is (absent)",
       ]
     `)
   })
@@ -541,7 +472,6 @@ describe("tabs", () => {
         "effect only: wrapper <div> (unwrapped by ".contents")",
         "effect only: wrapper <div> (unwrapped by ".contents")",
         "effect only: wrapper <div> (unwrapped by ".contents")",
-        "div > tabs > tabs-list > tooltip-trigger[1]: data-composite-item-active "" is (absent)",
       ]
     `)
   })
@@ -574,11 +504,7 @@ describe("tabs", () => {
           })
       })
       await check(result)
-      expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+      expect(result.deviations).toMatchInlineSnapshot(`[]`)
     })
   }
 
@@ -587,21 +513,13 @@ describe("tabs", () => {
       particle({ tabs: [{ value: "tab-1" }, { value: "tab-2", disabled: true }, { value: "tab-3" }] }, plainThree)
     )
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("panels kept mounted", async () => {
     const result = await parity(particle({ keepMounted: true, value: "tab-2" }, plainThree))
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[2]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("no tab active: no indicator", async () => {
@@ -659,11 +577,61 @@ describe("tabs", () => {
         })
     })
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("the tab stop moved off the active tab", async () => {
+    const result = await parity({
+      ...particle({ value: "tab-2" }, plainThree),
+      interact: async () => {
+        await userEvent.keyboard("{Tab}{ArrowRight}")
+      }
+    })
+    const marked = Array.from(new DOMParser().parseFromString(result.effectHtml, "text/html").querySelectorAll("[role=tab]"))
+      .filter((tab) => tab.getAttribute("tabindex") === "0" || tab.hasAttribute("data-composite-item-active"))
+    expect(marked.map((tab) => tab.textContent)).toEqual(["Tab 2", "Tab 3"])
+    await check(result)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("a tooltip called around the tabs, so its tab stays the list's child", async () => {
+    const result = await parity({
+      reference: (
+        <CossTooltipProvider>
+          <CossTabs value="a">
+            <CossTabsList variant="underline">
+              <CossTabsTab value="a">A</CossTabsTab>
+              <CossTooltip open={false}>
+                <CossTooltipTrigger render={<CossTabsTab value="b" />}>B</CossTooltipTrigger>
+                <CossTooltipPopup>Second</CossTooltipPopup>
+              </CossTooltip>
+            </CossTabsList>
+            <CossTabsPanel value="a">{content("A")}</CossTabsPanel>
+          </CossTabs>
+        </CossTooltipProvider>
+      ),
+      effect: (h) =>
+        Tabs(h, {
+          props: { value: "a", tabs: [{ value: "a" }, { value: "b" }] },
+          onEmit: ignore,
+          view: (parts) =>
+            Tooltip(h, {
+              props: { open: false, ...tooltipDefaults },
+              onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+              view: (tooltip) =>
+                TabsRoot(h, parts).children(
+                  TabsList(h, parts, { variant: "underline" }).children(
+                    TabsTab(h, parts, { value: "a" }).children("A"),
+                    TabsTab(h, parts, { value: "b", element: TooltipTrigger(h, tooltip) }).children("B")
+                  ),
+                  TabsPanel(h, parts, { value: "a" })?.children(effectContent(h, "A")),
+                  TooltipPopup(h, tooltip).children("Second")
+                )
+            })
+        })
+    })
+    await check(result)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
   it("hover and keyboard focus on a tab, underline hover background", async () => {
@@ -676,10 +644,6 @@ describe("tabs", () => {
       }
     })
     await check(result)
-    expect(result.deviations).toMatchInlineSnapshot(`
-      [
-        "tabs > tabs-list > tabs-tab[1]: data-composite-item-active "" is (absent)",
-      ]
-    `)
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 })

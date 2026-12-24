@@ -11,7 +11,7 @@ for (const line of `${result.stdout}${result.stderr}`.split("\n")) {
   if (/^\S.*\(\d+,\d+\): error TS\d+/.test(line)) diagnostics.push([line])
   else if (line.trim() !== "" && diagnostics.length > 0) diagnostics.at(-1).push(line)
 }
-const ours = diagnostics.filter(([first]) => !first.includes("node_modules/"))
+const ours = diagnostics.filter(([first]) => !first.startsWith("node_modules/"))
 for (const lines of ours) console.error(lines.join("\n"))
 if (ours.length > 0) {
   console.error(`\n${ours.length} type error${ours.length === 1 ? "" : "s"} in the tests.`)

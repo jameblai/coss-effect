@@ -16,6 +16,7 @@ const variants = {
     "border-input bg-background not-dark:bg-clip-padding shadow-xs/5 not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)] dark:bg-input/32 dark:data-pressed:bg-input dark:hover:bg-input/64 dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)] dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)] [:disabled,:active,[data-pressed]]:shadow-none"
 } as const
 
+/** `"default"` has no border, `"outline"` has one. */
 export type ToggleVariant = keyof typeof variants
 export type ToggleSize = keyof typeof sizes
 
@@ -25,7 +26,10 @@ export interface ToggleVariantOptions {
   readonly class?: string | undefined
 }
 
-/** The toggle's classes, for an element that should look like one: a kit part that sets `data-pressed`. */
+/**
+ * The toggle's classes, for an element that should look like one, such as a
+ * kit part that sets `data-pressed`: `h.button.class(toggleVariants({ size: "sm" }))`.
+ */
 export const toggleVariants = (options: ToggleVariantOptions = {}): string =>
   cn(base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class)
 

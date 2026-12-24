@@ -1,21 +1,19 @@
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 import { ChevronRightIcon, EllipsisIcon } from "#lib/icons"
 
 interface ClassOption {
   readonly class?: string | undefined
 }
 
-type Styleable = Parameters<typeof styled>[0]
-
 /**
  * The landmark around a breadcrumb trail, labelled "breadcrumb".
- * Chain a `BreadcrumbList` on it.
+ * Chain a `BreadcrumbList` on it. Its `class` is written as given.
  */
 export const Breadcrumb = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  styled(h.nav.attr("aria-label", "breadcrumb"), "breadcrumb", options.class)
+  h.nav.attrs({ "aria-label": "breadcrumb", class: options.class || undefined, "data-slot": "breadcrumb" })
 
 /** The ordered list of crumbs. Chain `BreadcrumbItem`s and `BreadcrumbSeparator`s on it. */
 export const BreadcrumbList = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
@@ -26,6 +24,7 @@ export const BreadcrumbList = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =
     ))
     .attr("data-slot", "breadcrumb-list")
 
+/** One crumb. Chain a `BreadcrumbLink` or, for the last one, a `BreadcrumbPage` on it. */
 export const BreadcrumbItem = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.li.class(cn("inline-flex items-center gap-1.5", options.class)).attr("data-slot", "breadcrumb-item")
 
@@ -45,7 +44,7 @@ export function BreadcrumbLink<Msg>(
   return styled(options.element ?? h.a, "breadcrumb-link", "transition-colors hover:text-foreground", options.class)
 }
 
-/** The current page, at the end of the trail. */
+/** The current page, at the end of the trail: `BreadcrumbPage(h).children("Breadcrumb")`. */
 export const BreadcrumbPage = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.span
     .attr("aria-current", "page")
@@ -57,7 +56,7 @@ export interface BreadcrumbSeparatorOptions<Msg, C extends View.Children<Msg>> e
   readonly children?: C | undefined
 }
 
-/** The mark between two crumbs: a chevron unless `children` are given. */
+/** The mark between two crumbs: a chevron unless `children` are given, `BreadcrumbSeparator(h, { children: [" / "] })`. */
 export const BreadcrumbSeparator = <Msg, C extends View.Children<Msg> = []>(
   h: Html.H<Msg>,
   options: BreadcrumbSeparatorOptions<Msg, C> = {}

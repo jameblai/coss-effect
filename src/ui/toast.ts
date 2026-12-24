@@ -3,6 +3,7 @@ import { type Component, Mount, Subscription, UiSchema, View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Positioning, ToastData as KitToastData, type ToastItem, ToastProvider as KitToastProvider } from "effect/ui/kit"
 import { cn } from "#lib/cn"
+import { popupInBody } from "#lib/popup"
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderCircleIcon, TriangleAlertIcon } from "#lib/icons"
 import { buttonVariants } from "#ui/button"
 
@@ -14,6 +15,7 @@ const TOAST_ICONS = {
   warning: TriangleAlertIcon
 } as const
 
+/** Where on the screen a `ToastProvider` stacks its toasts. */
 export type ToastPosition =
   | "top-left"
   | "top-center"
@@ -59,6 +61,7 @@ const extraFields = {
  *   `sideOffset` (`4`) and the kit's other placement options.
  */
 export const ToastData = Schema.Struct({ ...KitToastData.fields, ...extraFields })
+/** A toast, as the `ToastData` schema describes it. */
 export type ToastData = typeof ToastData.Type
 
 const requests = {
@@ -302,9 +305,10 @@ const toastBody = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManagerPart
   ] as const
 }
 
-// The viewport is a popover, so it shows above dialogs. These undo the box a browser gives one, and leave the
-// sides the classes place it by.
+// The viewport is a popover, so it shows above dialogs. These undo the box a browser gives one and the text styles
+// of whatever the provider is drawn in, and leave the sides the classes place it by.
 const viewportStyle = {
+  ...popupInBody,
   background: "transparent",
   color: "inherit",
   overflow: "visible"
@@ -494,11 +498,13 @@ interface ProviderOptions<Msg, C extends View.Children<Msg>> {
   readonly children?: C | undefined
 }
 
+/** The options of `ToastProvider`. */
 export interface ToastProviderProps<Msg, C extends View.Children<Msg> = []> extends ProviderOptions<Msg, C> {
   /** The corner or edge of the screen the toasts stack at. `"bottom-right"` unless set. */
   readonly position?: ToastPosition | undefined
 }
 
+/** The options of `AnchoredToastProvider`. */
 export interface AnchoredToastProviderProps<Msg, C extends View.Children<Msg> = []> extends ProviderOptions<Msg, C> {}
 
 const kitToasts = (kit: KitParts) =>

@@ -1,8 +1,9 @@
-import { type Component, View } from "effect/ui"
+import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { type Menu, MenuTrigger as KitMenuTrigger, type MenuTriggerElement, type MenuTriggerPress } from "effect/ui/kit"
 import { styled } from "#lib/element"
 import { ChevronRightIcon } from "#lib/icons"
+import { divAround, insetAttr, itemIndicator, menuPopup, type MenuPopupOptions, type MenuPopupParts } from "#lib/menu-parts"
 
 /** What a kit `Menu`'s `view` closure receives, for a menu and for a submenu. */
 export type MenuParts = Component.Headless.Parts<typeof Menu>
@@ -31,21 +32,7 @@ interface ItemOptions extends ClassOption {
 type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
 type LinkElement<Msg> = ReturnType<Html.H<Msg>["a"]["attr"]>
 
-const insetAttr = (inset: boolean | undefined) => inset === undefined ? undefined : String(inset)
-
-/**
- * A `<div>` whose children are drawn by `place`, inside the part's own markup.
- * What the caller chains on the part still lands on the `<div>` itself.
- */
-const divAround = <Msg>(
-  h: Html.H<Msg>,
-  place: (children: ReadonlyArray<View.Node<Msg>>) => View.Children<Msg, never>
-): DivElement<Msg> =>
-  h.div.forward((node) => {
-    const built = View.build(node, [])
-    return { ...built, children: View.children<Msg>(place(built.children)) as Array<View.Node<Msg>> }
-  })
-
+/** The options of `MenuTrigger`. */
 export interface MenuTriggerOptions<Msg> extends ClassOption {
   /** The caller's `h.button`, with an `id` when the menu has several triggers. `h.button` when left out. */
   readonly element?: ReturnType<Html.H<Msg>["button"]["attr"]> | undefined
@@ -72,10 +59,16 @@ export interface MenuTriggerParts<Msg> {
 
 /**
  * Stands in for a menu's parts in `MenuTrigger`, for a menu drawn somewhere
- * else in the page. Give the menu the same `id`. With several triggers, give
- * each an `id`, and the pressed one's as `triggerId` to both the menu and the
- * handles, so that the menu opens against it and gives it the focus back:
- * `MenuTrigger(h, MenuCreateHandle(h, { id: "actions", open: model.open, onPress: Message.RequestedOpenActions }), { element: h.button.id("open-actions") })`.
+ * else in the page. Give the menu the same `id`:
+ * `MenuTrigger(h, MenuCreateHandle(h, { id: "actions", open: model.open, onPress: Message.RequestedOpenActions() }))`.
+ *
+ * One trigger for the menu needs nothing more. Two or more need `triggerId`:
+ * give each trigger an `id`, store the pressed one's, which `onPress` gets,
+ * and pass it as `triggerId` to every handle and to the menu's `props`.
+ * Without it, the menu opens at the first trigger whichever was pressed, and
+ * gives that one the focus back:
+ * `MenuTrigger(h, MenuCreateHandle(h, { id: "actions", open: model.open && model.from === "edit", triggerId: model.from, onPress: ({ triggerId }) => Message.PressedOpenActions({ from: triggerId }) }), { element: h.button.id("edit") })`.
+ *
  * With `openOnHover`, resting the mouse on the trigger sends `onPress` too:
  * the menu's own `closeDelay` prop says when it closes again.
  */
@@ -86,7 +79,10 @@ export const MenuCreateHandle = <Msg>(
     readonly id: string
     /** Whether the menu is open for this trigger. */
     readonly open: boolean
-    /** The menu's `triggerId` prop: the `id` of the trigger pressed last. Not needed with a single trigger. */
+    /**
+     * The `id` of the trigger pressed last, or `null` before any press: the same value as the menu's `triggerId`
+     * prop. Required when the menu has more than one trigger, and left out when it has one.
+     */
     readonly triggerId?: string | null | undefined
     /** What a press sends. Pass the press's `method` and `reason` to the menu, as its `openMethod` and `openReason`. */
     readonly onPress: NoInfer<Msg> | ((press: MenuTriggerPress) => NoInfer<Msg>)
@@ -110,6 +106,11 @@ export const MenuCreateHandle = <Msg>(
 /**
  * The button that opens the menu. To give it a look, pass it to `Button`:
  * `Button(h, { element: MenuTrigger(h, menu), variant: "outline" }).children("Open menu")`.
+ *
+ * Some containers' classes go by their direct children, such as an
+ * `InputGroupAddon`'s and a `CardFooter`'s. Return the container itself from
+ * the menu's `view`, with no element of your own around the button and the popup:
+ * `view: (menu) => InputGroupAddon(h).children(Button(h, { element: MenuTrigger(h, menu) }), MenuPopup(h, menu)?.children(...))`.
  */
 export const MenuTrigger = <Msg>(
   h: Html.H<Msg>,
@@ -124,53 +125,16 @@ export const MenuTrigger = <Msg>(
     disabled: options.disabled
   })
 
-export interface MenuPopupOptions extends ClassOption {
-  /** `keepMounted: true` keeps the popup in the page, hidden, while the menu is closed. */
-  readonly portalProps?: { readonly keepMounted?: boolean | undefined } | undefined
-}
+/** The options of `MenuPopup` and `MenuSubPopup`. */
+export type { MenuPopupOptions }
 
-type PopupParts = Pick<MenuParts, "mounted" | "popup" | "positioner"> & { readonly nested?: boolean | undefined }
-
-const popupOf = <Msg>(
-  h: Html.H<Msg>,
-  menu: PopupParts,
-  slot: string,
-  options: MenuPopupOptions
-) => {
-  if (!menu.mounted && options.portalProps?.keepMounted !== true) return undefined
-  return menu
-    .popup(
-      styled(
-        divAround(h, (children) => [
-          h.div.class("max-h-(--available-height) w-full overflow-y-auto p-1").children(children)
-        ])
-          // An `aria-label` names the popup in place of its trigger. A closed one has no name.
-          .forward((node) =>
-            node.elementAttrs["aria-label"] === undefined && menu.mounted
-              ? node
-              : node.attr("aria-labelledby", undefined)
-          ),
-        slot,
-        "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] focus:outline-none dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
-        options.class
-      )
-    )
-    .forward((popup) =>
-      menu
-        .positioner(
-          h.div
-            .class("z-50")
-            .attrs({
-              "data-nested": menu.nested === true ? "" : undefined,
-              "data-slot": "menu-positioner",
-              hidden: menu.mounted ? undefined : ""
-            })
-            // The positioner is a popover: undo the background and the scrolling a browser gives one.
-            .style({ backgroundColor: "transparent", overflow: "visible" })
-        )
-        .children(popup)
-    )
-}
+const popupDesign = {
+  class:
+    "relative flex not-[class*='w-']:min-w-32 origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 outline-none before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] focus:outline-none dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+  positionerClass: "z-50",
+  positionerSlot: "menu-positioner",
+  scrollClass: "max-h-(--available-height) w-full overflow-y-auto p-1"
+} as const
 
 /**
  * The menu's box, with the positioner that places it. Chain its items:
@@ -180,9 +144,9 @@ const popupOf = <Msg>(
  */
 export const MenuPopup = <Msg>(
   h: Html.H<Msg>,
-  menu: PopupParts,
+  menu: MenuPopupParts,
   options: MenuPopupOptions = {}
-) => popupOf(h, menu, "menu-popup", options)
+) => menuPopup(h, menu, { ...popupDesign, slot: "menu-popup" }, options)
 
 /** A group of items. Give its `MenuGroupLabel` the same `group`, a name of its own in this menu. */
 export const MenuGroup = <Msg>(
@@ -191,6 +155,7 @@ export const MenuGroup = <Msg>(
   options: ClassOption & { readonly group: string }
 ) => menu.group({ element: styled(h.div, "menu-group", options.class), group: options.group })
 
+/** The looks of a `MenuItem`: `"destructive"` is for an action that deletes. */
 export type MenuItemVariant = "default" | "destructive"
 
 const itemClass =
@@ -247,13 +212,6 @@ export const MenuLinkItem = <Msg>(
     closeOnClick: options.closeOnClick ?? true
   })
 
-// The item itself says it is checked: its indicator is only drawn.
-const indicator = <Msg>(h: Html.H<Msg>, classes: string, highlighted: boolean) =>
-  h.span
-    .class(classes)
-    .attr("data-highlighted", highlighted ? "" : undefined)
-    .forward((node) => node.attr("aria-checked", undefined))
-
 const tick = <Msg>(h: Html.H<Msg>) =>
   h.svg
     .attrs({
@@ -290,7 +248,7 @@ export const MenuCheckboxItem = <Msg>(
             h.span.class("col-start-1").children(children),
             menu
               .checkboxItemIndicator({
-                element: indicator(
+                element: itemIndicator(
                   h,
                   "inset-shadow-[0_1px_--theme(--color-black/4%)] inline-flex h-[calc(var(--thumb-size)+2px)] w-[calc(var(--thumb-size)*2-2px)] shrink-0 items-center rounded-full p-px outline-none transition-[background-color,box-shadow] duration-200 [--thumb-size:--spacing(4)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:bg-primary data-unchecked:bg-input data-disabled:opacity-64 sm:[--thumb-size:--spacing(3)]",
                   highlighted
@@ -306,7 +264,7 @@ export const MenuCheckboxItem = <Msg>(
           ]
           : [
             menu
-              .checkboxItemIndicator({ element: indicator(h, "col-start-1 -ms-0.5", highlighted), value: options.value })
+              .checkboxItemIndicator({ element: itemIndicator(h, "col-start-1 -ms-0.5", highlighted), value: options.value })
               ?.children(tick(h)),
             h.span.class("col-start-2").children(children)
           ]),
@@ -337,7 +295,7 @@ export const MenuRadioItem = <Msg>(
     element: styled(
       divAround(h, (children) => [
         menu
-          .radioItemIndicator({ element: indicator(h, "col-start-1 -ms-0.5", menu.highlighted === options.value), value: options.value })
+          .radioItemIndicator({ element: itemIndicator(h, "col-start-1 -ms-0.5", menu.highlighted === options.value), value: options.value })
           ?.children(tick(h)),
         h.span.class("col-start-2").children(children)
       ]),
@@ -419,10 +377,11 @@ export const MenuSubTrigger = <Msg>(
 /** A submenu's box, as `MenuPopup`. Spread `menuSubDefaults` into the submenu's `props`. */
 export const MenuSubPopup = <Msg>(
   h: Html.H<Msg>,
-  submenu: PopupParts,
+  submenu: MenuPopupParts,
   options: MenuPopupOptions = {}
-) => popupOf(h, submenu, "menu-sub-content", options)
+) => menuPopup(h, submenu, { ...popupDesign, slot: "menu-sub-content" }, options)
 
+/** The same parts under their `DropdownMenu` names. */
 export {
   MenuCheckboxItem as DropdownMenuCheckboxItem,
   MenuCreateHandle as DropdownMenuCreateHandle,

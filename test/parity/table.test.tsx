@@ -492,6 +492,145 @@ describe("table", () => {
     expect(result.deviations).toMatchInlineSnapshot(`[]`)
   })
 
+  it("p-table-6: selectable rows with badges and a footer, in a card frame", async () => {
+    const result = await parity({
+      reference: (
+        <CossCardFrame className="w-full">
+          <CossTable variant="card">
+            <CossTableHeader>
+              <CossTableRow>
+                <CossTableHead>
+                  <CossCheckbox aria-label="Select all" checked={false} indeterminate />
+                </CossTableHead>
+                <CossTableHead>Project</CossTableHead>
+                <CossTableHead>Status</CossTableHead>
+                <CossTableHead>
+                  <div className="text-right">Budget</div>
+                </CossTableHead>
+              </CossTableRow>
+            </CossTableHeader>
+            <CossTableBody>
+              {projects.map((project) => (
+                <CossTableRow data-state={project.selected ? "selected" : undefined} key={project.name}>
+                  <CossTableCell>
+                    <CossCheckbox aria-label="Select row" checked={project.selected === true} />
+                  </CossTableCell>
+                  <CossTableCell>
+                    <div className="font-medium">{project.name}</div>
+                  </CossTableCell>
+                  <CossTableCell>
+                    <CossBadge variant="outline">
+                      <span aria-hidden="true" className={`size-1.5 rounded-full ${project.dot}`} />
+                      {project.status}
+                    </CossBadge>
+                  </CossTableCell>
+                  <CossTableCell>
+                    <div className="text-right">{project.budget}</div>
+                  </CossTableCell>
+                </CossTableRow>
+              ))}
+            </CossTableBody>
+            <CossTableFooter>
+              <CossTableRow>
+                <CossTableCell colSpan={3}>Total Budget</CossTableCell>
+                <CossTableCell className="text-right">$23,350</CossTableCell>
+              </CossTableRow>
+            </CossTableFooter>
+          </CossTable>
+        </CossCardFrame>
+      ),
+      effect: (h) => {
+        const checkbox = (name: string, props: { readonly checked: boolean; readonly indeterminate?: boolean }) =>
+          Checkbox(h, {
+            key: name,
+            props,
+            element: h.button.attr("aria-label", name === "all" ? "Select all" : "Select row")
+          })
+        return CardFrame(h, { class: "w-full" }).children(
+          Table(h, { variant: "card" }).children(
+            TableHeader(h).children(
+              TableRow(h).children(
+                TableHead(h).children(checkbox("all", { checked: false, indeterminate: true })),
+                TableHead(h).children("Project"),
+                TableHead(h).children("Status"),
+                TableHead(h).children(h.div.class("text-right").children("Budget"))
+              )
+            ),
+            TableBody(h).children(
+              projects.map((project) =>
+                TableRow(h).attr("data-state", project.selected ? "selected" : undefined).children(
+                  TableCell(h).children(checkbox(project.name, { checked: project.selected === true })),
+                  TableCell(h).children(h.div.class("font-medium").children(project.name)),
+                  TableCell(h).children(
+                    Badge(h, { variant: "outline" }).children(
+                      h.span.attr("aria-hidden", "true").class(`size-1.5 rounded-full ${project.dot}`),
+                      project.status
+                    )
+                  ),
+                  TableCell(h).children(h.div.class("text-right").children(project.budget))
+                )
+              )
+            ),
+            TableFooter(h).children(
+              TableRow(h).children(
+                TableCell(h).attr("colspan", "3").children("Total Budget"),
+                TableCell(h, { class: "text-right" }).children("$23,350")
+              )
+            )
+          )
+        )
+      }
+    })
+    expect(result.design).toEqual([])
+    // The checkboxes alone, for the same reasons as in p-table-3.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: appearance "none" is "button"",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: text-align "left" is "center"",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: vertical-align "baseline" is "1px"",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: appearance "none" is "button"",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: text-align "start" is "center"",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: vertical-align "baseline" is "1px"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: appearance "none" is "button"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: text-align "start" is "center"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: vertical-align "baseline" is "1px"",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: appearance "none" is "button"",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: text-align "start" is "center"",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: tag <span> is <button>",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: id "(generated)" is (absent)",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: style cursor (absent) is "inherit"",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: style vertical-align (absent) is "1px"",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: tabindex "0" is (absent)",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox: type (absent) is "button"",
+        "card-frame > table-container > table > table-header > table-row > table-head[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: tag <span> is <button>",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: id "(generated)" is (absent)",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: tabindex "0" is (absent)",
+        "card-frame > table-container > table > table-body > table-row[1] > table-cell[1] > checkbox: type (absent) is "button"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: tag <span> is <button>",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: id "(generated)" is (absent)",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: tabindex "0" is (absent)",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox: type (absent) is "button"",
+        "card-frame > table-container > table > table-body > table-row[2] > table-cell[1] > checkbox > checkbox-indicator: aria-hidden (absent) is "true"",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: tag <span> is <button>",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: id "(generated)" is (absent)",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: style cursor (absent) is "inherit"",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: style vertical-align (absent) is "1px"",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: tabindex "0" is (absent)",
+        "card-frame > table-container > table > table-body > table-row[3] > table-cell[1] > checkbox: type (absent) is "button"",
+      ]
+    `)
+  })
+
   it("p-table-7: in a card frame, alone", async () => {
     const result = await parity({
       reference: <CossCardFrame className="w-full">{cossProjects}</CossCardFrame>,

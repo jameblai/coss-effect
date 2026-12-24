@@ -33,11 +33,11 @@ export const Alert = <Msg>(h: Html.H<Msg>, options: AlertOptions = {}) =>
     .attr("data-slot", "alert")
     .attr("role", "alert")
 
-/** The alert's heading. */
+/** The alert's heading: `AlertTitle(h).children("Heads up!")`. */
 export const AlertTitle = <Msg>(h: Html.H<Msg>, options: AlertPartOptions = {}) =>
   h.div.attr("class", cn("font-medium [svg~&]:col-start-2", options.class)).attr("data-slot", "alert-title")
 
-/** The alert's body text, stacked under the title. */
+/** The alert's body text, stacked under the title: `AlertDescription(h).children("Your trial ends today.")`. */
 export const AlertDescription = <Msg>(h: Html.H<Msg>, options: AlertPartOptions = {}) =>
   h.div
     .attr("class", cn("flex flex-col gap-2.5 text-muted-foreground [svg~&]:col-start-2", options.class))

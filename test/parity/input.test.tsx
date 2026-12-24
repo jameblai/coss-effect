@@ -88,6 +88,33 @@ describe("input", () => {
     `)
   })
 
+  for (const value of [undefined, "Ada"]) {
+    it(`disabled by its attribute, ${value === undefined ? "without" : "with"} a value`, async () => {
+      const result = await parity({
+        reference: (
+          <div>
+            <CossInput aria-label="Chained" disabled readOnly value={value} />
+            <CossInput aria-label="On the element" disabled readOnly value={value} />
+          </div>
+        ),
+        effect: (h) =>
+          h.div.children(
+            Input(h, { props: { value } }).attrs({ "aria-label": "Chained", disabled: "", readonly: "" }),
+            Input(h, { element: h.input.disabled(true), props: { value } })
+              .attrs({ "aria-label": "On the element", readonly: "" })
+          )
+      })
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toMatchInlineSnapshot(`
+        [
+          "div > input-control[1] > input: id "(generated)" is (absent)",
+          "div > input-control[2] > input: id "(generated)" is (absent)",
+        ]
+      `)
+    })
+  }
+
   it("controlled and disabled", async () => {
     const result = await parity({
       reference: <CossInput aria-label="Name" disabled readOnly value="Ada" />,

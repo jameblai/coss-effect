@@ -1,12 +1,10 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Fieldset } from "effect/ui/kit"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 
 /** What a kit `Fieldset`'s `view` closure receives. */
 export type FieldsetParts = Component.Headless.Parts<typeof Fieldset>
-
-type Styleable = Parameters<typeof styled>[0]
 
 interface PartOptions<E> {
   readonly class?: string | undefined

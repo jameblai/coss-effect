@@ -34,6 +34,11 @@ const inputGroupAddonVariants = (
  * A frame that holds an `InputGroupInput` or an `InputGroupTextarea` with
  * addons beside, above or below it: icons, text, buttons, keys.
  * `InputGroup(h).children(InputGroupInput(h).attr("aria-label", "Search"), InputGroupAddon(h).children(SearchIcon(h)))`.
+ *
+ * Its looks go by its direct children, so the input and the addons sit
+ * straight in it, with no element around them. To put a popup beside them,
+ * call its component around the group and return the group from the view:
+ * `Menu(h, { ..., view: (menu) => InputGroup(h).children(...) })`.
  */
 export const InputGroup = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.div
@@ -79,6 +84,27 @@ const FocusInputOnAddonPress = Mount.makeStream(
  * What sits beside the input: an icon, an `InputGroupText`, a `Button` or a
  * `Kbd`. `align` places it at the start or end of the line (`inline-*`), or
  * above or below the control (`block-*`). Pressing its text focuses the input.
+ *
+ * Its margins go by its direct children: a button in it sits closer to the
+ * edge, one inside another element doesn't. So for a button that opens a
+ * tooltip, a menu or another popup, don't wrap the two in an element. Call
+ * the popup's component around the addon and return the addon from its view:
+ *
+ * ```ts
+ * Tooltip(h, {
+ *   props: { ...tooltipDefaults, open: model.open },
+ *   onEmit,
+ *   view: (tooltip) =>
+ *     InputGroupAddon(h, { align: "inline-end" }).children(
+ *       Button(h, { element: TooltipTrigger(h, tooltip), size: "icon-xs", variant: "ghost" })
+ *         .attr("aria-label", "Copy")
+ *         .children(CopyIcon(h)),
+ *       TooltipPopup(h, tooltip).children("Copy to clipboard")
+ *     )
+ * })
+ * ```
+ *
+ * A popup with no trigger in the addon goes outside the `InputGroup`.
  */
 export const InputGroupAddon = <Msg>(
   h: Html.H<Msg>,

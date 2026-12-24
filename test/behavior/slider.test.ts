@@ -133,6 +133,12 @@ describe("slider", () => {
     return rect.left + rect.width / 2
   }
 
+  /** Waits until a released thumb has shrunk back. */
+  const atRest = async (thumb: HTMLElement) => {
+    await expect.poll(() => thumb.hasAttribute("data-dragging")).toBe(false)
+    await expect.poll(() => thumb.getAnimations({ subtree: true })).toEqual([])
+  }
+
   it("is laid out with the thumb inside the track's ends", async () => {
     mounted = await mount(Example)
     const control = controlOf("Volume").getBoundingClientRect()
@@ -373,6 +379,55 @@ describe("slider", () => {
     input("Thumb 0").blur()
     await mounted.settle()
     expect(order()).toEqual(["1", "auto"])
+  })
+
+  // Sizes are read at rest: the placing itself happens while the thumb grows and shrinks.
+  it.each([["start", 4], ["end", 172]] as const)("a press near the %s rests the thumb on the control's edge", async (edge, offset) => {
+    mounted = await mount(Draggable, { value: [40] }, { motion: true })
+    const thumb = thumbOf("Thumb 0")
+    const box = controlOf("Thumb 0").getBoundingClientRect()
+    const point = [box.left + offset, box.top + box.height / 2] as const
+    const gap = () => {
+      const rect = thumb.getBoundingClientRect()
+      return Math.abs(edge === "start" ? rect.left - box.left : rect.right - box.right)
+    }
+    // Released while the thumb still grows, and once it has grown.
+    for (const scale of ["none", "1.2"]) {
+      await mouse("mouseMoved", ...point)
+      await mouse("mousePressed", ...point)
+      await expect.poll(() => thumb.hasAttribute("data-dragging")).toBe(true)
+      if (scale !== "none") await expect.poll(() => getComputedStyle(thumb).scale).toBe(scale)
+      await mouse("mouseReleased", ...point)
+      await atRest(thumb)
+      expect(getComputedStyle(thumb).scale).toBe("none")
+      expect(gap()).toBeLessThan(0.1)
+    }
+  })
+
+  it("a press on a thumb at rest leaves it where a drag left it", async () => {
+    mounted = await mount(Draggable, { value: [40] }, { motion: true })
+    const thumb = thumbOf("Thumb 0")
+    const box = controlOf("Thumb 0").getBoundingClientRect()
+    const y = box.top + box.height / 2
+    const position = () => thumb.style.getPropertyValue("--position")
+    const grown = () => expect.poll(() => getComputedStyle(thumb).scale).toBe("1.2")
+    const start = centreX("Thumb 0")
+    await mouse("mouseMoved", start, y)
+    await mouse("mousePressed", start, y)
+    await grown()
+    await mouse("mouseMoved", box.right, y)
+    await mounted.settle()
+    await mouse("mouseReleased", box.right, y)
+    await atRest(thumb)
+    const rest = position()
+    const centre = centreX("Thumb 0")
+    await mouse("mousePressed", centre, y)
+    await grown()
+    await mounted.settle()
+    expect(position()).toBe(rest)
+    await mouse("mouseReleased", centre, y)
+    await atRest(thumb)
+    expect(position()).toBe(rest)
   })
 
   it("grows and shrinks a dragged thumb with a transition", async () => {

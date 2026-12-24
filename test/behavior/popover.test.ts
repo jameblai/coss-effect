@@ -97,6 +97,56 @@ const Header = Html.component({
     })
 })
 
+const steps = [
+  { id: "draft", text: "Draft" },
+  { id: "review", text: "Two people have to read the change and approve it before it can be published." }
+] as const
+
+// The triggers stand in a line along the popup's edge, all as wide and as high: that edge has no reason to move.
+const Steps = Html.component({
+  name: "Steps",
+  props: Schema.Struct({ side: Schema.Literals(["top", "bottom", "left", "right", "inline-start", "inline-end"]) }),
+  model: Schema.Struct({ open: Schema.Boolean, step: Schema.NullOr(Schema.String) }),
+  message: UiSchema.TaggedEnum({ RequestedOpenStep: { step: Schema.NullOr(Schema.String) }, RequestedCloseStep: {} })
+}).make({
+  init: () => ({ open: false, step: null }),
+  update: {
+    RequestedOpenStep: ($, { step }) => $.evolve({ open: true, step }),
+    RequestedCloseStep: ($) => $.evolve({ open: false })
+  },
+  view: (h, model) =>
+    Popover(h, {
+      props: { open: model.open, triggerId: model.step, ...popoverDefaults, align: "start", side: h.props.side },
+      onEmit: {
+        RequestedOpen: ({ triggerId }) => ({ _tag: "RequestedOpenStep" as const, step: triggerId }),
+        RequestedClose: () => ({ _tag: "RequestedCloseStep" as const }),
+        Settled: () => undefined
+      },
+      view: (popover) =>
+        h.div
+          .class("flex h-[30rem] items-center justify-center gap-2")
+          .class(h.props.side === "top" || h.props.side === "bottom" ? "flex-row" : "flex-col")
+          .children(
+            steps.map(({ id }) =>
+              Button(h, { element: PopoverTrigger(h, popover, { element: h.button.id(id) }), class: "w-24" }).children(id)
+            ),
+            PopoverPopup(h, popover)?.children(
+              h.p.class("max-w-48").children(steps.find(({ id }) => id === popover.triggerId)?.text ?? "")
+            )
+          )
+    })
+})
+
+// Long enough for a busy machine: every step waits for what it leads to.
+const until = <T>(check: () => T | Promise<T>) => vi.waitFor(check, { timeout: 8000 })
+
+/** Lengthens the transitions, so that a machine that skips frames still draws some of them midway. The next mount removes it. */
+const slowMotion = () => {
+  const style = document.createElement("style")
+  style.textContent = "[data-slot=popover-positioner], [data-slot=popover-popup], [data-slot=popover-viewport], [data-slot=popover-viewport] > * { transition-duration: 600ms !important }"
+  document.body.append(style)
+}
+
 /** What an element looks like as it enters the document, the transitions it runs, and whether it was seen closing. */
 const watchMotion = (slot: string) => {
   const seen = {
@@ -132,6 +182,7 @@ describe("popover", () => {
   afterEach(async () => {
     await mounted?.unmount()
     mounted = undefined
+    document.documentElement.removeAttribute("dir")
   })
 
   const popup = () => document.querySelector<HTMLElement>("[data-slot=popover-popup]")
@@ -142,7 +193,7 @@ describe("popover", () => {
     expect(popup()).toBeNull()
 
     await userEvent.click(trigger())
-    await vi.waitFor(() => {
+    await until(() => {
       expect(trigger().getAttribute("aria-expanded")).toBe("true")
       const box = popup()!.getBoundingClientRect()
       const anchor = trigger().getBoundingClientRect()
@@ -154,23 +205,25 @@ describe("popover", () => {
     })
 
     await userEvent.click(document.querySelector<HTMLElement>("[data-slot=popover-close]:not([aria-label])")!)
-    await vi.waitFor(() => expect(popup()).toBeNull())
-    expect(document.activeElement).toBe(trigger())
+    await until(() => {
+      expect(popup()).toBeNull()
+      expect(document.activeElement).toBe(trigger())
+    })
 
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.keyboard("{Escape}")
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
 
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.click(document.querySelector<HTMLElement>("[data-slot=popover-close][aria-label=Close]")!)
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
 
     await userEvent.click(trigger())
-    await vi.waitFor(() => expect(popup()).not.toBeNull())
+    await until(() => expect(popup()).not.toBeNull())
     await userEvent.click(document.body, { position: { x: 5, y: 5 } })
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
   })
 
   it("keeps the 4px gap on every side", async () => {
@@ -183,7 +236,7 @@ describe("popover", () => {
     for (const side of ["top", "bottom", "left", "right"] as const) {
       mounted = await mount(Notifications, { side })
       await userEvent.click(trigger())
-      await vi.waitFor(() => {
+      await until(() => {
         const box = popup()!.getBoundingClientRect()
         expect(gaps[side](box, trigger().getBoundingClientRect())).toBeCloseTo(4, 0)
         // The content is laid out at its own width, not squeezed by the positioner.
@@ -196,12 +249,13 @@ describe("popover", () => {
 
   it("fades and scales in, and is removed when it closes", async () => {
     mounted = await mount(Notifications, { side: "bottom" }, { motion: true })
+    slowMotion()
     const motion = watchMotion("popover-popup")
     try {
       await userEvent.click(trigger())
-      await vi.waitFor(() => expect(popup()).not.toBeNull())
+      await until(() => expect(popup()).not.toBeNull())
       expect(motion.seen.first).toEqual({ starting: true, opacity: "0", scale: "0.98" })
-      await vi.waitFor(() => {
+      await until(() => {
         expect(getComputedStyle(popup()!).opacity).toBe("1")
         expect(getComputedStyle(popup()!).scale).toBe("none")
       })
@@ -210,7 +264,7 @@ describe("popover", () => {
       // This design has no exit transition for a popover: it goes at once.
       motion.seen.ran.clear()
       await userEvent.keyboard("{Escape}")
-      await vi.waitFor(() => expect(popup()).toBeNull())
+      await until(() => expect(popup()).toBeNull())
       expect(motion.seen.ending).toBe(true)
       expect([...motion.seen.ran]).toEqual([])
     } finally {
@@ -221,11 +275,11 @@ describe("popover", () => {
   it("opens on hover and closes when the pointer leaves", async () => {
     mounted = await mount(Header, { side: "bottom", openOnHover: true })
     await userEvent.hover(document.getElementById("profile")!)
-    await vi.waitFor(() => expect(popup()?.textContent).toContain("Mark Andersson"))
+    await until(() => expect(popup()?.textContent).toContain("Mark Andersson"))
     // A hover takes no focus.
     expect(popup()!.contains(document.activeElement)).toBe(false)
     await userEvent.hover(document.body, { position: { x: 5, y: 5 } })
-    await vi.waitFor(() => expect(popup()).toBeNull())
+    await until(() => expect(popup()).toBeNull())
   })
 
   it("doesn't open from a disabled trigger", async () => {
@@ -234,7 +288,7 @@ describe("popover", () => {
     await userEvent.click(archive, { force: true })
     // The next trigger opens it, so the disabled one had its chance.
     await userEvent.click(document.getElementById("profile")!)
-    await vi.waitFor(() => expect(popup()?.textContent).toContain("Mark Andersson"))
+    await until(() => expect(popup()?.textContent).toContain("Mark Andersson"))
     expect(archive.hasAttribute("disabled")).toBe(true)
     expect(archive.hasAttribute("data-popup-open")).toBe(false)
   })
@@ -242,9 +296,10 @@ describe("popover", () => {
   for (const side of ["bottom", "top"] as const) {
     it(`resizes and cross-fades as it moves between triggers, on the ${side}`, async () => {
       mounted = await mount(Header, { side, openOnHover: false }, { motion: true })
+      slowMotion()
       const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=popover-${name}]`)
       await userEvent.click(document.getElementById("notifications")!)
-      await vi.waitFor(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
+      await until(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
       const element = popup()!
       const before = element.getBoundingClientRect().width
 
@@ -268,16 +323,18 @@ describe("popover", () => {
       const profile = document.getElementById("profile")!
       let sampling = true
       const sample = () => {
+        if (!sampling) return
         const box = element.getBoundingClientRect()
         const anchor = profile.getBoundingClientRect()
         widths.add(box.width)
         gaps.add(Math.round(side === "top" ? anchor.top - box.bottom : box.top - anchor.bottom))
-        if (sampling) requestAnimationFrame(sample)
+        // After the frame, once the kit has placed the popup for its new size: what is painted.
+        requestAnimationFrame(() => setTimeout(sample))
       }
       sample()
       try {
         await userEvent.click(profile)
-        await vi.waitFor(() => {
+        await until(() => {
           expect(slot("viewport")!.querySelector("[data-current]")!.textContent).toContain("Mark Andersson")
           expect(ran).toContain("popover-popup width")
           expect(document.querySelector("[data-previous]")).toBeNull()
@@ -299,6 +356,73 @@ describe("popover", () => {
       expect([...widths].some((width) => width > before + 1 && width < after - 1)).toBe(true)
       // The edge that faces the triggers never moves.
       expect([...gaps]).toEqual([4])
+    })
+  }
+
+  for (
+    const { dir, edge, side } of [
+      { dir: "ltr", edge: "top", side: "top" },
+      { dir: "ltr", edge: "bottom", side: "bottom" },
+      { dir: "ltr", edge: "left", side: "left" },
+      { dir: "ltr", edge: "right", side: "right" },
+      { dir: "ltr", edge: "left", side: "inline-start" },
+      { dir: "rtl", edge: "left", side: "inline-end" }
+    ] as const
+  ) {
+    it(`keeps its edge at the triggers in every frame as its width and height change, on the ${side}, ${dir}`, async () => {
+      document.documentElement.dir = dir
+      mounted = await mount(Steps, { side }, { motion: true })
+      slowMotion()
+      const button = (id: string) => document.getElementById(id)!
+      await userEvent.click(button("draft"))
+      await until(() => expect(getComputedStyle(popup()!).opacity).toBe("1"))
+      const element = popup()!
+      const gap = () => {
+        const box = element.getBoundingClientRect()
+        const anchor = button("draft").getBoundingClientRect()
+        return edge === "top"
+          ? anchor.top - box.bottom
+          : edge === "bottom"
+          ? box.top - anchor.bottom
+          : edge === "left"
+          ? anchor.left - box.right
+          : box.left - anchor.right
+      }
+      // A step's text in the settled popup, and what the popup measured in every painted frame on the way there.
+      const moveTo = async (index: 0 | 1) => {
+        const frames: Array<{ readonly gap: number; readonly width: number; readonly height: number }> = []
+        let sampling = true
+        const sample = () => {
+          if (!sampling) return
+          const { height, width } = element.getBoundingClientRect()
+          frames.push({ gap: gap(), height, width })
+          requestAnimationFrame(() => setTimeout(sample))
+        }
+        sample()
+        try {
+          await userEvent.click(button(steps[index].id))
+          await until(() => {
+            expect(element.querySelector("[data-current]")!.textContent).toBe(steps[index].text)
+            expect(document.querySelector("[data-previous]")).toBeNull()
+            expect(element.getAnimations()).toEqual([])
+          })
+        } finally {
+          sampling = false
+        }
+        return frames
+      }
+      const small = element.getBoundingClientRect()
+      const grown = await moveTo(1)
+      const large = element.getBoundingClientRect()
+      const shrunk = await moveTo(0)
+      expect(large.width).toBeGreaterThan(small.width + 50)
+      expect(large.height).toBeGreaterThan(small.height + 20)
+      for (const frames of [grown, shrunk]) {
+        expect(frames.some(({ width }) => width > small.width + 1 && width < large.width - 1)).toBe(true)
+        expect(frames.some(({ height }) => height > small.height + 1 && height < large.height - 1)).toBe(true)
+        expect(Math.min(...frames.map((frame) => frame.gap))).toBeGreaterThan(3)
+        expect(Math.max(...frames.map((frame) => frame.gap))).toBeLessThan(5)
+      }
     })
   }
 })

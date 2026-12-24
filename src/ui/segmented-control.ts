@@ -2,7 +2,7 @@ import { Effect } from "effect"
 import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type Styleable, styled } from "#lib/element"
 
 export type SegmentedControlSize = "default" | "lg" | "sm"
 
@@ -20,7 +20,6 @@ export const segmentedControlItemLayoutClassName =
 /** The look of the pill behind the active item, shared with the tabs' indicator. */
 export const segmentedControlIndicatorSurfaceClassName = "rounded-md bg-background shadow-sm/5 dark:bg-input"
 
-type Styleable = Parameters<typeof styled>[0]
 type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
 type ButtonElement<Msg> = ReturnType<Html.H<Msg>["button"]["attr"]>
 
@@ -135,6 +134,11 @@ export interface SegmentedControlOptions {
  * root, a `h.nav`, a kit toggle group's root.
  * `SegmentedControl(h, { element: radioGroup.root(h.div) }).children(SegmentedControlItem(h, { element: ... }))`.
  * A `h.div` when `element` is left out.
+ *
+ * The pill follows its direct children, so don't wrap an item: call a kit
+ * component that an item belongs to around the control, and return the control
+ * or a wrapper of it from that view:
+ * `Tooltip(h, { ..., view: (tooltip) => h.div.children(SegmentedControl(h).children(items), TooltipPopup(h, tooltip)) })`.
  */
 export function SegmentedControl<Msg>(h: Html.H<Msg>, options?: SegmentedControlOptions): DivElement<Msg>
 export function SegmentedControl<Msg, E extends Styleable>(

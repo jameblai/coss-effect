@@ -14,7 +14,7 @@ import type { Html } from "effect/ui/html"
 import { Field, OTPField, type OTPFieldProps } from "effect/ui/kit"
 import type { ComponentProps, ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
 import { OTPFieldInput, type OTPFieldParts, OTPFieldRoot, OTPFieldSeparator, type OTPFieldSize } from "#ui/otp-field"
 import { parity, type ParityOptions } from "../support/parity.tsx"
@@ -468,7 +468,7 @@ describe("otp-field", () => {
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
               FieldLabel(h, field).children("Verification code"),
-              Code(h, { length: 4 }, { rootElement: field.root(h.div), slotElement: () => field.member(h.input) }),
+              Code(h, { length: 4 }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) }),
               FieldDescription(h, field).children("Enter the 4-digit code sent to your email.")
             )
         })
@@ -491,6 +491,75 @@ describe("otp-field", () => {
     `)
   })
 
+  for (const state of ["focused", "left"]) {
+    it(`in a field, ${state}`, async () => {
+      const result = await compare({
+        reference: (
+          <CossLabelled label="Verification code">
+            <CossCode length={4} />
+          </CossLabelled>
+        ),
+        effect: (h) =>
+          Field(h, {
+            props: { id: "code" },
+            view: (field) =>
+              FieldRoot(h, field, { class: "items-center" }).children(
+                FieldLabel(h, field).children("Verification code"),
+                Code(h, { length: 4 }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) })
+              )
+          }),
+        interact: async (body) => {
+          focusSlot(0)(body)
+          if (state === "left") await userEvent.tab()
+        }
+      })
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toMatchInlineSnapshot(`
+        [
+          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+          "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+          "field > otp-field > otp-field-input[1]: aria-labelledby "@field-label" is "@field-label (missing)"",
+        ]
+      `)
+    })
+  }
+
+  it("drawn as another tag", async () => {
+    const result = await compare({
+      reference: (
+        <CossOTPField aria-label="Code" className="gap-3" id="code" length={4} render={<section className="p-1" />}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <CossOTPFieldInput aria-label={slotName(index, 4)} key={index} />
+          ))}
+        </CossOTPField>
+      ),
+      effect: (h) =>
+        OTPField(h, {
+          props: { id: "code", length: 4, value: Redacted.make("") },
+          onEmit: ignored,
+          view: (otpField) =>
+            OTPFieldRoot(h, otpField, { class: "gap-3", element: h.section.class("p-1") })
+              .attr("aria-label", "Code")
+              .children(Array.from({ length: 4 }, (_, index) => slotOf(h, otpField, index)))
+        })
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+        "effect only: <span hidden> (removed by "[data-slot=otp-field] > span[hidden]")",
+        "otp-field: id (absent) is "(generated)"",
+        "otp-field > otp-field-input[1]: aria-labelledby (absent) is "@otp-field (missing)"",
+      ]
+    `)
+  })
+
   it("in an invalid field with its error", async () => {
     const result = await compare({
       reference: (
@@ -505,7 +574,7 @@ describe("otp-field", () => {
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
               FieldLabel(h, field).children("Verification code"),
-              Code(h, { length: 4, value: "6543" }, { rootElement: field.root(h.div), slotElement: () => field.member(h.input) }),
+              Code(h, { length: 4, value: "6543" }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) }),
               FieldError(h, field)?.children("Code must be 1234.")
             )
         })
@@ -541,7 +610,7 @@ describe("otp-field", () => {
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
               FieldLabel(h, field).children("Verification code"),
-              Code(h, { length: 4, disabled: field.disabled }, { rootElement: field.root(h.div), slotElement: () => field.member(h.input) })
+              Code(h, { length: 4, disabled: field.disabled }, { rootElement: field.focusWithin(h.div), slotElement: () => field.member(h.input) })
             )
         })
     })

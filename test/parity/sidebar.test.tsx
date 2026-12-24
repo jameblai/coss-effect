@@ -196,15 +196,17 @@ const shell = (options: CossSidebarProps, defaultOpen = true, rows = 1) => ({
 const inSidebar = (
   reference: ReactNode,
   effect: (h: Html.H<never>, sidebar: SidebarParts) => View.Content<never>,
-  defaultOpen = true
+  defaultOpen = true,
+  className = ""
 ) => ({
   reference: (
-    <CossSidebarProvider defaultOpen={defaultOpen}>
+    <CossSidebarProvider className={className} defaultOpen={defaultOpen}>
       <CossSidebar collapsible="icon">{reference}</CossSidebar>
     </CossSidebarProvider>
   ),
   effect: (h: Html.H<never>) =>
     SidebarProvider(h, {
+      class: className,
       defaultOpen,
       children: (sidebar) => [Sidebar(h, sidebar, { collapsible: "icon" })?.children(effect(h, sidebar))]
     })
@@ -212,10 +214,24 @@ const inSidebar = (
 
 const slot = (body: HTMLElement, name: string) => body.querySelector<HTMLElement>(`[data-slot=${name}]`)!
 
+// React renders once `interact` returns, so only the kit's side can wait there for what an action leads to.
+const rendersLater = (body: HTMLElement) =>
+  Object.keys(body.querySelector("#root")!).some((key) => key.startsWith("__reactContainer"))
+const until = async (body: HTMLElement, check: () => void) => {
+  if (!rendersLater(body)) await vi.waitFor(check, { timeout: 8000 })
+}
+
 // Keyboard focus opens a tooltip at once.
 const focus = (name: string) => async (body: HTMLElement) => {
   await userEvent.keyboard("{Shift}")
   slot(body, name).focus()
+}
+const showTooltip = async (body: HTMLElement) => {
+  await focus("sidebar-menu-button")(body)
+  await until(body, () => {
+    expect(slot(body, "tooltip-popup")).not.toBeNull()
+    expect(slot(body, "tooltip-positioner").style.left).toMatch(/px$/)
+  })
 }
 
 describe("sidebar", () => {
@@ -281,7 +297,10 @@ describe("sidebar", () => {
   it("collapsed by a press on the trigger", async () => {
     const result = await parity({
       ...shell({ collapsible: "icon" }),
-      interact: (body) => userEvent.click(slot(body, "sidebar-trigger"))
+      interact: async (body) => {
+        await userEvent.click(slot(body, "sidebar-trigger"))
+        await until(body, () => expect(slot(body, "sidebar").dataset["state"]).toBe("collapsed"))
+      }
     })
     expect(result.design).toEqual([])
     expect(result.rendered).toEqual([])
@@ -338,6 +357,7 @@ describe("sidebar", () => {
           ...shell({ side }),
           interact: async (body) => {
             await userEvent.click(slot(body, "sidebar-trigger"))
+            await until(body, () => expect(slot(body, "sheet-viewport")?.contains(document.activeElement)).toBe(true))
           },
           // Base UI moves the sheet to a portal at the end of <body>. The kit shows it in the top layer, in place.
           scope: ["[data-slot=sheet-backdrop]", "[data-slot=sheet-viewport]", "[data-slot=sidebar-inset]"]
@@ -569,7 +589,7 @@ describe("sidebar", () => {
             ),
           open
         ),
-        interact: focus("sidebar-menu-button"),
+        interact: showTooltip,
         // Base UI moves the tooltip to a portal at the end of <body>. The kit shows it in the top layer, in place.
         scope: ["[data-slot=sidebar-gap]", "[data-slot=sidebar-inner]", "[data-slot=tooltip-positioner]"]
       })
@@ -594,6 +614,7 @@ describe("sidebar", () => {
       expect(result.deviations).toMatchInlineSnapshot(`
         [
           "div[2] > tooltip-positioner: popover (absent) is "manual"",
+          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
           "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
           "div[2] > tooltip-positioner: style inset (absent) is "5px auto auto 32px"",
@@ -625,6 +646,7 @@ describe("sidebar", () => {
       expect(result.deviations).toMatchInlineSnapshot(`
         [
           "div[2] > tooltip-positioner: popover (absent) is "manual"",
+          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > tooltip-positioner: style --positioner-height "0px" is "auto"",
           "div[2] > tooltip-positioner: style --positioner-width "0px" is "auto"",
           "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
@@ -669,6 +691,7 @@ describe("sidebar", () => {
       expect(result.deviations).toMatchInlineSnapshot(`
         [
           "div[2] > tooltip-positioner: popover (absent) is "manual"",
+          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
           "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
           "div[2] > tooltip-positioner: style inset (absent) is "32px auto auto 159px"",
@@ -679,6 +702,24 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner: style top "42px" is (absent)",
         ]
       `)
+    })
+
+    it("in styled text, whose styles stop at the popup", async () => {
+      const result = await parity({
+        ...inSidebar(
+          <CossSidebarMenuButton tooltip="Search the docs">
+            <CossSearchIcon />
+          </CossSidebarMenuButton>,
+          (h, sidebar) => SidebarMenuButton(h, sidebar, { tooltip: "Search the docs" }).children(SearchIcon(h)),
+          false,
+          "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+        ),
+        interact: showTooltip,
+        scope: "[data-slot=tooltip-popup]"
+      })
+      expect(result.design).toEqual([])
+      expect(result.rendered).toEqual([])
+      expect(result.deviations).toEqual([])
     })
 
     it("with a shortcut in it, and attributes of its own", async () => {
@@ -719,6 +760,7 @@ describe("sidebar", () => {
       expect(result.deviations).toMatchInlineSnapshot(`
         [
           "div[2] > tooltip-positioner: popover (absent) is "manual"",
+          "div[2] > tooltip-positioner: style (absent) is the text styles of a child of <body> (popupInBody)",
           "div[2] > tooltip-positioner: style background-color (absent) is "transparent"",
           "div[2] > tooltip-positioner: style box-sizing (absent) is "content-box"",
           "div[2] > tooltip-positioner: style inset (absent) is "5px auto auto 32px"",

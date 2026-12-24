@@ -88,16 +88,14 @@ describe("input-group", () => {
     await userEvent.click(document.querySelector("#note [data-slot=input-group-addon] span")!)
     expect(document.activeElement).toBe(note())
     await userEvent.keyboard("hello")
-    await mounted.settle()
-    expect(document.querySelector("#note [data-slot=input-group-addon] span")!.textContent).toBe("5/280")
+    await expect.poll(() => document.querySelector("#note [data-slot=input-group-addon] span")!.textContent).toBe("5/280")
   })
 
   it("leaves a press on an addon's button to the button", async () => {
     mounted = await mount(Example)
     expect(search().value).toBe("Clear me")
     await userEvent.click(document.querySelector("[aria-label='Clear input']")!)
-    await mounted.settle()
-    expect(search().value).toBe("")
+    await expect.poll(() => search().value).toBe("")
     expect(document.querySelector("output")!.textContent).toBe("1")
     expect(document.querySelector("[aria-label='Clear input']")).toBeNull()
   })

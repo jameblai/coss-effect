@@ -59,8 +59,9 @@ describe("fieldset", () => {
     expect(inputs()[0]!.value).toBe("Acme")
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(fieldset.disabled).toBe(true)
+    await expect.poll(() => fieldset.disabled).toBe(true)
+    // The fields hear of it from the fieldset, a render later.
+    await expect.poll(() => document.querySelectorAll("[data-slot=field-label][data-disabled]").length).toBe(2)
     expect(legend.hasAttribute("data-disabled")).toBe(true)
     for (const input of inputs()) {
       expect(input.matches(":disabled")).toBe(true)
@@ -71,7 +72,6 @@ describe("fieldset", () => {
     }
 
     await userEvent.click(document.querySelector("#lock")!)
-    await mounted.settle()
-    expect(inputs().every((input) => !input.matches(":disabled"))).toBe(true)
+    await expect.poll(() => inputs().every((input) => !input.matches(":disabled"))).toBe(true)
   })
 })

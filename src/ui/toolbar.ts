@@ -76,14 +76,20 @@ export const ToolbarLink = <Msg>(
     value: options.value
   })
 
-/** A text input among the toolbar's items, for the `value` of its entry in the `items` prop. */
+/**
+ * A text input among the toolbar's items, for the `value` of its entry in the
+ * `items` prop: `ToolbarInput(h, toolbar, { value: "search" }).attr("aria-label", "Search").value(model.query)`.
+ */
 export const ToolbarInput = <Msg>(
   h: Html.H<Msg>,
   toolbar: Pick<ToolbarParts, "input">,
   options: ClassOption & { readonly value: string }
 ) => toolbar.input({ element: styled<InputElement<Msg>>(h.input, "toolbar-input", cn(options.class)), value: options.value })
 
-/** A row of items, for the `value` of its entry in the `groups` prop, which can disable them together. */
+/**
+ * A row of items, for the `value` of its entry in the `groups` prop, which can
+ * disable them together: `ToolbarGroup(h, toolbar, { value: "format" }).children(...)`.
+ */
 export const ToolbarGroup = <Msg>(
   h: Html.H<Msg>,
   toolbar: Pick<ToolbarParts, "group">,
@@ -94,7 +100,7 @@ export const ToolbarGroup = <Msg>(
     value: options.value
   })
 
-/** A line between items, across the toolbar's direction. */
+/** A line between items, across the toolbar's direction: `ToolbarSeparator(h, toolbar)`. */
 export const ToolbarSeparator = <Msg>(
   h: Html.H<Msg>,
   toolbar: Pick<ToolbarParts, "separator">,
