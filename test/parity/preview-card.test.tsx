@@ -353,7 +353,6 @@ describe("preview-card", () => {
       [
         "div[2] > preview-card-positioner: block-size, height "74px" is "78px"",
         "div[2] > preview-card-positioner: bottom, inset-block-end "726px" is "-330px"",
-        "div[2] > preview-card-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
         "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
         "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
         "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
@@ -411,7 +410,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: block-size, height "94px" is "98px"",
         "div[2] > preview-card-positioner: border-collapse "separate" is "collapse"",
         "div[2] > preview-card-positioner: bottom, inset-block-end "706px" is "-345px"",
-        "div[2] > preview-card-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
         "div[2] > preview-card-positioner: inset-block-start, top "0px" is "247px"",
         "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
         "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
@@ -433,7 +431,6 @@ describe("preview-card", () => {
         "div[2] > preview-card-positioner: block-size, height "94px" is "98px"",
         "div[2] > preview-card-positioner: border-collapse "separate" is "collapse"",
         "div[2] > preview-card-positioner: bottom, inset-block-end "706px" is "-345px"",
-        "div[2] > preview-card-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
         "div[2] > preview-card-positioner: inset-block-start, top "0px" is "247px"",
         "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
         "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",

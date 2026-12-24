@@ -58,9 +58,13 @@ Import aliases: `#ui/<slug>` and `#lib/<name>`, without `.ts`.
 A port holds four things, and each line of it is one of them:
 
 1. **Classes** on the kit's parts: coss's.
-2. **`data-slot`** on each element coss gives one: its classes select on them.
+2. **`data-slot`** on each element coss gives one: its classes select on
+   them. The one exception is a top-layer element the kit draws beside its
+   trigger (a tooltip's positioner): coss's sibling selectors
+   (`[data-slot]~[data-slot]`) would count it as a control.
 3. **Composition the look draws**: the icon in a select item, the close
-   button in a dialog, the wrapper `<div>` coss draws around a table.
+   button in a dialog, the wrapper `<div>` coss draws around a table. Markup
+   copied from coss (an SVG's attributes) needs no test of its own.
 4. **Options of the look**: `variant`, `size`, `class`, and what else coss's
    component takes that changes what is drawn.
 
@@ -76,7 +80,7 @@ the picture does change, the remedies are tried in this order, and the first
 that works is the answer:
 
 1. A **class** on the part, in coss's tokens: `align-middle`, `cursor-default`,
-   `w-max`. Classes also write over what the kit sets inline: `left-0!`.
+   `w-max`. Classes also write over what the kit sets inline: `relative!`.
 2. A **selector the kit matches**: the same class, selecting on the attribute,
    state or structure the kit writes (see Classes).
 3. A **prop of the kit component**, handed to the consumer as
@@ -104,9 +108,22 @@ past-tense messages, or a view function.
 
 Port **every export** of the coss file under the **same name**, with the
 options that change the look and their defaults (`className` becomes
-`class`). An option that exists only to pass props through to a Base UI part
-(`portalProps`, `backdropProps`) has no counterpart: the consumer sets the
-kit's own props. Pick the shape by what the component is:
+`class`). Two kinds of coss export have no counterpart, and the JSDoc of the
+nearest part names the kit's equivalent:
+
+- an option that only passes props through to a Base UI part (`portalProps`,
+  `backdropProps`, `closeProps`): the consumer sets the kit's own props, or
+  draws the part itself (`showCloseButton: false` and a button on the kit's
+  close part);
+- a Base UI function coss re-exports as it is (a `Root`, `createHandle`): the
+  consumer calls the kit's (a trigger elsewhere in the page is the kit's
+  `DialogTrigger` with `popupId`).
+
+An `element` option is for a part whose tag the caller chooses. A helper
+whose result the caller can chain on, or wrap in another kit part
+(`field.focusWithin(RadioGroupRoot(h, radioGroup))`), needs none.
+
+Pick the shape by what the component is:
 
 1. **A styled element** (coss uses a plain tag or `useRender`: Badge, Card,
    Kbd, Table...). A function of `h` that returns the builder, so the caller
@@ -150,20 +167,36 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
   `has-*`, `[role=...]`, sibling and child selectors) and each variable
   (`--anchor-width`, `--available-height`, `--transform-origin`) against the
   kit's JSDoc.
-- Where the kit writes another name, or has another structure, **adapt the
-  class**: same utility, the kit's selector
-  (`data-ending-style:opacity-0` becomes `data-closed:opacity-0`). Where the
-  kit's element needs a class coss's doesn't (a `<button>` where coss has a
-  `<span>`), add it. The attribute is never added to fit the class.
-- Each coss string a port no longer holds is recorded in
-  `test/parity/adapted/<slug>.json`:
+- Where the kit's element needs a class coss's doesn't, **add it beside**
+  coss's string, as another argument: `cn("<coss's string>", "relative!")`,
+  `styled(element, slot, "cursor-[inherit] align-[1px]", "<coss's string>", options.class)`.
+  The string stays verbatim and nothing is recorded.
+- Where a selector in coss's string can't match what the kit draws, **adapt
+  the class**: same utility, the kit's selector. The attribute is never
+  added to fit the class. Each coss string a port no longer holds is recorded
+  in `test/parity/adapted/<slug>.json`:
   `{ "<coss's string>": "<what the port writes instead, and why>" }`.
   `test/parity/classes.test.ts` fails on a string that is neither in the port
   nor recorded.
-- Animation is CSS: `starting:` for the first frame, `data-closed:` (or what
-  the kit's JSDoc names) for the exit, `transition-discrete` on `display` and
-  `overlay` so a popup the kit hides can finish its transition. See
-  effectcn's `tooltip.ts`.
+- A state the kit keeps on an ancestor, where Base UI writes it on the part:
+  `in-aria-invalid:`, `not-in-aria-invalid:`, `in-data-disabled:`. They stack
+  with other variants and need no `group` class.
+- Two variants of equal specificity (`data-moved:`, `has-data-instant:`,
+  `data-[side=top]:`) are ordered by Tailwind, not by the class list, and an
+  `in-*:` variant adds no specificity at all. Where one must win, give it `!`
+  and a test of the combination (invalid and focused, invalid and disabled,
+  dark).
+- Animation is coss's classes where the kit's JSDoc documents
+  `data-starting-style` and `data-ending-style` for the part (Dialog,
+  Popover, PreviewCard): they stay verbatim, and the kit waits for the
+  transition before it removes the popup. Where it documents neither
+  (Tooltip), it is CSS: `starting:` for the first frame, `data-closed:` for
+  the exit, and `transition-[display,overlay] transition-discrete` with the
+  same duration on the element the kit hides. See `src/ui/tooltip.ts`.
+- A kit `<button>` where coss draws a `<span>` (checkbox, radio): preflight
+  leaves it the browser's cursor and it stands on a line of text by its
+  content box. `cursor-[inherit]` and `align-[<bottom border + padding>]`
+  are the classes. See `src/ui/checkbox.ts`.
 - Icons come from `#lib/icons` (lucide's exact markup): coss's `<XIcon />` is
   `XIcon(h)`. A missing icon is drawn in your file with
   `Icon(h, "name", nodes)` and named in your report.
@@ -178,7 +211,20 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
 - The kit shows a popup in the top layer, where it is written in the
   document. It inherits the text styles around its trigger, so the element
   the kit puts in the top layer takes `popupInBody` from `#lib/popup` first
-  in its classes.
+  in its classes. That element is the `portal` where the kit component has
+  one (Dialog, Popover, PreviewCard) and the `positioner` where it has none
+  (Tooltip): the kit's file shows which, at `layered(`. A positioner that is
+  itself in the top layer also needs `overflow-visible bg-transparent`, over
+  the browser's own popover styles.
+- The kit's portal has no width, so an auto-width popup in it shrinks to its
+  longest word: `w-max` on the positioner.
+- A nested popup is drawn inside the outer popup's element, so coss's
+  selectors that look up or down the tree (`in-[X:has(Y)]`, `**:data-[slot=...]`)
+  match across the two. Split them by the kit's documented `data-nested`:
+  see `src/ui/dialog.ts`.
+- While closed, a popup with a portal is not in the document (its helper
+  returns `undefined`, the caller chains with `?.`). One without (Tooltip) is
+  always drawn and hidden: tests ask `checkVisibility()`.
 - A kit view returns one node. The consumer calls the kit component
   **around** the styled container and returns the container from its view, so
   coss's direct-child selectors (`has-[>button]`, a group's siblings) see the
@@ -241,14 +287,28 @@ expect(result.rendered).toEqual([])  // computed styles and boxes of the element
 - **`rendered`** pairs elements by position where the two trees agree and by
   `data-slot` where they part, and lists every computed style and box that
   differs. It is `[]`, or pinned with `toMatchInlineSnapshot` when every line
-  is something a user cannot see and the kit owns: its tag's own defaults,
-  the way it writes a position (`inset` for `top` and `left`), a box less
-  than a pixel off. A comment above the snapshot says which. A size, colour,
-  radius, spacing or font that differs is fixed in the port.
+  is something a user cannot see and the kit owns: its tag's own defaults
+  (`appearance`, `text-align` of a `<button>`), the way it writes a position
+  (`inset` for `top` and `left`), a variable it doesn't set. A comment above
+  the snapshot says which. A size, colour, radius, spacing or font that
+  differs is fixed in the port.
+- A **`box`** line is a real difference: `pixels` forgives a single pixel,
+  so `rendered` is what catches an element one pixel out of place. Find its
+  cause before anything else. It is pinned only for an element that draws
+  nothing itself (the kit's positioner, whose padding is the `sideOffset`).
+- A snapshot never holds `… and N more`: `rendered` stops at 40 lines. Split
+  the case.
 - The two sides are the same page: the same wrapper, the same classes on
   it, the trigger in the same place. Put a popup's trigger in the middle of a
   tall box (`flex h-96 items-center justify-center`) so no side flips on
-  either side.
+  either side. Most cases need neither `scope` nor `unwrap`.
+- The test page is an app's: `<body>` has the theme's background and text
+  colour, and `--font-sans` and `--font-mono` are Arial and Courier New. For
+  the dark theme put `dark` on `document.documentElement` (coss's popups are
+  at the end of `<body>`) and take it off in `afterEach`.
+- To see that a class earns its place, take it out and count the failures.
+  A pinned `rendered` snapshot failing alone doesn't prove the picture
+  changed.
 - Cover **every export, every variant, every size, every option and every
   state**: closed and open, unchecked/checked/indeterminate, disabled,
   invalid, hovered, focused, each side and alignment of a popup, with and
@@ -321,6 +381,14 @@ pnpm exec vitest run test/parity/classes.test.ts
 `-u` goes last: `vitest run -u <path>` reads the path as the flag's value,
 runs the whole suite and fills in everyone's empty snapshots. Never run the
 whole suite with `-u`.
+
+Run `pnpm` only in this folder. In a copy of the project whose
+`node_modules` is a link, pnpm follows the link and reinstalls this folder's
+packages under everyone's running tests. A file other people's tests load
+(`src/lib/*`, a component others draw) is never left broken or half-changed
+between two of your commands: make the change whole, or try it in a copy
+made with `cp -Rc` (its own `node_modules`, run with
+`node node_modules/vitest/vitest.mjs`).
 
 Other people work in this tree at the same time. Edit only your own
 `src/ui/<slug>.ts`, `test/parity/adapted/<slug>.json` and test files. If a

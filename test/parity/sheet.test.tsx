@@ -541,11 +541,7 @@ describe("sheet", () => {
     })
     expect(result.pixels).toEqual([])
     // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
-      ]
-    `)
+    expect(result.rendered).toMatchInlineSnapshot(`[]`)
   })
 
   it("a default sheet nested in an inset one keeps its footer's corners square", async () => {
@@ -587,11 +583,7 @@ describe("sheet", () => {
     })
     expect(result.pixels).toEqual([])
     // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
-      ]
-    `)
+    expect(result.rendered).toMatchInlineSnapshot(`[]`)
   })
 
   it("an inset sheet nested in an inset one rounds its own footer", async () => {
@@ -633,11 +625,7 @@ describe("sheet", () => {
     })
     expect(result.pixels).toEqual([])
     // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
-      ]
-    `)
+    expect(result.rendered).toMatchInlineSnapshot(`[]`)
   })
 
   const nestedWithoutPanel = (beside: boolean) =>
@@ -698,11 +686,7 @@ describe("sheet", () => {
     const result = await nestedWithoutPanel(false)
     expect(result.pixels).toEqual([])
     // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
-      ]
-    `)
+    expect(result.rendered).toMatchInlineSnapshot(`[]`)
   })
 
   it("a nested sheet without a panel, drawn beside the outer popup", async () => {

@@ -351,10 +351,6 @@ const nested = (
   })
 }
 
-// Drawn in the outer popup, a nested viewport takes its text colour. It holds no text: its popup sets one.
-const viewportInPopup =
-  'div[2] > div > dialog-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"'
-
 describe("dialog", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
@@ -491,7 +487,7 @@ describe("dialog", () => {
         await page.viewport(width, height)
         const result = await nested(options)
         expect(result.pixels).toEqual([])
-        expect(result.rendered).toEqual(options.inner && !("beside" in options) ? [viewportInPopup] : [])
+        expect(result.rendered).toEqual([])
       })
     }
   }

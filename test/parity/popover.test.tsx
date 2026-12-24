@@ -204,12 +204,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: transform-origin "80.0234px 48px" is "80.0234px 50px"",
         "div[2] > popover-positioner: --transform-origin "80.00000000000001px -4px" is "80px -4px"",
         "div[2] > popover-positioner: box 559.95,260 160.05×96 is 560,256 160.05×100",
-        "div[2] > popover-positioner > popover-popup: box 559.95,260 160.05×96 is 560,260 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 560.95,261 158.05×94 is 561,261 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 576.95,277 126.05×62 is 577,277 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 576.95,277 126.05×18 is 577,277 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 576.95,295 126.05×20 is 577,295 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 576.95,315 40.91×24 is 577,315 40.91×24",
       ]
     `)
   })
@@ -235,12 +229,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: box 559.95,124 160.05×96 is 560,124 160.05×100",
         "div[2] > popover-positioner > popover-popup: min-block-size, min-height, min-inline-size, min-width "0px" is "auto"",
         "div[2] > popover-positioner > popover-popup: position "absolute" is "relative"",
-        "div[2] > popover-positioner > popover-popup: box 559.95,124 160.05×96 is 560,124 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 560.95,125 158.05×94 is 561,125 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 576.95,141 126.05×62 is 577,141 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 576.95,141 126.05×18 is 577,141 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 576.95,159 126.05×20 is 577,159 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 576.95,179 40.91×24 is 577,179 40.91×24",
       ]
     `)
   })
@@ -265,12 +253,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: box 418.78,224 160.05×96 is 419,224 164.05×96",
         "div[2] > popover-positioner > popover-popup: min-block-size, min-height, min-inline-size, min-width "0px" is "auto"",
         "div[2] > popover-positioner > popover-popup: position "absolute" is "relative"",
-        "div[2] > popover-positioner > popover-popup: box 418.78,224 160.05×96 is 419,224 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 419.78,225 158.05×94 is 420,225 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 435.78,241 126.05×62 is 436,241 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 435.78,241 126.05×18 is 436,241 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 435.78,259 126.05×20 is 436,259 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 435.78,279 40.91×24 is 436,279 40.91×24",
       ]
     `)
   })
@@ -288,12 +270,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: perspective-origin "80.0156px 48px" is "82.0156px 48px"",
         "div[2] > popover-positioner: transform-origin "80.0234px 48px" is "82.0234px 48px"",
         "div[2] > popover-positioner: box 701.14,160 160.05×96 is 697,160 164.05×96",
-        "div[2] > popover-positioner > popover-popup: box 701.14,160 160.05×96 is 701,160 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 702.14,161 158.05×94 is 702,161 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 718.14,177 126.05×62 is 718,177 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 718.14,177 126.05×18 is 718,177 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 718.14,195 126.05×20 is 718,195 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 718.14,215 40.91×24 is 718,215 40.91×24",
       ]
     `)
   })
@@ -315,12 +291,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "10px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "160px 48px" is "160px 53px"",
         "div[2] > popover-positioner: box 588.84,266 320×96 is 589,256 320×106",
-        "div[2] > popover-positioner > popover-popup: box 588.84,266 320×96 is 589,266 320×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 589.84,267 318×94 is 590,267 318×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 605.84,283 286×62 is 606,283 286×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 605.84,283 286×18 is 606,283 286×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 605.84,301 286×20 is 606,301 286×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 605.84,321 40.91×24 is 606,321 40.91×24",
       ]
     `)
   })
@@ -392,17 +362,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "160px 107px" is "160px 109px"",
         "div[2] > popover-positioner: box 479.98,260 320×214 is 480,256 320×218",
-        "div[2] > popover-positioner > popover-popup: box 479.98,260 320×214 is 480,260 320×214",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 480.98,261 318×212 is 481,261 318×212",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 496.98,277 286×180 is 497,277 286×180",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div: box 496.98,277 286×44 is 497,277 286×44",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div > popover-title: box 496.98,277 286×24 is 497,277 286×24",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div > popover-description: box 496.98,301 286×20 is 497,301 286×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > form: box 496.98,337 286×120 is 497,337 286×120",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > field: box 496.98,337 286×72 is 497,337 286×72",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > field > textarea-control: box 496.98,337 286×72 is 497,337 286×72",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > field > textarea-control > textarea: box 497.98,338 284×70 is 498,338 284×70",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > form > button: box 496.98,425 286×32 is 497,425 286×32",
       ]
     `)
   })
@@ -463,17 +422,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "160px 59px" is "160px 61px"",
         "div[2] > popover-positioner: box 479.98,260 320×118 is 480,256 320×122",
-        "div[2] > popover-positioner > popover-popup: box 479.98,260 320×118 is 480,260 320×118",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 480.98,261 318×116 is 481,261 318×116",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 496.98,277 286×84 is 497,277 286×84",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close[1]: box 758.98,269 32×32 is 759,269 32×32",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close[1] > svg: box 766.98,277 16×16 is 767,277 16×16",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close[1] > svg > path[1]: box 770.98,281 8×8 is 771,281 8×8",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close[1] > svg > path[2]: box 770.98,281 8×8 is 771,281 8×8",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div: box 496.98,277 286×44 is 497,277 286×44",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div > popover-title: box 496.98,277 286×24 is 497,277 286×24",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div > popover-description: box 496.98,301 286×20 is 497,301 286×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close[2]: box 496.98,329 59.8×32 is 497,329 59.8×32",
       ]
     `)
   })
@@ -543,10 +491,6 @@ describe("popover", () => {
         "div[2] > popover-positioner > popover-popup: min-block-size, min-height, min-inline-size, min-width "0px" is "auto"",
         "div[2] > popover-positioner > popover-popup: position "absolute" is "relative"",
         "div[2] > popover-positioner > popover-popup: transform-origin "99.0235px 30px" is "99px 30px"",
-        "div[2] > popover-positioner > popover-popup: box 1164.94,198 110.05×26 is 1165,198 110.05×26",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 1165.94,199 108.05×24 is 1166,199 108.05×24",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 1173.94,203 92.05×16 is 1174,203 92.05×16",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > p: box 1173.94,203 92.05×16 is 1174,203 92.05×16",
       ]
     `)
   })
@@ -699,12 +643,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "80px 63px" is "80px 65px"",
         "div[2] > popover-positioner: box 559.98,256 160×126 is 560,252 160×130",
-        "div[2] > popover-positioner > popover-popup: box 559.98,256 160×126 is 560,256 160×126",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 560.98,257 158×124 is 561,257 158×124",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 576.98,273 126×92 is 577,273 126×92",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 576.98,273 126×24 is 577,273 126×24",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 576.98,301 126×40 is 577,301 126×40",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 576.98,341 40.91×24 is 577,341 40.91×24",
       ]
     `)
   })
@@ -743,10 +681,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "48.125px 21px" is "48.125px 23px"",
         "div[2] > popover-positioner: box 591.86,260 96.25×42 is 592,256 96.25×46",
-        "div[2] > popover-positioner > popover-popup: box 591.86,260 96.25×42 is 592,260 96.25×42",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 592.86,261 94.25×40 is 593,261 94.25×40",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 600.86,269 78.25×24 is 601,269 78.25×24",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > calendar: box 600.86,269 78.25×24 is 601,269 78.25×24",
       ]
     `)
   })
@@ -759,7 +693,6 @@ describe("popover", () => {
       [
         "div[2] > popover-positioner: bottom, inset-block-end "444px" is "-356px"",
         "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > popover-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
         "div[2] > popover-positioner: inset-block-start, top "260px" is "256px"",
         "div[2] > popover-positioner: inset-inline-end, right "560px" is "-720.047px"",
         "div[2] > popover-positioner: inset-inline-start, left "559.969px" is "560px"",
@@ -768,12 +701,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: transform-origin "80.0234px 48px" is "80.0234px 50px"",
         "div[2] > popover-positioner: --transform-origin "80.00000000000001px -4px" is "80px -4px"",
         "div[2] > popover-positioner: box 559.95,260 160.05×96 is 560,256 160.05×100",
-        "div[2] > popover-positioner > popover-popup: box 559.95,260 160.05×96 is 560,260 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 560.95,261 158.05×94 is 561,261 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 576.95,277 126.05×62 is 577,277 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 576.95,277 126.05×18 is 577,277 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 576.95,295 126.05×20 is 577,295 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 576.95,315 40.91×24 is 577,315 40.91×24",
       ]
     `)
   })
@@ -795,12 +722,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: transform-origin "80.0234px 48px" is "80.0234px 50px"",
         "div[2] > popover-positioner: --transform-origin "80.00000000000001px -4px" is "80px -4px"",
         "div[2] > popover-positioner: box 559.95,260 160.05×96 is 560,256 160.05×100",
-        "div[2] > popover-positioner > popover-popup: box 559.95,260 160.05×96 is 560,260 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 560.95,261 158.05×94 is 561,261 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 576.95,277 126.05×62 is 577,277 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 576.95,277 126.05×18 is 577,277 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 576.95,295 126.05×20 is 577,295 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 576.95,315 40.91×24 is 577,315 40.91×24",
       ]
     `)
   })
@@ -822,12 +743,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: transform-origin "80.0234px 48px" is "80.0234px 50px"",
         "div[2] > popover-positioner: --transform-origin "80.00000000000001px -4px" is "80px -4px"",
         "div[2] > popover-positioner: box 559.95,260 160.05×96 is 560,256 160.05×100",
-        "div[2] > popover-positioner > popover-popup: box 559.95,260 160.05×96 is 560,260 160.05×96",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 560.95,261 158.05×94 is 561,261 158.05×94",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 576.95,277 126.05×62 is 577,277 126.05×62",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 576.95,277 126.05×18 is 577,277 126.05×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 576.95,295 126.05×20 is 577,295 126.05×20",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 576.95,315 40.91×24 is 577,315 40.91×24",
       ]
     `)
   })
@@ -840,7 +755,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: border-collapse "separate" is "collapse"",
         "div[2] > popover-positioner: bottom, inset-block-end "352px" is "-448px"",
         "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > popover-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
         "div[2] > popover-positioner: inset-block-start, top "260px" is "256px"",
         "div[2] > popover-positioner: inset-inline-end, right "480.016px" is "-800px"",
         "div[2] > popover-positioner: inset-inline-start, left "479.992px" is "480px"",
@@ -848,13 +762,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: perspective-origin, transform-origin "160px 94px" is "160px 96px"",
         "div[2] > popover-positioner: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
         "div[2] > popover-positioner: box 479.98,260 320×188 is 480,256 320×192",
-        "div[2] > popover-positioner > popover-popup: box 479.98,260 320×188 is 480,260 320×188",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 480.98,261 318×186 is 481,261 318×186",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 496.98,277 286×154 is 497,277 286×154",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 496.98,277 286×18 is 497,277 286×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 496.98,295 286×40 is 497,295 286×40",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > p: box 496.98,335 286×72 is 497,335 286×72",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 496.98,407 40.91×24 is 497,407 40.91×24",
       ]
     `)
   })
@@ -868,7 +775,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: border-collapse "separate" is "collapse"",
         "div[2] > popover-positioner: bottom, inset-block-end "352px" is "-448px"",
         "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > popover-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
         "div[2] > popover-positioner: inset-block-start, top "260px" is "256px"",
         "div[2] > popover-positioner: inset-inline-end, right "480.016px" is "-800px"",
         "div[2] > popover-positioner: inset-inline-start, left "479.992px" is "480px"",
@@ -876,13 +782,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: perspective-origin, transform-origin "160px 94px" is "160px 96px"",
         "div[2] > popover-positioner: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
         "div[2] > popover-positioner: box 479.98,260 320×188 is 480,256 320×192",
-        "div[2] > popover-positioner > popover-popup: box 479.98,260 320×188 is 480,260 320×188",
-        "div[2] > popover-positioner > popover-popup > popover-viewport: box 480.98,261 318×186 is 481,261 318×186",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div: box 496.98,277 286×154 is 497,277 286×154",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-title: box 496.98,277 286×18 is 497,277 286×18",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-description: box 496.98,295 286×40 is 497,295 286×40",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > p: box 496.98,335 286×72 is 497,335 286×72",
-        "div[2] > popover-positioner > popover-popup > popover-viewport > div > popover-close: box 496.98,407 40.91×24 is 497,407 40.91×24",
       ]
     `)
   })
@@ -897,7 +796,6 @@ describe("popover", () => {
         "div[2] > popover-positioner: border-collapse "separate" is "collapse"",
         "div[2] > popover-positioner: bottom, inset-block-end "352px" is "-448px"",
         "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > popover-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
         "div[2] > popover-positioner: inset-block-start, top "260px" is "256px"",
         "div[2] > popover-positioner: inset-inline-end, right "5px" is "-1275px"",
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",

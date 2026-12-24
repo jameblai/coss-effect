@@ -802,7 +802,7 @@ describe("radio-group", () => {
     const result = await parity({
       reference: (
         <CossRadioGroup aria-label="Classes" className="cursor-pointer" defaultValue="data-checked:cursor-zoom-in">
-          {classes.map((name) => <p key={name}><CossRadio className={name} value={name} /> {name}</p>)}
+          {classes.map((name) => <p key={name}><CossRadio className={name} value={name} />{` ${name}`}</p>)}
         </CossRadioGroup>
       ),
       effect: (h) =>
@@ -811,7 +811,7 @@ describe("radio-group", () => {
           onEmit: ignore,
           view: (radioGroup) =>
             RadioGroupRoot(h, radioGroup, { class: "cursor-pointer" }).attr("aria-label", "Classes").children(
-              classes.map((name) => h.p.children(Radio(h, radioGroup, { value: name, class: name }), " ", name))
+              classes.map((name) => h.p.children(Radio(h, radioGroup, { value: name, class: name }), ` ${name}`))
             )
         })
     })

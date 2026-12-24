@@ -214,8 +214,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
       ]
     `)
   })
@@ -230,8 +228,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px -4px" is "39px -4px"",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,212 78.05×26 is 601,212 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,213 76.05×24 is 602,213 76.05×24",
       ]
     `)
   })
@@ -246,8 +242,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 515.61,179 78.05×26 is 516,179 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 516.61,180 76.05×24 is 517,180 76.05×24",
       ]
     `)
   })
@@ -261,8 +255,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 686.34,179 78.05×26 is 686,179 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 687.34,180 76.05×24 is 687,180 76.05×24",
       ]
     `)
   })
@@ -277,8 +269,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 597.66,146 78.05×26 is 598,146 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 598.66,147 76.05×24 is 599,147 76.05×24",
       ]
     `)
   })
@@ -295,8 +285,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 604.3,216 78.05×26 is 604,216 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 605.3,217 76.05×24 is 605,217 76.05×24",
       ]
     `)
   })
@@ -315,8 +303,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 686.34,171 160×42 is 686,171 160×42",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 687.34,172 158×40 is 687,172 158×40",
       ]
     `)
   })
@@ -365,8 +351,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
       ]
     `)
   })
@@ -384,8 +368,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
       ]
     `)
   })
@@ -412,9 +394,7 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
       ]
     `)
   })
@@ -451,10 +431,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup::before: inline-size, width "93.375px" is "93.3906px"",
         "div[2] > tooltip-positioner > tooltip-popup::before: transform-origin "46.6875px 12px" is "46.6953px 12px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 592.3,150 95.38×26 is 592,150 95.39×26",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: inline-size, width "93.375px" is "93.3906px"",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transform-origin "46.6875px 12px" is "46.6953px 12px"",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 593.3,151 93.38×24 is 593,151 93.39×24",
       ]
     `)
   })
@@ -588,8 +566,6 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "100.719px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: box 660,195.5 100.72×26 is 660,196 100.72×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 661,196.5 98.72×24 is 661,197 98.72×24",
       ]
     `)
   })
