@@ -1,12 +1,15 @@
 import { Kbd as CossKbd, KbdGroup as CossKbdGroup } from "@coss/ui/components/kbd"
 import { CornerDownLeftIcon as LucideCornerDownLeftIcon } from "lucide-react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { CornerDownLeftIcon } from "#lib/icons"
 import { Kbd, KbdGroup } from "#ui/kbd"
 import { parity } from "../support/parity.tsx"
 
 describe("kbd", () => {
-  it("single keys and key combinations", async () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it.each(["light", "dark"])("single keys and key combinations, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const singles = ["K", "⌘", "⌃", "⇧"]
     const groups = [["⌘", "K"], ["⌘", "Shift", "P"], ["Ctrl", "Alt", "Delete"]]
     const result = await parity({

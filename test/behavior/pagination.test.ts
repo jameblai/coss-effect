@@ -108,6 +108,16 @@ describe("pagination", () => {
     expect(previous().disabled).toBe(true)
   })
 
+  it("names previous and next, or takes a chained name", async () => {
+    mounted = await mount(Html.component({ name: "Named", model: Schema.Struct({}), message: Message }).make({
+      init: () => ({}),
+      update: { RequestedPreviousPage: ($) => $, RequestedNextPage: ($) => $, RequestedPage: ($) => $ },
+      view: (h) => h.div.children(PaginationPrevious(h), PaginationNext(h).attr("aria-label", "Weiter"))
+    }))
+    expect(previous().tagName).toBe("A")
+    expect(document.querySelector("[aria-label=Weiter]")!.textContent).toBe("Next")
+  })
+
   it("is laid out in one centred row, the links side by side", async () => {
     mounted = await mount(Pager)
     const items = Array.from(document.querySelectorAll("[data-slot=pagination-item]"))

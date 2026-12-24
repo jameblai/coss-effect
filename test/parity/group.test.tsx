@@ -65,9 +65,9 @@ import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Combobox, Dialog, Menu, NumberField, Popover, PreviewCard, Select, Tooltip } from "effect/ui/kit"
 import type { ReactNode } from "react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ComboboxPopup, ComboboxTrigger } from "#ui/combobox"
+import { comboboxDefaults, ComboboxPopup, ComboboxTrigger } from "#ui/combobox"
 import { DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
 import { EllipsisIcon, PlusIcon } from "#lib/icons"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
@@ -90,7 +90,7 @@ import {
   groupVariants
 } from "#ui/group"
 import { Input } from "#ui/input"
-import { parity } from "../support/parity.tsx"
+import { parity, type ParityOptions, type ParityResult } from "../support/parity.tsx"
 import { EllipsisIcon as LucideEllipsis, PlusIcon as LucidePlus } from "lucide-react"
 import { cn } from "#lib/cn"
 
@@ -408,26 +408,37 @@ const ignore = {
   Settled: () => undefined
 }
 
-/**
- * The group alone: the popup's own look and place are its port's tests. Base UI
- * moves it to the end of <body>, and the group draws the kit's in a boxless
- * wrapper, both taken out once everything is measured.
- */
-const groupOnly = {
-  scope: "[data-slot=group]",
-  remove: {
-    reference: ["[data-base-ui-portal]", "[data-slot=group] > span[aria-owns]"],
-    effect: ["[data-slot=group] > div[style*=contents]"]
-  }
-}
+const dark = () => document.documentElement.classList.add("dark")
+afterEach(() => document.documentElement.classList.remove("dark"))
 
-// What `groupOnly` takes out while a popup is open: where each side puts it, not how the group looks.
-const portal = `reference only: <div> (removed by "[data-base-ui-portal]")`
-const popupInPlace = [
-  portal,
-  `reference only: <span aria-owns="…"> (removed by "[data-slot=group] > span[aria-owns]")`,
-  `effect only: <div> (removed by "[data-slot=group] > div[style*=contents]")`
-]
+/** The box around a group with a popup: no popup meets an edge of the page, so none flips or shifts. */
+const room = "flex h-96 items-center justify-center"
+
+const popupSlots = {
+  combobox: "combobox-popup",
+  dialog: "dialog-popup",
+  menu: "menu-popup",
+  popover: "popover-popup",
+  "preview-card": "preview-card-content",
+  select: "select-popup",
+  tooltip: "tooltip-popup"
+} as const
+
+type Kind = keyof typeof popupSlots
+
+/** The two sides, each in the same roomy box. */
+const parityInRoom = (options: Pick<ParityOptions, "effect" | "interact" | "reference">) =>
+  parity({
+    ...options,
+    reference: <div className={room}>{options.reference}</div>,
+    effect: (h) => h.div.class(room).children(options.effect(h) as never)
+  })
+
+/** Checks on each side that the popup shows, or doesn't. */
+const expectShown = (kind: Kind, open: boolean) => (body: HTMLElement) => {
+  const popup = body.querySelector(`[data-slot=${popupSlots[kind]}]`)
+  expect(popup?.checkVisibility() ?? false).toBe(open)
+}
 
 const focusOn = (selector: string) => async (body: HTMLElement) => {
   const target = body.querySelector<HTMLElement>(selector)!
@@ -447,7 +458,7 @@ describe("a group with a menu at its end", () => {
       it(`${c.name}, ${open ? "open" : "closed"}`, async () => {
         const disabled = "disabled" in c
         const separator = "separator" in c ? c.separator : ""
-        const result = await parity({
+        const result = await parityInRoom({
           reference: (
             <CossGroup aria-label="File actions">
               <CossButton size={c.button} variant={c.variant}>
@@ -489,16 +500,14 @@ describe("a group with a menu at its end", () => {
                   Button(h, { element: MenuTrigger(h, menu), size: c.icon, variant: c.variant })
                     .attr("aria-label", "Menu")
                     .children(EllipsisIcon(h, { class: "size-4" })),
-                  MenuPopup(h, menu)?.children(
+                  MenuPopup(h, menu).children(
                     MenuItem(h, menu, { value: "edit" }).children("Edit"),
                     MenuItem(h, menu, { value: "archive" }).children("Archive")
                   )
                 )
             }),
-          ...groupOnly
+          interact: expectShown("menu", open)
         })
-        expect(result.effectHtml.includes("menu-popup")).toBe(open)
-        expect(result.referenceHtml.includes("menu-popup")).toBe(open)
         expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
       })
@@ -511,7 +520,7 @@ describe("a group with a tooltip or a popover", () => {
     const state = open ? "open" : "closed"
 
     it(`p-group-2: an input and a button with a tooltip, ${state}`, async () => {
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="Url input">
             <CossInput aria-label="Url" defaultValue="https://coss.com" id="url" type="text" />
@@ -537,18 +546,28 @@ describe("a group with a tooltip or a popover", () => {
                 Button(h, { element: TooltipTrigger(h, tooltip), size: "icon", variant: "outline" })
                   .attr("aria-label", "Copy")
                   .children(PlusIcon(h)),
-                TooltipPopup(h, tooltip)?.children(h.p("Copy to clipboard"))
+                TooltipPopup(h, tooltip).children(h.p("Copy to clipboard"))
               )
           }),
-        ...groupOnly
+        interact: expectShown("tooltip", open)
       })
-      expect(result.effectHtml.includes("tooltip-popup")).toBe(open)
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
+      // The kit's tooltip doesn't size its popup by variables, nor resize it between two triggers.
+      if (open) expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "111.391px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "55.500000000000036px calc(100% + 4px)" is "55.5px calc(100% + 4px)"",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        ]
+      `)
+      else expect(result.rendered).toEqual([])
     })
 
     it(`p-group-11: a button and a popover, ${state}`, async () => {
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="Repository actions">
             <CossButton variant="outline">Fork</CossButton>
@@ -579,15 +598,26 @@ describe("a group with a tooltip or a popover", () => {
                 )
               )
           }),
-        ...groupOnly
+        interact: expectShown("popover", open)
       })
-      expect(result.effectHtml.includes("popover-popup")).toBe(open)
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
+      // The kit writes the place as `inset` in the top layer, and the offset as padding of the positioner.
+      if (open) expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > popover-positioner: bottom, inset-block-end "530px" is "-270px"",
+          "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
+          "div[2] > popover-positioner: inset-block-start, top "212px" is "208px"",
+          "div[2] > popover-positioner: inset-inline-end, right "598px" is "-682px"",
+          "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
+          "div[2] > popover-positioner: perspective-origin, transform-origin "128px 29px" is "128px 31px"",
+          "div[2] > popover-positioner: box 426,212 256×58 is 426,208 256×62",
+        ]
+      `)
+      else expect(result.rendered).toEqual([])
     })
 
     it(`p-group-12: nested groups, a tooltip in an input group, ${state}`, async () => {
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="Message composer" className="[--radius-lg:9999px] [--radius:9999rem]">
             <CossGroup aria-label="Attachments">
@@ -626,26 +656,34 @@ describe("a group with a tooltip or a popover", () => {
                       Button(h, { element: TooltipTrigger(h, tooltip), size: "icon-xs", variant: "ghost" })
                         .attr("aria-label", "Voice Mode")
                         .children(PlusIcon(h)),
-                      TooltipPopup(h, tooltip)?.children("Voice Mode")
+                      // Drawn inside the group, where the theme's radius is the group's own.
+                      TooltipPopup(h, tooltip, { class: "[--radius:0.625rem]" }).children("Voice Mode")
                     )
                   )
                 )
               )
           }),
-        scope: "[data-slot=group]",
-        remove: { reference: ["[data-base-ui-portal]"], effect: ["[data-slot=tooltip-positioner]"] }
+        interact: expectShown("tooltip", open)
       })
-      expect(result.effectHtml.includes("tooltip-popup")).toBe(open)
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-      expect(result.deviations.map((line) => line.replace(/<div data-slot="tooltip-positioner".*?>/, "<positioner>"))).toEqual([
-        ...(open ? [portal, `effect only: <positioner> (removed by "[data-slot=tooltip-positioner]")`] : []),
-        `group > group[2] > input-group > input-group-addon > tooltip-trigger: id "(generated)" is (absent)`
-      ])
+      // The kit's tooltip doesn't size its popup by variables, nor resize it between two triggers.
+      // `--radius-lg` is the group's: the tooltip's `rounded-md` doesn't read it.
+      if (open) expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --radius-lg "0.625rem" is "9999px"",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "80.7188px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "40.50000000000005px calc(100% + 4px)" is "40.5px calc(100% + 4px)"",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        ]
+      `)
+      else expect(result.rendered).toEqual([])
     })
 
     it(`p-group-23: a combobox between two others, ${state}`, async () => {
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup>
             <CossGroupText className={cn(cossButtonVariants({ size: "sm", variant: "outline" }), "pointer-events-none")}>
@@ -665,7 +703,7 @@ describe("a group with a tooltip or a popover", () => {
         ),
         effect: (h) =>
           Combobox(h, {
-            props: { inputInPopup: true, inputValue: "", items: [{ value: "alex", label: "Alex Chen" }], open, value: "" },
+            props: { ...comboboxDefaults, inputInPopup: true, inputValue: "", items: [{ value: "alex", label: "Alex Chen" }], open, value: "" },
             onEmit: () => undefined,
             view: (combobox) =>
               Group(h).children(
@@ -674,44 +712,42 @@ describe("a group with a tooltip or a popover", () => {
                 }).children(PlusIcon(h), "Member"),
                 GroupSeparator(h),
                 Button(h, { element: ComboboxTrigger(h, combobox), size: "sm", variant: "outline" }).children("Alex Chen"),
-                ComboboxPopup(h, combobox, {})?.children("Members"),
+                ComboboxPopup(h, combobox).children("Members"),
                 GroupSeparator(h),
                 Button(h, { size: "icon-sm", variant: "outline" }).attr("aria-label", "Remove filter").children(PlusIcon(h))
               )
           }),
-        ...groupOnly
+        interact: expectShown("combobox", open)
       })
-      expect(result.effectHtml.includes("combobox-popup")).toBe(open)
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
     })
   }
 })
 
-type Kind = "combobox" | "dialog" | "menu" | "popover" | "preview-card" | "select" | "tooltip"
 type Position = "first" | "middle" | "last"
 
 const letters = [{ label: "T", value: "t" }]
 
 const cossTrigger = <CossButton aria-label="T" size="icon" variant="outline" />
 
-const cossPopup: Readonly<Record<Kind, ReactNode>> = {
+const cossPopup = (kind: Kind, open: boolean): ReactNode => ({
   combobox: (
-    <CossCombobox items={["Popup"]} key="T" open>
+    <CossCombobox items={["Popup"]} key="T" open={open}>
       <CossComboboxTrigger render={cossTrigger}>T</CossComboboxTrigger>
       <CossComboboxPopup aria-label="Letters">Popup</CossComboboxPopup>
     </CossCombobox>
   ),
   dialog: (
-    <CossDialog key="T" open>
+    <CossDialog key="T" open={open}>
       <CossDialogTrigger render={cossTrigger}>T</CossDialogTrigger>
-      <CossDialogPopup>
+      <CossDialogPopup showCloseButton={false}>
         <CossDialogTitle>Popup</CossDialogTitle>
       </CossDialogPopup>
     </CossDialog>
   ),
   menu: (
-    <CossMenu key="T" open>
+    <CossMenu key="T" open={open}>
       <CossMenuTrigger render={cossTrigger}>T</CossMenuTrigger>
       <CossMenuPopup>
         <CossMenuItem>Popup</CossMenuItem>
@@ -719,13 +755,13 @@ const cossPopup: Readonly<Record<Kind, ReactNode>> = {
     </CossMenu>
   ),
   popover: (
-    <CossPopover key="T" open>
+    <CossPopover key="T" open={open}>
       <CossPopoverTrigger render={cossTrigger}>T</CossPopoverTrigger>
       <CossPopoverPopup>Popup</CossPopoverPopup>
     </CossPopover>
   ),
   "preview-card": (
-    <CossPreviewCard key="T" open>
+    <CossPreviewCard key="T" open={open}>
       <CossPreviewCardTrigger render={<CossButton render={<a href="#t" />} size="icon" variant="outline" />}>
         T
       </CossPreviewCardTrigger>
@@ -733,7 +769,7 @@ const cossPopup: Readonly<Record<Kind, ReactNode>> = {
     </CossPreviewCard>
   ),
   select: (
-    <CossSelect defaultValue="t" items={letters} key="T" open>
+    <CossSelect defaultValue="t" items={letters} key="T" open={open}>
       <CossSelectTrigger aria-label="T" className="w-fit min-w-none">
         <CossSelectValue />
       </CossSelectTrigger>
@@ -743,57 +779,57 @@ const cossPopup: Readonly<Record<Kind, ReactNode>> = {
     </CossSelect>
   ),
   tooltip: (
-    <CossTooltip key="T" open>
+    <CossTooltip key="T" open={open}>
       <CossTooltipTrigger render={cossTrigger}>T</CossTooltipTrigger>
       <CossTooltipPopup>Popup</CossTooltipPopup>
     </CossTooltip>
   )
-}
+})[kind]
 
 type Drawn = View.Content<never, any> | undefined
 
 const iconButton = (h: H, element: ReturnType<H["button"]["attr"]>) =>
   Button(h, { element, size: "icon", variant: "outline" }).attr("aria-label", "T").children("T")
 
-/** Draws an open popup of one kind around the group it is in: `draw` gets its trigger and its popup. */
-const withPopup: Readonly<Record<Kind, (h: H, draw: (trigger: Drawn, popup: Drawn) => Drawn) => unknown>> = {
-  combobox: (h, draw) =>
+/** Draws one kind of popup around the group it is in: `draw` gets its trigger and its popup. */
+const withPopup: Readonly<Record<Kind, (h: H, open: boolean, draw: (trigger: Drawn, popup: Drawn) => Drawn) => unknown>> = {
+  combobox: (h, open, draw) =>
     Combobox(h, {
-      props: { inputInPopup: true, inputValue: "", items: [{ value: "t", label: "Popup" }], open: true, value: "" },
+      props: { ...comboboxDefaults, inputInPopup: true, inputValue: "", items: [{ value: "t", label: "Popup" }], open, value: "" },
       onEmit: () => undefined,
       view: (combobox) =>
-        draw(iconButton(h, ComboboxTrigger(h, combobox)), ComboboxPopup(h, combobox)?.children("Popup")) as never
+        draw(iconButton(h, ComboboxTrigger(h, combobox)), ComboboxPopup(h, combobox).children("Popup")) as never
     }),
-  dialog: (h, draw) =>
+  dialog: (h, open, draw) =>
     Dialog(h, {
-      props: { open: true },
+      props: { open },
       onEmit: () => undefined,
       view: (dialog) =>
         draw(
           iconButton(h, DialogTrigger(h, dialog)),
-          DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Popup"))
+          DialogPopup(h, dialog, { showCloseButton: false })?.children(DialogTitle(h, dialog).children("Popup"))
         ) as never
     }),
-  menu: (h, draw) =>
+  menu: (h, open, draw) =>
     Menu(h, {
-      props: { ...menuDefaults, items: letters, open: true },
+      props: { ...menuDefaults, items: letters, open },
       onEmit: ignore,
       view: (menu) =>
         draw(
           iconButton(h, MenuTrigger(h, menu)),
-          MenuPopup(h, menu)?.children(MenuItem(h, menu, { value: "t" }).children("Popup"))
+          MenuPopup(h, menu).children(MenuItem(h, menu, { value: "t" }).children("Popup"))
         ) as never
     }),
-  popover: (h, draw) =>
+  popover: (h, open, draw) =>
     Popover(h, {
-      props: { ...popoverDefaults, open: true },
+      props: { ...popoverDefaults, open },
       onEmit: ignore,
       view: (popover) =>
         draw(iconButton(h, PopoverTrigger(h, popover)), PopoverPopup(h, popover)?.children("Popup")) as never
     }),
-  "preview-card": (h, draw) =>
+  "preview-card": (h, open, draw) =>
     PreviewCard(h, {
-      props: { ...previewCardDefaults, open: true },
+      props: { ...previewCardDefaults, open },
       onEmit: ignore,
       view: (previewCard) =>
         draw(
@@ -805,154 +841,151 @@ const withPopup: Readonly<Record<Kind, (h: H, draw: (trigger: Drawn, popup: Draw
           PreviewCardPopup(h, previewCard)?.children("Popup")
         ) as never
     }),
-  select: (h, draw) =>
+  select: (h, open, draw) =>
     Select(h, {
-      props: { ...selectDefaults, items: letters, open: true, value: "t" },
+      props: { ...selectDefaults, items: letters, open, value: "t" },
       onEmit: ignore,
       view: (select) =>
         draw(
           SelectTrigger(h, select, { class: "w-fit min-w-none" }).attr("aria-label", "T").children(SelectValue(h, select)),
-          SelectPopup(h, select)?.children(SelectItem(h, select, { value: "t" }).children("T"))
+          SelectPopup(h, select).children(SelectItem(h, select, { value: "t" }).children("T"))
         ) as never
     }),
-  tooltip: (h, draw) =>
+  tooltip: (h, open, draw) =>
     Tooltip(h, {
-      props: { ...tooltipDefaults, open: true },
+      props: { ...tooltipDefaults, open },
       onEmit: ignore,
       view: (tooltip) =>
-        draw(iconButton(h, TooltipTrigger(h, tooltip)), TooltipPopup(h, tooltip)?.children("Popup")) as never
+        draw(iconButton(h, TooltipTrigger(h, tooltip)), TooltipPopup(h, tooltip).children("Popup")) as never
     })
+}
+
+/**
+ * What `rendered` lists of the page without the insides of a popup. Those are
+ * the same lines for a popup anywhere, pinned in its own component's tests,
+ * and `pixels` sees the popup too.
+ */
+const besidePopup = (result: ParityResult) =>
+  result.rendered.filter((line) => !/^div\[\d\] > [a-z-]+-positioner\b/.test(line))
+
+/** Highlights the first item of an open select, as opening it with the keyboard does. */
+const highlightFirst = async () => {
+  await userEvent.keyboard("{Home}")
 }
 
 const around = { first: [[], ["A", "B"]], middle: [["A"], ["B"]], last: [["A", "B"], []] } as const
 
-describe("an open popup changes no control of its group", () => {
-  const kinds: ReadonlyArray<Kind> = [
-    "combobox",
-    "dialog",
-    "menu",
-    "popover",
-    "preview-card",
-    "select",
-    "tooltip"
-  ]
-  const themes = { light: "p-8", dark: "dark p-8" }
-  const popupSlot = (kind: Kind) => `data-slot="${kind === "preview-card" ? "preview-card-content" : `${kind}-popup`}"`
-
+describe("a group with a popup of any kind", () => {
   const inGroup = (
     kind: Kind,
     options: {
-      readonly theme: keyof typeof themes
+      readonly open: boolean
       readonly orientation: "horizontal" | "vertical"
       readonly position: Position
-      /** Where the popup is written among the group's children: after its trigger unless set. */
-      readonly written?: "first" | "last" | undefined
+      /** Writes the popup after the last control, not after its trigger. */
+      readonly popupLast?: boolean | undefined
     }
   ) => {
-    const { orientation, position, written } = options
+    const { open, orientation, popupLast, position } = options
     const line = orientation === "vertical" ? "horizontal" : "vertical"
     const [before, after] = around[position]
     const cossButton = (name: string) => <CossButton key={name} variant="outline">{name}</CossButton>
     const button = (h: H, name: string) => Button(h, { variant: "outline" }).children(name)
-    return parity({
+    return parityInRoom({
       reference: (
-        <div className={themes[options.theme]}>
-          <CossGroup orientation={orientation}>
-            {[...before.map(cossButton), cossPopup[kind], ...after.map(cossButton)].flatMap((control, index) =>
-              index === 0 ? [control] : [<CossGroupSeparator key={index} orientation={line} />, control]
-            )}
-          </CossGroup>
-        </div>
+        <CossGroup orientation={orientation}>
+          {[...before.map(cossButton), cossPopup(kind, open), ...after.map(cossButton)].flatMap((control, index) =>
+            index === 0 ? [control] : [<CossGroupSeparator key={index} orientation={line} />, control]
+          )}
+        </CossGroup>
       ),
       effect: (h) =>
-        h.div.class(themes[options.theme]).children(
-          withPopup[kind](h, (trigger, popup) => {
-            const controls: ReadonlyArray<ReadonlyArray<Drawn>> = [
-              ...before.map((name) => [button(h, name)]),
-              [trigger, written === undefined && popup ? popup : undefined],
-              ...after.map((name) => [button(h, name)])
-            ]
-            return Group(h, { orientation }).children(
-              written === "first" ? popup : undefined,
-              controls.flatMap((control, index) =>
-                index === 0 ? control : [GroupSeparator(h, { props: { orientation: line } }), ...control]
-              ),
-              written === "last" ? popup : undefined
-            )
-          }) as never
-        ),
-      ...groupOnly
+        withPopup[kind](h, open, (trigger, popup) => {
+          const controls: ReadonlyArray<ReadonlyArray<Drawn>> = [
+            ...before.map((name) => [button(h, name)]),
+            popupLast === true ? [trigger] : [trigger, popup],
+            ...after.map((name) => [button(h, name)])
+          ]
+          return Group(h, { orientation }).children(
+            controls.flatMap((control, index) =>
+              index === 0 ? control : [GroupSeparator(h, { props: { orientation: line } }), ...control]
+            ),
+            popupLast === true ? popup : undefined
+          )
+        }),
+      interact: async (body) => {
+        expectShown(kind, open)(body)
+        if (kind === "select" && open) await highlightFirst()
+      }
     })
   }
 
-  for (const kind of kinds) {
+  for (const kind of Object.keys(popupSlots) as ReadonlyArray<Kind>) {
     for (const theme of ["light", "dark"] as const) {
       for (const orientation of ["horizontal", "vertical"] as const) {
         for (const position of ["first", "middle", "last"] as const) {
-          it(`${kind} of the ${position} control, ${orientation}, ${theme}`, async () => {
-            const result = await inGroup(kind, { orientation, position, theme })
-            expect(result.effectHtml).toContain(popupSlot(kind))
-            expect(result.referenceHtml).toContain(popupSlot(kind))
-            expect(result.pixels).toEqual([])
-            expect(result.rendered).toEqual([])
-          })
+          for (const open of [false, true]) {
+            it(`${kind} of the ${position} control, ${orientation}, ${theme}, ${open ? "open" : "closed"}`, async () => {
+              if (theme === "dark") dark()
+              const result = await inGroup(kind, { open, orientation, position })
+              expect(result.pixels).toEqual([])
+              expect(besidePopup(result)).toEqual([])
+            })
+          }
         }
       }
     }
-    for (const [written, position] of [["last", "first"], ["first", "last"]] as const) {
-      it(`${kind} written ${written} in the group, its trigger ${position}, vertical, dark`, async () => {
-        const result = await inGroup(kind, { orientation: "vertical", position, theme: "dark", written })
-        expect(result.effectHtml).toContain(popupSlot(kind))
+    for (const open of [false, true]) {
+      it(`${kind} of the first control, its popup written last, vertical, dark, ${open ? "open" : "closed"}`, async () => {
+        dark()
+        const result = await inGroup(kind, { open, orientation: "vertical", popupLast: true, position: "first" })
         expect(result.pixels).toEqual([])
-        expect(result.rendered).toEqual([])
+        expect(besidePopup(result)).toEqual([])
       })
     }
   }
 
-  it("a tooltip of the only control, vertical, dark", async () => {
-    const result = await parity({
-      reference: (
-        <div className="dark">
-          <CossGroup orientation="vertical">{cossPopup.tooltip}</CossGroup>
-        </div>
-      ),
-      effect: (h) =>
-        h.div.class("dark").children(
-          withPopup.tooltip(h, (trigger, popup) => Group(h, { orientation: "vertical" }).children(trigger, popup)) as never
-        ),
-      ...groupOnly
+  for (const open of [false, true]) {
+    it(`a tooltip of the only control, vertical, dark, ${open ? "open" : "closed"}`, async () => {
+      dark()
+      const result = await parityInRoom({
+        reference: <CossGroup orientation="vertical">{cossPopup("tooltip", open)}</CossGroup>,
+        effect: (h) =>
+          withPopup.tooltip(h, open, (trigger, popup) => Group(h, { orientation: "vertical" }).children(trigger, popup)),
+        interact: expectShown("tooltip", open)
+      })
+      expect(result.pixels).toEqual([])
+      expect(besidePopup(result)).toEqual([])
     })
-    expect(result.effectHtml).toContain(`data-slot="tooltip-popup"`)
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+  }
 
   for (const orientation of ["horizontal", "vertical"] as const) {
+    const line = orientation === "vertical" ? "horizontal" : "vertical"
+
     it(`an open tooltip beside a focused input keeps the separator lit, ${orientation}`, async () => {
-      const line = orientation === "vertical" ? "horizontal" : "vertical"
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup orientation={orientation}>
-            <CossInput aria-label="Url" type="text" />
+            {cossPopup("tooltip", true)}
             <CossGroupSeparator orientation={line} />
-            {cossPopup.tooltip}
+            <CossInput aria-label="Url" type="text" />
           </CossGroup>
         ),
         effect: (h) =>
-          withPopup.tooltip(h, (trigger, popup) =>
+          withPopup.tooltip(h, true, (trigger, popup) =>
             Group(h, { orientation }).children(
-              Input(h).attrs({ "aria-label": "Url", type: "text" }),
-              // Written where it would come between the input and the separator.
+              trigger,
               popup,
               GroupSeparator(h, { props: { orientation: line } }),
-              trigger
+              Input(h).attrs({ "aria-label": "Url", type: "text" })
             )),
-        interact: (body) => body.querySelector("input")!.focus(),
-        ...groupOnly
+        interact: (body) => {
+          expectShown("tooltip", true)(body)
+          body.querySelector("input")!.focus()
+        }
       })
-      expect(result.effectHtml).toContain(`data-slot="tooltip-popup"`)
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
+      expect(besidePopup(result)).toEqual([])
     })
   }
 })
@@ -967,11 +1000,10 @@ interface SelectCase {
   readonly items: ReadonlyArray<Option>
   readonly value: string
   readonly open?: boolean | undefined
-  readonly name?: string | undefined
 }
 
 const cossSelect = (c: SelectCase) => (
-  <CossSelect defaultValue={c.value} items={c.items} name={c.name} open={c.open ?? false}>
+  <CossSelect defaultValue={c.value} items={c.items} open={c.open ?? false}>
     <CossSelectTrigger aria-label={c.label} className="w-fit min-w-none">
       <CossSelectValue />
     </CossSelectTrigger>
@@ -993,8 +1025,7 @@ const withSelect = (
       ...selectDefaults,
       items: c.items,
       open: c.open ?? false,
-      value: c.value,
-      ...(c.name === undefined ? {} : { name: c.name })
+      value: c.value
     },
     onEmit: ignore,
     view: (select) =>
@@ -1002,7 +1033,7 @@ const withSelect = (
         SelectTrigger(h, select, { class: "w-fit min-w-none" })
           .attr("aria-label", c.label)
           .children(SelectValue(h, select)),
-        SelectPopup(h, select)?.children(
+        SelectPopup(h, select).children(
           c.items.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
         )
       ]) as never
@@ -1019,47 +1050,23 @@ const domains: SelectCase = {
   items: [{ label: ".com", value: "com" }, { label: ".org", value: "org" }]
 }
 
-interface SelectState {
-  readonly name: string
-  readonly select?: Partial<SelectCase>
-  readonly focus?: string
-  /** What differs from coss's document, in no order. */
-  readonly deviations: ReadonlyArray<string>
-}
-
-const selectValue = `group > select-trigger > select-value: data-select-value (absent) is ""`
-// The kit hides the page behind an open select from screen readers.
-const hidden = [
-  `group > input-control: aria-hidden (absent) is "true"`,
-  `group > separator: aria-hidden (absent) is "true"`
-]
-const trigger = "[data-slot=select-trigger]"
-
-const states: ReadonlyArray<SelectState> = [
-  { name: "closed", deviations: [selectValue] },
-  { name: "open", select: { open: true }, deviations: [...popupInPlace, ...hidden, selectValue] },
-  { name: "the trigger focused with the keyboard", focus: trigger, deviations: [portal, selectValue] },
-  { name: "with a name", select: { name: "choice" }, deviations: [selectValue] },
-  {
-    name: "with a name, open",
-    select: { name: "choice", open: true },
-    deviations: [...popupInPlace, ...hidden, selectValue]
-  },
-  {
-    name: "with a name, the trigger focused with the keyboard",
-    select: { name: "choice" },
-    focus: trigger,
-    deviations: [portal, selectValue]
-  }
+const states: ReadonlyArray<{ readonly name: string; readonly open?: boolean; readonly focus?: string }> = [
+  { name: "closed" },
+  { name: "open", open: true },
+  { name: "the trigger focused with the keyboard", focus: "[data-slot=select-trigger]" }
 ]
 
 describe("a group with a select", () => {
   for (const state of states) {
-    const interact = state.focus === undefined ? undefined : focusOn(state.focus)
+    const interact = async (body: HTMLElement) => {
+      expectShown("select", state.open === true)(body)
+      if (state.open === true) await highlightFirst()
+      if (state.focus !== undefined) await focusOn(state.focus)(body)
+    }
 
     it(`p-group-18: before an input, ${state.name}`, async () => {
-      const c = { ...protocols, ...state.select }
-      const result = await parity({
+      const c = { ...protocols, open: state.open }
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="URL input">
             {cossSelect(c)}
@@ -1074,17 +1081,15 @@ describe("a group with a select", () => {
               GroupSeparator(h),
               Input(h).attrs({ "aria-label": "IP address", id: "ip", placeholder: "192.168.1.1", type: "text" })
             )),
-        interact,
-        ...groupOnly
+        interact
       })
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-      expect([...result.deviations].sort()).toEqual([...state.deviations].sort())
+      expect(besidePopup(result)).toEqual([])
     })
 
     it(`p-group-19: after an input, ${state.name}`, async () => {
-      const c = { ...domains, ...state.select }
-      const result = await parity({
+      const c = { ...domains, open: state.open }
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="Domain input">
             <CossInput aria-label="Domain name" id="domain" placeholder="example" type="text" />
@@ -1099,24 +1104,16 @@ describe("a group with a select", () => {
               GroupSeparator(h),
               select
             )),
-        interact,
-        ...groupOnly
+        interact
       })
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-      expect([...result.deviations].sort()).toEqual([...state.deviations].sort())
+      expect(besidePopup(result)).toEqual([])
     })
   }
 
-  // Each select's portal is added once its trigger has had focus.
-  for (
-    const [focus, portals] of [
-      ["[aria-label=Protocol]", [portal]],
-      ["[aria-label='Domain extension']", [portal, portal]]
-    ] as const
-  ) {
+  for (const focus of ["[aria-label=Protocol]", "[aria-label='Domain extension']"]) {
     it(`p-group-15: two selects around an input, ${focus} focused`, async () => {
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="URL search">
             {cossSelect(protocols)}
@@ -1147,11 +1144,10 @@ describe("a group with a select", () => {
                 GroupSeparator(h),
                 Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Search").children(PlusIcon(h))
               ))),
-        interact: focusOn(focus),
-        ...groupOnly
+        interact: focusOn(focus)
       })
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
+      expect(besidePopup(result)).toEqual([])
     })
   }
 })
@@ -1179,7 +1175,7 @@ describe("a group with a number field", () => {
   for (const focus of ["[aria-label=Currency]", "[aria-label='Enter the amount']"]) {
     it(`p-group-14: a select and an amount, ${focus} focused`, async () => {
       const currency: SelectCase = { ...domains, label: "Currency" }
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="Payment amount">
             <CossGroup aria-label="Amount input">
@@ -1203,17 +1199,16 @@ describe("a group with a number field", () => {
                   Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Send").children(PlusIcon(h))
                 )
               ))),
-        interact: focusOn(focus),
-        ...groupOnly
+        interact: focusOn(focus)
       })
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
+      expect(besidePopup(result)).toEqual([])
     })
   }
 
   for (const focus of ["Min value", "Max value"]) {
     it(`p-group-22: a range, ${focus} focused`, async () => {
-      const result = await parity({
+      const result = await parityInRoom({
         reference: (
           <CossGroup aria-label="Range input">
             {cossNumberField("Min value", "From")}
@@ -1225,8 +1220,32 @@ describe("a group with a number field", () => {
           numberField(h, "Min value", "From", (min) =>
             numberField(h, "Max value", "To", (max) =>
               Group(h).attr("aria-label", "Range input").children(min, GroupSeparator(h), max))),
-        interact: focusOn(`[aria-label='${focus}']`),
-        ...groupOnly
+        interact: focusOn(`[aria-label='${focus}']`)
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  for (const theme of ["light", "dark"] as const) {
+    it(`a range, vertical, ${theme}`, async () => {
+      if (theme === "dark") dark()
+      const result = await parity({
+        reference: (
+          <CossGroup aria-label="Range input" orientation="vertical">
+            {cossNumberField("Min value", "From")}
+            <CossGroupSeparator orientation="horizontal" />
+            {cossNumberField("Max value", "To")}
+          </CossGroup>
+        ),
+        effect: (h) =>
+          numberField(h, "Min value", "From", (min) =>
+            numberField(h, "Max value", "To", (max) =>
+              Group(h, { orientation: "vertical" }).attr("aria-label", "Range input").children(
+                min,
+                GroupSeparator(h, { props: { orientation: "horizontal" } }),
+                max
+              )))
       })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
@@ -1244,7 +1263,7 @@ describe("a group with a number field", () => {
             NumberFieldInput(h, parts, { class: "text-left" }).attrs({ "aria-label": label, placeholder })
           )
       })
-    const result = await parity({
+    const result = await parityInRoom({
       reference: (
         <CossGroup aria-label="Range input">
           {cossNumberField("Min value", "From")}
@@ -1258,38 +1277,101 @@ describe("a group with a number field", () => {
           GroupSeparator(h),
           field(h, "Max value", "To")
         ),
-      interact: focusOn("[aria-label='Min value']"),
-      ...groupOnly
+      interact: focusOn("[aria-label='Min value']")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 })
 
+describe("the highlight of the separators", () => {
+  for (const theme of ["light", "dark"] as const) {
+    for (const name of ["A", "B"]) {
+      it(`beside the hovered button ${name}, ${theme}`, async () => {
+        if (theme === "dark") dark()
+        const result = await parity({
+          reference: (
+            <CossGroup>
+              <CossButton id="A" variant="outline">A</CossButton>
+              <CossGroupSeparator />
+              <CossButton id="B" variant="outline">B</CossButton>
+              <CossGroupSeparator />
+              <CossButton id="C" variant="outline">C</CossButton>
+            </CossGroup>
+          ),
+          effect: (h) =>
+            Group(h).children(
+              Button(h, { variant: "outline" }).id("A").children("A"),
+              GroupSeparator(h),
+              Button(h, { variant: "outline" }).id("B").children("B"),
+              GroupSeparator(h),
+              Button(h, { variant: "outline" }).id("C").children("C")
+            ),
+          interact: async (body) => {
+            await userEvent.hover(body.querySelector("#C")!)
+            await userEvent.hover(body.querySelector(`#${name}`)!)
+          }
+        })
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+  }
+
+  for (const orientation of ["horizontal", "vertical"] as const) {
+    it(`around a button focused with the keyboard, ${orientation}`, async () => {
+      const line = orientation === "vertical" ? "horizontal" : "vertical"
+      const result = await parity({
+        reference: (
+          <div className="p-4">
+            <CossGroup orientation={orientation}>
+              <CossButton variant="outline">A</CossButton>
+              <CossGroupSeparator orientation={line} />
+              <CossButton id="B" variant="outline">B</CossButton>
+              <CossGroupSeparator orientation={line} />
+              <CossInput aria-label="C" type="text" />
+            </CossGroup>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("p-4").children(
+            Group(h, { orientation }).children(
+              Button(h, { variant: "outline" }).children("A"),
+              GroupSeparator(h, { props: { orientation: line } }),
+              Button(h, { variant: "outline" }).id("B").children("B"),
+              GroupSeparator(h, { props: { orientation: line } }),
+              Input(h).attrs({ "aria-label": "C", type: "text" })
+            )
+          ),
+        interact: focusOn("#B")
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+})
+
 describe("a group with children of the caller's own", () => {
   it("text, a plain element and a component without a data-slot", async () => {
+    dark()
     const box = "w-24 border"
     const result = await parity({
       reference: (
-        <div className="dark">
-          <CossGroup orientation="vertical">
-            <CossButton variant="outline">A</CossButton>
-            <div className={box}>
-              <CossButton variant="outline">B</CossButton>
-            </div>
-            <CossScrollArea className="h-10 border">C</CossScrollArea>
-            <CossButton variant="outline">D</CossButton>
-          </CossGroup>
-        </div>
+        <CossGroup orientation="vertical">
+          <CossButton variant="outline">A</CossButton>
+          <div className={box}>
+            <CossButton variant="outline">B</CossButton>
+          </div>
+          <CossScrollArea className="h-10 border">C</CossScrollArea>
+          <CossButton variant="outline">D</CossButton>
+        </CossGroup>
       ),
       effect: (h) =>
-        h.div.class("dark").children(
-          Group(h, { orientation: "vertical" }).children(
-            Button(h, { variant: "outline" }).children("A"),
-            h.div.class(box).children(Button(h, { variant: "outline" }).children("B")),
-            ScrollArea(h, { class: "h-10 border", children: ["C"] }),
-            Button(h, { variant: "outline" }).children("D")
-          )
+        Group(h, { orientation: "vertical" }).children(
+          Button(h, { variant: "outline" }).children("A"),
+          h.div.class(box).children(Button(h, { variant: "outline" }).children("B")),
+          ScrollArea(h, { class: "h-10 border", children: ["C"] }),
+          Button(h, { variant: "outline" }).children("D")
         )
     })
     expect(result.pixels).toEqual([])

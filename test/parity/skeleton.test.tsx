@@ -1,9 +1,11 @@
 import { Skeleton as CossSkeleton } from "@coss/ui/components/skeleton"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { Skeleton } from "#ui/skeleton"
 import { parity } from "../support/parity.tsx"
 
 describe("skeleton", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
   it("default", async () => {
     const result = await parity({
       reference: <CossSkeleton className="h-4 w-32" />,
@@ -13,7 +15,8 @@ describe("skeleton", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("user card placeholder", async () => {
+  it.each(["light", "dark"])("user card placeholder, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: (
         <div className="flex w-full max-w-92 items-center gap-4">

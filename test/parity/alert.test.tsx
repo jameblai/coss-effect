@@ -14,6 +14,8 @@ import { Button } from "#ui/button"
 import { parity } from "../support/parity.tsx"
 
 describe("alert", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
   it("title and description", async () => {
     const result = await parity({
       reference: (
@@ -126,8 +128,11 @@ describe("alert", () => {
     { variant: "error", label: "Error", Reference: LucideCircleAlertIcon, icon: CircleAlertIcon }
   ] as const
 
-  for (const { icon, label, Reference, variant } of cases) {
-    it(`variant ${variant}`, async () => {
+  for (const { icon, label, Reference, theme, variant } of cases.flatMap((one) =>
+    (["light", "dark"] as const).map((theme) => ({ ...one, theme }))
+  )) {
+    it(`variant ${variant}, ${theme}`, async () => {
+      document.documentElement.classList.toggle("dark", theme === "dark")
       const result = await parity({
         reference: (
           <CossAlert variant={variant}>
@@ -166,6 +171,13 @@ describe("alert", () => {
           AlertAction(h, { class: "gap-2" }).children(Button(h, { size: "xs" }).children("Ok"))
         )
     })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("default with an icon, dark", async () => {
+    document.documentElement.classList.add("dark")
+    const result = await withAction()
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

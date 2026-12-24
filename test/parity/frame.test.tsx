@@ -8,7 +8,7 @@ import {
 } from "@coss/ui/components/frame"
 import { Separator as CossSeparator } from "@coss/ui/components/separator"
 import type { Html } from "effect/ui/html"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { Frame, FrameDescription, FrameFooter, FrameHeader, FramePanel, FrameTitle } from "#ui/frame"
 import { Separator } from "#ui/separator"
 import { parity } from "../support/parity.tsx"
@@ -26,6 +26,8 @@ const section = (h: Html.H<never>, title: string) => [
 ]
 
 describe("frame", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
   it("header, panel and footer", async () => {
     const result = await parity({
       reference: (
@@ -56,7 +58,8 @@ describe("frame", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("separated panels", async () => {
+  it.each(["light", "dark"])("separated panels, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: (
         <CossFrame className="w-full">

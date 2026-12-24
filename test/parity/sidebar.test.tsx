@@ -33,7 +33,7 @@ import {
 } from "@coss/ui/components/sidebar"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { Collapsible, Menu } from "effect/ui/kit"
+import { Collapsible, Menu, Tooltip } from "effect/ui/kit"
 import { ChevronRightIcon as CossChevronRightIcon, PlusIcon as CossPlusIcon, SearchIcon as CossSearchIcon } from "lucide-react"
 import type { ComponentProps, CSSProperties, ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -67,9 +67,9 @@ import {
   SidebarProvider,
   SidebarRail,
   SidebarSeparator,
-  type SidebarTooltip,
   SidebarTrigger
 } from "#ui/sidebar"
+import { tooltipDefaults, TooltipPopup } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const long = "A project whose name is much too long to fit in the sidebar"
@@ -228,10 +228,7 @@ const focus = (name: string) => async (body: HTMLElement) => {
 }
 const showTooltip = async (body: HTMLElement) => {
   await focus("sidebar-menu-button")(body)
-  await until(body, () => {
-    expect(slot(body, "tooltip-popup")).not.toBeNull()
-    expect(slot(body, "tooltip-positioner").style.left).toMatch(/px$/)
-  })
+  await until(body, () => expect(slot(body, "tooltip-popup").checkVisibility()).toBe(true))
 }
 
 describe("sidebar", () => {
@@ -249,19 +246,6 @@ describe("sidebar", () => {
             const result = await parity(shell({ side, variant, collapsible }, open))
             expect(result.pixels).toEqual([])
             expect(result.rendered).toEqual([])
-            // The kit's `<input>` has no generated id, and its scroll area hides the scrollbars inline.
-            if (collapsible === "none") expect(result.deviations).toMatchInlineSnapshot(`
-              [
-                "sidebar-wrapper > sidebar > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-                "sidebar-wrapper > sidebar > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-              ]
-            `)
-            else expect(result.deviations).toMatchInlineSnapshot(`
-              [
-                "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > sidebar-header > input-control > sidebar-input: id "(generated)" is (absent)",
-                "sidebar-wrapper > sidebar > sidebar-container > sidebar-inner > div > scroll-area-viewport: style scrollbar-width (absent) is "none"",
-              ]
-            `)
           })
         }
       }
@@ -326,9 +310,7 @@ describe("sidebar", () => {
           interact: async (body) => {
             await userEvent.click(slot(body, "sidebar-trigger"))
             await until(body, () => expect(slot(body, "sheet-viewport")?.contains(document.activeElement)).toBe(true))
-          },
-          // Base UI moves the sheet to a portal at the end of <body>. The kit shows it in the top layer, in place.
-          scope: ["[data-slot=sheet-backdrop]", "[data-slot=sheet-viewport]", "[data-slot=sidebar-inset]"]
+          }
         })
         expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
@@ -409,7 +391,7 @@ describe("sidebar", () => {
         const result = await parity({
           ...shell({}),
           interact: focus(part),
-          // The menu button's tooltip opens too: "menu button tooltip" compares it.
+          // The menu button has a tooltip, which neither side shows here: hidden, its styles aren't the same.
           scope: "[data-slot=sidebar-inner]"
         })
         expect(result.pixels).toEqual([])
@@ -508,157 +490,137 @@ describe("sidebar", () => {
   })
 
   describe("menu button tooltip", () => {
-    const tooltipCase = (
-      tooltip: string | SidebarTooltip | ((h: Html.H<never>) => SidebarTooltip),
-      open: boolean,
-      cossTooltip?: ComponentProps<typeof CossSidebarMenuButton>["tooltip"]
-    ) => {
-      const { class: className, ...rest } = typeof tooltip === "object" ? tooltip : { class: undefined }
-      return parity({
-        ...inSidebar(
-          <CossSidebarMenu>
-            <CossSidebarMenuItem>
-              <CossSidebarMenuButton
-                tooltip={cossTooltip ??
-                  (typeof tooltip === "string"
-                    ? tooltip
-                    : { ...rest, ...(className === undefined ? {} : { className }) } as never)}
-              >
-                <CossSearchIcon />
-                <span>Search</span>
-              </CossSidebarMenuButton>
-            </CossSidebarMenuItem>
-          </CossSidebarMenu>,
-          (h, sidebar) =>
-            SidebarMenu(h).children(
-              SidebarMenuItem(h).children(
-                SidebarMenuButton(h, sidebar, { tooltip: typeof tooltip === "function" ? tooltip(h) : tooltip })
-                  .children(SearchIcon(h), h.span.children("Search"))
-              )
-            ),
-          open
-        ),
-        interact: showTooltip,
-        // Base UI moves the tooltip to a portal at the end of <body>. The kit shows it in the top layer, in place.
-        scope: ["[data-slot=sidebar-gap]", "[data-slot=sidebar-inner]", "[data-slot=tooltip-positioner]"]
-      })
-    }
+    const row = (className = "") =>
+      inSidebar(
+        <CossSidebarMenu>
+          <CossSidebarMenuItem>
+            <CossSidebarMenuButton tooltip="Search the docs">
+              <CossSearchIcon />
+              <span>Search</span>
+            </CossSidebarMenuButton>
+          </CossSidebarMenuItem>
+        </CossSidebarMenu>,
+        (h, sidebar) =>
+          SidebarMenu(h).children(
+            SidebarMenuItem(h).children(
+              SidebarMenuButton(h, sidebar, { tooltip: "Search the docs" })
+                .children(SearchIcon(h), h.span.children("Search"))
+            )
+          ),
+        false,
+        className
+      )
 
     it("shown beside a collapsed sidebar", async () => {
-      const result = await tooltipCase("Search", false)
+      const result = await parity({ ...row(), interact: showTooltip })
       expect(result.pixels).toEqual([])
-      // The kit's positioner is a popover in the top layer, placed with `inset`, and its `sideOffset` is padding
-      // inside it.
+      // The kit's popup has no size variables, and doesn't resize between two triggers.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
-          "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-          "div[2] > tooltip-positioner: inset-inline-start, left "36px" is "32px"",
-          "div[2] > tooltip-positioner: overlay "none" is "auto"",
-          "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-          "div[2] > tooltip-positioner: perspective-origin "28.6406px 13px" is "30.6406px 13px"",
-          "div[2] > tooltip-positioner: transform-origin "28.6484px 13px" is "30.6484px 13px"",
-          "div[2] > tooltip-positioner: box 36,5 57.3×26 is 32,5 61.3×26",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]
       `)
     })
 
-    it("hidden beside an expanded one", async () => {
-      const result = await tooltipCase("Search", true)
+    it("in the dark theme", async () => {
+      document.documentElement.classList.add("dark")
+      const result = await parity({ ...row(), interact: showTooltip })
       expect(result.pixels).toEqual([])
-      // The kit's positioner is a popover in the top layer, placed with `inset`, and its `sideOffset` is padding
-      // inside it.
+      // The kit's popup has no size variables, and doesn't resize between two triggers.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
-          "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-          "div[2] > tooltip-positioner: inset-inline-start, left "259px" is "255px"",
-          "div[2] > tooltip-positioner: overlay "none" is "auto"",
-          "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-          "div[2] > tooltip-positioner: perspective-origin, transform-origin "0px 0px" is "2px 0px"",
-          "div[2] > tooltip-positioner: --positioner-width, --positioner-height "0px" is "auto"",
-          "div[2] > tooltip-positioner: box 259,16 0×0 is 255,16 4×0",
-        ]
-      `)
-    })
-
-    it("placed and styled by the caller, shown beside an expanded sidebar", async () => {
-      const result = await tooltipCase({
-        children: "Find anything",
-        class: "font-medium",
-        side: "bottom",
-        align: "start",
-        sideOffset: 10,
-        hidden: false
-      }, true)
-      expect(result.pixels).toEqual([])
-      // The kit's positioner is a popover in the top layer, placed with `inset`, and its `sideOffset` is padding
-      // inside it.
-      expect(result.rendered).toMatchInlineSnapshot(`
-        [
-          "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-          "div[2] > tooltip-positioner: inset-block-start, top "42px" is "32px"",
-          "div[2] > tooltip-positioner: inset-inline-end, right "1025.02px" is "1024.91px"",
-          "div[2] > tooltip-positioner: inset-inline-start, left "158.906px" is "159px"",
-          "div[2] > tooltip-positioner: overlay "none" is "auto"",
-          "div[2] > tooltip-positioner: padding-block-start, padding-top "0px" is "10px"",
-          "div[2] > tooltip-positioner: perspective-origin, transform-origin "48.0469px 13px" is "48.0469px 18px"",
-          "div[2] > tooltip-positioner: box 158.89,42 96.09×26 is 159,32 96.09×36",
-          "div[2] > tooltip-positioner > tooltip-popup: box 158.89,42 96.09×26 is 159,42 96.09×26",
-          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 159.89,43 94.09×24 is 160,43 94.09×24",
-          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 167.89,47 78.09×16 is 168,47 78.09×16",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]
       `)
     })
 
     it("in styled text, whose styles stop at the popup", async () => {
       const result = await parity({
-        ...inSidebar(
-          <CossSidebarMenuButton tooltip="Search the docs">
-            <CossSearchIcon />
-          </CossSidebarMenuButton>,
-          (h, sidebar) => SidebarMenuButton(h, sidebar, { tooltip: "Search the docs" }).children(SearchIcon(h)),
-          false,
-          "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-        ),
-        interact: showTooltip,
-        scope: "[data-slot=tooltip-popup]"
+        ...row("font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"),
+        interact: showTooltip
       })
       expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-    })
-
-    it("with a shortcut in it, and attributes of its own", async () => {
-      const result = await tooltipCase(
-        (h) => ({
-          children: [h.span.class("me-2").children("Search"), Kbd(h).children("K")],
-          element: h.div.attrs({ "aria-label": "Search", "data-testid": "search-tooltip" })
-        }),
-        false,
-        {
-          "aria-label": "Search",
-          children: (
-            <>
-              <span className="me-2">Search</span>
-              <CossKbd>K</CossKbd>
-            </>
-          ),
-          "data-testid": "search-tooltip"
-        } as never
-      )
-      expect(result.pixels).toEqual([])
-      for (const html of [result.referenceHtml, result.effectHtml]) {
-        expect(html).toContain('data-testid="search-tooltip"')
-        expect(html).toContain('data-slot="kbd"')
-      }
-      // As the text alone, above.
+      // The kit's popup has no size variables, and doesn't resize between two triggers.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
-          "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-          "div[2] > tooltip-positioner: inset-inline-start, left "36px" is "32px"",
-          "div[2] > tooltip-positioner: overlay "none" is "auto"",
-          "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-          "div[2] > tooltip-positioner: perspective-origin "42.6406px 15px" is "44.6406px 15px"",
-          "div[2] > tooltip-positioner: transform-origin "42.6484px 15px" is "44.6484px 15px"",
-          "div[2] > tooltip-positioner: box 36,5 85.3×30 is 32,5 89.3×30",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
+        ]
+      `)
+    })
+
+    it("the caller's own, with a shortcut in it, below a button of an expanded sidebar", async () => {
+      const result = await parity({
+        ...inSidebar(
+          <CossSidebarMenu>
+            <CossSidebarMenuItem>
+              <CossSidebarMenuButton
+                tooltip={{
+                  align: "start",
+                  children: (
+                    <>
+                      <span className="me-2">Search</span>
+                      <CossKbd>K</CossKbd>
+                    </>
+                  ),
+                  className: "min-w-32 font-medium",
+                  hidden: false,
+                  side: "bottom"
+                }}
+              >
+                <CossSearchIcon />
+                <span>Search</span>
+              </CossSidebarMenuButton>
+              <CossSidebarMenuBadge>3</CossSidebarMenuBadge>
+            </CossSidebarMenuItem>
+          </CossSidebarMenu>,
+          (h, sidebar) =>
+            SidebarMenu(h).children(
+              Tooltip(h, {
+                props: { align: "start", open: true, side: "bottom", ...tooltipDefaults },
+                onEmit: () => undefined,
+                view: (tooltip) =>
+                  SidebarMenuItem(h).children(
+                    SidebarMenuButton(h, sidebar, { element: tooltip.trigger(h.button) })
+                      .children(SearchIcon(h), h.span.children("Search")),
+                    TooltipPopup(h, tooltip, { class: "min-w-32 font-medium" })
+                      .children(h.span.class("me-2").children("Search"), Kbd(h).children("K")),
+                    SidebarMenuBadge(h).children("3")
+                  )
+              })
+            )
+        ),
+        interact: showTooltip,
+        // The sidebar's own tooltip is in the page too, closed, so the popups don't pair by their count.
+        scope: ["[data-slot=sidebar-menu-button]", "[data-slot=sidebar-menu-badge]", "[data-slot=tooltip-popup]"]
+      })
+      expect(result.pixels).toEqual([])
+      // The kit's popup has no size variables, and doesn't resize between two triggers.
+      // Drawn in the menu's `<ul>`, it takes the list's style, and one opened by a prop isn't `data-instant`.
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > tooltip-positioner > tooltip-popup: list-style-type "disc" is "none"",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "128px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --tw-duration "0ms" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "30px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: list-style-type "disc" is "none"",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --positioner-width "128px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --positioner-height "30px" is undefined",
         ]
       `)
     })

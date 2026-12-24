@@ -37,7 +37,7 @@ export const Table = <Msg>(h: Html.H<Msg>, options: TableOptions<Msg> = {}) => {
 
 /** The `<thead>`: `TableHeader(h).children(TableRow(h).children(TableHead(h).children("Name")))`. */
 export const TableHeader = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  h.thead.class(cn("[&_tr]:border-b", options.class)).attr("data-slot", "table-header")
+  h.thead.class(cn("[&>tr]:border-b", options.class)).attr("data-slot", "table-header")
 
 /** The `<tbody>`: `TableBody(h).children(TableRow(h).children(TableCell(h).children("Ada")))`. */
 export const TableBody = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
@@ -66,20 +66,20 @@ export const TableRow = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
     ))
     .attr("data-slot", "table-row")
 
-/** A column's heading. One that holds a checkbox is as narrow as the checkbox. */
+/** A column's heading. One that holds a checkbox is as narrow as the checkbox. A checkbox in a popup opened from it doesn't count. */
 export const TableHead = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.th
     .class(cn(
-      "h-10 whitespace-nowrap px-2.5 text-left align-middle font-medium text-muted-foreground leading-none has-[[role=checkbox]]:w-px last:has-[[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:pe-0",
+      "h-10 whitespace-nowrap px-2.5 text-left align-middle font-medium text-muted-foreground leading-none has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:w-px last:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:pe-0",
       options.class
     ))
     .attr("data-slot", "table-head")
 
-/** A cell. One that holds a checkbox is as narrow as the checkbox. */
+/** A cell. One that holds a checkbox is as narrow as the checkbox. A checkbox in a popup opened from it doesn't count. */
 export const TableCell = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.td
     .class(cn(
-      "whitespace-nowrap bg-clip-padding p-2.5 in-data-[slot=table-footer]:py-3.5 align-middle leading-none in-data-[variant=card]:first:ps-[calc(--spacing(2.5)-1px)] in-data-[variant=card]:last:pe-[calc(--spacing(2.5)-1px)] has-[[role=checkbox]]:w-px last:has-[[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:pe-0",
+      "whitespace-nowrap bg-clip-padding p-2.5 in-data-[slot=table-footer]:py-3.5 align-middle leading-none in-data-[variant=card]:first:ps-[calc(--spacing(2.5)-1px)] in-data-[variant=card]:last:pe-[calc(--spacing(2.5)-1px)] has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:w-px last:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:pe-0",
       options.class
     ))
     .attr("data-slot", "table-cell")

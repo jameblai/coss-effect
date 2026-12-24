@@ -1,7 +1,7 @@
 import { Effect, Schema } from "effect"
 import { Command, Component, Mount, UiSchema, View } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
-import { Dialog, type Positioning, type SeparatorElement, type SeparatorProps, Tooltip, type TooltipProps } from "effect/ui/kit"
+import { Dialog, type SeparatorElement, type SeparatorProps, Tooltip } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { PanelLeftIcon } from "#lib/icons"
@@ -11,7 +11,7 @@ import { ScrollArea } from "#ui/scroll-area"
 import { Separator } from "#ui/separator"
 import { SheetDescription, SheetHeader, SheetPopup, SheetTitle } from "#ui/sheet"
 import { Skeleton } from "#ui/skeleton"
-import { TooltipPopup } from "#ui/tooltip"
+import { tooltipDefaults, TooltipPopup } from "#ui/tooltip"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -128,92 +128,16 @@ export const SidebarContext = Html.component({
   ]
 })
 
-/**
- * The tooltip of a `SidebarMenuButton`: what it says as `children`, and where
- * and how it shows. It only shows while the sidebar is collapsed to its icons,
- * unless `hidden` says otherwise.
- */
-export interface SidebarTooltip<Msg = never> {
-  /** A text, or anything else to draw: `[h.span("Search"), Kbd(h).children("K")]`. */
-  readonly children: string | View.Content<Msg> | View.Children<Msg, never>
-  readonly class?: string | undefined
-  /** The caller's `h.div` for the popup, to give it attributes. */
-  readonly element?: DivElement<Msg> | undefined
-  /** `"right"` unless set. */
-  readonly side?: Positioning.Side | undefined
-  /** `"center"` unless set. */
-  readonly align?: Positioning.Align | undefined
-  /** `4` unless set. */
-  readonly sideOffset?: number | undefined
-  /** The `id` of an element to place it beside, instead of the button. */
-  readonly anchor?: TooltipProps["anchor"]
-  readonly hidden?: boolean | undefined
-}
-
-// Drawn content, which the state only carries from the button to the shared popup.
-const DrawnTooltip = Schema.declare((value): value is SidebarTooltip<never> => typeof value === "object" && value !== null)
-
 const UseSidebarMessage = UiSchema.TaggedEnum({
   ClickedToggle: {},
   ClickedOpen: { open: Schema.Boolean },
   ClickedOpenMobile: { open: Schema.Boolean },
   RequestedCloseSheet: {},
-  HoveredMenuButton: { id: Schema.String, tooltip: DrawnTooltip },
-  LeftMenuButton: { id: Schema.String },
-  PressedMenuButton: {},
-  FocusedMenuButton: { id: Schema.String, tooltip: DrawnTooltip },
-  BlurredMenuButton: { id: Schema.String },
-  CompletedTooltipDelay: { id: Schema.String },
-  RequestedCloseTooltip: {}
+  ReachedMenuButton: { id: Schema.String, tooltip: Schema.String },
+  RequestedOpenTooltip: { id: Schema.NullOr(Schema.String) },
+  RequestedCloseTooltip: {},
+  ChangedSidebar: {}
 })
-
-const TOOLTIP_DELAY = 600
-
-const isTooltipFading = (buttonId: string): boolean =>
-  document.getElementById(buttonId)?.closest("[data-slot=sidebar]")
-    ?.querySelector("[data-slot=tooltip-popup][data-ending-style]") != null
-
-// `switch`: the wait for a button replaces the one before it. A tooltip that is still fading out for the button the
-// pointer comes back to (`wasLast`) returns at once.
-const WaitBeforeTooltip = Command.make(
-  "WaitBeforeTooltip",
-  { args: { id: Schema.String, wasLast: Schema.Boolean }, mode: "switch" },
-  ({ id, wasLast }) =>
-    Effect.suspend(() => wasLast && isTooltipFading(id) ? Effect.void : Effect.sleep(TOOLTIP_DELAY)).pipe(
-      Effect.as(UseSidebarMessage.CompletedTooltipDelay({ id }))
-    )
-)
-
-const closureNode = () => View.text("")
-
-/**
- * Numbers the menu buttons of one name, in the order they are drawn, so each
- * has an id of its own. A button is known by the closure that drew it and its
- * place among that closure's buttons of the name: a closure below, such as a
- * collapsible's, can draw its buttons again by itself, and they keep their
- * numbers.
- */
-class MenuButtonNumbers {
-  private readonly drawn = new Map<string, Array<{ readonly closure: object; readonly nth: number }>>()
-  private readonly drawing = new Map<object, Map<string, number>>()
-
-  numberOf<Msg>(h: Html.H<Msg>, name: string): number {
-    // `h.lazy` keeps its nodes for each closure that is drawn, so its node stands for the closure.
-    const closure = h.lazy(closureNode)
-    let counts = this.drawing.get(closure)
-    if (counts === undefined) {
-      this.drawing.set(closure, counts = new Map())
-      // A closure is drawn in one go: the next time counts from the start.
-      queueMicrotask(() => this.drawing.delete(closure))
-    }
-    const nth = counts.get(name) ?? 0
-    counts.set(name, nth + 1)
-    let buttons = this.drawn.get(name)
-    if (buttons === undefined) this.drawn.set(name, buttons = [])
-    const known = buttons.findIndex((button) => button.closure === closure && button.nth === nth)
-    return known === -1 ? buttons.push({ closure, nth }) - 1 : known
-  }
-}
 
 /**
  * The parts of the sidebar, for a component of its own below a
@@ -225,67 +149,30 @@ class MenuButtonNumbers {
  */
 export const useSidebar = Html.component({
   name: "useSidebar",
+  // One tooltip serves all the menu buttons. `tooltips` is what it says for each one the pointer or the focus reached.
   model: Schema.Struct({
-    // The tooltips of the menu buttons the pointer or the focus has reached.
-    tooltips: Schema.Record(Schema.String, DrawnTooltip),
+    tooltips: Schema.Record(Schema.String, Schema.String),
     tooltipOpen: Schema.Boolean,
-    // The button the tooltip shows for, or last did.
-    tooltipId: Schema.NullOr(Schema.String),
-    hoveredId: Schema.NullOr(Schema.String),
-    // The button with the keyboard's focus.
-    focusedId: Schema.NullOr(Schema.String)
+    tooltipId: Schema.NullOr(Schema.String)
   }),
   message: UseSidebarMessage,
-  reads: { sidebar: SidebarContext },
+  // The tooltip asks for nothing while it is disabled, so one left open would show again with the next collapse.
+  reads: { sidebar: { provider: SidebarContext, onChange: () => UseSidebarMessage.ChangedSidebar() } },
   restore: false
 }).make({
-  init: () => ({ tooltips: {}, tooltipOpen: false, tooltipId: null, hoveredId: null, focusedId: null }),
+  init: () => ({ tooltips: {}, tooltipOpen: false, tooltipId: null }),
   update: {
     ClickedToggle: ($) => $.send(SidebarContext, { _tag: "ToggledSidebar" }),
     ClickedOpen: ($, { open }) => $.send(SidebarContext, { _tag: "RequestedOpen", open }),
     ClickedOpenMobile: ($, { open }) => $.send(SidebarContext, { _tag: "RequestedOpenMobile", open }),
     RequestedCloseSheet: ($) => $.send(SidebarContext, { _tag: "RequestedOpenMobile", open: false }),
-    // One kit tooltip serves all the buttons, and it would move from one to the next at once. Each button's
-    // tooltip waits and fades on its own here, so the sidebar times them itself.
-    HoveredMenuButton: ($, { id, tooltip }) => {
-      const { focusedId, tooltipId, tooltipOpen, tooltips } = $.model
-      const hovered = $.evolve({ hoveredId: id, tooltips: { ...tooltips, [id]: tooltip } })
-      if (tooltipOpen && tooltipId === id) return hovered
-      return hovered
-        .evolve({ tooltipOpen: tooltipOpen && tooltipId === focusedId })
-        .run(WaitBeforeTooltip.make({ id, wasLast: tooltipId === id }))
-    },
-    LeftMenuButton: ($, { id }) => {
-      if ($.model.hoveredId !== id) return $.model
-      const { focusedId, tooltipId, tooltipOpen } = $.model
-      const left = $.evolve({ hoveredId: null }).run(Command.interrupt(WaitBeforeTooltip))
-      // The focused button's tooltip gave way to this one.
-      return tooltipOpen && tooltipId === id && focusedId !== null ? left.evolve({ tooltipId: focusedId }) : left
-    },
-    PressedMenuButton: ($) => $.run(Command.interrupt(WaitBeforeTooltip)),
-    CompletedTooltipDelay: ($, { id }) =>
-      $.model.hoveredId === id ? $.evolve({ tooltipOpen: true, tooltipId: id }) : $.model,
-    FocusedMenuButton: ($, { id, tooltip }) =>
-      $.evolve({
-        focusedId: id,
-        tooltips: { ...$.model.tooltips, [id]: tooltip },
-        tooltipOpen: true,
-        tooltipId: id
-      }).run(Command.interrupt(WaitBeforeTooltip)),
-    BlurredMenuButton: ($, { id }) => {
-      const { focusedId, hoveredId, tooltipId } = $.model
-      if (focusedId !== id) return $.model
-      const blurred = $.evolve({ focusedId: null })
-      // Back to the button the pointer is still on. Without one, the kit asks to close.
-      return tooltipId === id && hoveredId !== null ? blurred.evolve({ tooltipId: hoveredId }) : blurred
-    },
-    RequestedCloseTooltip: ($) => $.evolve({ tooltipOpen: false })
+    ReachedMenuButton: ($, { id, tooltip }) => $.evolve({ tooltips: { ...$.model.tooltips, [id]: tooltip } }),
+    RequestedOpenTooltip: ($, { id }) => $.evolve({ tooltipOpen: true, tooltipId: id }),
+    RequestedCloseTooltip: ($) => $.evolve({ tooltipOpen: false }),
+    ChangedSidebar: ($) => $.evolve({ tooltipOpen: false })
   },
   parts: (p, model) => {
     const { isMobile, open, openMobile, state } = p.reads.sidebar
-    const tooltip = model.tooltipId === null ? undefined : model.tooltips[model.tooltipId]
-    const numbers = new MenuButtonNumbers()
-    const drawn = new Map<string, SidebarTooltip<never>>()
     return p.child(Dialog, {
       props: { open: isMobile && openMobile },
       onEmit: {
@@ -298,17 +185,15 @@ export const useSidebar = Html.component({
           props: {
             open: model.tooltipOpen,
             triggerId: model.tooltipId,
-            side: tooltip?.side ?? "right",
-            align: tooltip?.align ?? "center",
-            sideOffset: tooltip?.sideOffset ?? 4,
-            delay: 0,
-            ...(tooltip?.anchor === undefined ? {} : { anchor: tooltip.anchor })
+            disabled: state !== "collapsed" || isMobile,
+            side: "right",
+            ...tooltipDefaults
           },
           onEmit: {
-            RequestedOpen: () => undefined,
+            RequestedOpen: ({ triggerId }) => UseSidebarMessage.RequestedOpenTooltip({ id: triggerId }),
             RequestedClose: () => UseSidebarMessage.RequestedCloseTooltip()
           },
-          parts: (tooltipParts) => ({
+          parts: (tooltip) => ({
             state,
             open,
             openMobile,
@@ -324,25 +209,16 @@ export const useSidebar = Html.component({
             ),
             /** The parts of the sheet `Sidebar` draws on a narrow screen. */
             sheet,
-            /** The tooltip the menu buttons share, which `Sidebar` draws. */
-            tooltip: {
-              ...tooltipParts,
-              /** What the open tooltip says, as its button last drew it. */
-              content: () => model.tooltipId === null ? undefined : drawn.get(model.tooltipId) ?? tooltip
-            },
-            menuButtonId: <Msg>(h: Html.H<Msg>, name: string) =>
-              p.id("menu-button", `${numbers.numberOf(h, name)}/${name}`),
-            describe: p.part(["button", "a"], (b, id: string, content: SidebarTooltip<never>) => {
-              drawn.set(id, content)
-              const reached = { id, tooltip: content }
-              return b
-                .on("pointerenter", ({ pointerType }) =>
-                  pointerType === "touch" ? undefined : UseSidebarMessage.HoveredMenuButton(reached))
-                .on("pointerleave", UseSidebarMessage.LeftMenuButton({ id }))
-                .on("mousedown", UseSidebarMessage.PressedMenuButton())
-                .on("focus", ({ focusVisible }) =>
-                  focusVisible ? UseSidebarMessage.FocusedMenuButton(reached) : undefined)
-                .on("blur", UseSidebarMessage.BlurredMenuButton({ id }))
+            /** The parts of the tooltip the menu buttons share, which `Sidebar` draws. */
+            tooltip,
+            /** What the tooltip says, for the button it shows for. */
+            tooltipText: model.tooltipId === null ? "" : model.tooltips[model.tooltipId] ?? "",
+            /** The `id` of a menu button that has none of its own. */
+            menuButtonId: (text: string) => p.id("menu-button", text),
+            /** Tells the tooltip what it says for a menu button, once the pointer or the focus is on it. */
+            describe: p.part(["button", "a"], (b, id: string, text: string) => {
+              const reached = UseSidebarMessage.ReachedMenuButton({ id, tooltip: text })
+              return b.on("pointerenter", reached).on("focus", reached)
             })
           })
         })
@@ -412,30 +288,8 @@ export const SidebarProvider = <Msg, C extends View.Children<Msg>>(
       })
   })
 
-/** A `<div>` whose children are drawn by `place`. What the caller chains on it still lands on the `<div>` itself. */
-const divAround = <Msg>(
-  h: Html.H<Msg>,
-  place: (children: ReadonlyArray<View.Node<Msg>>) => View.Children<Msg, never>
-): DivElement<Msg> =>
-  h.div.forward((node) => {
-    const built = View.build(node, [])
-    return { ...built, children: View.children<Msg>(place(built.children)) as Array<View.Node<Msg>> }
-  })
-
-// A shared popup for the menu buttons. Closed, it isn't in the document.
-const menuButtonTooltip = <Msg>(h: Html.H<Msg>, sidebar: SidebarParts) => {
-  // Each button gave its content as a node of the view that draws them all, this one.
-  const content = (sidebar.tooltip.content() ?? { children: "" }) as SidebarTooltip<Msg>
-  const { children, element } = content
-  const hidden = content.hidden ?? (sidebar.state !== "collapsed" || sidebar.isMobile)
-  return TooltipPopup(h, sidebar.tooltip, {
-    class: content.class,
-    element: (element ?? h.div).attr("hidden", hidden ? "" : undefined),
-    perTrigger: true
-  })
-    .key("sidebar-tooltip")
-    .children(...(Array.isArray(children) ? children as View.Children<Msg, never> : [children as View.Content<Msg>]))
-}
+const menuButtonTooltip = <Msg>(h: Html.H<Msg>, sidebar: SidebarParts) =>
+  TooltipPopup(h, sidebar.tooltip).children(sidebar.tooltipText)
 
 /** The side of the page a `Sidebar` is on. */
 export type SidebarSide = "left" | "right"
@@ -469,9 +323,10 @@ export const Sidebar = <Msg>(
   const collapsible = options.collapsible ?? "offcanvas"
 
   if (collapsible === "none") {
-    return divAround(h, (children) => [...children, menuButtonTooltip(h, sidebar)])
+    return h.div
       .class(cn("flex h-full w-(--sidebar-width) flex-col bg-sidebar text-sidebar-foreground", options.class))
       .attr("data-slot", "sidebar")
+      .children(menuButtonTooltip(h, sidebar))
   }
 
   if (sidebar.isMobile) {
@@ -480,7 +335,7 @@ export const Sidebar = <Msg>(
       side
     })
     if (popup === undefined) return undefined
-    return h.div.forward((content) =>
+    return h.div.class("flex h-full w-full flex-col").forward((content) =>
       popup
         .attrs({ "data-mobile": "true", "data-sidebar": "sidebar", "data-slot": "sidebar" })
         .style({ "--sidebar-width": SIDEBAR_WIDTH_MOBILE })
@@ -489,22 +344,13 @@ export const Sidebar = <Msg>(
             SheetTitle(h, sidebar.sheet).children("Sidebar"),
             SheetDescription(h, sidebar.sheet).children("Displays the mobile sidebar.")
           ),
-          h.div.class("flex h-full w-full flex-col").children(View.build(content, []).children),
-          menuButtonTooltip(h, sidebar)
+          content
         )
     )
   }
 
   const framed = variant === "floating" || variant === "inset"
-  return divAround(h, (children) => [
-    h.div
-      .class(
-        "flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
-      )
-      .attrs({ "data-sidebar": "sidebar", "data-slot": "sidebar-inner" })
-      .children(children),
-    menuButtonTooltip(h, sidebar)
-  ])
+  return h.div
     .class(cn(
       "fixed inset-y-0 z-10 hidden h-svh w-(--sidebar-width) transition-[left,right,width] duration-200 ease-linear md:flex",
       side === "left"
@@ -517,8 +363,19 @@ export const Sidebar = <Msg>(
       options.class
     ))
     .attr("data-slot", "sidebar-container")
-    .forward((container) =>
-      h.div
+    // What the caller chains lands on the container, and its children in the box inside it.
+    .forward((node) => {
+      const container = View.build(node, [])
+      const layout = h.div.children(
+        h.div
+          .class(
+            "flex h-full w-full flex-col bg-sidebar group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:border-sidebar-border group-data-[variant=floating]:shadow-sm/5"
+          )
+          .attrs({ "data-sidebar": "sidebar", "data-slot": "sidebar-inner" })
+          .children(container.children),
+        menuButtonTooltip(h, sidebar)
+      )
+      return h.div
         .class("group peer hidden text-sidebar-foreground md:block")
         .attrs({
           "data-collapsible": sidebar.state === "collapsed" ? collapsible : "",
@@ -539,9 +396,9 @@ export const Sidebar = <Msg>(
                 : "group-data-[collapsible=icon]:w-(--sidebar-width-icon)"
             ))
             .attr("data-slot", "sidebar-gap"),
-          container
+          { ...container, children: View.build(layout, []).children }
         )
-    )
+    })
 }
 
 /** The options of a `SidebarTrigger`. */
@@ -738,7 +595,7 @@ export const SidebarMenu = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
  *   SidebarMenuItem(h).children(
  *     SidebarMenuButton(h, sidebar).children(h.span("Drafts")),
  *     SidebarMenuAction(h, { element: MenuTrigger(h, menu) }).children("…"),
- *     MenuPopup(h, menu)?.children(...)
+ *     MenuPopup(h, menu).children(...)
  *   )
  * })
  * ```
@@ -769,21 +626,24 @@ export type SidebarMenuButtonSize = keyof typeof menuButtonSizes
 export type SidebarMenuButtonVariant = keyof typeof menuButtonVariants
 
 /** The options of a `SidebarMenuButton`. */
-export interface SidebarMenuButtonOptions<Msg = never> extends ClassOption {
+export interface SidebarMenuButtonOptions extends ClassOption {
   /** Marks the page the user is on. */
   readonly isActive?: boolean | undefined
   readonly variant?: SidebarMenuButtonVariant | undefined
   readonly size?: SidebarMenuButtonSize | undefined
   /**
    * The name shown beside the icon while the sidebar is collapsed to its
-   * icons, or a `SidebarTooltip` to draw more than a text or place it
-   * elsewhere. The button has to be in a `Sidebar`, as a `<button>` or a link
-   * with an `href`. A sidebar shows one tooltip at a time, so it can't be kept
-   * in the page while closed. A hovered button's takes the place of the focused
-   * one's until the pointer leaves, and a pointer that crosses another button
-   * on its way to a tooltip closes it.
+   * icons. The button has to be in a `Sidebar`, as a `<button>` or a link with
+   * an `href`. One tooltip serves the buttons of a sidebar and knows them by
+   * their `id`, made from this text unless `element` has one: give each of two
+   * buttons with the same text its own.
+   *
+   * For a tooltip that holds more than a text or shows elsewhere, leave this
+   * out and call the kit's `Tooltip` around the row, as `SidebarMenuItem` shows
+   * for a menu, with `tooltip.trigger(h.button)` as the button's
+   * `element` and a `TooltipPopup` beside it.
    */
-  readonly tooltip?: string | SidebarTooltip<Msg> | undefined
+  readonly tooltip?: string | undefined
 }
 
 /**
@@ -797,17 +657,17 @@ export interface SidebarMenuButtonOptions<Msg = never> extends ClassOption {
 export function SidebarMenuButton<Msg>(
   h: Html.H<Msg>,
   sidebar: SidebarParts,
-  options?: SidebarMenuButtonOptions<Msg>
+  options?: SidebarMenuButtonOptions
 ): ButtonBuilder<Msg>
 export function SidebarMenuButton<Msg, E extends Styleable>(
   h: Html.H<Msg>,
   sidebar: SidebarParts,
-  options: SidebarMenuButtonOptions<Msg> & { readonly element: E }
+  options: SidebarMenuButtonOptions & { readonly element: E }
 ): ReturnType<E["attr"]>
 export function SidebarMenuButton<Msg>(
   h: Html.H<Msg>,
   sidebar: SidebarParts,
-  options: SidebarMenuButtonOptions<Msg> & { readonly element?: ButtonBuilder<Msg> | undefined } = {}
+  options: SidebarMenuButtonOptions & { readonly element?: ButtonBuilder<Msg> | undefined } = {}
 ): unknown {
   const size = options.size ?? "default"
   const button = styled(
@@ -819,18 +679,8 @@ export function SidebarMenuButton<Msg>(
     options.class
   ).attrs({ "data-active": String(options.isActive === true), "data-sidebar": "menu-button", "data-size": size })
   if (options.tooltip === undefined || options.tooltip === "") return button
-  const tooltip: SidebarTooltip<Msg> = typeof options.tooltip === "string"
-    ? { children: options.tooltip }
-    : options.tooltip
-  // What a button is known by: where a link goes stays the same while its text changes.
-  const name = button.elementAttrs["href"] ?? (typeof tooltip.children === "string" ? tooltip.children : "")
-  const id = button.elementAttrs["id"] ?? sidebar.menuButtonId(h, name)
-  return sidebar.describe(
-    sidebar.tooltip.trigger(button.attr("id", id)),
-    id,
-    // The parts carry it to the popup, which `Sidebar` draws in the view this button is in.
-    tooltip as SidebarTooltip<never>
-  )
+  const id = button.elementAttrs["id"] ?? sidebar.menuButtonId(options.tooltip)
+  return sidebar.describe(sidebar.tooltip.trigger(button.attr("id", id)), id, options.tooltip)
 }
 
 /** The options of a `SidebarMenuAction`. */
@@ -898,7 +748,6 @@ export const SidebarMenuSkeleton = <Msg>(
       options.showIcon === true &&
         Skeleton(h, { class: "size-4 rounded-lg" }).attr("data-sidebar", "menu-skeleton-icon"),
       Skeleton(h, { class: "h-4 max-w-(--skeleton-width) flex-1" })
-        .key("text")
         .attr("data-sidebar", "menu-skeleton-text")
         .onMount(PickSkeletonWidth())
     )

@@ -27,14 +27,20 @@ import {
   PaginationPrevious as CossPaginationPrevious
 } from "@coss/ui/components/pagination"
 import {
+  Popover as CossPopover,
+  PopoverPopup as CossPopoverPopup,
+  PopoverTrigger as CossPopoverTrigger
+} from "@coss/ui/components/popover"
+import {
   Select as CossSelect,
   SelectTrigger as CossSelectTrigger,
   SelectValue as CossSelectValue
 } from "@coss/ui/components/select"
 import type { Html } from "effect/ui/html"
-import { Select } from "effect/ui/kit"
+import { Popover, Select } from "effect/ui/kit"
 import { ChevronUpIcon as LucideChevronUp } from "lucide-react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Badge } from "#ui/badge"
 import { ChevronUpIcon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -42,6 +48,7 @@ import { CardFrame, CardFrameFooter, CardFrameHeader, CardFrameTitle } from "#ui
 import { Checkbox } from "#ui/checkbox"
 import { Frame, FrameFooter } from "#ui/frame"
 import { Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious } from "#ui/pagination"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { selectDefaults, SelectTrigger, SelectValue } from "#ui/select"
 import {
   Table,
@@ -133,6 +140,8 @@ const effectProjects = (h: Html.H<never>, variant?: TableVariant, caption?: bool
   )
 
 describe("table", () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
   it("p-table-1: default, with caption, header, body and footer", async () => {
     const result = await parity({
       reference: <ReferenceProjects caption />,
@@ -173,7 +182,7 @@ describe("table", () => {
     expect(result.rendered).toEqual([])
   })
 
-  // A static `role="checkbox"` box on both sides: the table's `has-[[role=checkbox]]` columns, without a checkbox's own differences.
+  // A plain box with `role="checkbox"`: the columns it narrows, without the kit's checkbox.
   for (const variant of ["default", "card"] as const) {
     it(`p-table-3: selected rows and a checkbox column, ${variant}`, async () => {
       const rows = [
@@ -381,7 +390,10 @@ describe("table", () => {
       effect: (h) =>
         Table(h).attrs({ "aria-label": "Projects", id: "projects" }).children(
           TableBody(h).children(TableRow(h).children(TableCell(h).children("One")))
-        )
+        ),
+      interact: (body) => {
+        expect(body.querySelector("#projects")!.matches("table[aria-label=Projects]")).toBe(true)
+      }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -720,6 +732,128 @@ describe("table", () => {
             )
           )
         )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  for (const theme of ["light", "dark"] as const) {
+    for (const variant of ["default", "card"] as const) {
+      // The second row is selected. The first, then the second, is hovered.
+      for (const row of [1, 2]) {
+        it(`a hovered ${row === 1 ? "row" : "selected row"}, ${variant}, ${theme}`, async () => {
+          document.documentElement.classList.toggle("dark", theme === "dark")
+          const result = await parity({
+            reference: (
+              <CossTable variant={variant}>
+                <CossTableBody>
+                  <CossTableRow><CossTableCell>One</CossTableCell></CossTableRow>
+                  <CossTableRow data-state="selected"><CossTableCell>Two</CossTableCell></CossTableRow>
+                  <CossTableRow><CossTableCell>Three</CossTableCell></CossTableRow>
+                </CossTableBody>
+                <CossTableFooter>
+                  <CossTableRow><CossTableCell>Total</CossTableCell></CossTableRow>
+                </CossTableFooter>
+              </CossTable>
+            ),
+            effect: (h) =>
+              Table(h, { variant }).children(
+                TableBody(h).children(
+                  TableRow(h).children(TableCell(h).children("One")),
+                  TableRow(h).attr("data-state", "selected").children(TableCell(h).children("Two")),
+                  TableRow(h).children(TableCell(h).children("Three"))
+                ),
+                TableFooter(h).children(TableRow(h).children(TableCell(h).children("Total")))
+              ),
+            interact: async (body) => {
+              const target = body.querySelector(`[data-slot=table-row]:nth-child(${row})`)!
+              await userEvent.hover(target)
+              await expect.poll(() => target.matches(":hover")).toBe(true)
+            }
+          })
+          expect(result.pixels).toEqual([])
+          expect(result.rendered).toEqual([])
+        })
+      }
+    }
+  }
+
+  // A popup is drawn inside the cell of its trigger: what it holds must not count as the table's own.
+  it("a popover with a checkbox and a table of its own, open in a heading and in a cell", async () => {
+    const filter = "w-56 whitespace-normal"
+    const result = await parity({
+      // The popups' own boxes and styles are the popover's test.
+      scope: "[data-slot=table-container]",
+      reference: (
+        <CossTable>
+          <CossTableHeader>
+            <CossTableRow>
+              <CossTableHead>
+                <CossPopover open>
+                  <CossPopoverTrigger render={<CossButton size="xs" variant="outline" />}>Filter</CossPopoverTrigger>
+                  <CossPopoverPopup align="start" className={filter}>
+                    <span aria-checked="true" className="inline-block size-4 border" role="checkbox" />
+                    <table><tbody><tr><td>One</td></tr><tr><td>Two</td></tr></tbody></table>
+                  </CossPopoverPopup>
+                </CossPopover>
+              </CossTableHead>
+              <CossTableHead>Team</CossTableHead>
+            </CossTableRow>
+          </CossTableHeader>
+          <CossTableBody>
+            <CossTableRow>
+              <CossTableCell>Website</CossTableCell>
+              <CossTableCell>
+                <CossPopover open>
+                  <CossPopoverTrigger render={<CossButton size="xs" variant="outline" />}>Assign</CossPopoverTrigger>
+                  <CossPopoverPopup align="start" className="w-32">
+                    <span aria-checked="true" className="inline-block size-4 border" role="checkbox" />
+                  </CossPopoverPopup>
+                </CossPopover>
+              </CossTableCell>
+            </CossTableRow>
+          </CossTableBody>
+        </CossTable>
+      ),
+      effect: (h) => {
+        const checkbox = h.span.attrs({ "aria-checked": "true", class: "inline-block size-4 border", role: "checkbox" })
+        const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
+        return Table(h).children(
+          TableHeader(h).children(
+            TableRow(h).children(
+              Popover(h, {
+                key: "filter",
+                props: { open: true, ...popoverDefaults, align: "start" },
+                onEmit: ignore,
+                view: (popover) =>
+                  TableHead(h).children(
+                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children("Filter"),
+                    PopoverPopup(h, popover, { class: filter })?.children(
+                      checkbox,
+                      h.table.children(h.tbody.children(h.tr.children(h.td.children("One")), h.tr.children(h.td.children("Two"))))
+                    )
+                  )
+              }),
+              TableHead(h).children("Team")
+            )
+          ),
+          TableBody(h).children(
+            TableRow(h).children(
+              TableCell(h).children("Website"),
+              Popover(h, {
+                key: "assign",
+                props: { open: true, ...popoverDefaults, align: "start" },
+                onEmit: ignore,
+                view: (popover) =>
+                  TableCell(h).children(
+                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children("Assign"),
+                    PopoverPopup(h, popover, { class: "w-32" })?.children(checkbox)
+                  )
+              })
+            )
+          )
+        )
+      }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

@@ -25,7 +25,8 @@ import {
 import { Frame as CossFrame, FrameDescription as CossFrameDescription, FrameFooter as CossFrameFooter, FrameHeader as CossFrameHeader, FrameTitle as CossFrameTitle } from "@coss/ui/components/frame"
 import type { Html } from "effect/ui/html"
 import { CircleAlertIcon as LucideCircleAlertIcon, PlusIcon as LucidePlusIcon } from "lucide-react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { CircleAlertIcon, PlusIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import {
@@ -78,7 +79,10 @@ const note = (h: Html.H<never>) =>
   )
 
 describe("card", () => {
-  it("header, panel and footer", async () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it.each(["light", "dark"])("header, panel and footer, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: (
         <CossCard className="w-full max-w-xs">
@@ -232,7 +236,8 @@ describe("card", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("card frame with header, card and footer; the card overrides its radius", async () => {
+  it.each(["light", "dark"])("card frame with header, card and footer; the card overrides its radius, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: (
         <CossCardFrame className="w-full max-w-xs">
@@ -410,6 +415,28 @@ describe("card", () => {
           ),
           CardFrameFooter(h, { element: h.footer }).children("Frame footer")
         )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a card drawn as a link, focused", async () => {
+    const result = await parity({
+      reference: (
+        <div className="p-4">
+          <CossCard render={<a href="#project" />}>
+            <CossCardPanel>Project</CossCardPanel>
+          </CossCard>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("p-4").children(
+          Card(h, { element: h.a.attr("href", "#project") }).children(CardPanel(h).children("Project"))
+        ),
+      interact: async (body) => {
+        await userEvent.tab()
+        expect(body.querySelector("[data-slot=card]")!.matches(":focus-visible")).toBe(true)
+      }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

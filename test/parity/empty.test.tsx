@@ -9,7 +9,8 @@ import {
 } from "@coss/ui/components/empty"
 import type { Html } from "effect/ui/html"
 import { FolderIcon as LucideFolderIcon, RouteIcon as LucideRouteIcon } from "lucide-react"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
@@ -28,7 +29,10 @@ const FolderIcon = (h: Html.H<never>) =>
   ])
 
 describe("empty", () => {
-  it("icon media, title, description and content", async () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it.each(["light", "dark"])("icon media, title, description and content, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: (
         <CossEmpty>
@@ -138,6 +142,20 @@ describe("empty", () => {
           ),
           EmptyContent(h, { class: "gap-2" }).children(Button(h).children("Add Project"))
         )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a hovered link in the description", async () => {
+    const result = await parity({
+      reference: <CossEmptyDescription>Read <a href="#docs">the docs</a></CossEmptyDescription>,
+      effect: (h) => EmptyDescription(h).children("Read ", h.a.attr("href", "#docs").children("the docs")),
+      interact: async (body) => {
+        const link = body.querySelector("a")!
+        await userEvent.hover(link)
+        await expect.poll(() => link.matches(":hover")).toBe(true)
+      }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

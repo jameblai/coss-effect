@@ -81,7 +81,7 @@ describe("checkbox", () => {
     expect(box("terms").getAttribute("aria-checked")).toBe("true")
     expect(indicator("terms").checkVisibility()).toBe(true)
     expect(indicator("terms").getBoundingClientRect().width).toBeGreaterThan(10)
-    expect(indicator("terms").querySelector("path").getAttribute("d")).toBe("M5.252 12.7 10.2 18.63 18.748 5.37")
+    expect(indicator("terms").querySelector("path")!.getAttribute("d")).toBe("M5.252 12.7 10.2 18.63 18.748 5.37")
     expect(submitted()).toBe("yes")
 
     await userEvent.click(document.querySelector("#terms")!, { position: { x: 80, y: 5 } })
@@ -98,12 +98,12 @@ describe("checkbox", () => {
   it("an indeterminate checkbox shows a dash until a click ticks it", async () => {
     mounted = await mount(Example)
     expect(box("all").getAttribute("aria-checked")).toBe("mixed")
-    expect(indicator("all").querySelector("path").getAttribute("d")).toBe("M5.252 12h13.496")
+    expect(indicator("all").querySelector("path")!.getAttribute("d")).toBe("M5.252 12h13.496")
 
     await userEvent.click(box("all"))
     await mounted.settle()
     expect(box("all").getAttribute("aria-checked")).toBe("true")
-    expect(indicator("all").querySelector("path").getAttribute("d")).toBe("M5.252 12.7 10.2 18.63 18.748 5.37")
+    expect(indicator("all").querySelector("path")!.getAttribute("d")).toBe("M5.252 12.7 10.2 18.63 18.748 5.37")
   })
 
   it("a disabled checkbox ignores clicks", async () => {

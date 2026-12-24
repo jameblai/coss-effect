@@ -10,7 +10,10 @@ const variants = ["default", "destructive", "error", "info", "outline", "seconda
 const sizes = ["default", "lg", "sm"] as const
 
 describe("badge", () => {
-  afterEach(() => page.viewport(1280, 800))
+  afterEach(async () => {
+    document.documentElement.classList.remove("dark")
+    await page.viewport(1280, 800)
+  })
 
   it("default", async () => {
     const result = await parity({
@@ -43,7 +46,8 @@ describe("badge", () => {
     })
   }
 
-  it("every variant at every size, with an icon", async () => {
+  it.each(["light", "dark"])("every variant at every size, with an icon, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: (
         <div>
@@ -91,15 +95,43 @@ describe("badge", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("as a hovered link, outline", async () => {
+  for (const theme of ["light", "dark"] as const) {
+    for (const variant of ["default", "destructive", "outline", "secondary"] as const) {
+      it(`as a hovered link, ${variant}, ${theme}`, async () => {
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        const result = await parity({
+          reference: <CossBadge render={<a href="/" />} variant={variant}>Badge</CossBadge>,
+          effect: (h) => Badge(h, { element: h.a.attr("href", "/"), variant }).children("Badge"),
+          interact: async (body) => {
+            const target = body.querySelector("[data-slot=badge]")!
+            await userEvent.hover(target)
+            await expect.poll(() => target.matches(":hover")).toBe(true)
+          }
+        })
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+
+    it(`as a focused link, ${theme}`, async () => {
+      document.documentElement.classList.toggle("dark", theme === "dark")
+      const result = await parity({
+        reference: <div className="p-4"><CossBadge render={<a href="/" />} variant="outline">Badge</CossBadge></div>,
+        effect: (h) => h.div.class("p-4").children(Badge(h, { element: h.a.attr("href", "/"), variant: "outline" }).children("Badge")),
+        interact: async (body) => {
+          await userEvent.tab()
+          expect(body.querySelector("[data-slot=badge]")!.matches(":focus-visible")).toBe(true)
+        }
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("as a disabled button", async () => {
     const result = await parity({
-      reference: <CossBadge render={<a href="/" />} variant="outline">Badge</CossBadge>,
-      effect: (h) => Badge(h, { element: h.a.attr("href", "/"), variant: "outline" }).children("Badge"),
-      interact: async (body) => {
-        const target = body.querySelector("[data-slot=badge]")!
-        await userEvent.hover(target)
-        await expect.poll(() => target.matches(":hover")).toBe(true)
-      }
+      reference: <CossBadge render={<button disabled type="button" />}>Badge</CossBadge>,
+      effect: (h) => Badge(h, { element: h.button.attrs({ disabled: "", type: "button" }) }).children("Badge")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -125,6 +157,7 @@ describe("badge", () => {
       reference: <CossBadge render={<span data-slot="custom" />}>Badge</CossBadge>,
       effect: (h) => Badge(h, { element: h.span.attr("data-slot", "custom") }).children("Badge")
     })
+    expect(result.effectHtml).toContain(`data-slot="custom"`)
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

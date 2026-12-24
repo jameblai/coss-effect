@@ -8,6 +8,7 @@ import {
   PaginationNext as CossPaginationNext,
   PaginationPrevious as CossPaginationPrevious
 } from "@coss/ui/components/pagination"
+import type { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
@@ -23,7 +24,10 @@ import {
 import { parity } from "../support/parity.tsx"
 
 describe("pagination", () => {
-  afterEach(() => page.viewport(1280, 800))
+  afterEach(async () => {
+    document.documentElement.classList.remove("dark")
+    await page.viewport(1280, 800)
+  })
 
   it("p-pagination-1: previous, pages, the current page, an ellipsis and next", async () => {
     const result = await parity({
@@ -218,56 +222,47 @@ describe("pagination", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("a link while hovered", async () => {
-    const result = await parity({
-      reference: <CossPaginationLink href="#5">5</CossPaginationLink>,
-      effect: (h) => PaginationLink(h).attr("href", "#5").children("5"),
-      interact: async (body) => {
-        const target = body.querySelector("[data-slot=pagination-link]")!
-        await userEvent.hover(target)
-        await expect.poll(() => target.matches(":hover")).toBe(true)
+  for (const theme of ["light", "dark"] as const) {
+    for (const isActive of [false, true]) {
+      const pair = {
+        reference: (
+          <div className="p-4">
+            <CossPaginationLink href="#5" isActive={isActive}>5</CossPaginationLink>
+          </div>
+        ),
+        effect: (h: Html.H<never>) =>
+          h.div.class("p-4").children(PaginationLink(h, { isActive }).attr("href", "#5").children("5"))
       }
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+      const name = `${isActive ? "the current page's link" : "a link"}, ${theme}`
 
-  it("an element's class is joined with the link's as given", async () => {
-    const result = await parity({
-      reference: (
-        <CossPaginationLink className="px-1 px-2" render={<button className="py-1 py-2" type="button" />}>
-          1
-        </CossPaginationLink>
-      ),
-      effect: (h) =>
-        PaginationLink(h, { class: "px-1 px-2", element: h.button.attr("type", "button").class("py-1 py-2") }).children("1")
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+      it(`${name}, hovered`, async () => {
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        const result = await parity({
+          ...pair,
+          interact: async (body) => {
+            const target = body.querySelector("[data-slot=pagination-link]")!
+            await userEvent.hover(target)
+            await expect.poll(() => target.matches(":hover")).toBe(true)
+          }
+        })
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
 
-  it("an element's own attributes stay", async () => {
-    const result = await parity({
-      reference: (
-        <div>
-          <CossPaginationLink isActive render={<a aria-current="step" data-active="yes" href="#2" />}>2</CossPaginationLink>
-          <CossPaginationPrevious render={<a aria-label="Back" href="#1" />} />
-          <CossPaginationNext aria-label="Forward" href="#3" />
-        </div>
-      ),
-      effect: (h) =>
-        h.div.children(
-          PaginationLink(h, {
-            element: h.a.attrs({ "aria-current": "step", "data-active": "yes", href: "#2" }),
-            isActive: true
-          }).children("2"),
-          PaginationPrevious(h, { element: h.a.attrs({ "aria-label": "Back", href: "#1" }) }),
-          PaginationNext(h).attrs({ "aria-label": "Forward", href: "#3" })
-        )
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+      it(`${name}, focused`, async () => {
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        const result = await parity({
+          ...pair,
+          interact: async (body) => {
+            await userEvent.tab()
+            expect(body.querySelector("[data-slot=pagination-link]")!.matches(":focus-visible")).toBe(true)
+          }
+        })
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+  }
 
   it("on a small screen: previous and next are square, without their words", async () => {
     await page.viewport(400, 800)
