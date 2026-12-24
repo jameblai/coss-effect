@@ -52,8 +52,8 @@ describe("checkbox-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -100,8 +100,8 @@ describe("checkbox-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -142,8 +142,8 @@ describe("checkbox-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -201,8 +201,8 @@ describe("checkbox-group", () => {
   it("parent, none ticked", async () => {
     const result = await parity(parentCase([]))
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -224,8 +224,8 @@ describe("checkbox-group", () => {
   it("parent, some ticked", async () => {
     const result = await parity(parentCase(["vite"]))
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -247,8 +247,8 @@ describe("checkbox-group", () => {
   it("parent, all ticked", async () => {
     const result = await parity(parentCase(["next", "vite", "astro"]))
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -354,8 +354,8 @@ describe("checkbox-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > label[1] > checkbox: appearance "none" is "button"",
@@ -416,7 +416,7 @@ describe("checkbox-group", () => {
                     props: { value: ["next"], name: "frameworks" },
                     onEmit: ignore,
                     view: (checkboxGroup) =>
-                      CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) }).children(
+                      field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                         frameworks.map((framework) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null }).children(
@@ -436,8 +436,8 @@ describe("checkbox-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
@@ -478,7 +478,7 @@ describe("checkbox-group", () => {
                 props: { value: ["next"] },
                 onEmit: ignore,
                 view: (checkboxGroup) =>
-                  CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) }).children(
+                  field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                     frameworks.map((framework) =>
                       FieldItem(h, field).children(
                         FieldLabel(h, field, { for: null }).children(
@@ -497,8 +497,8 @@ describe("checkbox-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
@@ -538,7 +538,7 @@ describe("checkbox-group", () => {
               props: { value: ["next"], name: "frameworks" },
               onEmit: ignore,
               view: (checkboxGroup) =>
-                CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) })
+                field.focusWithin(CheckboxGroupRoot(h, checkboxGroup))
                   .attr("aria-label", "Frameworks")
                   .children(
                     frameworks.map((framework) =>
@@ -566,8 +566,8 @@ describe("checkbox-group", () => {
     const result = await parity({ ...inField, interact: focusCheckbox })
     expect(result.effectHtml).toContain("data-focused")
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
@@ -593,8 +593,8 @@ describe("checkbox-group", () => {
     })
     expect(result.effectHtml).toContain("data-touched")
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
@@ -606,6 +606,96 @@ describe("checkbox-group", () => {
         "field > div > field-item[3] > field-label > checkbox: appearance "none" is "button"",
         "field > div > field-item[3] > field-label > checkbox: text-align "start" is "center"",
         "field > div > field-item[3] > field-label > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+  })
+
+  it("in an invalid field, one member disabled", async () => {
+    const result = await parity({
+      reference: (
+        <CossField invalid>
+          <CossCheckboxGroup aria-label="Frameworks" defaultValue={["next"]}>
+            {frameworks.map((framework) => (
+              <CossLabel key={framework.id}>
+                <CossCheckbox disabled={framework.id === "vite"} value={framework.id} />
+                {framework.name}
+              </CossLabel>
+            ))}
+          </CossCheckboxGroup>
+        </CossField>
+      ),
+      effect: (h) =>
+        Field(h, {
+          props: { invalid: true },
+          view: (field) =>
+            FieldRoot(h, field).children(
+              CheckboxGroup(h, {
+                props: { value: ["next"] },
+                onEmit: ignore,
+                view: (checkboxGroup) =>
+                  field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).attr("aria-label", "Frameworks").children(
+                    frameworks.map((framework) =>
+                      Label(h).children(
+                        Checkbox(h, {
+                          key: framework.id,
+                          props: { value: framework.id, disabled: framework.id === "vite" },
+                          element: field.member(h.button)
+                        }),
+                        framework.name
+                      )
+                    )
+                  )
+              })
+            )
+        })
+    })
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > div > label[1] > checkbox: appearance "none" is "button"",
+        "field > div > label[1] > checkbox: text-align "start" is "center"",
+        "field > div > label[1] > checkbox: vertical-align "baseline" is "1px"",
+        "field > div > label[2] > checkbox: appearance "none" is "button"",
+        "field > div > label[2] > checkbox: text-align "start" is "center"",
+        "field > div > label[2] > checkbox: vertical-align "baseline" is "1px"",
+        "field > div > label[3] > checkbox: appearance "none" is "button"",
+        "field > div > label[3] > checkbox: text-align "start" is "center"",
+        "field > div > label[3] > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+  })
+
+  /** Runs a case on a dark page. */
+  const dark = async (run: () => Promise<Awaited<ReturnType<typeof parity>>>) => {
+    document.documentElement.classList.add("dark")
+    try {
+      return await run()
+    } finally {
+      document.documentElement.classList.remove("dark")
+    }
+  }
+
+  it("parent, some ticked, dark", async () => {
+    const result = await dark(() => parity(parentCase(["vite"])))
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > label[1] > checkbox: appearance "none" is "button"",
+        "div > label[1] > checkbox: text-align "start" is "center"",
+        "div > label[1] > checkbox: vertical-align "baseline" is "1px"",
+        "div > label[2] > checkbox: appearance "none" is "button"",
+        "div > label[2] > checkbox: text-align "start" is "center"",
+        "div > label[2] > checkbox: vertical-align "baseline" is "1px"",
+        "div > label[3] > checkbox: appearance "none" is "button"",
+        "div > label[3] > checkbox: text-align "start" is "center"",
+        "div > label[3] > checkbox: vertical-align "baseline" is "1px"",
+        "div > label[4] > checkbox: appearance "none" is "button"",
+        "div > label[4] > checkbox: text-align "start" is "center"",
+        "div > label[4] > checkbox: vertical-align "baseline" is "1px"",
       ]
     `)
   })

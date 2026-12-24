@@ -1,12 +1,12 @@
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { Dialog, DialogTriggerElement } from "effect/ui/kit"
+import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
-import { popupInBodyStyle } from "#lib/popup"
+import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
-import { type DialogTitleElement, type DialogTriggerParts, SkipScrollAreasOnOpen } from "#ui/dialog"
+import type { DialogTitleElement } from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
 
 /** What a kit `Dialog`'s `view` closure receives: a sheet is a `Dialog` drawn at an edge of the screen. */
@@ -22,30 +22,20 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
-/** `hidden` for a layer kept in the document (`keepMounted`) while nothing shows. */
-const hiddenUnlessShown = (sheet: SheetParts): "" | undefined => sheet.mounted ? undefined : ""
-
 /**
  * The layer above the page that holds the sheet. `SheetPopup` draws it.
  * `undefined` while the sheet is closed, unless the kit `Dialog`'s
- * `keepMounted` prop keeps it in the document. It holds the one `onMount` an
- * element takes: put a mount of your own on the viewport or the popup.
+ * `keepMounted` prop keeps it in the document.
  */
-export const SheetPortal = <Msg>(h: Html.H<Msg>, sheet: SheetParts) =>
-  sheet.portal(h.div.style(popupInBodyStyle).onMount(SkipScrollAreasOnOpen()))
+export const SheetPortal = <Msg>(h: Html.H<Msg>, sheet: SheetParts) => sheet.portal(h.div.class(popupInBody))
 
 /**
  * The button that opens the sheet. To give it a look, pass it to `Button`:
  * `Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open")`.
- * For a sheet drawn somewhere else in the page, pass a `DialogCreateHandle`
- * in place of its parts.
- *
- * In a container styled by its direct children, such as `Group`, don't
- * wrap the trigger and the popup in a `<div>`: call `Dialog` around the
- * container and return the container from its `view`,
- * `view: (sheet) => Group(h).children(SheetTrigger(h, sheet).children("Open"), SheetPopup(h, sheet)?.children(...))`.
+ * To open the sheet from another part of the page, pass `Button` the kit's own
+ * `DialogTrigger` instead, with the sheet's `id` as its `popupId`.
  */
-export const SheetTrigger = <Msg>(h: Html.H<Msg>, sheet: DialogTriggerParts<Msg>) =>
+export const SheetTrigger = <Msg>(h: Html.H<Msg>, sheet: SheetParts) =>
   sheet.trigger(h.button.attr("data-slot", "sheet-trigger"))
 
 /** A button that closes the sheet. Pass it to `Button` as `element` to give it a look. */
@@ -57,10 +47,10 @@ export const SheetBackdrop = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: C
   sheet.backdrop(
     h.div
       .class(cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
         options.class
       ))
-      .attrs({ "data-slot": "sheet-backdrop", hidden: hiddenUnlessShown(sheet) })
+      .attr("data-slot", "sheet-backdrop")
   )
 
 /** What `SheetViewport` takes. */
@@ -83,29 +73,21 @@ export const SheetViewport = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: S
         options.variant === "inset" && "sm:p-4",
         options.class
       ))
-      .attrs({ "data-slot": "sheet-viewport", hidden: hiddenUnlessShown(sheet) })
+      .attr("data-slot", "sheet-viewport")
   )
 }
 
-/** What `SheetPopup` takes for its close button, as `closeProps`. */
-export interface SheetCloseProps<Msg> {
-  /** The button's label. `"Close"` unless set. */
-  readonly "aria-label"?: string | undefined
-  /** Replaces the classes that place the button in the corner. */
-  readonly class?: string | undefined
-  /** The caller's `h.button`, to give the button attributes of its own, such as an `id`. */
-  readonly element?: DialogTriggerElement<Msg> | undefined
-}
-
 /** What `SheetPopup` takes. */
-export interface SheetPopupOptions<Msg = never> extends ClassOption {
+export interface SheetPopupOptions extends ClassOption {
   /** The edge of the screen the sheet slides in from. `"right"` unless set. */
   readonly side?: SheetSide | undefined
   readonly variant?: SheetVariant | undefined
-  /** The close button in the sheet's corner. Shown unless `false`. */
+  /**
+   * The close button in the sheet's corner. Shown unless `false`. For one of
+   * another label or in another place, turn it off and draw your own:
+   * `Button(h, { element: SheetClose(h, sheet), size: "icon", variant: "ghost" })`.
+   */
   readonly showCloseButton?: boolean | undefined
-  /** Renames, moves or marks the corner's close button. */
-  readonly closeProps?: SheetCloseProps<Msg> | undefined
 }
 
 /**
@@ -114,16 +96,14 @@ export interface SheetPopupOptions<Msg = never> extends ClassOption {
  * `SheetPopup(h, sheet, { side: "left" })?.children(SheetHeader(h).children(...))`.
  * The kit `Dialog`'s `keepMounted` prop keeps it in the document, hidden.
  *
- * Draw a nested sheet after this popup in the same `view`, not inside it: the
- * sections of a popup are spaced by which others it holds, and those of a
- * sheet drawn inside it count too.
+ * Another sheet drawn in this one, as a child of the popup or of the `view`,
+ * is nested: it has no backdrop of its own.
  */
-export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: SheetPopupOptions<Msg> = {}) => {
+export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: SheetPopupOptions = {}) => {
   const portal = SheetPortal(h, sheet)
   if (portal === undefined) return undefined
   const side = options.side ?? "right"
-  const { closeProps, variant } = options
-  const close = closeProps?.element ?? h.button
+  const { variant } = options
   return sheet
     .popup(
       h.div
@@ -138,10 +118,10 @@ export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: Shee
           side === "right" &&
             "col-start-2 w-[calc(100%-(--spacing(12)))] max-w-md border-s data-ending-style:translate-x-8 data-starting-style:translate-x-8",
           variant === "inset" &&
-            "before:hidden sm:rounded-2xl sm:border sm:before:rounded-[calc(var(--radius-2xl)-1px)] sm:**:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+            "before:hidden sm:rounded-2xl sm:border sm:before:rounded-[calc(var(--radius-2xl)-1px)] sm:not-data-nested:**:not-in-data-nested:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:data-nested:**:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
           options.class
         ))
-        .attrs({ "data-slot": "sheet-popup", hidden: hiddenUnlessShown(sheet) })
+        .attr("data-slot", "sheet-popup")
     )
     // The popup is what the caller chains children on: its layers go around it once it is built.
     .forward((popup) =>
@@ -151,13 +131,10 @@ export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: Shee
           popup.children(
             options.showCloseButton !== false &&
               Button(h, {
-                element: sheet.close(close.attrs({
-                  "aria-label": closeProps?.["aria-label"] ?? close.elementAttrs["aria-label"] ?? "Close",
-                  class: closeProps?.class ?? close.elementAttrs["class"] ?? "absolute end-2 top-2",
-                  "data-disabled": close.elementAttrs["disabled"] === undefined ? undefined : ""
-                })),
+                element: sheet.close(h.button.attr("aria-label", "Close")),
                 size: "icon",
-                variant: "ghost"
+                variant: "ghost",
+                class: "absolute end-2 top-2"
               }).children(XIcon(h))
           )
         )
@@ -173,7 +150,7 @@ export const SheetHeader = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   styled(
     (options.element ?? h.div) as E,
     "sheet-header",
-    "flex flex-col gap-2 p-6 in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pb-3 max-sm:pb-4",
+    "flex flex-col gap-2 p-6 not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-nested]_*))]:pb-3 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-panel])]:pb-3 max-sm:pb-4",
     options.class
   )
 
@@ -194,7 +171,7 @@ export const SheetFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
     "sheet-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end",
     variant === "default" && "border-t bg-muted/72 py-4",
-    variant === "bare" && "in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pt-3 pt-4 pb-6",
+    variant === "bare" && "not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-nested]_*))]:pt-3 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-panel])]:pt-3 pt-4 pb-6",
     options.class
   )
 }
@@ -220,6 +197,9 @@ export const SheetDescription = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options
  * is taller than the room left, fading the edges it overflows unless
  * `scrollFade` is `false`. Pass `element` to give the content's box
  * attributes or another tag.
+ *
+ * One that overflows is a Tab stop, and the first of the popup takes the focus
+ * as it opens: put `sheet.initialFocus` on a control to focus that instead.
  */
 export const SheetPanel = <Msg, C extends View.Children<Msg> = [], E extends Styleable = Html.H<Msg>["div"]>(
   h: Html.H<Msg>,
@@ -239,7 +219,7 @@ export const SheetPanel = <Msg, C extends View.Children<Msg> = [], E extends Sty
       styled(
         (options.element ?? h.div) as Html.H<Msg>["div"],
         "sheet-panel",
-        "p-6 in-[[data-slot=sheet-popup]:has([data-slot=sheet-header])]:pt-1 in-[[data-slot=sheet-popup]:has([data-slot=sheet-footer]:not(.border-t))]:pb-1",
+        "p-6 not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-header]:not([data-nested]_*))]:pt-1 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-header])]:pt-1 not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-footer]:not(.border-t):not([data-nested]_*))]:pb-1 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-footer]:not(.border-t))]:pb-1",
         options.class
       ).children(options.children ?? [])
     ]

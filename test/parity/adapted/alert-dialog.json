@@ -1,0 +1,3 @@
+{
+  "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute": "Without `supports-[-webkit-touch-callout:none]:absolute`: the kit's portal is a fixed box with no height, so an absolute backdrop in it would cover nothing on iOS."
+}

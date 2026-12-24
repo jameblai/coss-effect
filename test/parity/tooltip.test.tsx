@@ -14,11 +14,11 @@ import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { ToggleGroup, Tooltip, type TooltipProps, TooltipProvider } from "effect/ui/kit"
 import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon } from "lucide-react"
-import { describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
-import { Group, GroupSeparator } from "#ui/group"
+import { Group, GroupSeparator, groupVariants } from "#ui/group"
 import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
 import { TooltipContent, TooltipPopup, type TooltipPopupOptions, TooltipTrigger, tooltipDefaults } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
@@ -28,10 +28,19 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // The trigger sits in the middle of a tall box, so the popup fits on every side.
 const frame = "flex h-96 items-center justify-center"
 
-// Base UI moves the positioner to a portal at the end of <body>. The kit shows it in the top layer, in place.
-const scope = ["[data-slot=tooltip-trigger]", "[data-slot=tooltip-positioner]"]
+// The theme names its fonts by variables an app sets on <html>. Without them, `font-mono` changes nothing.
+const root = document.documentElement
+beforeEach(() => {
+  root.style.setProperty("--font-sans", "Arial, sans-serif")
+  root.style.setProperty("--font-mono", "Courier New, monospace")
+})
+afterEach(() => {
+  root.removeAttribute("style")
+  root.classList.remove("dark")
+})
 
 interface Case {
+  readonly frame?: string
   /** coss's `TooltipPopup` props. */
   readonly popup?: Record<string, unknown>
   /** The kit's placement props, beside `open` and `sideOffset`. */
@@ -39,12 +48,13 @@ interface Case {
   readonly options?: TooltipPopupOptions<never>
   readonly element?: ((h: Html.H<never>) => NonNullable<TooltipPopupOptions<never>["element"]>) | undefined
   readonly text?: string
+  readonly interact?: (body: HTMLElement) => Promise<void>
 }
 
 const openCase = (c: Case) =>
   parity({
     reference: (
-      <div className={frame}>
+      <div className={c.frame ?? frame}>
         <CossTooltip open>
           <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
           <CossTooltipPopup {...c.popup}>{c.text ?? "Helpful hint"}</CossTooltipPopup>
@@ -56,12 +66,12 @@ const openCase = (c: Case) =>
         props: { open: true, ...tooltipDefaults, ...c.props },
         onEmit: ignore,
         view: (tooltip) =>
-          h.div.class(frame).children(
+          h.div.class(c.frame ?? frame).children(
             Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Hover me"),
             TooltipPopup(h, tooltip, { ...c.options, element: c.element?.(h) }).children(c.text ?? "Helpful hint")
           )
       }),
-    scope
+    interact: c.interact
   })
 
 const BoldIcon = <Msg,>(h: Html.H<Msg>) =>
@@ -101,6 +111,50 @@ const Hint = Html.component({
     })
 })
 
+// The styles of the text around a trigger, all of them inherited, in a table cell.
+const cell = "h-96 text-center font-mono text-xs uppercase italic whitespace-nowrap"
+const longText = "Share this page to your favourite social media"
+
+const inCell = () =>
+  parity({
+    reference: (
+      <div className="bg-background text-foreground">
+        <table className="w-full">
+          <tbody>
+            <tr>
+              <td className={cell}>
+                <CossTooltip open>
+                  <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
+                  <CossTooltipPopup className="w-40">{longText}</CossTooltipPopup>
+                </CossTooltip>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    ),
+    effect: (h) =>
+      Tooltip(h, {
+        props: { open: true, ...tooltipDefaults },
+        onEmit: ignore,
+        view: (tooltip) =>
+          h.div.class("bg-background text-foreground").children(
+            h.table.class("w-full").children(
+              h.tbody(
+                h.tr(
+                  h.td.class(cell).children(
+                    Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Hover me"),
+                    TooltipPopup(h, tooltip, { class: "w-40" }).children(longText)
+                  )
+                )
+              )
+            )
+          )
+      })
+  })
+
+// What the pinned lines of an open tooltip come from. The kit places it on whole pixels. The kit's tooltip has no
+// viewport part, so the popup has no size variables and no size to animate, and is never lifted out of the flow.
 describe("tooltip", () => {
   it("closed: the trigger alone", async () => {
     const result = await parity({
@@ -127,35 +181,23 @@ describe("tooltip", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("a bare trigger, with a type of its own or without", async () => {
+  it("a bare trigger, with a class", async () => {
     const result = await parity({
       reference: (
         <div className={frame}>
           <CossTooltip>
-            <CossTooltipTrigger>Hover me</CossTooltipTrigger>
+            <CossTooltipTrigger className="underline">Hover me</CossTooltipTrigger>
             <CossTooltipPopup>Helpful hint</CossTooltipPopup>
-          </CossTooltip>
-          <CossTooltip>
-            <CossTooltipTrigger type="submit">Save</CossTooltipTrigger>
-            <CossTooltipPopup>Saves the form</CossTooltipPopup>
           </CossTooltip>
         </div>
       ),
       effect: (h) =>
-        h.div.class(frame).children(
-          Tooltip(h, {
-            key: "bare",
-            props: { open: false, ...tooltipDefaults },
-            onEmit: ignore,
-            view: (tooltip) => TooltipTrigger(h, tooltip).children("Hover me")
-          }),
-          Tooltip(h, {
-            key: "submit",
-            props: { open: false, ...tooltipDefaults },
-            onEmit: ignore,
-            view: (tooltip) => TooltipTrigger(h, tooltip).attr("type", "submit").children("Save")
-          })
-        )
+        Tooltip(h, {
+          props: { open: false, ...tooltipDefaults },
+          onEmit: ignore,
+          view: (tooltip) =>
+            h.div.class(frame).children(TooltipTrigger(h, tooltip, { class: "underline" }).children("Hover me"))
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -164,22 +206,16 @@ describe("tooltip", () => {
   it("open, on top by default", async () => {
     const result = await openCase({})
     expect(result.pixels).toEqual([])
-    // The kit's positioner is a popover in the top layer, its `sideOffset` is padding inside it (so the popup is
-    // held that far from its edge), and it snaps `left` and `top` to whole pixels.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: bottom, inset-block-end "628px" is "624px"",
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "598.375px" is "597.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "598.375px" is "599px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-end, padding-bottom "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "41.625px 15px"",
-        "div[2] > tooltip-positioner: box 598.38,146 83.25×26 is 599,146 83.25×30",
-        "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "4px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 598.38,146 83.25×26 is 599,146 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 599.38,147 81.25×24 is 600,147 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 607.38,151 65.25×16 is 608,151 65.25×16",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
       ]
     `)
   })
@@ -187,20 +223,15 @@ describe("tooltip", () => {
   it("bottom", async () => {
     const result = await openCase({ popup: { side: "bottom" }, props: { side: "bottom" } })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-block-start, top "212px" is "208px"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "598.375px" is "597.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "598.375px" is "599px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-start, padding-top "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "41.625px 15px"",
-        "div[2] > tooltip-positioner: box 598.38,212 83.25×26 is 599,208 83.25×30",
-        "div[2] > tooltip-positioner > tooltip-popup: box 598.38,212 83.25×26 is 599,212 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 599.38,213 81.25×24 is 600,213 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 607.38,217 65.25×16 is 608,217 65.25×16",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px -4px" is "39px -4px"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,212 78.05×26 is 601,212 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,213 76.05×24 is 602,213 76.05×24",
       ]
     `)
   })
@@ -208,20 +239,15 @@ describe("tooltip", () => {
   it("left", async () => {
     const result = await openCase({ popup: { side: "left" }, props: { side: "left" } })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "687.578px" is "683.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "509.172px" is "509px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-inline-end, padding-right "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "43.625px 13px"",
-        "div[2] > tooltip-positioner: box 509.17,179 83.25×26 is 509,179 87.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup: inset-inline-end, right "0px" is "4px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 509.17,179 83.25×26 is 509,179 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 510.17,180 81.25×24 is 510,180 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 518.17,184 65.25×16 is 518,184 65.25×16",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 515.61,179 78.05×26 is 516,179 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 516.61,180 76.05×24 is 517,180 76.05×24",
       ]
     `)
   })
@@ -229,19 +255,14 @@ describe("tooltip", () => {
   it("right", async () => {
     const result = await openCase({ popup: { side: "right" }, props: { side: "right" } })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "509.172px" is "508.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "687.578px" is "684px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "43.625px 13px"",
-        "div[2] > tooltip-positioner: box 687.58,179 83.25×26 is 684,179 87.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup: box 687.58,179 83.25×26 is 688,179 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 688.58,180 81.25×24 is 689,180 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 696.58,184 65.25×16 is 697,184 65.25×16",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 686.34,179 78.05×26 is 686,179 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 687.34,180 76.05×24 is 687,180 76.05×24",
       ]
     `)
   })
@@ -249,21 +270,15 @@ describe("tooltip", () => {
   it("top, aligned to the start", async () => {
     const result = await openCase({ popup: { align: "start" }, props: { align: "start" } })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset and popover.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: bottom, inset-block-end "628px" is "624px"",
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "600.328px" is "600.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "596.422px" is "596px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-end, padding-bottom "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "41.625px 15px"",
-        "div[2] > tooltip-positioner: box 596.42,146 83.25×26 is 596,146 83.25×30",
-        "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "4px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 596.42,146 83.25×26 is 596,146 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 597.42,147 81.25×24 is 597,147 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 605.42,151 65.25×16 is 605,151 65.25×16",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 597.66,146 78.05×26 is 598,146 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 598.66,147 76.05×24 is 599,147 76.05×24",
       ]
     `)
   })
@@ -274,40 +289,14 @@ describe("tooltip", () => {
       props: { align: "end", side: "bottom", sideOffset: 8 }
     })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset and popover.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-block-start, top "216px" is "208px"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "596.422px" is "595.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "600.328px" is "601px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-start, padding-top "0px" is "8px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "41.625px 17px"",
-        "div[2] > tooltip-positioner: box 600.33,216 83.25×26 is 601,208 83.25×34",
-        "div[2] > tooltip-positioner > tooltip-popup: box 600.33,216 83.25×26 is 601,216 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.33,217 81.25×24 is 602,217 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 609.33,221 65.25×16 is 610,221 65.25×16",
-      ]
-    `)
-  })
-
-  it("right, aligned to the start", async () => {
-    const result = await openCase({ popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
-    expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset and popover.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "509.172px" is "508.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "687.578px" is "684px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "43.625px 13px"",
-        "div[2] > tooltip-positioner: box 687.58,176 83.25×26 is 684,176 87.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup: box 687.58,176 83.25×26 is 688,176 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 688.58,177 81.25×24 is 689,177 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 696.58,181 65.25×16 is 697,181 65.25×16",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 604.3,216 78.05×26 is 604,216 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 605.3,217 76.05×24 is 605,217 76.05×24",
       ]
     `)
   })
@@ -317,22 +306,115 @@ describe("tooltip", () => {
       popup: { className: "max-w-40", side: "right" },
       props: { side: "right" },
       options: { class: "max-w-40" },
-      text: "Share this page to your favourite social media"
+      text: longText
     })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "432.422px" is "432px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "687.578px" is "684px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "80px 21px" is "82px 21px"",
-        "div[2] > tooltip-positioner: box 687.58,171 160×42 is 684,171 164×42",
-        "div[2] > tooltip-positioner > tooltip-popup: box 687.58,171 160×42 is 688,171 160×42",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 688.58,172 158×40 is 689,172 158×40",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 696.58,176 142×32 is 697,176 142×32",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 686.34,171 160×42 is 686,171 160×42",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 687.34,172 158×40 is 687,172 158×40",
+      ]
+    `)
+  })
+
+  it("a label wider than the page, which keeps its distance to the edges", async () => {
+    const result = await openCase({ text: `${longText}, `.repeat(8) })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: inset-block-start, top "-16px" is "0px"",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "2015.77px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+      ]
+    `)
+  })
+
+  it("the popup's own attributes and style", async () => {
+    const result = await openCase({
+      popup: { id: "hint", style: { maxWidth: "4rem" } },
+      element: (h) => h.div.id("hint").style({ maxWidth: "4rem" })
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "64px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+      ]
+    `)
+  })
+
+  it("in the dark", async () => {
+    root.classList.add("dark")
+    const result = await openCase({ frame: `${frame} bg-background text-foreground` })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
+      ]
+    `)
+  })
+
+  it("with the trigger hovered", async () => {
+    const result = await openCase({
+      interact: (body) => userEvent.hover(body.querySelector("[data-slot=tooltip-trigger]")!)
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
+      ]
+    `)
+  })
+
+  it("opened by keyboard focus", async () => {
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossTooltip>
+            <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
+            <CossTooltipPopup>Helpful hint</CossTooltipPopup>
+          </CossTooltip>
+        </div>
+      ),
+      effect: (h) => Hint(h, {}),
+      interact: () => userEvent.keyboard("{Tab}")
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 600.97,146 78.05×26 is 601,146 78.05×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 601.97,147 76.05×24 is 602,147 76.05×24",
       ]
     `)
   })
@@ -356,59 +438,23 @@ describe("tooltip", () => {
               TooltipTrigger(h, tooltip, { element: h.a.attr("href", "#docs") }).children("Docs"),
               TooltipContent(h, tooltip).children("Read the docs")
             )
-        }),
-      scope
+        })
     })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: bottom, inset-block-end "624px" is "620px"",
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "590.5px" is "590px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "590.5px" is "591px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-end, padding-bottom "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "49.5px 13px" is "49.5px 15px"",
-        "div[2] > tooltip-positioner: box 590.5,150 99×26 is 591,150 99×30",
-        "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "4px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 590.5,150 99×26 is 591,150 99×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 591.5,151 97×24 is 592,151 97×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 599.5,155 81×16 is 600,155 81×16",
-      ]
-    `)
-  })
-
-  it("kept mounted while closed", async () => {
-    const result = await parity({
-      reference: (
-        <div className={frame}>
-          <CossTooltip>
-            <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
-            <CossTooltipPopup portalProps={{ keepMounted: true }}>Helpful hint</CossTooltipPopup>
-          </CossTooltip>
-        </div>
-      ),
-      effect: (h) =>
-        Tooltip(h, {
-          props: { open: false, ...tooltipDefaults },
-          onEmit: ignore,
-          view: (tooltip) =>
-            h.div.class(frame).children(
-              Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Hover me"),
-              TooltipPopup(h, tooltip, { portalProps: { keepMounted: true } }).children("Helpful hint")
-            )
-        }),
-      scope
-    })
-    expect(result.pixels).toEqual([])
-    // Both hide it: Base UI parks a closed positioner, transparent, at the corner, the kit's closed popover has no box.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
-        "div[2] > tooltip-positioner: opacity "0" is "1"",
-        "div[2] > tooltip-positioner: position "fixed" is "absolute"",
+        "div[2] > tooltip-positioner > tooltip-popup: inline-size, width "95.375px" is "95.3906px"",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "95.3906px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup::before: inline-size, width "93.375px" is "93.3906px"",
+        "div[2] > tooltip-positioner > tooltip-popup::before: transform-origin "46.6875px 12px" is "46.6953px 12px"",
+        "div[2] > tooltip-positioner > tooltip-popup: box 592.3,150 95.38×26 is 592,150 95.39×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: inline-size, width "93.375px" is "93.3906px"",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transform-origin "46.6875px 12px" is "46.6953px 12px"",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 593.3,151 93.38×24 is 593,151 93.39×24",
       ]
     `)
   })
@@ -452,8 +498,7 @@ describe("tooltip", () => {
                           props: { open: value === "bold", ...tooltipDefaults },
                           onEmit: ignore,
                           view: (tooltip) =>
-                            // Out of the layout, so the items stay the group's flex items.
-                            h.div.style({ display: "contents" }).children(
+                            h.div.class("contents").children(
                               ToggleGroupItem(h, toggleGroup, { value, element: TooltipTrigger(h, tooltip) })
                                 .attr("aria-label", label)
                                 .children(icon(h)),
@@ -464,13 +509,11 @@ describe("tooltip", () => {
                   )
               })
           })
-        ),
-      // An Effect view returns one node, so each tooltip's trigger and popup share a wrapper.
-      unwrap: { effect: ["[data-slot=toggle-group] > div"] },
-      // Placement is compared in the cases above.
-      remove: { reference: ["[data-base-ui-portal]"], effect: ["[data-slot=tooltip-positioner]"] }
+        )
     })
     expect(result.pixels).toEqual([])
+    // The closed tooltip's popup is in the page too, so the two sides have another number of them and only the
+    // group and its items pair.
     expect(result.rendered).toEqual([])
   })
 
@@ -514,140 +557,104 @@ describe("tooltip", () => {
         </div>
       ),
       effect: (h) =>
-        h.div.class(frame).children(
-          Tooltip(h, {
-            props: { open: true, triggerId: "email", side: "right", ...tooltipDefaults },
-            onEmit: ignore,
-            view: (tooltip) =>
-              // Out of the layout, so the group stays the frame's flex item.
-              h.div.style({ display: "contents" }).children(
-                Group(h, { orientation: "vertical" }).attr("aria-label", "Share options").children(
-                  Button(h, {
-                    element: TooltipTrigger(h, tooltip, { element: h.button.id("link") }),
-                    size: "icon",
-                    variant: "outline"
-                  }).attr("aria-label", "Copy link").children("L"),
-                  GroupSeparator(h, { props: { orientation: "horizontal" } }),
-                  Button(h, {
-                    element: TooltipTrigger(h, tooltip, { element: h.button.id("email") }),
-                    size: "icon",
-                    variant: "outline"
-                  }).attr("aria-label", "Share via email").children("E")
-                ),
-                TooltipPopup(h, tooltip, { class: "max-w-40" }).children(
-                  shares.find(([id]) => id === tooltip.triggerId)?.[2] ?? ""
-                )
+        Tooltip(h, {
+          props: { open: true, triggerId: "email", side: "right", ...tooltipDefaults },
+          onEmit: ignore,
+          view: (tooltip) =>
+            h.div.class(frame).children(
+              Group(h, { orientation: "vertical" }).attr("aria-label", "Share options").children(
+                Button(h, {
+                  element: TooltipTrigger(h, tooltip, { element: h.button.id("link") }),
+                  size: "icon",
+                  variant: "outline"
+                }).attr("aria-label", "Copy link").children("L"),
+                GroupSeparator(h, { props: { orientation: "horizontal" } }),
+                Button(h, {
+                  element: TooltipTrigger(h, tooltip, { element: h.button.id("email") }),
+                  size: "icon",
+                  variant: "outline"
+                }).attr("aria-label", "Share via email").children("E")
+              ),
+              TooltipPopup(h, tooltip, { class: "max-w-40" }).children(
+                shares.find(([id]) => id === tooltip.triggerId)?.[2] ?? ""
               )
-          })
-        ),
-      scope: ["[data-slot=group]", "[data-slot=tooltip-positioner]"]
+            )
+        })
     })
     expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > tooltip-positioner: bottom, inset-block-end "578.5px" is "578px"",
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-block-start, top "195.5px" is "196px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "660px" is "656px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-inline-start, padding-left "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "51.6719px 13px" is "53.6719px 13px"",
-        "div[2] > tooltip-positioner: box 660,195.5 103.34×26 is 656,196 107.34×26",
-        "div[2] > tooltip-positioner > tooltip-popup: box 660,195.5 103.34×26 is 660,196 103.34×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 661,196.5 101.34×24 is 661,197 101.34×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 669,200.5 85.34×16 is 669,201 85.34×16",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "100.719px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: box 660,195.5 100.72×26 is 660,196 100.72×26",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 661,196.5 98.72×24 is 661,197 98.72×24",
       ]
     `)
   })
 
-  it("opened by keyboard focus, which skips the transitions", async () => {
+  it("closed, beside the controls of a container that joins them", async () => {
     const result = await parity({
       reference: (
         <div className={frame}>
-          <CossTooltip>
-            <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
-            <CossTooltipPopup>Helpful hint</CossTooltipPopup>
-          </CossTooltip>
-        </div>
-      ),
-      effect: (h) => Hint(h, {}),
-      interact: async (body) => {
-        await userEvent.keyboard("{Tab}")
-        // React renders once this returns, so only the kit's side, which marks its trigger, can be waited for.
-        if (body.querySelector("[data-tooltip-trigger]") === null) return
-        await vi.waitFor(() => {
-          expect(body.querySelector("[data-slot=tooltip-popup]")!.hasAttribute("data-starting-style")).toBe(false)
-        })
-      },
-      scope
-    })
-    expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > tooltip-positioner: bottom, inset-block-end "628px" is "624px"",
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: inset-inline-end, right "598.375px" is "597.75px"",
-        "div[2] > tooltip-positioner: inset-inline-start, left "598.375px" is "599px"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-end, padding-bottom "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "41.625px 13px" is "41.625px 15px"",
-        "div[2] > tooltip-positioner: box 598.38,146 83.25×26 is 599,146 83.25×30",
-        "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "4px"",
-        "div[2] > tooltip-positioner > tooltip-popup: box 598.38,146 83.25×26 is 599,146 83.25×26",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: box 599.38,147 81.25×24 is 600,147 81.25×24",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div: box 607.38,151 65.25×16 is 608,151 65.25×16",
-      ]
-    `)
-  })
-
-  it("the popup's own attributes and style", async () => {
-    const result = await openCase({
-      popup: { "aria-label": "Hint", id: "hint", style: { maxWidth: "5rem" } },
-      element: (h) => h.div.attrs({ "aria-label": "Hint", id: "hint" }).style({ maxWidth: "5rem" })
-    })
-    expect(result.pixels).toEqual([])
-    // As "open, on top by default": the kit's padding offset, popover and whole-pixel placement.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > tooltip-positioner: bottom, inset-block-end "628px" is "624px"",
-        "div[2] > tooltip-positioner: box-sizing "border-box" is "content-box"",
-        "div[2] > tooltip-positioner: overlay "none" is "auto"",
-        "div[2] > tooltip-positioner: padding-block-end, padding-bottom "0px" is "4px"",
-        "div[2] > tooltip-positioner: perspective-origin, transform-origin "40px 21px" is "40px 23px"",
-        "div[2] > tooltip-positioner: box 600,130 80×42 is 600,130 80×46",
-        "div[2] > tooltip-positioner > tooltip-popup: bottom, inset-block-end "0px" is "4px"",
-      ]
-    `)
-  })
-
-  it("in styled text, whose styles stop at the popup", async () => {
-    const styled =
-      `${frame} text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums`
-    const text = "Share this page to your favourite social media"
-    const result = await parity({
-      reference: (
-        <div className={styled}>
-          <CossTooltip open>
-            <CossTooltipTrigger render={<CossButton variant="outline" />}>Hover me</CossTooltipTrigger>
-            <CossTooltipPopup className="w-40" side="bottom">{text}</CossTooltipPopup>
-          </CossTooltip>
+          <CossGroup>
+            <CossButton variant="outline">Copy</CossButton>
+            <CossTooltip>
+              <CossTooltipTrigger render={<CossButton variant="outline" />}>Share</CossTooltipTrigger>
+              <CossTooltipPopup>Helpful hint</CossTooltipPopup>
+            </CossTooltip>
+          </CossGroup>
         </div>
       ),
       effect: (h) =>
-        Tooltip(h, {
-          props: { open: true, side: "bottom", ...tooltipDefaults },
-          onEmit: ignore,
-          view: (tooltip) =>
-            h.div.class(styled).children(
-              Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Hover me"),
-              TooltipPopup(h, tooltip, { class: "w-40" }).children(text)
-            )
-        }),
-      scope: ["[data-slot=tooltip-trigger]", "[data-slot=tooltip-popup]"]
+        h.div.class(frame).children(
+          Tooltip(h, {
+            props: { open: false, ...tooltipDefaults },
+            onEmit: ignore,
+            view: (tooltip) =>
+              h.div.class(groupVariants()).children(
+                Button(h, { variant: "outline" }).children("Copy"),
+                Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Share"),
+                TooltipPopup(h, tooltip).children("Helpful hint")
+              )
+          })
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
+  })
+
+  it("in a table cell with text styles of its own, which stop at the popup", async () => {
+    const result = await inCell()
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: border-collapse "separate" is "collapse"",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+      ]
+    `)
+  })
+
+  it("in a table cell with text styles of its own, in the dark", async () => {
+    root.classList.add("dark")
+    const result = await inCell()
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: border-collapse "separate" is "collapse"",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+      ]
+    `)
   })
 })

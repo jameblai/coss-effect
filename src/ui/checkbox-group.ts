@@ -6,10 +6,8 @@ import { styled } from "#lib/element"
 /** What a kit `CheckboxGroup`'s `view` closure receives. */
 export type CheckboxGroupParts = Component.Headless.Parts<typeof CheckboxGroup>
 
-export interface CheckboxGroupRootOptions<Msg> {
+export interface CheckboxGroupRootOptions {
   readonly class?: string | undefined
-  /** The caller's `h.div`, to stack another part on the group, such as a field's `focusWithin`. */
-  readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
 }
 
 /**
@@ -18,12 +16,12 @@ export interface CheckboxGroupRootOptions<Msg> {
  * `props.value` in it for each member:
  * `CheckboxGroupRoot(h, checkboxGroup).attr("aria-label", "Frameworks").children(...)`.
  *
- * In a field, draw it on `field.focusWithin` and each checkbox on
+ * In a field, put `field.focusWithin` on it and draw each checkbox on
  * `field.member`, so the field knows when its group is focused and left:
- * `CheckboxGroupRoot(h, checkboxGroup, { element: field.focusWithin(h.div) })`.
+ * `field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(...)`.
  */
 export const CheckboxGroupRoot = <Msg>(
   h: Html.H<Msg>,
   checkboxGroup: CheckboxGroupParts,
-  options: CheckboxGroupRootOptions<Msg> = {}
-) => checkboxGroup.root(styled(options.element ?? h.div, undefined, "flex flex-col items-start gap-3", options.class))
+  options: CheckboxGroupRootOptions = {}
+) => checkboxGroup.root(styled(h.div, undefined, "flex flex-col items-start gap-3", options.class))

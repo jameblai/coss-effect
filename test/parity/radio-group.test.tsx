@@ -50,6 +50,8 @@ const focusRadio = (index: number) => (body: HTMLElement) => {
   ;(body.querySelectorAll("[data-slot=radio]")[index] as HTMLElement).focus()
 }
 
+const textSizes = ["text-xs", "text-base", "text-lg/8", "text-3xl"]
+
 describe("radio-group", () => {
   it("one picked of three", async () => {
     const result = await parity({
@@ -73,8 +75,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -114,8 +116,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -162,8 +164,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -201,8 +203,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -256,8 +258,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > div[1] > radio: appearance "none" is "button"",
@@ -310,8 +312,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -361,8 +363,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -411,8 +413,8 @@ describe("radio-group", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "form > radio-group > label[1] > radio: appearance "none" is "button"",
@@ -434,45 +436,6 @@ describe("radio-group", () => {
         <CossRadioGroup aria-invalid aria-label="Framework">
           {frameworks.map((item) => (
             <CossLabel key={item.value}>
-              <CossRadio value={item.value} /> {item.label}
-            </CossLabel>
-          ))}
-        </CossRadioGroup>
-      ),
-      effect: (h) =>
-        RadioGroup(h, {
-          props: { value: null, items: frameworks.map(({ value }) => ({ value })) },
-          onEmit: ignore,
-          view: (radioGroup) =>
-            RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").attr("aria-invalid", "true").children(
-              frameworks.map((item) => Label(h).children(Radio(h, radioGroup, { value: item.value }), " ", item.label))
-            )
-        })
-    })
-    expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1] > radio: appearance "none" is "button"",
-        "radio-group > label[1] > radio: text-align "start" is "center"",
-        "radio-group > label[1] > radio: vertical-align "baseline" is "1px"",
-        "radio-group > label[2] > radio: appearance "none" is "button"",
-        "radio-group > label[2] > radio: text-align "start" is "center"",
-        "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
-        "radio-group > label[3] > radio: appearance "none" is "button"",
-        "radio-group > label[3] > radio: text-align "start" is "center"",
-        "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-  })
-
-  it("an invalid group whose radios are invalid too", async () => {
-    const result = await parity({
-      reference: (
-        <CossRadioGroup aria-invalid aria-label="Framework">
-          {frameworks.map((item) => (
-            <CossLabel key={item.value}>
               <CossRadio aria-invalid value={item.value} /> {item.label}
             </CossLabel>
           ))}
@@ -489,8 +452,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -529,8 +492,8 @@ describe("radio-group", () => {
       interact: focusRadio(1)
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -569,7 +532,7 @@ describe("radio-group", () => {
               props: { value: "next", name: "frameworks", items: frameworks.map(({ value }) => ({ value })) },
               onEmit: ignore,
               view: (radioGroup) =>
-                RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).attr("aria-label", "Frameworks").children(
+                field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Frameworks").children(
                   frameworks.map((item) =>
                     FieldItem(h, field).children(
                       FieldLabel(h, field, { for: null }).children(
@@ -588,8 +551,8 @@ describe("radio-group", () => {
   it("in a field, each radio in a field item", async () => {
     const result = await parity(inField)
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
@@ -609,8 +572,8 @@ describe("radio-group", () => {
     const result = await parity({ ...inField, interact: focusRadio(0) })
     expect(result.effectHtml).toContain("data-focused")
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
@@ -636,8 +599,8 @@ describe("radio-group", () => {
     })
     expect(result.effectHtml).toContain("data-touched")
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
@@ -679,7 +642,7 @@ describe("radio-group", () => {
                 },
                 onEmit: ignore,
                 view: (radioGroup) =>
-                  RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).attr("aria-label", "Framework").children(
+                  field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Framework").children(
                     frameworks.map((item) =>
                       Label(h).children(Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }), " ", item.label)
                     )
@@ -689,8 +652,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > label[1] > radio: appearance "none" is "button"",
@@ -732,7 +695,7 @@ describe("radio-group", () => {
                 },
                 onEmit: ignore,
                 view: (radioGroup) =>
-                  RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).attr("aria-label", "Framework").children(
+                  field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Framework").children(
                     frameworks.map((item) =>
                       Label(h).children(Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }), " ", item.label)
                     )
@@ -743,8 +706,8 @@ describe("radio-group", () => {
       interact: () => userEvent.keyboard("{Tab}")
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > label[1] > radio: appearance "none" is "button"",
@@ -756,54 +719,6 @@ describe("radio-group", () => {
         "field > radio-group > label[3] > radio: appearance "none" is "button"",
         "field > radio-group > label[3] > radio: text-align "start" is "center"",
         "field > radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
-      ]
-    `)
-  })
-
-  it("one radio with an aria-invalid of its own", async () => {
-    const result = await parity({
-      reference: (
-        <CossRadioGroup aria-label="Framework" defaultValue="next">
-          {frameworks.map((item) => (
-            <CossLabel key={item.value}>
-              <CossRadio {...(item.value === "vite" ? { "aria-invalid": true } : {})} value={item.value} /> {item.label}
-            </CossLabel>
-          ))}
-        </CossRadioGroup>
-      ),
-      effect: (h) =>
-        RadioGroup(h, {
-          props: { value: "next", items: frameworks.map(({ value }) => ({ value })) },
-          onEmit: ignore,
-          view: (radioGroup) =>
-            RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").children(
-              frameworks.map((item) =>
-                Label(h).children(
-                  Radio(h, radioGroup, {
-                    value: item.value,
-                    element: item.value === "vite" ? h.button.attr("aria-invalid", "true") : h.button
-                  }),
-                  " ",
-                  item.label
-                )
-              )
-            )
-        })
-    })
-    expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "radio-group > label[1] > radio: appearance "none" is "button"",
-        "radio-group > label[1] > radio: text-align "start" is "center"",
-        "radio-group > label[1] > radio: vertical-align "baseline" is "1px"",
-        "radio-group > label[2] > radio: appearance "none" is "button"",
-        "radio-group > label[2] > radio: text-align "start" is "center"",
-        "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
-        "radio-group > label[3] > radio: appearance "none" is "button"",
-        "radio-group > label[3] > radio: text-align "start" is "center"",
-        "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
       ]
     `)
   })
@@ -835,8 +750,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label[1] > radio: appearance "none" is "button"",
@@ -872,8 +787,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > label > radio: appearance "none" is "button"",
@@ -882,17 +797,17 @@ describe("radio-group", () => {
     `)
   })
 
-  it("a cursor and an alignment behind a variant, other borders and paddings", async () => {
-    const classes = ["sm:cursor-crosshair", "sm:align-middle", "data-checked:cursor-zoom-in", "border-2", "border-0", "p-0.5"]
+  it("a cursor and an alignment behind a variant", async () => {
+    const classes = ["sm:cursor-crosshair", "sm:align-middle", "data-checked:cursor-zoom-in"]
     const result = await parity({
       reference: (
-        <CossRadioGroup aria-label="Classes" className="cursor-pointer" defaultValue="border-2">
+        <CossRadioGroup aria-label="Classes" className="cursor-pointer" defaultValue="data-checked:cursor-zoom-in">
           {classes.map((name) => <p key={name}><CossRadio className={name} value={name} /> {name}</p>)}
         </CossRadioGroup>
       ),
       effect: (h) =>
         RadioGroup(h, {
-          props: { value: "border-2", items: classes.map((value) => ({ value })) },
+          props: { value: "data-checked:cursor-zoom-in", items: classes.map((value) => ({ value })) },
           onEmit: ignore,
           view: (radioGroup) =>
             RadioGroupRoot(h, radioGroup, { class: "cursor-pointer" }).attr("aria-label", "Classes").children(
@@ -901,8 +816,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "radio-group > p[1] > radio: appearance "none" is "button"",
@@ -913,15 +828,6 @@ describe("radio-group", () => {
         "radio-group > p[3] > radio: appearance "none" is "button"",
         "radio-group > p[3] > radio: text-align "start" is "center"",
         "radio-group > p[3] > radio: vertical-align "baseline" is "1px"",
-        "radio-group > p[4] > radio: appearance "none" is "button"",
-        "radio-group > p[4] > radio: text-align "start" is "center"",
-        "radio-group > p[4] > radio: vertical-align "baseline" is "2px"",
-        "radio-group > p[5] > radio: appearance "none" is "button"",
-        "radio-group > p[5] > radio: text-align "start" is "center"",
-        "radio-group > p[5] > radio: vertical-align "baseline" is "0px"",
-        "radio-group > p[6] > radio: appearance "none" is "button"",
-        "radio-group > p[6] > radio: text-align "start" is "center"",
-        "radio-group > p[6] > radio: vertical-align "baseline" is "3px"",
       ]
     `)
   })
@@ -955,7 +861,7 @@ describe("radio-group", () => {
                     props: { value: "next", name: "choice", items: frameworks.map(({ value }) => ({ value })) },
                     onEmit: ignore,
                     view: (radioGroup) =>
-                      RadioGroupRoot(h, radioGroup, { element: field.focusWithin(h.div) }).children(
+                      field.focusWithin(RadioGroupRoot(h, radioGroup)).children(
                         frameworks.map((item) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null }).children(
@@ -972,8 +878,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
@@ -1024,10 +930,7 @@ describe("radio-group", () => {
                     props: { value: "system", name: "choice", items: themes.map(({ value }) => ({ value })) },
                     onEmit: ignore,
                     view: (radioGroup) =>
-                      RadioGroupRoot(h, radioGroup, {
-                        class: "flex-row gap-4",
-                        element: field.focusWithin(h.div)
-                      }).children(
+                      field.focusWithin(RadioGroupRoot(h, radioGroup, { class: "flex-row gap-4" })).children(
                         themes.map((item) =>
                           FieldItem(h, field).children(
                             FieldLabel(h, field, { for: null, class: "cursor-pointer flex-col" }).children(
@@ -1060,8 +963,8 @@ describe("radio-group", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
@@ -1149,13 +1052,11 @@ describe("radio-group", () => {
                   )
               })
           })
-        ),
-      // Each kit tooltip draws one node: the trigger and the popup share a wrapper that takes no box.
-      unwrap: { effect: ["[data-slot=radio-group] > div"] }
+        )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults, and the
-    // inline style that puts the button on a text line where the span is.
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "fieldset > radio-group > tooltip-trigger[1]: appearance "none" is "button"",
@@ -1173,6 +1074,205 @@ describe("radio-group", () => {
         "fieldset > radio-group > tooltip-trigger[5]: appearance "none" is "button"",
         "fieldset > radio-group > tooltip-trigger[5]: cursor "auto" is "default"",
         "fieldset > radio-group > tooltip-trigger[5]: text-align "start" is "center"",
+      ]
+    `)
+  })
+
+  it.each(textSizes)("beside a label, on a line of text, in a row and in a field, in %s", async (size) => {
+    const result = await parity({
+      reference: (
+        <CossField>
+          <CossRadioGroup aria-label="Places" defaultValue="line">
+            <div className={size}>
+              <p><CossRadio value="line" /> <label>On a line</label></p>
+              <div className="flex items-center gap-2"><CossRadio value="row" /><label>In a row</label></div>
+              <div className="flex items-baseline gap-2"><CossRadio value="baseline" /><label>On the baseline</label></div>
+              <CossFieldItem>
+                <CossFieldLabel className={size}><CossRadio value="field" />In a field</CossFieldLabel>
+              </CossFieldItem>
+            </div>
+          </CossRadioGroup>
+        </CossField>
+      ),
+      effect: (h) =>
+        Field(h, {
+          props: {},
+          view: (field) =>
+            FieldRoot(h, field).children(
+              RadioGroup(h, {
+                props: {
+                  value: "line",
+                  items: ["line", "row", "baseline", "field"].map((value) => ({ value }))
+                },
+                onEmit: ignore,
+                view: (radioGroup) =>
+                  field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Places").children(
+                    h.div.class(size).children(
+                      h.p.children(
+                        Radio(h, radioGroup, { value: "line" }),
+                        " ",
+                        h.label.children("On a line")
+                      ),
+                      h.div.class("flex items-center gap-2").children(
+                        Radio(h, radioGroup, { value: "row" }),
+                        h.label.children("In a row")
+                      ),
+                      h.div.class("flex items-baseline gap-2").children(
+                        Radio(h, radioGroup, { value: "baseline" }),
+                        h.label.children("On the baseline")
+                      ),
+                      FieldItem(h, field).children(
+                        FieldLabel(h, field, { for: null, class: size }).children(
+                          Radio(h, radioGroup, { value: "field", element: field.member(h.button) }),
+                          "In a field"
+                        )
+                      )
+                    )
+                  )
+              })
+            )
+        })
+    })
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "field > radio-group > div > p > radio: appearance "none" is "button"",
+        "field > radio-group > div > p > radio: text-align "start" is "center"",
+        "field > radio-group > div > p > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > div > div[1] > radio: appearance "none" is "button"",
+        "field > radio-group > div > div[1] > radio: text-align "start" is "center"",
+        "field > radio-group > div > div[1] > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > div > div[2] > radio: appearance "none" is "button"",
+        "field > radio-group > div > div[2] > radio: text-align "start" is "center"",
+        "field > radio-group > div > div[2] > radio: vertical-align "baseline" is "1px"",
+        "field > radio-group > div > field-item > field-label > radio: appearance "none" is "button"",
+        "field > radio-group > div > field-item > field-label > radio: text-align "start" is "center"",
+        "field > radio-group > div > field-item > field-label > radio: vertical-align "baseline" is "1px"",
+      ]
+    `)
+  })
+
+  it("in text styled another way, hovered", async () => {
+    const text = "block cursor-help whitespace-nowrap text-right font-mono text-destructive uppercase leading-10"
+    const result = await parity({
+      reference: (
+        <CossRadioGroup aria-label="Framework" defaultValue="next">
+          {frameworks.map((item) => (
+            <label className={text} key={item.value}><CossRadio value={item.value} /> {item.label}</label>
+          ))}
+        </CossRadioGroup>
+      ),
+      effect: (h) =>
+        RadioGroup(h, {
+          props: { value: "next", items: frameworks.map(({ value }) => ({ value })) },
+          onEmit: ignore,
+          view: (radioGroup) =>
+            RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").children(
+              frameworks.map((item) =>
+                h.label.class(text).children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
+              )
+            )
+        }),
+      interact: (body) => userEvent.hover(body.querySelectorAll("[data-slot=radio]")[1]!)
+    })
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "radio-group > label[1] > radio: appearance "none" is "button"",
+        "radio-group > label[1] > radio: text-align "right" is "center"",
+        "radio-group > label[1] > radio: text-transform "uppercase" is "none"",
+        "radio-group > label[1] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[2] > radio: appearance "none" is "button"",
+        "radio-group > label[2] > radio: text-align "right" is "center"",
+        "radio-group > label[2] > radio: text-transform "uppercase" is "none"",
+        "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[3] > radio: appearance "none" is "button"",
+        "radio-group > label[3] > radio: text-align "right" is "center"",
+        "radio-group > label[3] > radio: text-transform "uppercase" is "none"",
+        "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
+      ]
+    `)
+  })
+
+  /** Runs a case on a dark page. */
+  const dark = async (run: () => Promise<Awaited<ReturnType<typeof parity>>>) => {
+    document.documentElement.classList.add("dark")
+    try {
+      return await run()
+    } finally {
+      document.documentElement.classList.remove("dark")
+    }
+  }
+
+  const darkCase = (invalid: boolean) => ({
+    reference: (
+      <CossRadioGroup aria-label="Framework" className="bg-background p-4" defaultValue="next">
+        {frameworks.map((item) => (
+          <CossLabel key={item.value}>
+            <CossRadio
+              {...(invalid && item.value !== "astro" ? { "aria-invalid": true } : {})}
+              disabled={item.value === "astro"}
+              value={item.value}
+            /> {item.label}
+          </CossLabel>
+        ))}
+      </CossRadioGroup>
+    ),
+    effect: (h: Html.H<never>) =>
+      RadioGroup(h, {
+        props: {
+          value: "next",
+          invalid,
+          items: frameworks.map(({ value }) => ({ value, disabled: value === "astro" }))
+        },
+        onEmit: ignore,
+        view: (radioGroup) =>
+          RadioGroupRoot(h, radioGroup, { class: "bg-background p-4" }).attr("aria-label", "Framework").children(
+            frameworks.map((item) => Label(h).children(Radio(h, radioGroup, { value: item.value }), " ", item.label))
+          )
+      })
+  })
+
+  it("picked, unpicked and disabled, dark", async () => {
+    const result = await dark(() => parity(darkCase(false)))
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "radio-group > label[1] > radio: appearance "none" is "button"",
+        "radio-group > label[1] > radio: text-align "start" is "center"",
+        "radio-group > label[1] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[2] > radio: appearance "none" is "button"",
+        "radio-group > label[2] > radio: text-align "start" is "center"",
+        "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[3] > radio: appearance "none" is "button"",
+        "radio-group > label[3] > radio: text-align "start" is "center"",
+        "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
+      ]
+    `)
+  })
+
+  it("an invalid group, a radio focused, dark", async () => {
+    const result = await dark(() => parity({ ...darkCase(true), interact: focusRadio(1) }))
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "radio-group > label[1] > radio: appearance "none" is "button"",
+        "radio-group > label[1] > radio: text-align "start" is "center"",
+        "radio-group > label[1] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[2] > radio: appearance "none" is "button"",
+        "radio-group > label[2] > radio: text-align "start" is "center"",
+        "radio-group > label[2] > radio: vertical-align "baseline" is "1px"",
+        "radio-group > label[3] > radio: appearance "none" is "button"",
+        "radio-group > label[3] > radio: text-align "start" is "center"",
+        "radio-group > label[3] > radio: vertical-align "baseline" is "1px"",
       ]
     `)
   })

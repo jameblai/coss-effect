@@ -6,6 +6,20 @@
 @source "../../node_modules/@coss/ui/src/components";
 
 /*
+ * The page of an app, as the design's own sets it up: the theme names its
+ * fonts by these two variables, which the app defines, and gives <body> the
+ * theme's background and text colour. Two fonts that can't be mistaken for
+ * each other, so a font class changes what is drawn.
+ */
+:root {
+  --font-sans: Arial, sans-serif;
+  --font-mono: "Courier New", monospace;
+}
+body {
+  @apply bg-background text-foreground;
+}
+
+/*
  * Nothing is measured mid-transition, and a looping animation is measured at
  * its first frame. A behaviour test of the animations themselves turns motion
  * back on with `mount(component, props, { motion: true })`.

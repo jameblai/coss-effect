@@ -20,12 +20,12 @@ import {
   SheetViewport as CossSheetViewport
 } from "@coss/ui/components/sheet"
 import type { Html } from "effect/ui/html"
-import { Dialog, Field, Form } from "effect/ui/kit"
+import { Dialog, DialogTrigger, Field, Form } from "effect/ui/kit"
 import type { CSSProperties } from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
+import { XIcon } from "#lib/icons"
 import { Button } from "#ui/button"
-import { DialogCreateHandle } from "#ui/dialog"
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { FormRoot } from "#ui/form"
 import { Input } from "#ui/input"
@@ -51,13 +51,15 @@ import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
 
-// Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
-const layers = ["[data-slot=sheet-backdrop]", "[data-slot=sheet-viewport]"]
-
-// The text styles a popup shown in place would take from what is around its trigger.
+// Text styles around a trigger, which a popup drawn beside it would inherit.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-const triggerAndLayers = ["[data-slot=sheet-trigger]", ...layers]
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
+/** The fonts of the page, as an application sets them. */
+const setFonts = () => {
+  document.documentElement.style.setProperty("--font-sans", "Arial, sans-serif")
+  document.documentElement.style.setProperty("--font-mono", "Courier, monospace")
+}
 
 const lorem =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
@@ -149,14 +151,13 @@ const profile = (variant: SheetVariant | undefined, isOpen: boolean) => ({
 describe("sheet", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
+    document.documentElement.removeAttribute("style")
     await page.viewport(1280, 800)
   })
 
   it("closed", async () => {
     const result = await parity({
-      ...profile(undefined, false),
-      // An Effect view returns one node, so the trigger and the popup share a wrapper.
-      unwrap: { effect: ["#root > div"] }
+      ...profile(undefined, false)
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -164,7 +165,7 @@ describe("sheet", () => {
 
   for (const variant of [undefined, "inset"] as const) {
     it(`edit profile, ${variant ?? "default"}`, async () => {
-      const result = await parity({ ...profile(variant, true), scope: triggerAndLayers })
+      const result = await parity(profile(variant, true))
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
     })
@@ -172,7 +173,7 @@ describe("sheet", () => {
 
   it("edit profile, inset, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
-    const result = await parity({ ...profile("inset", true), scope: triggerAndLayers })
+    const result = await parity(profile("inset", true))
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -209,8 +210,7 @@ describe("sheet", () => {
                   ),
                   SheetPanel(h, { children: [h.p.children(lorem)] }),
                   SheetFooter(h).children(Button(h).children("Save"))
-                )),
-            scope: layers
+                ))
           })
           expect(result.pixels).toEqual([])
           expect(result.rendered).toEqual([])
@@ -242,9 +242,9 @@ describe("sheet", () => {
             SheetPopup(h, sheet, { side: "bottom" })?.children(
               SheetHeader(h).children(SheetTitle(h, sheet).children("Title")),
               SheetPanel(h, { scrollFade, children: [h.div.class("h-[1200px]").children("Tall")] }),
-              SheetFooter(h, { variant: "bare" }).children(Button(h).children("Save"))
-            )),
-        scope: layers
+              // An overflowing panel is a Tab stop and would take the focus, being the first.
+              SheetFooter(h, { variant: "bare" }).children(sheet.initialFocus(Button(h).children("Save")))
+            ))
       })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
@@ -276,8 +276,7 @@ describe("sheet", () => {
             SheetFooter(h, { class: "gap-4 px-4", variant: "bare" }).children(
               SheetClose(h, sheet).children("Plain close")
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -304,14 +303,13 @@ describe("sheet", () => {
             ),
             SheetPanel(h, { class: "gap-4", element: h.section.class("own"), children: ["Body"] }),
             SheetFooter(h, { element: h.footer.class("own") }).children("Actions")
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("the close button renamed and placed elsewhere", async () => {
+  it("a close button of the caller's own, renamed and placed elsewhere", async () => {
     const result = await parity({
       reference: (
         <CossSheet open>
@@ -322,30 +320,40 @@ describe("sheet", () => {
       ),
       effect: (h) =>
         open(h, (sheet) =>
-          SheetPopup(h, sheet, { closeProps: { "aria-label": "Dismiss", class: "absolute start-2 top-2" } })
-            ?.children(SheetTitle(h, sheet).children("Title"))),
-      scope: layers
+          SheetPopup(h, sheet, { showCloseButton: false })?.children(
+            SheetTitle(h, sheet).children("Title"),
+            Button(h, {
+              class: "absolute start-2 top-2",
+              element: SheetClose(h, sheet).attr("aria-label", "Dismiss"),
+              size: "icon",
+              variant: "ghost"
+            }).children(XIcon(h))
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("the close button with attributes of its own, disabled", async () => {
+  it("the corner's close button, hovered", async () => {
     const result = await parity({
       reference: (
         <CossSheet open>
-          <CossSheetPopup closeProps={{ "aria-describedby": "hint", disabled: true, id: "dismiss" }}>
-            <CossSheetTitle>Title</CossSheetTitle>
-            <p id="hint">Save first.</p>
+          <CossSheetPopup>
+            <CossSheetHeader>
+              <CossSheetTitle>Title</CossSheetTitle>
+            </CossSheetHeader>
           </CossSheetPopup>
         </CossSheet>
       ),
       effect: (h) =>
         open(h, (sheet) =>
-          SheetPopup(h, sheet, {
-            closeProps: { element: h.button.attrs({ "aria-describedby": "hint", disabled: "", id: "dismiss" }) }
-          })?.children(SheetTitle(h, sheet).children("Title"), h.p.attr("id", "hint").children("Save first."))),
-      scope: layers
+          SheetPopup(h, sheet)?.children(SheetHeader(h).children(SheetTitle(h, sheet).children("Title")))),
+      interact: async (body) => {
+        const close = body.querySelector("[aria-label=Close]")!
+        await userEvent.hover(body.querySelector("[data-slot=sheet-title]")!)
+        await userEvent.hover(close)
+        expect(close.matches(":hover")).toBe(true)
+      }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -386,18 +394,20 @@ describe("sheet", () => {
                 SheetDescription(h, sheet).children("Displays the mobile sidebar.")
               ),
               h.div.class("flex h-full w-full flex-col").children("Content")
-            )),
-      scope: layers
+            ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("inside an ancestor with text styles of its own", async () => {
+  it("in text styled another way", async () => {
+    setFonts()
     const result = await parity({
       reference: (
         <CossSheet open>
-          <CossSheetTrigger render={<CossButton variant="outline" />}>Open</CossSheetTrigger>
+          <div className={styledAncestor}>
+            <CossSheetTrigger render={<CossButton variant="outline" />}>Open</CossSheetTrigger>
+          </div>
           <CossSheetPopup>
             <CossSheetHeader>
               <CossSheetTitle>Edit profile</CossSheetTitle>
@@ -421,43 +431,29 @@ describe("sheet", () => {
           props: { open: true },
           onEmit: ignore,
           view: (sheet) =>
-              h.div.class(styledAncestor).children(
-                Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open"),
-                SheetPopup(h, sheet)?.children(
-                  SheetHeader(h).children(
-                    SheetTitle(h, sheet).children("Edit profile"),
-                    SheetDescription(h, sheet).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
-                  ),
-                  SheetPanel(h, {
-                    children: [
-                      h.p.children("Version 1.10"),
-                      Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
-                    ]
-                  }),
-                  SheetFooter(h).children(
-                    "Not saved",
-                    Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel")
-                  )
+            h.div.class(styledAncestor).children(
+              Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open"),
+              SheetPopup(h, sheet)?.children(
+                SheetHeader(h).children(
+                  SheetTitle(h, sheet).children("Edit profile"),
+                  SheetDescription(h, sheet).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                ),
+                SheetPanel(h, {
+                  children: [
+                    h.p.children("Version 1.10"),
+                    Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
+                  ]
+                }),
+                SheetFooter(h).children(
+                  "Not saved",
+                  Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel")
                 )
               )
-        }),
-      scope: layers
+            )
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-  })
-
-  it("a handle only fits a view of its own messages, and `element` may be undefined", () => {
-    type HeaderElement = ReturnType<Html.H<"Saved">["header"]["attr"]>
-    const misuse = (h: Html.H<"RequestedOpen">, other: Html.H<"Saved">, element: HeaderElement | undefined) => {
-      const handle = DialogCreateHandle(h, { id: "edit", onPress: "RequestedOpen", open: false })
-      SheetTrigger(h, handle).attr("id", "trigger").children("Edit")
-      // @ts-expect-error a press would send the other view a message it doesn't know
-      SheetTrigger(other, handle)
-      SheetHeader(other, { element }).children("Edit")
-      SheetFooter(other, { element, variant: "bare" }).children("Save")
-    }
-    expect(misuse).toBeTypeOf("function")
   })
 
   it("the layers composed by hand, without a side", async () => {
@@ -481,8 +477,7 @@ describe("sheet", () => {
             SheetViewport(h, sheet, { class: "p-2" }).children(
               sheet.popup(h.div).children(SheetTitle(h, sheet).children("Title"))
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -503,27 +498,28 @@ describe("sheet", () => {
           onEmit: ignore,
           view: (sheet) =>
             h.div.children(SheetPopup(h, sheet)?.children(SheetTitle(h, sheet).children("Title")))
-        }),
-      scope: layers
+        })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
+    // Neither side shows anything: the kit hides the portal around the layers, and makes them inert.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > sheet-backdrop: display "none" is "block"",
         "div[2] > sheet-backdrop: pointer-events "auto" is "none"",
+        "div[2] > sheet-viewport: display "none" is "flex"",
         "div[2] > sheet-viewport > sheet-popup: interactivity "auto" is "inert"",
       ]
     `)
   })
 
-  it("a sheet opened from another one", async () => {
+  it("a sheet nested in another one, on the other side", async () => {
     const result = await parity({
       reference: (
         <CossSheet open>
-          <CossSheetPopup className="outer">
+          <CossSheetPopup>
             <CossSheetTitle>Outer</CossSheetTitle>
             <CossSheet open>
-              <CossSheetPopup className="inner" side="left">
+              <CossSheetPopup side="left">
                 <CossSheetTitle>Inner</CossSheetTitle>
               </CossSheetPopup>
             </CossSheet>
@@ -532,32 +528,120 @@ describe("sheet", () => {
       ),
       effect: (h) =>
         open(h, (outer) =>
-          h.div.class("contents").children(
-            SheetPopup(h, outer, { class: "outer" })?.children(SheetTitle(h, outer).children("Outer")),
+          SheetPopup(h, outer)?.children(
+            SheetTitle(h, outer).children("Outer"),
+            Dialog(h, {
+              key: "inner",
+              props: { open: true },
+              onEmit: ignore,
+              view: (inner) =>
+                h.div.children(SheetPopup(h, inner, { side: "left" })?.children(SheetTitle(h, inner).children("Inner")))
+            })
+          ))
+    })
+    expect(result.pixels).toEqual([])
+    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
+      ]
+    `)
+  })
+
+  it("a default sheet nested in an inset one keeps its footer's corners square", async () => {
+    const result = await parity({
+      reference: (
+        <CossSheet open>
+          <CossSheetPopup showCloseButton={false} side="right" variant="inset">
+            <CossSheetTitle>Outer</CossSheetTitle>
+            <CossSheet open>
+              <CossSheetPopup showCloseButton={false} side="left" variant="default">
+                <CossSheetTitle>Inner</CossSheetTitle>
+                <CossSheetFooter>
+                  <CossSheetClose>Cancel</CossSheetClose>
+                </CossSheetFooter>
+              </CossSheetPopup>
+            </CossSheet>
+            <CossSheetFooter>Outer actions</CossSheetFooter>
+          </CossSheetPopup>
+        </CossSheet>
+      ),
+      effect: (h) =>
+        open(h, (outer) =>
+          SheetPopup(h, outer, { showCloseButton: false, side: "right", variant: "inset" })?.children(
+            SheetTitle(h, outer).children("Outer"),
             Dialog(h, {
               key: "inner",
               props: { open: true },
               onEmit: ignore,
               view: (inner) =>
                 h.div.children(
-                  SheetPopup(h, inner, { class: "inner", side: "left" })?.children(
-                    SheetTitle(h, inner).children("Inner")
+                  SheetPopup(h, inner, { showCloseButton: false, side: "left", variant: "default" })?.children(
+                    SheetTitle(h, inner).children("Inner"),
+                    SheetFooter(h).children(SheetClose(h, inner).children("Cancel"))
                   )
                 )
-            })
-          )),
-      scope: [
-        "[data-slot=sheet-backdrop]",
-        "[data-slot=sheet-viewport]:has(> .outer)",
-        "[data-slot=sheet-viewport]:has(> .inner)"
-      ]
+            }),
+            SheetFooter(h).children("Outer actions")
+          ))
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
+      ]
+    `)
   })
 
-  it("a sheet without a panel, opened from one that has one", async () => {
+  it("an inset sheet nested in an inset one rounds its own footer", async () => {
     const result = await parity({
+      reference: (
+        <CossSheet open>
+          <CossSheetPopup showCloseButton={false} side="right" variant="inset">
+            <CossSheetTitle>Outer</CossSheetTitle>
+            <CossSheet open>
+              <CossSheetPopup showCloseButton={false} side="left" variant="inset">
+                <CossSheetTitle>Inner</CossSheetTitle>
+                <CossSheetFooter>
+                  <CossSheetClose>Cancel</CossSheetClose>
+                </CossSheetFooter>
+              </CossSheetPopup>
+            </CossSheet>
+            <CossSheetFooter>Outer actions</CossSheetFooter>
+          </CossSheetPopup>
+        </CossSheet>
+      ),
+      effect: (h) =>
+        open(h, (outer) =>
+          SheetPopup(h, outer, { showCloseButton: false, side: "right", variant: "inset" })?.children(
+            SheetTitle(h, outer).children("Outer"),
+            Dialog(h, {
+              key: "inner",
+              props: { open: true },
+              onEmit: ignore,
+              view: (inner) =>
+                h.div.children(
+                  SheetPopup(h, inner, { showCloseButton: false, side: "left", variant: "inset" })?.children(
+                    SheetTitle(h, inner).children("Inner"),
+                    SheetFooter(h).children(SheetClose(h, inner).children("Cancel"))
+                  )
+                )
+            }),
+            SheetFooter(h).children("Outer actions")
+          ))
+    })
+    expect(result.pixels).toEqual([])
+    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
+      ]
+    `)
+  })
+
+  const nestedWithoutPanel = (beside: boolean) =>
+    parity({
       reference: (
         <CossSheet open>
           <CossSheetPopup>
@@ -565,7 +649,7 @@ describe("sheet", () => {
             <CossSheetFooter>
               <CossSheet open>
                 <CossSheetTrigger>Details</CossSheetTrigger>
-                <CossSheetPopup className="inner" side="left">
+                <CossSheetPopup side="left">
                   <CossSheetHeader>
                     <CossSheetTitle>Inner</CossSheetTitle>
                   </CossSheetHeader>
@@ -578,32 +662,51 @@ describe("sheet", () => {
           </CossSheetPopup>
         </CossSheet>
       ),
-      effect: (h) =>
-        open(h, (outer) =>
-          h.div.class("contents").children(
+      effect: (h) => {
+        const innerPopup = (inner: SheetParts) =>
+          SheetPopup(h, inner, { side: "left" })?.children(
+            SheetHeader(h).children(SheetTitle(h, inner).children("Inner")),
+            SheetFooter(h, { variant: "bare" }).children(Button(h).children("Save"))
+          )
+        return open(h, (outer) =>
+          h.div.children(
             SheetPopup(h, outer)?.children(
               SheetPanel(h, { children: ["Body"] }),
-              SheetFooter(h).children(
-                // The message type is `never`: there is no message to send.
-                SheetTrigger(h, DialogCreateHandle(h, { id: "details", open: true, onPress: undefined as never }))
-                  .children("Details")
-              )
+              beside
+                ? SheetFooter(h).children(
+                  DialogTrigger(h, { props: { open: true, popupId: "details" } }).children("Details")
+                )
+                : Dialog(h, {
+                  key: "inner",
+                  props: { open: true },
+                  onEmit: ignore,
+                  view: (inner) =>
+                    SheetFooter(h).children(SheetTrigger(h, inner).children("Details"), innerPopup(inner))
+                })
             ),
-            Dialog(h, {
+            beside && Dialog(h, {
               key: "inner",
               props: { id: "details", open: true },
               onEmit: ignore,
-              view: (inner) =>
-                h.div.children(
-                  SheetPopup(h, inner, { class: "inner", side: "left" })?.children(
-                    SheetHeader(h).children(SheetTitle(h, inner).children("Inner")),
-                    SheetFooter(h, { variant: "bare" }).children(Button(h).children("Save"))
-                  )
-                )
+              view: (inner) => h.div.children(innerPopup(inner))
             })
-          )),
-      scope: ["[data-slot=sheet-viewport]:has(> .inner)", "[data-slot=sheet-trigger]"]
+          ))
+      }
     })
+
+  it("a nested sheet without a panel, under one that has one", async () => {
+    const result = await nestedWithoutPanel(false)
+    expect(result.pixels).toEqual([])
+    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > div > sheet-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
+      ]
+    `)
+  })
+
+  it("a nested sheet without a panel, drawn beside the outer popup", async () => {
+    const result = await nestedWithoutPanel(true)
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

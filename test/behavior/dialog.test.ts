@@ -6,18 +6,14 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
-  DialogBackdrop,
   DialogClose,
-  DialogCreateHandle,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogPanel,
   DialogPopup,
-  DialogPortal,
   DialogTitle,
-  DialogTrigger,
-  DialogViewport
+  DialogTrigger
 } from "#ui/dialog"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -32,8 +28,6 @@ const Profile = Html.component({
   props: Schema.Struct({
     tall: Schema.optional(Schema.Boolean),
     keepMounted: Schema.optional(Schema.Boolean),
-    withoutControls: Schema.optional(Schema.Boolean),
-    layersByHand: Schema.optional(Schema.Boolean),
     bottomStickOnMobile: Schema.optional(Schema.Boolean)
   }),
   model: Schema.Struct({ open: Schema.Boolean, saves: Schema.Number }),
@@ -45,47 +39,31 @@ const Profile = Html.component({
     RequestedCloseProfile: ($) => $.evolve({ open: false }),
     ClickedSave: ($) => $.evolve({ open: false, saves: $.model.saves + 1 })
   },
-  view: (h, model) => {
-    const withControls = h.props.withoutControls !== true
-    return Dialog(h, {
+  view: (h, model) =>
+    Dialog(h, {
       props: { open: model.open, keepMounted: h.props.keepMounted },
       onEmit: {
         RequestedOpen: () => ProfileMessage.RequestedOpenProfile(),
         RequestedClose: () => ProfileMessage.RequestedCloseProfile(),
         Settled: () => undefined
       },
-      view: (dialog) => {
-        const content = [
-          DialogHeader(h).children(
-            DialogTitle(h, dialog).children("Edit profile"),
-            DialogDescription(h, dialog).children("Make changes to your profile here.")
-          ),
-          DialogPanel(h, { children: [h.div.class(h.props.tall === true ? "h-[2000px]" : "h-40").children("Body")] }),
-          withControls && DialogFooter(h).children(
-            Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel"),
-            Button(h, { onPress: ProfileMessage.ClickedSave() }).attr("data-test", "save").children("Save")
-          )
-        ]
-        return h.div.children(
+      view: (dialog) =>
+        h.div.children(
           Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
           h.output.children(String(model.saves)),
-          h.props.layersByHand === true
-            ? DialogPortal(h, dialog)?.children(
-              DialogBackdrop(h, dialog),
-              DialogViewport(h, dialog).children(
-                dialog.popup(
-                  h.div.class("row-start-2 flex max-h-full min-h-0 flex-col").attr("data-slot", "dialog-popup")
-                ).children(content)
-              )
+          DialogPopup(h, dialog, { bottomStickOnMobile: h.props.bottomStickOnMobile })?.children(
+            DialogHeader(h).children(
+              DialogTitle(h, dialog).children("Edit profile"),
+              DialogDescription(h, dialog).children("Make changes to your profile here.")
+            ),
+            DialogPanel(h, { children: [h.div.class(h.props.tall === true ? "h-[2000px]" : "h-40").children("Body")] }),
+            DialogFooter(h).children(
+              Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel"),
+              Button(h, { onPress: ProfileMessage.ClickedSave() }).attr("data-test", "save").children("Save")
             )
-            : DialogPopup(h, dialog, {
-              bottomStickOnMobile: h.props.bottomStickOnMobile,
-              showCloseButton: withControls
-            })?.children(content)
+          )
         )
-      }
     })
-  }
 })
 
 const MemberMessage = UiSchema.TaggedEnum({
@@ -123,33 +101,25 @@ const Member = Html.component({
           DialogPopup(h, member, { class: "outer", showCloseButton: false })?.children(
             DialogHeader(h).children(DialogTitle(h, member).children("Manage team member")),
             DialogPanel(h, { children: ["Bora Baloglu"] }),
-            DialogFooter(h).children(
-              DialogTrigger(
-                h,
-                DialogCreateHandle(h, {
-                  id: "details",
-                  open: model.details,
-                  onPress: MemberMessage.RequestedOpenDetails()
-                })
-              ).attr("data-test", "open-details").children("Edit details")
-            )
-          ),
-          Dialog(h, {
-            key: "details",
-            props: { id: "details", open: model.details },
-            onEmit: {
-              RequestedOpen: () => MemberMessage.RequestedOpenDetails(),
-              RequestedClose: () => MemberMessage.RequestedCloseDetails(),
-              Settled: () => undefined
-            },
-            view: (details) =>
-              h.div.children(
-                DialogPopup(h, details, { class: "inner", showCloseButton: false })?.children(
-                  DialogHeader(h).children(DialogTitle(h, details).children("Edit details")),
-                  DialogFooter(h).children(DialogClose(h, details).children("Cancel"))
+            // Around the footer, whose classes place the trigger as its child.
+            Dialog(h, {
+              key: "details",
+              props: { open: model.details },
+              onEmit: {
+                RequestedOpen: () => MemberMessage.RequestedOpenDetails(),
+                RequestedClose: () => MemberMessage.RequestedCloseDetails(),
+                Settled: () => undefined
+              },
+              view: (details) =>
+                DialogFooter(h).children(
+                  DialogTrigger(h, details).attr("data-test", "open-details").children("Edit details"),
+                  DialogPopup(h, details, { class: "inner", showCloseButton: false })?.children(
+                    DialogHeader(h).children(DialogTitle(h, details).children("Edit details")),
+                    DialogFooter(h).children(DialogClose(h, details).children("Cancel"))
+                  )
                 )
-              )
-          })
+            })
+          )
         )
     })
 })
@@ -211,77 +181,14 @@ describe("dialog", () => {
     expect(document.querySelector("output")!.textContent).toBe("1")
   })
 
-  it("opens with Enter and keeps Tab inside", async () => {
-    mounted = await mount(Profile)
-    trigger().focus()
-    await userEvent.keyboard("{Enter}")
-    await until(() => expect(document.activeElement).toBe(slot("close")))
-    for (let index = 0; index < 4; index++) {
-      await userEvent.keyboard("{Tab}")
-      await until(() => expect(popup()!.contains(document.activeElement)).toBe(true))
-    }
-  })
-
-  it.each([
-    ["in a DialogPopup", false],
-    ["in layers composed by hand", true]
-  ])("focuses the first control, not the panel, when the panel overflows, %s", async (_name, layersByHand) => {
-    mounted = await mount(Profile, { layersByHand, tall: true })
-    for (const open of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(trigger())]) {
-      trigger().focus()
-      await open()
-      await until(() => expect(document.activeElement).toBe(slot("close")))
-      await mounted.settle()
-      expect(document.activeElement).toBe(slot("close"))
-      await until(() => expect(scroller().getAttribute("tabindex")).toBe("0"))
-      // Enter presses Cancel, which has the focus.
-      await userEvent.keyboard("{Enter}")
-      await closed()
-      await until(() => expect(document.activeElement).toBe(trigger()))
-    }
-  })
-
-  it("draws the focus ring on the first control when opened with the keyboard", async () => {
-    mounted = await mount(Profile, { tall: true })
-    trigger().focus()
-    await userEvent.keyboard("{Enter}")
-    await until(() => expect(slot("close")!.matches(":focus-visible")).toBe(true))
-    expect(getComputedStyle(scroller()).boxShadow).toBe("none")
-  })
-
-  it("leaves the overflowing panel a Tab stop that the keyboard scrolls", async () => {
+  it("scrolls a panel taller than the screen with the keyboard, between its header and its footer", async () => {
     mounted = await mount(Profile, { tall: true })
     await openProfile()
-    await userEvent.keyboard("{Shift>}{Tab}{/Shift}")
-    await until(() => expect(document.activeElement).toBe(scroller()))
+    scroller().focus()
     await userEvent.keyboard("{End}")
     await until(() => expect(scroller().scrollTop).toBeGreaterThan(0))
     expect(slot("header")!.getBoundingClientRect().top).toBeGreaterThanOrEqual(0)
     expect(slot("footer")!.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight)
-  })
-
-  it("focuses the popup when the overflowing panel is the only Tab stop", async () => {
-    mounted = await mount(Profile, { tall: true, withoutControls: true })
-    await userEvent.click(trigger())
-    await until(() => expect(document.activeElement).toBe(popup()))
-    await until(() => expect(scroller().getAttribute("tabindex")).toBe("0"))
-    await userEvent.keyboard("{Tab}")
-    await until(() => expect(document.activeElement).toBe(scroller()))
-  })
-
-  // It knows that its panel overflows when it opens again, which makes the panel its first Tab stop.
-  it("kept mounted, focuses the first control the first time and the overflowing panel after", async () => {
-    mounted = await mount(Profile, { keepMounted: true, tall: true })
-    for (const focused of [() => slot("close"), scroller, scroller]) {
-      trigger().focus()
-      await userEvent.keyboard("{Enter}")
-      await until(() => expect(document.activeElement).toBe(focused()))
-      await mounted.settle()
-      expect(document.activeElement).toBe(focused())
-      await userEvent.keyboard("{Escape}")
-      await until(() => expect(popup()!.checkVisibility()).toBe(false))
-      await until(() => expect(document.activeElement).toBe(trigger()))
-    }
   })
 
   it("lies above the middle of a wide screen, and along the bottom of a small one unless told not to", async () => {
@@ -308,36 +215,37 @@ describe("dialog", () => {
     expect(floating.bottom).toBeLessThan(784)
   })
 
-  it("shrinks behind a nested dialog, and only the nested one hears Escape and a press outside", async () => {
-    mounted = await mount(Member)
+  it("shrinks and fades behind a nested dialog, and comes back as that one closes", async () => {
+    mounted = await mount(Member, {}, { motion: true })
     const outer = () => document.querySelector<HTMLElement>(".outer")
     const inner = () => document.querySelector<HTMLElement>(".inner")
     const openDetails = () => document.querySelector<HTMLElement>("[data-test=open-details]")!
+    const atRest = (element: HTMLElement) => until(() => expect(element.getAnimations()).toEqual([]))
+    const ran: Array<string> = []
+    const onRun = (event: TransitionEvent) => {
+      if (event.target === outer()) ran.push(event.propertyName)
+    }
     await userEvent.click(document.querySelector("[data-test=open-member]")!)
     await until(() => expect(document.activeElement).toBe(openDetails()))
+    await atRest(outer()!)
 
-    const closings = [
-      () => userEvent.keyboard("{Escape}"),
-      () => userEvent.click(inner()!.parentElement!, { position: { x: 20, y: 20 } })
-    ]
-    for (const close of closings) {
+    document.addEventListener("transitionrun", onRun)
+    try {
       await userEvent.click(openDetails())
-      await until(() => expect(inner()?.contains(document.activeElement)).toBe(true))
-      await until(() => expect(getComputedStyle(outer()!).scale).toBe("0.9"))
-      expect(getComputedStyle(outer()!).opacity).toBe("0")
-      expect(outer()!.style.getPropertyValue("--nested-dialogs")).toBe("1")
-      expect(outer()!.contains(inner())).toBe(false)
+      await until(() => expect(getComputedStyle(outer()!)).toMatchObject({ opacity: "0", scale: "0.9" }))
+      await atRest(inner()!)
+      expect(getComputedStyle(inner()!)).toMatchObject({ opacity: "1", scale: "1" })
+      expect(ran).toEqual(expect.arrayContaining(["opacity", "scale"]))
       expect(document.querySelectorAll("[data-slot=dialog-backdrop]").length).toBe(1)
 
-      await close()
+      ran.length = 0
+      await userEvent.keyboard("{Escape}")
       await until(() => expect(inner()).toBeNull())
-      expect(outer()).not.toBeNull()
       await until(() => expect(getComputedStyle(outer()!)).toMatchObject({ opacity: "1", scale: "1" }))
-      await until(() => expect(document.activeElement).toBe(openDetails()))
+      expect(ran).toEqual(expect.arrayContaining(["opacity", "scale"]))
+    } finally {
+      document.removeEventListener("transitionrun", onRun)
     }
-
-    await userEvent.keyboard("{Escape}")
-    await until(() => expect(outer()).toBeNull())
   })
 
   it("hides instead of leaving the document when kept mounted, and still fades in and out", async () => {

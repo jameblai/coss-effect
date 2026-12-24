@@ -2,14 +2,8 @@ import type { Html } from "effect/ui/html"
 import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
-import { popupInBodyStyle } from "#lib/popup"
-import {
-  DialogCreateHandle,
-  type DialogHandleOptions,
-  type DialogTitleElement,
-  type DialogTriggerParts,
-  SkipScrollAreasOnOpen
-} from "#ui/dialog"
+import { popupInBody } from "#lib/popup"
+import type { DialogTitleElement } from "#ui/dialog"
 
 /** What a kit `AlertDialog`'s `view` closure receives. */
 export type AlertDialogParts = KitAlertDialogParts
@@ -18,39 +12,21 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
-/** `hidden` for a layer kept in the document (`keepMounted`) while nothing shows. */
-const hiddenUnlessShown = (alertDialog: AlertDialogParts): "" | undefined => alertDialog.mounted ? undefined : ""
-
-/**
- * Stands in for an alert dialog's parts in `AlertDialogTrigger`, for an alert
- * dialog drawn somewhere else in the page. Give the alert dialog the same `id`:
- * `AlertDialogTrigger(h, AlertDialogCreateHandle(h, { id: "delete", open: model.confirming, onPress: Message.RequestedDelete() }))`.
- */
-export const AlertDialogCreateHandle = <Msg>(
-  h: Html.H<Msg>,
-  options: DialogHandleOptions<Msg>
-): DialogTriggerParts<Msg> => DialogCreateHandle(h, options)
-
 /**
  * The layer above the page that holds the alert dialog. `AlertDialogPopup`
  * draws it. `undefined` while the alert dialog is closed, unless the kit
- * `AlertDialog`'s `keepMounted` prop keeps it in the document. It holds the
- * one `onMount` an element takes: put a mount of your own on the viewport or
- * the popup.
+ * `AlertDialog`'s `keepMounted` prop keeps it in the document.
  */
 export const AlertDialogPortal = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.portal(h.div.style(popupInBodyStyle).onMount(SkipScrollAreasOnOpen()))
+  alertDialog.portal(h.div.class(popupInBody))
 
 /**
  * The button that opens the alert dialog. To give it a look, pass it to `Button`:
  * `Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "destructive-outline" }).children("Delete")`.
- *
- * In a container styled by its direct children, such as `Group`, don't
- * wrap the trigger and the popup in a `<div>`: call `AlertDialog` around the
- * container and return the container from its `view`,
- * `view: (alertDialog) => Group(h).children(AlertDialogTrigger(h, alertDialog).children("Delete"), AlertDialogPopup(h, alertDialog)?.children(...))`.
+ * To open the alert dialog from another part of the page, pass `Button` the
+ * kit's own `DialogTrigger` instead, with the alert dialog's `id` as its `popupId`.
  */
-export const AlertDialogTrigger = <Msg>(h: Html.H<Msg>, alertDialog: DialogTriggerParts<Msg>) =>
+export const AlertDialogTrigger = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
   alertDialog.trigger(h.button.attr("data-slot", "alert-dialog-trigger"))
 
 /**
@@ -62,10 +38,10 @@ export const AlertDialogBackdrop = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialo
   alertDialog.backdrop(
     h.div
       .class(cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
         options.class
       ))
-      .attrs({ "data-slot": "alert-dialog-backdrop", hidden: hiddenUnlessShown(alertDialog) })
+      .attr("data-slot", "alert-dialog-backdrop")
   )
 
 /** The layer that places the popup on the screen. `AlertDialogPopup` draws it. */
@@ -73,7 +49,7 @@ export const AlertDialogViewport = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialo
   alertDialog.viewport(
     h.div
       .class(cn("fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4", options.class))
-      .attrs({ "data-slot": "alert-dialog-viewport", hidden: hiddenUnlessShown(alertDialog) })
+      .attr("data-slot", "alert-dialog-viewport")
   )
 
 /** What `AlertDialogPopup` takes. */
@@ -105,7 +81,7 @@ export const AlertDialogPopup = <Msg>(
             "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-t max-sm:border-b-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 max-sm:before:hidden max-sm:before:rounded-none",
           options.class
         ))
-        .attrs({ "data-slot": "alert-dialog-popup", hidden: hiddenUnlessShown(alertDialog) })
+        .attr("data-slot", "alert-dialog-popup")
     )
     // The popup is what the caller chains children on: its layers go around it once it is built.
     .forward((popup) =>

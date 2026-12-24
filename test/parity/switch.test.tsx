@@ -3,12 +3,13 @@ import { Label as CossLabel } from "@coss/ui/components/label"
 import { Field } from "effect/ui/kit"
 import { Switch as CossSwitch } from "@coss/ui/components/switch"
 import { afterEach, describe, expect, it } from "vitest"
-import { cdp } from "vitest/browser"
+import { cdp, userEvent } from "vitest/browser"
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { Label } from "#ui/label"
 import { Switch } from "#ui/switch"
 import { parity } from "../support/parity.tsx"
 
+const textSizes = ["text-xs", "text-base", "text-lg/8", "text-3xl"]
 
 const focus = (body: HTMLElement) => {
   ;(body.querySelector("[data-slot=switch]") as HTMLElement).focus()
@@ -45,10 +46,10 @@ describe("switch", () => {
           Marketing emails
         </CossLabel>
       ),
-      effect: (h) => Label(h).children(Switch(h), "Marketing emails")
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: false } }), "Marketing emails")
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -65,10 +66,10 @@ describe("switch", () => {
           Marketing emails
         </CossLabel>
       ),
-      effect: (h) => Label(h).children(Switch(h, { props: { disabled: true } }), "Marketing emails")
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: false, disabled: true } }), "Marketing emails")
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -83,7 +84,7 @@ describe("switch", () => {
       effect: (h) => Switch(h, { props: { checked: true, disabled: true } }).attr("aria-label", "Wi-Fi")
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "switch: appearance "none" is "button"",
@@ -115,7 +116,7 @@ describe("switch", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > switch: appearance "none" is "button"",
@@ -154,7 +155,7 @@ describe("switch", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -179,7 +180,7 @@ describe("switch", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "form > label > switch: appearance "none" is "button"",
@@ -196,12 +197,10 @@ describe("switch", () => {
           Required
         </CossLabel>
       ),
-      effect: (h) => Label(h).children(Switch(h, { props: { readOnly: true, required: true } }), "Required"),
-      // The kit draws a required switch inside a `display: contents` span, next to the native checkbox it validates.
-      unwrap: { effect: ["[data-slot=label] > span:has(> [data-slot=switch])"] }
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: false, readOnly: true, required: true } }), "Required")
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -219,14 +218,14 @@ describe("switch", () => {
         />
       ),
       effect: (h) =>
-        Switch(h, { class: "[--thumb-size:--spacing(4)] sm:[--thumb-size:--spacing(3)]" }).attr(
+        Switch(h, { props: { checked: false }, class: "[--thumb-size:--spacing(4)] sm:[--thumb-size:--spacing(3)]" }).attr(
           "aria-label",
           "Notifications"
         ),
       interact: focus
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "switch: appearance "none" is "button"",
@@ -263,7 +262,7 @@ describe("switch", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "form > field > field-label > switch: appearance "none" is "button"",
@@ -285,14 +284,14 @@ describe("switch", () => {
           view: (field) =>
             FieldRoot(h, field).children(
               FieldLabel(h, field).children(
-                Switch(h, { props: { disabled: true }, element: field.control(h.button) }),
+                Switch(h, { props: { checked: false, disabled: true }, element: field.control(h.button) }),
                 " Accept terms"
               )
             )
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > field-label > switch: appearance "none" is "button"",
@@ -317,14 +316,14 @@ describe("switch", () => {
           view: (field) =>
             FieldRoot(h, field).children(
               FieldLabel(h, field).children(
-                Switch(h, { props: { disabled: field.disabled }, element: field.control(h.button) }),
+                Switch(h, { props: { checked: false, disabled: field.disabled }, element: field.control(h.button) }),
                 "Enable marketing emails"
               )
             )
         })
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "field > field-label > switch: appearance "none" is "button"",
@@ -343,12 +342,12 @@ describe("switch", () => {
       ),
       effect: (h) =>
         Label(h, { class: "cursor-pointer" }).children(
-          Switch(h, { class: "data-unchecked:cursor-zoom-in" }),
+          Switch(h, { props: { checked: false }, class: "data-unchecked:cursor-zoom-in" }),
           Switch(h, { class: "data-unchecked:cursor-zoom-in", props: { checked: true } })
         )
     })
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch[1]: appearance "none" is "button"",
@@ -369,7 +368,7 @@ describe("switch", () => {
         </CossLabel>
       ),
       effect: (h) =>
-        Label(h).children(Switch(h), "Marketing emails"),
+        Label(h).children(Switch(h, { props: { checked: false } }), "Marketing emails"),
       interact: async (body) => {
         await hold("[data-slot=switch]")(body)
         scales.push(getComputedStyle(body.querySelector("[data-slot=switch-thumb]")!).scale)
@@ -377,7 +376,7 @@ describe("switch", () => {
     })
     expect(scales).toEqual(["1.1 1", "1.1 1"])
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -404,7 +403,7 @@ describe("switch", () => {
     })
     expect(scales).toEqual(["1.1 1", "1.1 1"])
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -431,7 +430,7 @@ describe("switch", () => {
     })
     expect(scales).toEqual(["1.1 1", "1.1 1"])
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
@@ -450,7 +449,7 @@ describe("switch", () => {
         </CossLabel>
       ),
       effect: (h) =>
-        Label(h).children(Switch(h, { props: { disabled: true } }), "Marketing emails"),
+        Label(h).children(Switch(h, { props: { checked: false, disabled: true } }), "Marketing emails"),
       interact: async (body) => {
         await hold("[data-slot=label]")(body)
         scales.push(getComputedStyle(body.querySelector("[data-slot=switch-thumb]")!).scale)
@@ -458,11 +457,152 @@ describe("switch", () => {
     })
     expect(scales).toEqual(["none", "none"])
     expect(result.pixels).toEqual([])
-    // Follows from the kit's <button> where Base UI draws a <span>: the browser's button defaults.
+    // The kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "label > switch: appearance "none" is "button"",
         "label > switch: text-align "start" is "center"",
+      ]
+    `)
+  })
+
+  it.each(textSizes)("beside a label, on a line of text, in a row and in a field, in %s", async (size) => {
+    const result = await parity({
+      reference: (
+        <div className={size}>
+          <p><CossSwitch /> <label>On a line</label> <CossSwitch defaultChecked /></p>
+          <div className="flex items-center gap-2"><CossSwitch /><label>In a row</label></div>
+          <div className="flex items-baseline gap-2"><CossSwitch /><label>On the baseline</label></div>
+          <CossField>
+            <CossFieldLabel className={size}><CossSwitch />In a field</CossFieldLabel>
+          </CossField>
+        </div>
+      ),
+      effect: (h) => {
+        const off = { props: { checked: false } }
+        return h.div.class(size).children(
+          h.p.children(
+            Switch(h, off),
+            " ",
+            h.label.children("On a line"),
+            " ",
+            Switch(h, { props: { checked: true } })
+          ),
+          h.div.class("flex items-center gap-2").children(Switch(h, off), h.label.children("In a row")),
+          h.div.class("flex items-baseline gap-2").children(Switch(h, off), h.label.children("On the baseline")),
+          Field(h, {
+            props: {},
+            view: (field) =>
+              FieldRoot(h, field).children(
+                FieldLabel(h, field, { class: size }).children(
+                  Switch(h, { ...off, element: field.control(h.button) }),
+                  "In a field"
+                )
+              )
+          })
+        )
+      }
+    })
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > p > switch[1]: appearance "none" is "button"",
+        "div > p > switch[1]: text-align "start" is "center"",
+        "div > p > switch[2]: appearance "none" is "button"",
+        "div > p > switch[2]: text-align "start" is "center"",
+        "div > div[1] > switch: appearance "none" is "button"",
+        "div > div[1] > switch: text-align "start" is "center"",
+        "div > div[2] > switch: appearance "none" is "button"",
+        "div > div[2] > switch: text-align "start" is "center"",
+        "div > field > field-label > switch: appearance "none" is "button"",
+        "div > field > field-label > switch: text-align "start" is "center"",
+      ]
+    `)
+  })
+
+  it("in text styled another way, hovered", async () => {
+    const text = "block cursor-help whitespace-nowrap text-right font-mono text-destructive uppercase leading-10"
+    const result = await parity({
+      reference: <label className={text}><CossSwitch defaultChecked /> Marketing</label>,
+      effect: (h) => h.label.class(text).children(Switch(h, { props: { checked: true } }), " Marketing"),
+      interact: (body) => userEvent.hover(body.querySelector("[data-slot=switch]")!)
+    })
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "label > switch: appearance "none" is "button"",
+        "label > switch: text-align "right" is "center"",
+        "label > switch: text-transform "uppercase" is "none"",
+      ]
+    `)
+  })
+
+  it("right to left, off and on", async () => {
+    const result = await parity({
+      reference: <div className="flex gap-4" dir="rtl"><CossSwitch /><CossSwitch defaultChecked /></div>,
+      effect: (h) =>
+        h.div.class("flex gap-4").attr("dir", "rtl").children(
+          Switch(h, { props: { checked: false } }),
+          Switch(h, { props: { checked: true } })
+        )
+    })
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > switch[1]: appearance "none" is "button"",
+        "div > switch[1]: text-align "start" is "center"",
+        "div > switch[2]: appearance "none" is "button"",
+        "div > switch[2]: text-align "start" is "center"",
+      ]
+    `)
+  })
+
+  /** Runs a case on a dark page. */
+  const dark = async (run: () => Promise<Awaited<ReturnType<typeof parity>>>) => {
+    document.documentElement.classList.add("dark")
+    try {
+      return await run()
+    } finally {
+      document.documentElement.classList.remove("dark")
+    }
+  }
+
+  it("every state, one focused, dark", async () => {
+    const result = await dark(() =>
+      parity({
+        reference: (
+          <div className="flex gap-4 bg-background p-4">
+            <CossSwitch />
+            <CossSwitch defaultChecked />
+            <CossSwitch disabled />
+            <CossSwitch defaultChecked disabled />
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("flex gap-4 bg-background p-4").children(
+            Switch(h, { props: { checked: false } }),
+            Switch(h, { props: { checked: true } }),
+            Switch(h, { props: { checked: false, disabled: true } }),
+            Switch(h, { props: { checked: true, disabled: true } })
+          ),
+        interact: focus
+      })
+    )
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > switch[1]: appearance "none" is "button"",
+        "div > switch[1]: text-align "start" is "center"",
+        "div > switch[2]: appearance "none" is "button"",
+        "div > switch[2]: text-align "start" is "center"",
+        "div > switch[3]: appearance "none" is "button"",
+        "div > switch[3]: text-align "start" is "center"",
+        "div > switch[4]: appearance "none" is "button"",
+        "div > switch[4]: text-align "start" is "center"",
       ]
     `)
   })

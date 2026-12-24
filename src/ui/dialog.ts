@@ -1,16 +1,10 @@
-import { Effect } from "effect"
-import { Component, Mount, type View } from "effect/ui"
+import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import {
-  type Dialog,
-  DialogTrigger as KitDialogTrigger,
-  type DialogTriggerElement,
-  type DialogTriggerPress
-} from "effect/ui/kit"
+import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
-import { popupInBodyStyle } from "#lib/popup"
+import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
 import { ScrollArea } from "#ui/scroll-area"
 
@@ -26,88 +20,24 @@ type HeadingTag = "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
 /** A heading builder of `h`: what the titles of a dialog, a sheet and a drawer take as `element`. */
 export type DialogTitleElement<Msg> = ReturnType<Html.H<Msg>[HeadingTag]["attr"]>
 
-/** `hidden` for a layer kept in the document (`keepMounted`) while nothing shows. */
-const hiddenUnlessShown = (dialog: DialogParts): "" | undefined => dialog.mounted ? undefined : ""
-
-/**
- * Keeps the focus an opening popup takes off its scroll areas. One that
- * overflows is a Tab stop, so it would take the focus before the first
- * control: refusing it passes the focus on to the next Tab stop, or else to
- * the popup. Goes on the portal around the popup. It ends with the first
- * focus that stays, or once the user moves the focus: a popup kept in the
- * document knows what overflows when it opens again, and takes it as it is.
- */
-export const SkipScrollAreasOnOpen = Mount.make("DialogPortal.skipScrollAreasOnOpen", {}, (node: HTMLElement) =>
-  Effect.callback<Component.Noop>((_resume, signal) => {
-    const settled = new AbortController()
-    const options = { capture: true, signal: settled.signal }
-    signal.addEventListener("abort", () => settled.abort())
-    node.addEventListener("focus", (event) => {
-      const target = event.target as HTMLElement
-      if (target.matches("[data-slot=scroll-area-viewport]")) target.blur()
-      else settled.abort()
-    }, options)
-    const settleOnceShown = () => {
-      if (node.checkVisibility()) settled.abort()
-    }
-    node.ownerDocument.addEventListener("pointerdown", settleOnceShown, options)
-    node.ownerDocument.addEventListener("keydown", (event) => {
-      if (event.key === "Tab") settleOnceShown()
-    }, options)
-  }))
-
-/** What `DialogTrigger` is drawn from: a dialog's parts, or a `DialogCreateHandle` for a dialog drawn elsewhere. */
-export interface DialogTriggerParts<Msg> {
-  readonly trigger: (element: DialogTriggerElement<Msg>) => DialogTriggerElement<Msg>
-}
-
-/** What `DialogCreateHandle` takes. */
-export interface DialogHandleOptions<Msg> {
-  /** The dialog's `id` prop. */
-  readonly id: string
-  /** Whether the dialog is open for this trigger. */
-  readonly open: boolean
-  /** What a press sends. Store the press's `method` as the dialog's `openMethod`, so an open by touch is treated as one. */
-  readonly onPress: NoInfer<Msg> | ((press: DialogTriggerPress) => NoInfer<Msg>)
-}
-
-/**
- * Stands in for a dialog's parts in `DialogTrigger`, for a dialog drawn
- * somewhere else in the page, such as one nested in another. Give the dialog
- * the same `id`:
- * `DialogTrigger(h, DialogCreateHandle(h, { id: "edit", open: model.editing, onPress: Message.RequestedOpenEdit() }))`.
- */
-export const DialogCreateHandle = <Msg>(
-  h: Html.H<Msg>,
-  options: DialogHandleOptions<Msg>
-): DialogTriggerParts<Msg> => ({
-  trigger: (element) =>
-    KitDialogTrigger(h, {
-      element,
-      props: { open: options.open, popupId: options.id },
-      onPress: options.onPress
-    })
-})
-
 /**
  * The layer above the page that holds the dialog. `DialogPopup` draws it.
  * `undefined` while the dialog is closed, unless the kit `Dialog`'s
- * `keepMounted` prop keeps it in the document. It holds the one `onMount` an
- * element takes: put a mount of your own on the viewport or the popup.
+ * `keepMounted` prop keeps it in the document.
  */
-export const DialogPortal = <Msg>(h: Html.H<Msg>, dialog: DialogParts) =>
-  dialog.portal(h.div.style(popupInBodyStyle).onMount(SkipScrollAreasOnOpen()))
+export const DialogPortal = <Msg>(h: Html.H<Msg>, dialog: DialogParts) => dialog.portal(h.div.class(popupInBody))
 
 /**
  * The button that opens the dialog. To give it a look, pass it to `Button`:
  * `Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open")`.
+ * To open the dialog from another part of the page, pass `Button` the kit's
+ * own `DialogTrigger` instead, with the dialog's `id` as its `popupId`.
  *
- * In a container styled by its direct children, such as `Group`, don't
- * wrap the trigger and the popup in a `<div>`: call `Dialog` around the
- * container and return the container from its `view`,
- * `view: (dialog) => Group(h).children(DialogTrigger(h, dialog).children("Open"), DialogPopup(h, dialog)?.children(...))`.
+ * In a container styled by its direct children, such as `Group` or
+ * `DialogFooter`, call `Dialog` around the container and return it from the
+ * `view`, with the trigger and the popup as its children.
  */
-export const DialogTrigger = <Msg>(h: Html.H<Msg>, dialog: DialogTriggerParts<Msg>) =>
+export const DialogTrigger = <Msg>(h: Html.H<Msg>, dialog: DialogParts) =>
   dialog.trigger(h.button.attr("data-slot", "dialog-trigger"))
 
 /** A button that closes the dialog. Pass it to `Button` as `element` to give it a look. */
@@ -119,10 +49,10 @@ export const DialogBackdrop = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options
   dialog.backdrop(
     h.div
       .class(cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 supports-[-webkit-touch-callout:none]:absolute",
+        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
         options.class
       ))
-      .attrs({ "data-slot": "dialog-backdrop", hidden: hiddenUnlessShown(dialog) })
+      .attr("data-slot", "dialog-backdrop")
   )
 
 /** The layer that places the popup on the screen. `DialogPopup` draws it. */
@@ -130,25 +60,17 @@ export const DialogViewport = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options
   dialog.viewport(
     h.div
       .class(cn("fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4", options.class))
-      .attrs({ "data-slot": "dialog-viewport", hidden: hiddenUnlessShown(dialog) })
+      .attr("data-slot", "dialog-viewport")
   )
 
-/** What `DialogPopup` takes for its close button, as `closeProps`. */
-export interface DialogCloseProps<Msg> {
-  /** The button's label. `"Close"` unless set. */
-  readonly "aria-label"?: string | undefined
-  /** Replaces the classes that place the button in the corner. */
-  readonly class?: string | undefined
-  /** The caller's `h.button`, to give the button attributes of its own, such as an `id`. */
-  readonly element?: DialogTriggerElement<Msg> | undefined
-}
-
 /** What `DialogPopup` takes. */
-export interface DialogPopupOptions<Msg = never> extends ClassOption {
-  /** The close button in the popup's corner. Shown unless `false`. */
+export interface DialogPopupOptions extends ClassOption {
+  /**
+   * The close button in the popup's corner. Shown unless `false`. For one of
+   * another label or in another place, turn it off and draw your own:
+   * `Button(h, { element: DialogClose(h, dialog), size: "icon", variant: "ghost" })`.
+   */
   readonly showCloseButton?: boolean | undefined
-  /** Renames, moves or marks the corner's close button. */
-  readonly closeProps?: DialogCloseProps<Msg> | undefined
   /** On a small screen, the popup sits at the bottom edge as a sheet. On unless `false`. */
   readonly bottomStickOnMobile?: boolean | undefined
 }
@@ -159,16 +81,13 @@ export interface DialogPopupOptions<Msg = never> extends ClassOption {
  * `DialogPopup(h, dialog)?.children(DialogHeader(h).children(...))`.
  * The kit `Dialog`'s `keepMounted` prop keeps it in the document, hidden.
  *
- * Draw a nested dialog after this popup in the same `view`, not inside it,
- * and open it from the popup with a `DialogCreateHandle`: the sections of a
- * popup are spaced by which others it holds, and those of a dialog drawn
- * inside it count too.
+ * Another dialog drawn in this one, as a child of the popup or of the `view`,
+ * is nested: it has no backdrop of its own, and this one steps back while it
+ * is open.
  */
-export const DialogPopup = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: DialogPopupOptions<Msg> = {}) => {
+export const DialogPopup = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: DialogPopupOptions = {}) => {
   const portal = DialogPortal(h, dialog)
   if (portal === undefined) return undefined
-  const { closeProps } = options
-  const close = closeProps?.element ?? h.button
   const bottomStickOnMobile = options.bottomStickOnMobile !== false
   return dialog
     .popup(
@@ -179,7 +98,7 @@ export const DialogPopup = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: D
             "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-t max-sm:border-b-0 motion-safe:max-sm:data-ending-style:translate-y-4 motion-safe:max-sm:data-starting-style:translate-y-4 max-sm:before:hidden max-sm:before:rounded-none",
           options.class
         ))
-        .attrs({ "data-slot": "dialog-popup", hidden: hiddenUnlessShown(dialog) })
+        .attr("data-slot", "dialog-popup")
     )
     // The popup is what the caller chains children on: its layers go around it once it is built.
     .forward((popup) =>
@@ -191,13 +110,10 @@ export const DialogPopup = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: D
           popup.children(
             options.showCloseButton !== false &&
               Button(h, {
-                element: dialog.close(close.attrs({
-                  "aria-label": closeProps?.["aria-label"] ?? close.elementAttrs["aria-label"] ?? "Close",
-                  class: closeProps?.class ?? close.elementAttrs["class"] ?? "absolute end-2 top-2",
-                  "data-disabled": close.elementAttrs["disabled"] === undefined ? undefined : ""
-                })),
+                element: dialog.close(h.button.attr("aria-label", "Close")),
                 size: "icon",
-                variant: "ghost"
+                variant: "ghost",
+                class: "absolute end-2 top-2"
               }).children(XIcon(h))
           )
         )
@@ -213,7 +129,7 @@ export const DialogHeader = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   styled(
     (options.element ?? h.div) as E,
     "dialog-header",
-    "flex flex-col gap-2 p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4",
+    "flex flex-col gap-2 p-6 not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-nested]_*))]:pb-3 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4",
     options.class
   )
 
@@ -234,7 +150,7 @@ export const DialogFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
     "dialog-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
     variant === "default" && "border-t bg-muted/72 py-4",
-    variant === "bare" && "in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
+    variant === "bare" && "not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-nested]_*))]:pt-3 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
     options.class
   )
 }
@@ -260,6 +176,9 @@ export const DialogDescription = <Msg>(h: Html.H<Msg>, dialog: DialogParts, opti
  * the dialog is taller than the screen, fading the edges it overflows unless
  * `scrollFade` is `false`. Pass `element` to give the content's box
  * attributes or another tag.
+ *
+ * One that overflows is a Tab stop, and the first of the popup takes the focus
+ * as it opens: put `dialog.initialFocus` on a control to focus that instead.
  */
 export const DialogPanel = <Msg, C extends View.Children<Msg> = [], E extends Styleable = Html.H<Msg>["div"]>(
   h: Html.H<Msg>,
@@ -279,7 +198,7 @@ export const DialogPanel = <Msg, C extends View.Children<Msg> = [], E extends St
       styled(
         (options.element ?? h.div) as Html.H<Msg>["div"],
         "dialog-panel",
-        "p-6 in-[[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
+        "p-6 not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-header]:not([data-nested]_*))]:pt-1 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-header])]:pt-1 not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t):not([data-nested]_*))]:pb-1 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
         options.class
       ).children(options.children ?? [])
     ]

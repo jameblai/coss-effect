@@ -1,4 +1,19 @@
 /**
+ * The text styles of a child of `<body>`, as classes. The kit shows a popup in
+ * the top layer but leaves it where it is written in the document, so it would
+ * take the wrapping, case, size, weight, cursor and font of the text around
+ * its trigger, such as a table cell's `whitespace-nowrap`.
+ *
+ * Put it first in the classes of the element the kit puts in the top layer:
+ * the `portal` of a dialog, a popover, a menu or a preview card, the
+ * `positioner` of a tooltip. The popup's own classes, on an element inside
+ * that one, set their text styles over it:
+ * `popover.portal(h.div.class(popupInBody))`.
+ */
+export const popupInBody =
+  "cursor-auto select-auto text-wrap whitespace-normal break-normal text-start indent-0 font-sans font-normal text-base normal-case normal-nums not-italic tracking-normal text-shadow-none"
+
+/**
  * The same as `popupInBody`, as inline declarations: what the ports wrote
  * before the classes. To be removed once no port spreads it.
  */
@@ -24,42 +39,3 @@ export const popupInBodyStyle = {
   wordBreak: "normal",
   wordSpacing: "normal"
 } as const
-
-type Edge = "left" | "top" | "right" | "bottom"
-
-// Places an element by the edge `to` instead of the opposite one, `from`, without moving it.
-const placeBy = (element: HTMLElement, from: Edge, to: Edge): void => {
-  const at = element.style[from]
-  if (at === "" || at === "auto") return
-  const page = element.ownerDocument.documentElement
-  // In the top layer it is placed in the page, whatever is around it.
-  const box = element.matches(":popover-open") ? page : element.offsetParent ?? page
-  const space = from === "left" || from === "right"
-    ? box.clientWidth - element.offsetWidth
-    : box.clientHeight - element.offsetHeight
-  element.style[to] = `${space - Number.parseFloat(at)}px`
-  element.style[from] = "auto"
-}
-
-/**
- * Keeps a positioner's edge at its trigger while the popup in it changes size
- * with a transition. The kit places a positioner by `left` and `top` and gives
- * it its new size at once, so above and to the left of the trigger it would
- * slide over the trigger and back: there, while it has transitions, this
- * places it by `bottom` or `right` instead.
- *
- * Call it from a `Mount` on the positioner, at the start and from a
- * `MutationObserver` on its `style` and `data-side`: a second call with nothing
- * new to place changes nothing. It returns whether the popup is `above` its
- * trigger or to the `left` of it, for the edge the popup itself is held by.
- */
-export const placeByTriggerEdge = (positioner: HTMLElement): { readonly above: boolean; readonly left: boolean } => {
-  const { direction, transitionDuration } = getComputedStyle(positioner)
-  const side = positioner.getAttribute("data-side")
-  const above = side === "top"
-  const left = side === "left" || side === (direction === "rtl" ? "inline-end" : "inline-start")
-  const moves = transitionDuration !== "0s"
-  placeBy(positioner, above && moves ? "top" : "bottom", above && moves ? "bottom" : "top")
-  placeBy(positioner, left && moves ? "left" : "right", left && moves ? "right" : "left")
-  return { above, left }
-}

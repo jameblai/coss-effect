@@ -22,7 +22,11 @@
  *   part. Empty: `expect(result.rendered).toEqual([])`, or pinned with
  *   `toMatchInlineSnapshot` when every line is something the kit owns and a
  *   user cannot see. It catches what a screenshot doesn't: a cursor, a
- *   colour a shade off, what is scrolled out of view.
+ *   colour a shade off, an element one pixel out of place, what is covered
+ *   or scrolled out of view. A box of the same size less than a pixel off
+ *   is not listed. An element with no counterpart on the other side is not
+ *   compared here at all: only `pixels` sees it. The list stops at 40 lines
+ *   with `… and N more`: a snapshot never holds that line, split the case.
  *
  * Two more lists are there to read while debugging, and are not asserted:
  * `design` (a `class`, a `data-slot`, a text node or the shape of the tree
@@ -688,9 +692,7 @@ const align = (
     if (index === null || expected === undefined || actual === undefined) continue
     const dx = expected.x - actual.x
     const dy = expected.y - actual.y
-    const offset = Math.max(Math.abs(dx), Math.abs(dy))
-    if (offset < 1 / 128 || offset >= 1) continue
-    if (Math.abs(expected.width - actual.width) > 0.02 || Math.abs(expected.height - actual.height) > 0.02) continue
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 1 / 128 || !lessThanAPixelOff(expected, actual)) continue
     const live = document.querySelector(`[${measureAttribute}="${index}"]`)
     if (!(live instanceof HTMLElement)) continue
     const style = getComputedStyle(live)
@@ -711,6 +713,11 @@ const align = (
     moved.push(effect)
   }
 }
+
+/** The same size, and less than a pixel apart: where the kit's whole-pixel placement puts a popup. */
+const lessThanAPixelOff = (expected: DOMRect, actual: DOMRect): boolean =>
+  Math.abs(expected.width - actual.width) <= 0.02 && Math.abs(expected.height - actual.height) <= 0.02 &&
+  Math.abs(expected.x - actual.x) < 1 && Math.abs(expected.y - actual.y) < 1
 
 const renderedLimit = 40
 
@@ -765,7 +772,9 @@ const compareRendered = (
       }
       for (const [change, properties] of groups) out.push(`${path}${pseudo}: ${properties.join(", ")} ${change}`)
     }
-    if (expected.box !== actual.box) out.push(`${path}: box ${expected.box} is ${actual.box}`)
+    if (expected.box !== actual.box && !lessThanAPixelOff(expected.rect, actual.rect)) {
+      out.push(`${path}: box ${expected.box} is ${actual.box}`)
+    }
   }
   return out.length > renderedLimit
     ? [...out.slice(0, renderedLimit), `… and ${out.length - renderedLimit} more`]

@@ -21,15 +21,15 @@ import { Form as CossForm } from "@coss/ui/components/form"
 import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import { Input as CossInput } from "@coss/ui/components/input"
 import type { Html } from "effect/ui/html"
-import { Dialog, Field, Form } from "effect/ui/kit"
+import { Dialog, DialogTrigger as KitDialogTrigger, Field, Form } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
+import { XIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import {
   DialogBackdrop,
   DialogClose,
   DialogContent,
-  DialogCreateHandle,
   DialogDescription,
   DialogFooter,
   DialogHeader,
@@ -50,13 +50,15 @@ import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
 
-// Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
-const layers = ["[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]"]
-
-// The text styles a popup shown in place would take from what is around its trigger.
+// Text styles around a trigger, which a popup drawn beside it would inherit.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-const triggerAndLayers = ["[data-slot=dialog-trigger]", ...layers]
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
+/** The fonts of the page, as an application sets them. */
+const setFonts = () => {
+  document.documentElement.style.setProperty("--font-sans", "Arial, sans-serif")
+  document.documentElement.style.setProperty("--font-mono", "Courier, monospace")
+}
 
 const open = (h: Html.H<never>, view: (dialog: DialogParts) => unknown) =>
   Dialog(h, { props: { open: true }, onEmit: ignore, view: (dialog) => h.div.children(view(dialog) as never) })
@@ -146,8 +148,7 @@ const profile = ({ bottomStickOnMobile, footer }: ProfileOptions) =>
               })
             )
           )
-      }),
-    scope: triggerAndLayers
+      })
   })
 
 const clauses = [
@@ -224,12 +225,11 @@ const terms = (options: { readonly scrollFade?: boolean }) =>
             ]
           }),
           DialogFooter(h).children(
-            Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel"),
+            // An overflowing panel is a Tab stop and would take the focus, being the first.
+            Button(h, { element: dialog.initialFocus(DialogClose(h, dialog)), variant: "ghost" }).children("Cancel"),
             Button(h, { type: "button" }).children("I agree")
           )
         )),
-    scope: layers,
-    // The first control has the focus, not the panel that scrolls.
     interact: (body) => {
       const viewport = body.querySelector("[data-slot=scroll-area-viewport]")!
       expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight)
@@ -240,15 +240,48 @@ const terms = (options: { readonly scrollFade?: boolean }) =>
 
 const memberFields = [["Name", "Bora Baloglu"], ["Email", "bora@example.com"]] as const
 
-const layerOf = (name: "outer" | "inner") => `[data-slot=dialog-viewport]:has(> .${name})`
-
-/** p-dialog-3: a dialog opened from another one's footer. `innerPanel: false` leaves the outer the only panel. */
-const nested = (options: { readonly inner: boolean; readonly innerPanel?: boolean }, name: "outer" | "inner") => {
+/**
+ * p-dialog-3: a dialog opened from another one's footer, drawn in that footer
+ * or beside the outer popup. `innerPanel: false` leaves the outer the only panel.
+ */
+const nested = (
+  options: { readonly inner: boolean; readonly innerPanel?: boolean; readonly beside?: boolean }
+) => {
   const innerPanel = options.innerPanel !== false
+  const innerPopup = (h: Html.H<never>, inner: DialogParts) =>
+    DialogPopup(h, inner, { showCloseButton: false })?.children(
+      DialogHeader(h).children(
+        DialogTitle(h, inner).children("Edit details"),
+        DialogDescription(h, inner).children("Make changes to the member's information.")
+      ),
+      innerPanel && DialogPanel(h, { class: "grid gap-4", children: Fields(h, memberFields) }),
+      DialogFooter(h, { variant: innerPanel ? "default" : "bare" }).children(
+        Button(h, { element: DialogClose(h, inner), variant: "ghost" }).children("Cancel"),
+        Button(h, { type: "submit" }).children("Save changes")
+      )
+    )
+  const inside = (h: Html.H<never>) =>
+    Dialog(h, {
+      key: "details",
+      props: { open: options.inner },
+      onEmit: ignore,
+      view: (inner) =>
+        DialogFooter(h).children(
+          Button(h, { element: DialogTrigger(h, inner), variant: "outline" }).children("Edit details"),
+          innerPopup(h, inner)
+        )
+    })
+  const besideTrigger = (h: Html.H<never>) =>
+    DialogFooter(h).children(
+      Button(h, {
+        element: KitDialogTrigger(h, { props: { open: options.inner, popupId: "details" } }),
+        variant: "outline"
+      }).children("Edit details")
+    )
   return parity({
     reference: (
       <CossDialog open>
-        <CossDialogPopup className="outer" showCloseButton={false}>
+        <CossDialogPopup showCloseButton={false}>
           <CossDialogHeader>
             <CossDialogTitle>Manage team member</CossDialogTitle>
             <CossDialogDescription>View and manage a user in your team.</CossDialogDescription>
@@ -264,7 +297,7 @@ const nested = (options: { readonly inner: boolean; readonly innerPanel?: boolea
           <CossDialogFooter>
             <CossDialog open={options.inner}>
               <CossDialogTrigger render={<CossButton variant="outline" />}>Edit details</CossDialogTrigger>
-              <CossDialogPopup className="inner" showCloseButton={false}>
+              <CossDialogPopup showCloseButton={false}>
                 <CossDialogHeader>
                   <CossDialogTitle>Edit details</CossDialogTitle>
                   <CossDialogDescription>Make changes to the member&apos;s information.</CossDialogDescription>
@@ -291,7 +324,7 @@ const nested = (options: { readonly inner: boolean; readonly innerPanel?: boolea
         onEmit: ignore,
         view: (outer) =>
           h.div.children(
-            DialogPopup(h, outer, { class: "outer", showCloseButton: false })?.children(
+            DialogPopup(h, outer, { showCloseButton: false })?.children(
               DialogHeader(h).children(
                 DialogTitle(h, outer).children("Manage team member"),
                 DialogDescription(h, outer).children("View and manage a user in your team.")
@@ -305,45 +338,27 @@ const nested = (options: { readonly inner: boolean; readonly innerPanel?: boolea
                   )
                 )
               }),
-              DialogFooter(h).children(
-                Button(h, {
-                  element: DialogTrigger(
-                    h,
-                    // The message type is `never`: there is no message to send.
-                    DialogCreateHandle(h, { id: "details", open: options.inner, onPress: undefined as never })
-                  ),
-                  variant: "outline"
-                }).children("Edit details")
-              )
+              options.beside === true ? besideTrigger(h) : inside(h)
             ),
-            Dialog(h, {
+            options.beside === true && Dialog(h, {
               key: "details",
               props: { id: "details", open: options.inner },
               onEmit: ignore,
-              view: (inner) =>
-                h.div.children(
-                  DialogPopup(h, inner, { class: "inner", showCloseButton: false })?.children(
-                    DialogHeader(h).children(
-                      DialogTitle(h, inner).children("Edit details"),
-                      DialogDescription(h, inner).children("Make changes to the member's information.")
-                    ),
-                    innerPanel && DialogPanel(h, { class: "grid gap-4", children: Fields(h, memberFields) }),
-                    DialogFooter(h, { variant: innerPanel ? "default" : "bare" }).children(
-                      Button(h, { element: DialogClose(h, inner), variant: "ghost" }).children("Cancel"),
-                      Button(h, { type: "submit" }).children("Save changes")
-                    )
-                  )
-                )
+              view: (inner) => h.div.children(innerPopup(h, inner))
             })
           )
-      }),
-    scope: name === "outer" ? ["[data-slot=dialog-backdrop]", layerOf(name)] : [layerOf(name)]
+      })
   })
 }
+
+// Drawn in the outer popup, a nested viewport takes its text colour. It holds no text: its popup sets one.
+const viewportInPopup =
+  'div[2] > div > dialog-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"'
 
 describe("dialog", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
+    document.documentElement.removeAttribute("style")
     await page.viewport(1280, 800)
   })
 
@@ -366,9 +381,7 @@ describe("dialog", () => {
               Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
               DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Title"))
             )
-        }),
-      // An Effect view returns one node, so the trigger and the popup share a wrapper.
-      unwrap: { effect: ["#root > div"] }
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -411,9 +424,7 @@ describe("dialog", () => {
                 )
               )
             )
-        }),
-      // Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
-      scope: ["[data-slot=dialog-trigger]", "[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]"]
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -439,8 +450,7 @@ describe("dialog", () => {
               DialogPopup(h, dialog, { showCloseButton: false, bottomStickOnMobile: false, class: "max-w-sm" })
                 ?.children(DialogFooter(h, { variant: "bare", class: "gap-4" }).children(Button(h).children("Save")))
             )
-        }),
-      scope: ["[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]"]
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -468,33 +478,22 @@ describe("dialog", () => {
       })
     }
 
-    it(`a dialog that another one opens from its footer, closed, ${screen}`, async () => {
-      await page.viewport(width, height)
-      const result = await nested({ inner: false }, "outer")
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-    })
-
-    it(`the dialog behind a nested one, ${screen}`, async () => {
-      await page.viewport(width, height)
-      const result = await nested({ inner: true }, "outer")
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-    })
-
-    it(`the nested dialog, ${screen}`, async () => {
-      await page.viewport(width, height)
-      const result = await nested({ inner: true }, "inner")
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-    })
-
-    it(`a nested dialog without a panel, under one that has one, ${screen}`, async () => {
-      await page.viewport(width, height)
-      const result = await nested({ inner: true, innerPanel: false }, "inner")
-      expect(result.pixels).toEqual([])
-      expect(result.rendered).toEqual([])
-    })
+    for (
+      const [name, options] of [
+        ["a dialog that another one opens from its footer, closed", { inner: false }],
+        ["a nested dialog", { inner: true }],
+        ["a nested dialog without a panel, under one that has one", { inner: true, innerPanel: false }],
+        ["a nested dialog drawn beside the outer popup", { inner: true, beside: true }],
+        ["a nested dialog drawn beside, without a panel", { inner: true, beside: true, innerPanel: false }]
+      ] as const
+    ) {
+      it(`${name}, ${screen}`, async () => {
+        await page.viewport(width, height)
+        const result = await nested(options)
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual(options.inner && !("beside" in options) ? [viewportInPopup] : [])
+      })
+    }
   }
 
   it("edit profile, in the dark theme", async () => {
@@ -529,8 +528,7 @@ describe("dialog", () => {
             ),
             DialogPanel(h, { class: "p-2", children: ["Body"] }),
             DialogFooter(h, { class: "gap-4 px-4" }).children(DialogClose(h, dialog).children("Plain close"))
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -563,44 +561,70 @@ describe("dialog", () => {
               children: ["Body"]
             }),
             DialogFooter(h, { element: h.footer.class("own"), variant: "bare" }).children("Actions")
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("the close button renamed, placed elsewhere and disabled", async () => {
+  it("a close button of the caller's own, renamed and placed elsewhere", async () => {
     const result = await parity({
       reference: (
         <CossDialog open>
-          <CossDialogPopup
-            closeProps={{ "aria-label": "Dismiss", className: "absolute start-2 top-2", disabled: true, id: "dismiss" }}
-          >
+          <CossDialogPopup closeProps={{ "aria-label": "Dismiss", className: "absolute start-2 top-2" }}>
             <CossDialogTitle>Title</CossDialogTitle>
           </CossDialogPopup>
         </CossDialog>
       ),
       effect: (h) =>
         open(h, (dialog) =>
-          DialogPopup(h, dialog, {
-            closeProps: {
-              "aria-label": "Dismiss",
+          DialogPopup(h, dialog, { showCloseButton: false })?.children(
+            DialogTitle(h, dialog).children("Title"),
+            Button(h, {
               class: "absolute start-2 top-2",
-              element: h.button.attrs({ disabled: "", id: "dismiss" })
-            }
-          })?.children(DialogTitle(h, dialog).children("Title"))),
-      scope: layers
+              element: DialogClose(h, dialog).attr("aria-label", "Dismiss"),
+              size: "icon",
+              variant: "ghost"
+            }).children(XIcon(h))
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("inside an ancestor with text styles of its own", async () => {
+  it("the corner's close button, hovered", async () => {
     const result = await parity({
       reference: (
         <CossDialog open>
-          <CossDialogTrigger render={<CossButton variant="outline" />}>Open</CossDialogTrigger>
+          <CossDialogPopup>
+            <CossDialogHeader>
+              <CossDialogTitle>Title</CossDialogTitle>
+            </CossDialogHeader>
+          </CossDialogPopup>
+        </CossDialog>
+      ),
+      effect: (h) =>
+        open(h, (dialog) =>
+          DialogPopup(h, dialog)?.children(DialogHeader(h).children(DialogTitle(h, dialog).children("Title")))),
+      interact: async (body) => {
+        const close = body.querySelector("[aria-label=Close]")!
+        await userEvent.hover(body.querySelector("[data-slot=dialog-title]")!)
+        await userEvent.hover(close)
+        expect(close.matches(":hover")).toBe(true)
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("in text styled another way", async () => {
+    setFonts()
+    const result = await parity({
+      reference: (
+        <CossDialog open>
+          <div className={styledAncestor}>
+            <CossDialogTrigger render={<CossButton variant="outline" />}>Open</CossDialogTrigger>
+          </div>
           <CossDialogPopup>
             <CossDialogHeader>
               <CossDialogTitle>Edit profile</CossDialogTitle>
@@ -624,27 +648,26 @@ describe("dialog", () => {
           props: { open: true },
           onEmit: ignore,
           view: (dialog) =>
-              h.div.class(styledAncestor).children(
-                Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
-                DialogPopup(h, dialog)?.children(
-                  DialogHeader(h).children(
-                    DialogTitle(h, dialog).children("Edit profile"),
-                    DialogDescription(h, dialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
-                  ),
-                  DialogPanel(h, {
-                    children: [
-                      h.p.children("Version 1.10"),
-                      Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
-                    ]
-                  }),
-                  DialogFooter(h).children(
-                    "Not saved",
-                    Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel")
-                  )
+            h.div.class(styledAncestor).children(
+              Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
+              DialogPopup(h, dialog)?.children(
+                DialogHeader(h).children(
+                  DialogTitle(h, dialog).children("Edit profile"),
+                  DialogDescription(h, dialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                ),
+                DialogPanel(h, {
+                  children: [
+                    h.p.children("Version 1.10"),
+                    Input(h, {}).attrs({ "aria-label": "Name", type: "text", value: "Margaret Welsh" })
+                  ]
+                }),
+                DialogFooter(h).children(
+                  "Not saved",
+                  Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel")
                 )
               )
-        }),
-      scope: layers
+            )
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -676,8 +699,7 @@ describe("dialog", () => {
               Button(h, { variant: "outline" }).attr("id", "archive").children("Archive"),
               DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Edit"))
             )
-        }),
-      scope: ["[data-slot=dialog-trigger]", "[data-slot=separator]", "#archive", ...(isOpen ? layers : [])]
+        })
     })
 
   it("in a Group that the kit's view returns, closed", async () => {
@@ -690,19 +712,6 @@ describe("dialog", () => {
     const result = await inGroup(true)
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
-  })
-
-  it("a handle only fits a view of its own messages, and `element` may be undefined", () => {
-    type HeaderElement = ReturnType<Html.H<"Saved">["header"]["attr"]>
-    const misuse = (h: Html.H<"RequestedOpen">, other: Html.H<"Saved">, element: HeaderElement | undefined) => {
-      const handle = DialogCreateHandle(h, { id: "edit", onPress: "RequestedOpen", open: false })
-      DialogTrigger(h, handle).attr("id", "trigger").children("Edit")
-      // @ts-expect-error a press would send the other view a message it doesn't know
-      DialogTrigger(other, handle)
-      DialogHeader(other, { element }).children("Edit")
-      DialogFooter(other, { element, variant: "bare" }).children("Save")
-    }
-    expect(misuse).toBeTypeOf("function")
   })
 
   it("the layers composed by hand", async () => {
@@ -726,8 +735,7 @@ describe("dialog", () => {
             DialogViewport(h, dialog, { class: "p-2" }).children(
               dialog.popup(h.div).children(DialogTitle(h, dialog).children("Title"))
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -748,14 +756,16 @@ describe("dialog", () => {
           onEmit: ignore,
           view: (dialog) =>
             h.div.children(DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Title")))
-        }),
-      scope: layers
+        })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
+    // Neither side shows anything: the kit hides the portal around the layers, and makes them inert.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > dialog-backdrop: display "none" is "block"",
         "div[2] > dialog-backdrop: pointer-events "auto" is "none"",
+        "div[2] > dialog-viewport: display "none" is "grid"",
+        "div[2] > dialog-viewport > dialog-popup: display "none" is "flex"",
         "div[2] > dialog-viewport > dialog-popup: interactivity "auto" is "inert"",
       ]
     `)

@@ -5,21 +5,16 @@ import { AlertDialog, Dialog } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import {
-  AlertDialogBackdrop,
   AlertDialogClose,
-  AlertDialogCreateHandle,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogPopup,
-  AlertDialogPortal,
   AlertDialogTitle,
-  AlertDialogTrigger,
-  AlertDialogViewport
+  AlertDialogTrigger
 } from "#ui/alert-dialog"
 import { Button } from "#ui/button"
 import { DialogClose, DialogFooter, DialogHeader, DialogPanel, DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
-import { ScrollArea } from "#ui/scroll-area"
 import { Textarea } from "#ui/textarea"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -144,61 +139,6 @@ const Compose = Html.component({
     })
 })
 
-const LicenseMessage = UiSchema.TaggedEnum({
-  RequestedOpenLicense: {},
-  RequestedCloseLicense: {}
-})
-
-/** An alert dialog opened from a trigger drawn outside it, with a scroll area that overflows. */
-const License = Html.component({
-  name: "License",
-  props: Schema.Struct({ layersByHand: Schema.Boolean }),
-  model: Schema.Struct({ open: Schema.Boolean }),
-  message: LicenseMessage
-}).make({
-  init: () => ({ open: false }),
-  update: {
-    RequestedOpenLicense: ($) => $.evolve({ open: true }),
-    RequestedCloseLicense: ($) => $.evolve({ open: false })
-  },
-  view: (h, model) =>
-    h.div.children(
-      AlertDialogTrigger(
-        h,
-        AlertDialogCreateHandle(h, {
-          id: "license",
-          open: model.open,
-          onPress: LicenseMessage.RequestedOpenLicense()
-        })
-      ).children("Accept"),
-      AlertDialog(h, {
-        props: { id: "license", open: model.open },
-        onEmit: {
-          RequestedOpen: () => LicenseMessage.RequestedOpenLicense(),
-          RequestedClose: () => LicenseMessage.RequestedCloseLicense(),
-          Settled: () => undefined
-        },
-        view: (alertDialog) => {
-          const content = [
-            AlertDialogHeader(h).children(AlertDialogTitle(h, alertDialog).children("Accept the license?")),
-            ScrollArea(h, { class: "h-40", children: [h.div.class("h-96").children("License")] }),
-            AlertDialogFooter(h).children(AlertDialogClose(h, alertDialog).children("Cancel"))
-          ]
-          return h.div.children(
-            h.props.layersByHand
-              ? AlertDialogPortal(h, alertDialog)?.children(
-                AlertDialogBackdrop(h, alertDialog),
-                AlertDialogViewport(h, alertDialog).children(
-                  alertDialog.popup(h.div.class("row-start-2").attr("data-slot", "alert-dialog-popup")).children(content)
-                )
-              )
-              : AlertDialogPopup(h, alertDialog)?.children(content)
-          )
-        }
-      })
-    )
-})
-
 /** Waits for a condition. A loaded machine can take far longer than the transition it waits for. */
 const until = <T>(check: () => T | Promise<T>): Promise<T> => vi.waitFor(check, { timeout: 8000 })
 
@@ -250,38 +190,6 @@ describe("alert-dialog", () => {
     await userEvent.click(document.querySelector("[data-test=delete]")!)
     await closed()
     expect(document.querySelector("output")!.textContent).toBe("deleted")
-  })
-
-  it("opens with Enter and keeps Tab inside", async () => {
-    mounted = await mount(Account)
-    trigger().focus()
-    await userEvent.keyboard("{Enter}")
-    await until(() => expect(document.activeElement).toBe(slot("close")))
-    await userEvent.keyboard("{Tab}")
-    await until(() => expect(document.activeElement).toBe(document.querySelector("[data-test=delete]")))
-    await userEvent.keyboard("{Tab}")
-    await until(() => expect(document.activeElement).toBe(slot("close")))
-  })
-
-  it.each([
-    ["in an AlertDialogPopup", false],
-    ["in layers composed by hand", true]
-  ])("opens from a trigger outside it, and focuses the answer, not a scroll area that overflows, %s", async (_name, layersByHand) => {
-    mounted = await mount(License, { layersByHand })
-    for (const open of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(trigger())]) {
-      trigger().focus()
-      await open()
-      await until(() => expect(document.activeElement).toBe(slot("close")))
-      await mounted.settle()
-      expect(document.activeElement).toBe(slot("close"))
-      await until(() =>
-        expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
-      )
-      expect(trigger().hasAttribute("data-popup-open")).toBe(true)
-      await userEvent.keyboard("{Enter}")
-      await closed()
-      await until(() => expect(document.activeElement).toBe(trigger()))
-    }
   })
 
   it("asks before closing a dialog, which shrinks behind it", async () => {

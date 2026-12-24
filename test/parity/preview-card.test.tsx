@@ -10,7 +10,8 @@ import {
 import type { Html } from "effect/ui/html"
 import { PreviewCard, type PreviewCardProps } from "effect/ui/kit"
 import { CornerUpLeftIcon as CossCornerUpLeftIcon, StarIcon as CossStarIcon } from "lucide-react"
-import { describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { buttonVariants } from "#ui/button"
 import { HoverCardContent, HoverCardTrigger, PreviewCardPopup, PreviewCardTrigger, previewCardDefaults } from "#ui/preview-card"
@@ -21,8 +22,16 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // The trigger sits in the middle of a tall box, so the card fits below it, the only side coss places it on.
 const frame = "flex h-[30rem] items-center justify-center"
 
-// Base UI moves the positioner to a portal at the end of <body>. The kit's portal is a popover in place.
-const scope = ["[data-slot=preview-card-trigger]", "[data-slot=preview-card-positioner]"]
+// The theme names its fonts by variables an app sets on <html>. Without them, `font-mono` changes nothing.
+const root = document.documentElement
+beforeEach(() => {
+  root.style.setProperty("--font-sans", "Arial, sans-serif")
+  root.style.setProperty("--font-mono", "Courier New, monospace")
+})
+afterEach(() => {
+  root.removeAttribute("style")
+  root.classList.remove("dark")
+})
 
 const StarIcon = <Msg,>(h: Html.H<Msg>) =>
   Icon(h, "star", [["path", {
@@ -34,18 +43,20 @@ const CornerUpLeftIcon = <Msg,>(h: Html.H<Msg>) =>
   })
 
 interface Case {
+  readonly frame?: string
   /** coss's `PreviewCardPopup` props. */
   readonly popup?: Record<string, unknown>
   /** The kit's placement props, beside `open` and `sideOffset`. */
   readonly props?: Partial<PreviewCardProps>
   readonly class?: string
+  readonly interact?: (body: HTMLElement) => Promise<void>
 }
 
 // A link with a short preview. The trigger has an id, so the card knows which link it is open for.
 const openCase = (c: Case) =>
   parity({
     reference: (
-      <div className={frame}>
+      <div className={c.frame ?? frame}>
         <CossPreviewCard open>
           <CossPreviewCardTrigger href="#typography" id="typography">typography</CossPreviewCardTrigger>
           <CossPreviewCardPopup {...c.popup}>Typography is the art of arranging type.</CossPreviewCardPopup>
@@ -57,15 +68,60 @@ const openCase = (c: Case) =>
         props: { open: true, triggerId: "typography", ...previewCardDefaults, ...c.props },
         onEmit: ignore,
         view: (previewCard) =>
-          h.div.class(frame).children(
+          h.div.class(c.frame ?? frame).children(
             PreviewCardTrigger(h, previewCard, { element: h.a.attrs({ href: "#typography", id: "typography" }) })
               .children("typography"),
             PreviewCardPopup(h, previewCard, { class: c.class })?.children("Typography is the art of arranging type.")
           )
       }),
-    scope
+    interact: c.interact
   })
 
+// The styles of the text around a link, all of them inherited, in a table cell.
+const cell = "h-[30rem] text-center font-mono text-xs uppercase italic whitespace-nowrap"
+const longText = "A paragraph that is long enough to wrap in the card, unless the cell's styles reach it."
+
+const inCell = () =>
+  parity({
+    reference: (
+      <div className="bg-background text-foreground">
+        <table className="w-full">
+          <tbody>
+            <tr>
+              <td className={cell}>
+                <CossPreviewCard open>
+                  <CossPreviewCardTrigger href="#typography" id="typography">typography</CossPreviewCardTrigger>
+                  <CossPreviewCardPopup>{longText}</CossPreviewCardPopup>
+                </CossPreviewCard>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    ),
+    effect: (h) =>
+      PreviewCard(h, {
+        props: { open: true, triggerId: "typography", ...previewCardDefaults },
+        onEmit: ignore,
+        view: (previewCard) =>
+          h.div.class("bg-background text-foreground").children(
+            h.table.class("w-full").children(
+              h.tbody(
+                h.tr(
+                  h.td.class(cell).children(
+                    PreviewCardTrigger(h, previewCard, { element: h.a.attrs({ href: "#typography", id: "typography" }) })
+                      .children("typography"),
+                    PreviewCardPopup(h, previewCard)?.children(longText)
+                  )
+                )
+              )
+            )
+          )
+      })
+  })
+
+// What the pinned lines of an open card come from. The kit holds the gap to the link as padding on the positioner,
+// and places it with `left` and `top` from an empty box in the top layer, not with a `transform`.
 describe("preview-card", () => {
   it("closed: the link alone", async () => {
     const result = await parity({
@@ -95,8 +151,6 @@ describe("preview-card", () => {
   it("open, below by default", async () => {
     const result = await openCase({})
     expect(result.pixels).toEqual([])
-    // The kit's `sideOffset` is padding inside the positioner, which it places with `left` and `top` on whole
-    // pixels where Base UI uses a `transform`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: block-size, height "74px" is "78px"",
@@ -115,18 +169,17 @@ describe("preview-card", () => {
   it("aligned to the start", async () => {
     const result = await openCase({ popup: { align: "start" }, props: { align: "start" } })
     expect(result.pixels).toEqual([])
-    // As "open, below by default": the kit's padding offset and `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: block-size, height "74px" is "78px"",
         "div[2] > preview-card-positioner: bottom, inset-block-end "726px" is "-330px"",
         "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
-        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-855px"",
-        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "599px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-856px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "600px"",
         "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 37px" is "128px 39px"",
-        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 599, 256)" is "none"",
-        "div[2] > preview-card-positioner: box 599,256 256×74 is 599,252 256×78",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 600, 256)" is "none"",
+        "div[2] > preview-card-positioner: box 600,256 256×74 is 600,252 256×78",
       ]
     `)
   })
@@ -138,18 +191,17 @@ describe("preview-card", () => {
       props: { align: "end", sideOffset: 8 }
     })
     expect(result.pixels).toEqual([])
-    // As "open, below by default": the kit's padding offset and `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: block-size, height "54px" is "62px"",
         "div[2] > preview-card-positioner: bottom, inset-block-end "746px" is "-314px"",
         "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
-        "div[2] > preview-card-positioner: inset-inline-end, right "960px" is "-681px"",
-        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "361px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "960px" is "-680px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "360px"",
         "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "8px"",
         "div[2] > preview-card-positioner: perspective-origin, transform-origin "160px 27px" is "160px 31px"",
-        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 361, 260)" is "none"",
-        "div[2] > preview-card-positioner: box 361,260 320×54 is 361,252 320×62",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 360, 260)" is "none"",
+        "div[2] > preview-card-positioner: box 360,260 320×54 is 360,252 320×62",
       ]
     `)
   })
@@ -216,12 +268,10 @@ describe("preview-card", () => {
                 )
               )
             )
-        }),
-      scope
+        })
     })
     expect(result.pixels).toEqual([])
-    // A `<button>` against the kit's `<a>`, and as "open, below by default": the kit's padding offset and
-    // `left` and `top` placement.
+    // The trigger is the kit's `<a>`, where the design draws a `<button>`.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div > preview-card-trigger: appearance "button" is "none"",
@@ -258,11 +308,9 @@ describe("preview-card", () => {
               HoverCardTrigger(h, previewCard, { element: h.a.attrs({ href: "#docs", id: "docs" }) }).children("docs"),
               HoverCardContent(h, previewCard, { class: "w-48" })?.children("Read the docs")
             )
-        }),
-      scope
+        })
     })
     expect(result.pixels).toEqual([])
-    // As "open, below by default": the kit's padding offset and `left` and `top` placement.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > preview-card-positioner: block-size, height "54px" is "58px"",
@@ -278,72 +326,123 @@ describe("preview-card", () => {
     `)
   })
 
-  it("kept mounted while closed, with attributes and a style of its own", async () => {
-    const result = await parity({
-      reference: (
-        <div className={frame}>
-          <CossPreviewCard>
-            <CossPreviewCardTrigger href="#typography" id="typography">typography</CossPreviewCardTrigger>
-            <CossPreviewCardPopup aria-label="Preview" portalProps={{ keepMounted: true }} style={{ maxWidth: "10rem" }}>
-              Typography is the art of arranging type.
-            </CossPreviewCardPopup>
-          </CossPreviewCard>
-        </div>
-      ),
-      effect: (h) =>
-        PreviewCard(h, {
-          props: { open: false, keepMounted: true, ...previewCardDefaults },
-          onEmit: ignore,
-          view: (previewCard) =>
-            h.div.class(frame).children(
-              PreviewCardTrigger(h, previewCard, { element: h.a.attrs({ href: "#typography", id: "typography" }) })
-                .children("typography"),
-              PreviewCardPopup(h, previewCard, {
-                element: h.div.attr("aria-label", "Preview").style({ maxWidth: "10rem" })
-              })?.children("Typography is the art of arranging type.")
-            )
-        }),
-      scope
-    })
+  it("as wide as its content, with a class", async () => {
+    const result = await openCase({ class: "w-auto", popup: { className: "w-auto" } })
     expect(result.pixels).toEqual([])
-    // Both hide it: Base UI parks a closed positioner, transparent, at the corner, and
-    // the closed portal of the kit has no box.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "div[2] > preview-card-positioner: inline-size, width "auto" is "max-content"",
-        "div[2] > preview-card-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
-        "div[2] > preview-card-positioner: opacity "0" is "1"",
-        "div[2] > preview-card-positioner: position "fixed" is "absolute"",
+        "div[2] > preview-card-positioner: block-size, height "54px" is "58px"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "746px" is "-310px"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1002.41px" is "-778.594px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "501px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "138.797px 27px" is "138.797px 29px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 501, 256)" is "none"",
+        "div[2] > preview-card-positioner: --transform-origin "139.00000000000003px -4px" is "139px -4px"",
+        "div[2] > preview-card-positioner: box 501,256 277.59×54 is 501,252 277.59×58",
       ]
     `)
   })
 
-  it("has the text styles it has in the reference, where it is a child of <body>, in a styled container", async () => {
-    const styled = `${frame} text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums`
-    const text = "A paragraph that is long enough to wrap in the card, unless the container's styles reach it."
-    const result = await parity({
-      reference: (
-        <div className={styled}>
-          <CossPreviewCard open>
-            <CossPreviewCardTrigger className="w-32" href="#typography">typography</CossPreviewCardTrigger>
-            <CossPreviewCardPopup><p>{text}</p></CossPreviewCardPopup>
-          </CossPreviewCard>
-        </div>
-      ),
-      effect: (h) =>
-        PreviewCard(h, {
-          props: { open: true, ...previewCardDefaults },
-          onEmit: ignore,
-          view: (previewCard) =>
-            h.div.class(styled).children(
-              PreviewCardTrigger(h, previewCard, { class: "w-32", element: h.a.attr("href", "#typography") })
-                .children("typography"),
-              PreviewCardPopup(h, previewCard)?.children(h.p.children(text))
-            )
-        }),
-      scope: "[data-slot=preview-card-content]"
+  it("in the dark", async () => {
+    root.classList.add("dark")
+    const result = await openCase({ frame: `${frame} bg-background text-foreground` })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > preview-card-positioner: block-size, height "74px" is "78px"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "726px" is "-330px"",
+        "div[2] > preview-card-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 37px" is "128px 39px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 512, 256)" is "none"",
+        "div[2] > preview-card-positioner: box 512,256 256×74 is 512,252 256×78",
+      ]
+    `)
+  })
+
+  it("with the link hovered", async () => {
+    const result = await openCase({
+      interact: (body) => userEvent.hover(body.querySelector("[data-slot=preview-card-trigger]")!)
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > preview-card-positioner: block-size, height "74px" is "78px"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "726px" is "-330px"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 37px" is "128px 39px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 512, 256)" is "none"",
+        "div[2] > preview-card-positioner: box 512,256 256×74 is 512,252 256×78",
+      ]
+    `)
+  })
+
+  it("with the link focused", async () => {
+    const result = await openCase({ interact: () => userEvent.keyboard("{Tab}") })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > preview-card-positioner: block-size, height "74px" is "78px"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "726px" is "-330px"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 37px" is "128px 39px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 512, 256)" is "none"",
+        "div[2] > preview-card-positioner: box 512,256 256×74 is 512,252 256×78",
+      ]
+    `)
+  })
+
+  it("in a table cell with text styles of its own, which stop at the card", async () => {
+    const result = await inCell()
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > preview-card-positioner: block-size, height "94px" is "98px"",
+        "div[2] > preview-card-positioner: border-collapse "separate" is "collapse"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "706px" is "-345px"",
+        "div[2] > preview-card-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.269 0 none)"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "247px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 47px" is "128px 49px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 512, 251)" is "none"",
+        "div[2] > preview-card-positioner: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
+        "div[2] > preview-card-positioner: box 512,251 256×94 is 512,247 256×98",
+      ]
+    `)
+  })
+
+  it("in a table cell with text styles of its own, in the dark", async () => {
+    root.classList.add("dark")
+    const result = await inCell()
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > preview-card-positioner: block-size, height "94px" is "98px"",
+        "div[2] > preview-card-positioner: border-collapse "separate" is "collapse"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "706px" is "-345px"",
+        "div[2] > preview-card-positioner: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "rgb(0, 0, 0)" is "oklch(0.97 0 none)"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "247px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1024px" is "-768px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "512px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "128px 47px" is "128px 49px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 512, 251)" is "none"",
+        "div[2] > preview-card-positioner: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
+        "div[2] > preview-card-positioner: box 512,251 256×94 is 512,247 256×98",
+      ]
+    `)
   })
 })

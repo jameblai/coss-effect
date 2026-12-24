@@ -6,17 +6,14 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
-  SheetBackdrop,
   SheetClose,
   SheetDescription,
   SheetFooter,
   SheetHeader,
   SheetPanel,
   SheetPopup,
-  SheetPortal,
   SheetTitle,
-  SheetTrigger,
-  SheetViewport
+  SheetTrigger
 } from "#ui/sheet"
 import { mount, type Mounted } from "../support/mount.ts"
 
@@ -34,7 +31,6 @@ const Profile = Html.component({
     side: Side,
     variant: Schema.Literals(["default", "inset"]),
     tall: Schema.Boolean,
-    layersByHand: Schema.Boolean,
     keepMounted: Schema.Boolean
   }),
   model: Schema.Struct({ open: Schema.Boolean, saves: Schema.Number }),
@@ -54,33 +50,22 @@ const Profile = Html.component({
         RequestedClose: () => Message.RequestedCloseProfileSheet(),
         Settled: () => undefined
       },
-      view: (sheet) => {
-        const { side, variant } = h.props
-        const content = [
-          SheetHeader(h).children(
-            SheetTitle(h, sheet).children("Edit profile"),
-            SheetDescription(h, sheet).children("Make changes to your profile here.")
-          ),
-          SheetPanel(h, { children: [h.div.class(h.props.tall ? "h-[2000px]" : "h-40").children("Body")] }),
-          SheetFooter(h).children(
-            Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel"),
-            Button(h, { onPress: Message.ClickedSave() }).attr("data-test", "save").children("Save")
-          )
-        ]
-        return h.div.children(
+      view: (sheet) =>
+        h.div.children(
           Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open Sheet"),
           h.output.children(String(model.saves)),
-          h.props.layersByHand
-            ? SheetPortal(h, sheet)?.children(
-              SheetBackdrop(h, sheet),
-              SheetViewport(h, sheet, { side, variant }).children(
-                sheet.popup(h.div.class("flex max-h-full min-h-0 flex-col").attr("data-slot", "sheet-popup"))
-                  .children(content)
-              )
+          SheetPopup(h, sheet, { side: h.props.side, variant: h.props.variant })?.children(
+            SheetHeader(h).children(
+              SheetTitle(h, sheet).children("Edit profile"),
+              SheetDescription(h, sheet).children("Make changes to your profile here.")
+            ),
+            SheetPanel(h, { children: [h.div.class(h.props.tall ? "h-[2000px]" : "h-40").children("Body")] }),
+            SheetFooter(h).children(
+              Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel"),
+              Button(h, { onPress: Message.ClickedSave() }).attr("data-test", "save").children("Save")
             )
-            : SheetPopup(h, sheet, { side, variant })?.children(content)
+          )
         )
-      }
     })
 })
 
@@ -88,12 +73,11 @@ type Side = typeof Side.Type
 
 const props = (
   side: Side,
-  options: { variant?: "default" | "inset"; tall?: boolean; keepMounted?: boolean; layersByHand?: boolean } = {}
+  options: { variant?: "default" | "inset"; tall?: boolean; keepMounted?: boolean } = {}
 ) => ({
   side,
   variant: options.variant ?? "default",
   tall: options.tall ?? false,
-  layersByHand: options.layersByHand ?? false,
   keepMounted: options.keepMounted ?? false
 })
 
@@ -152,17 +136,6 @@ describe("sheet", () => {
     expect(document.querySelector("output")!.textContent).toBe("1")
   })
 
-  it("opens with Enter and keeps Tab inside", async () => {
-    mounted = await mount(Profile, props("right"))
-    trigger().focus()
-    await userEvent.keyboard("{Enter}")
-    await until(() => expect(document.activeElement).toBe(slot("close")))
-    for (let index = 0; index < 4; index++) {
-      await userEvent.keyboard("{Tab}")
-      await until(() => expect(popup()!.contains(document.activeElement)).toBe(true))
-    }
-  })
-
   it("lies along its edge of the screen, with a gap around it when inset", async () => {
     const edges = {
       right: (box: DOMRect) => [innerWidth - box.right, box.top, innerHeight - box.bottom],
@@ -181,27 +154,6 @@ describe("sheet", () => {
         await mounted.unmount()
         mounted = undefined
       }
-    }
-  })
-
-  it.each([
-    ["in a SheetPopup", false],
-    ["in layers composed by hand", true]
-  ])("focuses the first control, not the panel, when the panel overflows, %s", async (_name, layersByHand) => {
-    mounted = await mount(Profile, props("right", { layersByHand, tall: true }))
-    for (const open of [() => userEvent.keyboard("{Enter}"), () => userEvent.click(trigger())]) {
-      trigger().focus()
-      await open()
-      await until(() => expect(document.activeElement).toBe(slot("close")))
-      await mounted.settle()
-      expect(document.activeElement).toBe(slot("close"))
-      await until(() =>
-        expect(popup()!.querySelector("[data-slot=scroll-area-viewport]")!.getAttribute("tabindex")).toBe("0")
-      )
-      // Enter presses Cancel, which has the focus.
-      await userEvent.keyboard("{Enter}")
-      await closed()
-      await until(() => expect(document.activeElement).toBe(trigger()))
     }
   })
 

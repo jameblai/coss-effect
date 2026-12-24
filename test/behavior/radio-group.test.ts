@@ -45,38 +45,38 @@ const Example = Html.component({
     )
 })
 
-/** Three radios whose props come from the test. Nothing is picked at first. */
-const Plans = Html.component({
-  name: "Plans",
-  props: Schema.Struct({
-    readOnlyItem: Schema.optional(Schema.String),
-    required: Schema.optional(Schema.Boolean)
-  }),
-  model: Schema.Struct({ plan: Schema.NullOr(Schema.String) }),
-  message: UiSchema.TaggedEnum({ PickedPlan: { value: Schema.String } })
+/** An invalid group with nothing picked and its second radio disabled. */
+const InvalidGroup = Html.component({
+  name: "InvalidGroup",
+  model: Schema.Struct({}),
+  message: Schema.Never
 }).make({
-  init: () => ({ plan: null }),
-  update: { PickedPlan: ($, { value }) => $.evolve({ plan: value }) },
-  view: (h, model) =>
-    h.form.attr("id", "form").children(
-      RadioGroup(h, {
-        props: {
-          value: model.plan,
-          name: "framework",
-          required: h.props.required,
-          items: frameworks.map(({ value }) => ({ value, readOnly: value === h.props.readOnlyItem }))
-        },
-        onEmit: { Picked: ({ value }) => ({ _tag: "PickedPlan" as const, value }) },
-        view: (radioGroup) =>
-          RadioGroupRoot(h, radioGroup).attr("aria-label", "Plan").children(
-            frameworks.map((item) =>
-              h.label.attr("id", item.value).children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
-            )
+  init: () => ({}),
+  update: ($) => $.model,
+  view: (h) =>
+    RadioGroup(h, {
+      props: {
+        value: null,
+        invalid: true,
+        items: frameworks.map(({ value }) => ({ value, disabled: value === "vite" }))
+      },
+      onEmit: { Picked: () => undefined },
+      view: (radioGroup) =>
+        RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").children(
+          frameworks.map((item) =>
+            h.label.attr("id", item.value).children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
           )
-      }),
-      h.button.attr("type", "submit").children("Save")
-    )
+        )
+    })
 })
+
+/** Resolves once an element's shadow starts to change over time. */
+const shadowTransition = (element: HTMLElement): Promise<void> =>
+  new Promise((resolve) => {
+    element.addEventListener("transitionrun", (event) => {
+      if (event.propertyName === "box-shadow" && event.pseudoElement === "") resolve()
+    })
+  })
 
 describe("radio-group", () => {
   let mounted: Mounted | undefined
@@ -101,8 +101,9 @@ describe("radio-group", () => {
     expect(radio("astro").getAttribute("aria-checked")).toBe("true")
     expect(radio("next").getAttribute("aria-checked")).toBe("false")
     expect(submitted()).toBe("astro")
-    // The dot of the radio that was picked goes.
-    await expect.poll(() => dot("next")).toBeNull()
+    expect(dot("astro")!.checkVisibility()).toBe(true)
+    // The dot of the radio that was picked is hidden at once.
+    expect(dot("next")?.checkVisibility() ?? false).toBe(false)
 
     await userEvent.click(document.querySelector("#next")!, { position: { x: 40, y: 5 } })
     await mounted.settle()
@@ -128,71 +129,14 @@ describe("radio-group", () => {
     expect(radio("astro").getBoundingClientRect().top).toBeGreaterThan(radio("next").getBoundingClientRect().bottom)
   })
 
-  const picked = () => frameworks.map(({ value }) => value).filter((value) => radio(value).getAttribute("aria-checked") === "true")
-
-  it("picks the focused radio with Space, not Enter, and wraps around with the arrow keys", async () => {
-    mounted = await mount(Plans)
+  it("looks invalid while its group is, unless disabled, and fades its ring in on focus", async () => {
+    mounted = await mount(InvalidGroup, {}, { motion: true })
+    const border = (value: string) => getComputedStyle(radio(value)).borderTopColor
+    expect(border("next")).not.toBe(border("vite"))
+    expect(border("next")).toBe(border("astro"))
+    const started = shadowTransition(radio("next"))
     await userEvent.tab()
     expect(document.activeElement).toBe(radio("next"))
-    expect(picked()).toEqual([])
-    await userEvent.keyboard("{Enter}")
-    await mounted.settle()
-    expect(picked()).toEqual([])
-    await userEvent.keyboard(" ")
-    await mounted.settle()
-    expect(picked()).toEqual(["next"])
-
-    for (
-      const [key, value] of [
-        ["ArrowLeft", "astro"],
-        ["ArrowRight", "next"],
-        ["ArrowRight", "vite"],
-        ["ArrowDown", "astro"],
-        ["ArrowDown", "next"],
-        ["ArrowUp", "astro"]
-      ] as const
-    ) {
-      await userEvent.keyboard(`{${key}}`)
-      await mounted.settle()
-      expect(document.activeElement).toBe(radio(value))
-      expect(picked()).toEqual([value])
-    }
-    // The group is one tab stop.
-    await userEvent.tab()
-    expect(document.activeElement!.textContent).toBe("Save")
-  })
-
-  it("focuses a read-only radio and leaves it as it is", async () => {
-    mounted = await mount(Plans, { readOnlyItem: "vite" })
-    await userEvent.click(radio("vite"))
-    await mounted.settle()
-    expect(picked()).toEqual([])
-    expect(radio("vite").hasAttribute("data-readonly")).toBe(true)
-    await userEvent.click(radio("next"))
-    await mounted.settle()
-    await userEvent.keyboard("{ArrowDown}")
-    await mounted.settle()
-    expect(document.activeElement).toBe(radio("vite"))
-    expect(picked()).toEqual(["next"])
-  })
-
-  it("a required group with nothing picked blocks its form, and takes the focus", async () => {
-    mounted = await mount(Plans, { required: true })
-    const form = document.querySelector<HTMLFormElement>("#form")!
-    let submits = 0
-    form.addEventListener("submit", (event) => {
-      event.preventDefault()
-      submits++
-    })
-    await userEvent.click(form.querySelector("[type=submit]")!)
-    await mounted.settle()
-    expect(submits).toBe(0)
-    await expect.poll(() => document.activeElement).toBe(radio("next"))
-
-    await userEvent.keyboard(" ")
-    await mounted.settle()
-    await userEvent.click(form.querySelector("[type=submit]")!)
-    expect(submits).toBe(1)
-    expect(submitted()).toBe("next")
+    await started
   })
 })

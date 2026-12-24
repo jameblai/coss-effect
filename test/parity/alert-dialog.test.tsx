@@ -27,14 +27,13 @@ import {
   DialogTitle as CossDialogTitle
 } from "@coss/ui/components/dialog"
 import type { Html } from "effect/ui/html"
-import { AlertDialog, Dialog } from "effect/ui/kit"
+import { AlertDialog, Dialog, DialogTrigger as KitDialogTrigger } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { page } from "vitest/browser"
 import {
   AlertDialogBackdrop,
   AlertDialogClose,
   AlertDialogContent,
-  AlertDialogCreateHandle,
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
@@ -60,12 +59,15 @@ import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
 
-// Base UI moves the popup to a portal at the end of <body>. The kit shows it in the top layer, in place.
-const layers = ["[data-slot=alert-dialog-backdrop]", "[data-slot=alert-dialog-viewport]"]
-
-// The text styles a popup shown in place would take from what is around its trigger.
+// Text styles around a trigger, which a popup drawn beside it would inherit.
 const styledAncestor =
-  "text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+  "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+
+/** The fonts of the page, as an application sets them. */
+const setFonts = () => {
+  document.documentElement.style.setProperty("--font-sans", "Arial, sans-serif")
+  document.documentElement.style.setProperty("--font-mono", "Courier, monospace")
+}
 
 const open = (h: Html.H<never>, view: (alertDialog: AlertDialogParts) => unknown) =>
   AlertDialog(h, {
@@ -148,11 +150,7 @@ const detachedTrigger = (isOpen: boolean) => {
     effect: (h) =>
       h.div.children(
         Button(h, {
-          element: AlertDialogTrigger(
-            h,
-            // The message type is `never`: there is no message to send.
-            AlertDialogCreateHandle(h, { id: "delete", open: isOpen, onPress: undefined as never })
-          ),
+          element: KitDialogTrigger(h, { props: { open: isOpen, popupId: "delete" } }),
           variant: "outline"
         }).attr("id", "delete-trigger").children("Delete"),
         AlertDialog(h, {
@@ -163,23 +161,19 @@ const detachedTrigger = (isOpen: boolean) => {
               AlertDialogPopup(h, alertDialog)?.children(AlertDialogTitle(h, alertDialog).children("Title"))
             )
         })
-      ),
-    scope: ["[data-slot=alert-dialog-trigger]"]
+      )
   })
 }
 
 describe("alert-dialog", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
+    document.documentElement.removeAttribute("style")
     await page.viewport(1280, 800)
   })
 
   it("closed", async () => {
-    const result = await parity({
-      ...deleteAccount({ open: false }),
-      // An Effect view returns one node, so the trigger and the popup share a wrapper.
-      unwrap: { effect: ["#root > div"] }
-    })
+    const result = await parity(deleteAccount({ open: false }))
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -190,13 +184,10 @@ describe("alert-dialog", () => {
         const placed = bottomStickOnMobile === false ? "not stuck to the bottom" : "as is"
         it(`delete account, ${footer ?? "default"} footer, ${placed}, ${screen}`, async () => {
           await page.viewport(width, height)
-          const result = await parity({
-            ...deleteAccount({
-              ...(footer === undefined ? {} : { footer }),
-              ...(bottomStickOnMobile === undefined ? {} : { bottomStickOnMobile })
-            }),
-            scope: ["[data-slot=alert-dialog-trigger]", ...layers]
-          })
+          const result = await parity(deleteAccount({
+            ...(footer === undefined ? {} : { footer }),
+            ...(bottomStickOnMobile === undefined ? {} : { bottomStickOnMobile })
+          }))
           expect(result.pixels).toEqual([])
           expect(result.rendered).toEqual([])
         })
@@ -206,10 +197,7 @@ describe("alert-dialog", () => {
 
   it("delete account, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
-    const result = await parity({
-      ...deleteAccount({}),
-      scope: ["[data-slot=alert-dialog-trigger]", ...layers]
-    })
+    const result = await parity(deleteAccount({}))
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -239,18 +227,20 @@ describe("alert-dialog", () => {
             AlertDialogFooter(h, { class: "gap-4 px-4" }).children(
               AlertDialogClose(h, alertDialog).children("Plain close")
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
-  it("inside an ancestor with text styles of its own", async () => {
+  it("in text styled another way", async () => {
+    setFonts()
     const result = await parity({
       reference: (
         <CossAlertDialog open>
-          <CossAlertDialogTrigger render={<CossButton variant="outline" />}>Open</CossAlertDialogTrigger>
+          <div className={styledAncestor}>
+            <CossAlertDialogTrigger render={<CossButton variant="outline" />}>Open</CossAlertDialogTrigger>
+          </div>
           <CossAlertDialogPopup>
             <CossAlertDialogHeader>
               <CossAlertDialogTitle>Edit profile</CossAlertDialogTitle>
@@ -270,21 +260,20 @@ describe("alert-dialog", () => {
           props: { open: true },
           onEmit: ignore,
           view: (alertDialog) =>
-              h.div.class(styledAncestor).children(
-                Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "outline" }).children("Open"),
-                AlertDialogPopup(h, alertDialog)?.children(
-                  AlertDialogHeader(h).children(
-                    AlertDialogTitle(h, alertDialog).children("Edit profile"),
-                    AlertDialogDescription(h, alertDialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
-                  ),
-                  AlertDialogFooter(h).children(
-                    "Not saved",
-                    Button(h, { element: AlertDialogClose(h, alertDialog), variant: "ghost" }).children("Cancel")
-                  )
+            h.div.class(styledAncestor).children(
+              Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "outline" }).children("Open"),
+              AlertDialogPopup(h, alertDialog)?.children(
+                AlertDialogHeader(h).children(
+                  AlertDialogTitle(h, alertDialog).children("Edit profile"),
+                  AlertDialogDescription(h, alertDialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                ),
+                AlertDialogFooter(h).children(
+                  "Not saved",
+                  Button(h, { element: AlertDialogClose(h, alertDialog), variant: "ghost" }).children("Cancel")
                 )
               )
-        }),
-      scope: layers
+            )
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -311,8 +300,7 @@ describe("alert-dialog", () => {
             AlertDialogViewport(h, alertDialog, { class: "p-2" }).children(
               alertDialog.popup(h.div).children(AlertDialogTitle(h, alertDialog).children("Title"))
             )
-          )),
-      scope: layers
+          ))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -333,14 +321,16 @@ describe("alert-dialog", () => {
           onEmit: ignore,
           view: (alertDialog) =>
             h.div.children(AlertDialogPopup(h, alertDialog)?.children(AlertDialogTitle(h, alertDialog).children("Title")))
-        }),
-      scope: layers
+        })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything. The kit also makes a closed popup inert and its backdrop deaf to presses.
+    // Neither side shows anything: the kit hides the portal around the layers, and makes them inert.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "div[2] > alert-dialog-backdrop: display "none" is "block"",
         "div[2] > alert-dialog-backdrop: pointer-events "auto" is "none"",
+        "div[2] > alert-dialog-viewport: display "none" is "grid"",
+        "div[2] > alert-dialog-viewport > alert-dialog-popup: display "none" is "flex"",
         "div[2] > alert-dialog-viewport > alert-dialog-popup: interactivity "auto" is "inert"",
       ]
     `)
@@ -417,12 +407,7 @@ describe("alert-dialog", () => {
                     )
                 })
               )
-          }),
-        // The nested alert dialog has no backdrop of its own on either side.
-        scope: ["[data-slot=dialog-backdrop]", "[data-slot=dialog-viewport]", "[data-slot=alert-dialog-viewport]"],
-        interact: (body) => {
-          expect(body.querySelector("[data-slot=alert-dialog-backdrop]")).toBeNull()
-        }
+          })
       })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
