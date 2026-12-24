@@ -12,30 +12,3 @@
  */
 export const popupInBody =
   "cursor-auto select-auto text-wrap whitespace-normal break-normal text-start indent-0 font-sans font-normal text-base normal-case normal-nums not-italic tracking-normal text-shadow-none"
-
-/**
- * The same as `popupInBody`, as inline declarations: what the ports wrote
- * before the classes. To be removed once no port spreads it.
- */
-export const popupInBodyStyle = {
-  borderCollapse: "separate",
-  borderSpacing: "0",
-  captionSide: "top",
-  cursor: "auto",
-  fontSize: "1rem",
-  fontStyle: "normal",
-  fontVariant: "normal",
-  fontWeight: "400",
-  letterSpacing: "normal",
-  lineHeight: "1.5",
-  overflowWrap: "normal",
-  textAlign: "start",
-  textIndent: "0",
-  textShadow: "none",
-  textTransform: "none",
-  textWrapStyle: "auto",
-  userSelect: "auto",
-  whiteSpace: "normal",
-  wordBreak: "normal",
-  wordSpacing: "normal"
-} as const

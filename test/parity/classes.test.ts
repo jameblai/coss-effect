@@ -41,7 +41,7 @@ const elsewhere: Readonly<Record<string, ReadonlyArray<string>>> = {
   // A placement prop of the kit component, which the consumer passes.
   autocomplete: ["alignOffset"],
   combobox: ["alignOffset"],
-  // The month caption's date format, which the port formats from its own locale table.
+  // The month caption's date format: the kit formats the caption.
   calendar: ["LLL"],
   // A marker for the toast library's swipe handling, and a module path.
   composer: ["data-base-ui-swipe-ignore", "@coss/ui/lib/composer-editor"],
@@ -52,7 +52,7 @@ const elsewhere: Readonly<Record<string, ReadonlyArray<string>>> = {
   // Messages of errors thrown by context hooks, which have no counterpart.
   "number-field": ["NumberFieldScrubArea must be used within a NumberField component for accessibility."],
   sidebar: ["useSidebar must be used within a SidebarProvider.", "max-md"],
-  // The thumb alignment, which the port's own mount implements.
+  // The thumb alignment: a prop of the design's slider that the port's classes stand for.
   slider: ["edge"]
 }
 

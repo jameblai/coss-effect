@@ -45,7 +45,6 @@ import type { ReactNode } from "react"
 import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { commands, page } from "vitest/browser"
-import { popupInBodyStyle } from "#lib/popup"
 import { parkPointer } from "./pointer.ts"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -480,18 +479,6 @@ const declarationsOf = (style: string | undefined): Map<string, string> =>
     })
   )
 
-let inBodyDeclarations: Map<string, string> | undefined
-
-/** `popupInBodyStyle` as the browser writes it in a `style` attribute. */
-const inBody = (): Map<string, string> => {
-  if (inBodyDeclarations === undefined) {
-    const probe = document.createElement("div")
-    Object.assign(probe.style, popupInBodyStyle)
-    inBodyDeclarations = declarationsOf(styleOf(probe.getAttribute("style") ?? ""))
-  }
-  return inBodyDeclarations
-}
-
 type Pairs = Map<Element, Element>
 
 const targetOf = (body: HTMLElement, token: string): Element | undefined =>
@@ -635,13 +622,6 @@ const compare = (
         // One line per declaration that differs.
         const expectedStyle = declarationsOf(expectedValue)
         const actualStyle = declarationsOf(actualValue)
-        // The reset a port writes on a popup shown in place is reported as one line, not one a declaration.
-        const reset = inBody()
-        // A declaration the port writes over it afterwards still gets a line of its own.
-        if (Array.from(reset.keys()).every((property) => actualStyle.has(property) && !expectedStyle.has(property))) {
-          for (const [property, value] of reset) if (actualStyle.get(property) === value) actualStyle.delete(property)
-          deviations.push(`${path}: style (absent) is the text styles of a child of <body> (popupInBodyStyle)`)
-        }
         const properties = Array.from(new Set([...expectedStyle.keys(), ...actualStyle.keys()])).sort()
         for (const property of properties) {
           if (expectedStyle.get(property) === actualStyle.get(property)) continue

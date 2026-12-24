@@ -64,7 +64,9 @@ A port holds four things, and each line of it is one of them:
    (`[data-slot]~[data-slot]`) would count it as a control.
 3. **Composition the look draws**: the icon in a select item, the close
    button in a dialog, the wrapper `<div>` coss draws around a table. Markup
-   copied from coss (an SVG's attributes) needs no test of its own.
+   copied from coss (an SVG's attributes, an inline style coss's own source
+   writes) and a `forward` that only nests a part's own markup need no test
+   of their own.
 4. **Options of the look**: `variant`, `size`, `class`, and what else coss's
    component takes that changes what is drawn.
 
@@ -119,9 +121,14 @@ nearest part names the kit's equivalent:
   consumer calls the kit's (a trigger elsewhere in the page is the kit's
   `DialogTrigger` with `popupId`).
 
-An `element` option is for a part whose tag the caller chooses. A helper
-whose result the caller can chain on, or wrap in another kit part
-(`field.focusWithin(RadioGroupRoot(h, radioGroup))`), needs none.
+An `element` option is for a part whose tag the caller chooses, or for a
+helper that returns an inner element (a select's popup returns its list:
+`element` reaches the popup). A helper whose result the caller can chain on,
+or wrap in another kit part (`field.focusWithin(RadioGroupRoot(h, radioGroup))`),
+needs none.
+
+What coss hands down through React context (a group's `size` and `variant`)
+is an option of each item: the caller passes it to the items.
 
 Pick the shape by what the component is:
 
@@ -222,9 +229,15 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
   selectors that look up or down the tree (`in-[X:has(Y)]`, `**:data-[slot=...]`)
   match across the two. Split them by the kit's documented `data-nested`:
   see `src/ui/dialog.ts`.
-- While closed, a popup with a portal is not in the document (its helper
-  returns `undefined`, the caller chains with `?.`). One without (Tooltip) is
-  always drawn and hidden: tests ask `checkVisibility()`.
+- While closed, a popup with a portal is not in the document (Dialog,
+  Popover, PreviewCard: the helper returns `undefined`, the caller chains
+  with `?.`). One without (Tooltip, Menu, Select, Combobox) is always drawn
+  and hidden: the helper is never `undefined`, and tests ask
+  `checkVisibility()`.
+- With a `name`, a kit control wraps itself and its hidden inputs in a
+  boxless span, which hides it from a container that styles its direct
+  children (Group, CardFooter). There the consumer leaves `name` out and
+  draws a hidden input outside the container.
 - A kit view returns one node. The consumer calls the kit component
   **around** the styled container and returns the container from its view, so
   coss's direct-child selectors (`has-[>button]`, a group's siblings) see the
@@ -367,6 +380,11 @@ only when `getAnimations()` is empty. Don't sample frames.
   `FormData` in a behaviour test.
 - Icons that only the examples use are drawn in the test with
   `Icon(h, "name", nodes)`.
+- Two adjacent text nodes that coss's own component renders are joined with
+  `interact: (body) => body.normalize()`.
+- `classes.test.ts` counts every quoted string of coss's source, attribute
+  names included: an attribute the port doesn't write is recorded in
+  `adapted/<slug>.json` like a class.
 - Console output of a passing browser test: `--silent=false --reporter=verbose`.
 
 ## Checking
