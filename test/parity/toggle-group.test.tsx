@@ -1,0 +1,370 @@
+import {
+  ToggleGroup as CossToggleGroup,
+  ToggleGroupItem as CossToggleGroupItem,
+  ToggleGroupSeparator as CossToggleGroupSeparator
+} from "@coss/ui/components/toggle-group"
+import {
+  Tooltip as CossTooltip,
+  TooltipPopup as CossTooltipPopup,
+  TooltipProvider as CossTooltipProvider,
+  TooltipTrigger as CossTooltipTrigger
+} from "@coss/ui/components/tooltip"
+import type { Html } from "effect/ui/html"
+import { ToggleGroup, type ToggleGroupProps, Tooltip, TooltipProvider } from "effect/ui/kit"
+import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
+import type { ReactNode } from "react"
+import { describe, expect, it } from "vitest"
+import { Icon } from "#lib/icons"
+import { type ToggleGroupContext, ToggleGroupItem, ToggleGroupRoot, ToggleGroupSeparator } from "#ui/toggle-group"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
+import { parity } from "../support/parity.tsx"
+
+const BoldIcon = <Msg,>(h: Html.H<Msg>) =>
+  Icon(h, "bold", [["path", { d: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" }]])
+const ItalicIcon = <Msg,>(h: Html.H<Msg>) =>
+  Icon(h, "italic", [
+    ["line", { x1: "19", x2: "10", y1: "4", y2: "4" }],
+    ["line", { x1: "14", x2: "5", y1: "20", y2: "20" }],
+    ["line", { x1: "15", x2: "9", y1: "4", y2: "20" }]
+  ])
+const UnderlineIcon = <Msg,>(h: Html.H<Msg>) =>
+  Icon(h, "underline", [
+    ["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }],
+    ["line", { x1: "4", x2: "20", y1: "20", y2: "20" }]
+  ])
+
+const marks = [
+  { value: "bold", label: "Toggle bold", icon: BoldIcon, cossIcon: <CossBoldIcon /> },
+  { value: "italic", label: "Toggle italic", icon: ItalicIcon, cossIcon: <CossItalicIcon /> },
+  { value: "underline", label: "Toggle underline", icon: UnderlineIcon, cossIcon: <CossUnderlineIcon /> }
+] as const
+
+interface Case {
+  /** Props of the coss `ToggleGroup`, beside its children. */
+  readonly reference: Record<string, unknown>
+  /** The kit's props, beside `items`. */
+  readonly props: Omit<ToggleGroupProps, "items">
+  readonly look?: ToggleGroupContext
+  readonly class?: string
+  readonly disabledItem?: string
+  /** A separator between the items, with its orientation. */
+  readonly separator?: "horizontal" | "vertical" | "default"
+}
+
+const referenceOf = (c: Case): ReactNode => (
+  <CossToggleGroup {...c.reference} className={c.class}>
+    {marks.flatMap(({ cossIcon, label, value }, index) => [
+      ...(index > 0 && c.separator !== undefined
+        ? [
+          c.separator === "default"
+            ? <CossToggleGroupSeparator key={`s${index}`} />
+            : <CossToggleGroupSeparator key={`s${index}`} orientation={c.separator} />
+        ]
+        : []),
+      <CossToggleGroupItem aria-label={label} disabled={value === c.disabledItem} key={value} value={value}>
+        {cossIcon}
+      </CossToggleGroupItem>
+    ])}
+  </CossToggleGroup>
+)
+
+const effectOf = (c: Case) => (h: Html.H<never>) =>
+  ToggleGroup(h, {
+    props: {
+      ...c.props,
+      items: marks.map(({ value }) => value === c.disabledItem ? { value, disabled: true } : { value })
+    },
+    onEmit: () => undefined,
+    view: (toggleGroup) =>
+      ToggleGroupRoot(h, toggleGroup, { ...c.look, class: c.class }).children(
+        marks.flatMap(({ icon, label, value }, index) => [
+          ...(index > 0 && c.separator !== undefined
+            ? [
+              c.separator === "default"
+                ? ToggleGroupSeparator(h)
+                : ToggleGroupSeparator(h, { props: { orientation: c.separator } })
+            ]
+            : []),
+          ToggleGroupItem(h, toggleGroup, { ...c.look, value }).attr("aria-label", label).children(icon(h))
+        ])
+      )
+  })
+
+const compare = (c: Case) => parity({ reference: referenceOf(c), effect: effectOf(c) })
+
+describe("toggle-group", () => {
+  it("default, one pressed", async () => {
+    const result = await compare({ reference: { defaultValue: ["bold"] }, props: { value: ["bold"] } })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("none pressed", async () => {
+    const result = await compare({ reference: { defaultValue: [] }, props: { value: [] } })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("small", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], size: "sm" },
+      props: { value: ["bold"] },
+      look: { size: "sm" }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("large", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], size: "lg" },
+      props: { value: ["bold"] },
+      look: { size: "lg" }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("outline with separators", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], variant: "outline" },
+      props: { value: ["bold"] },
+      look: { variant: "outline" },
+      separator: "default"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("outline without separators", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["italic"], variant: "outline" },
+      props: { value: ["italic"] },
+      look: { variant: "outline" }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("outline small with separators", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["underline"], size: "sm", variant: "outline" },
+      props: { value: ["underline"] },
+      look: { size: "sm", variant: "outline" },
+      separator: "default"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("outline large", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], size: "lg", variant: "outline" },
+      props: { value: ["bold"] },
+      look: { size: "lg", variant: "outline" }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("vertical outline with separators", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], orientation: "vertical", variant: "outline" },
+      props: { value: ["bold"], orientation: "vertical" },
+      look: { variant: "outline" },
+      separator: "horizontal"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("vertical outline without separators", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["italic"], orientation: "vertical", variant: "outline" },
+      props: { value: ["italic"], orientation: "vertical" },
+      look: { variant: "outline" }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("vertical default", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], orientation: "vertical" },
+      props: { value: ["bold"], orientation: "vertical" }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("disabled", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], disabled: true },
+      props: { value: ["bold"], disabled: true }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    // The kit leaves a group with no enabled item without a tab stop; Base UI keeps it on the first, disabled, item.
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "toggle-group > toggle[1]: tabindex (absent) is "-1"",
+      ]
+    `)
+  })
+
+  it("outline disabled", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], disabled: true, variant: "outline" },
+      props: { value: ["bold"], disabled: true },
+      look: { variant: "outline" },
+      separator: "default"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    // The kit leaves a group with no enabled item without a tab stop; Base UI keeps it on the first, disabled, item.
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "toggle-group > toggle[1]: tabindex (absent) is "-1"",
+      ]
+    `)
+  })
+
+  it("one item disabled", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"] },
+      props: { value: ["bold"] },
+      disabledItem: "italic"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("multiple, two pressed", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold", "underline"], multiple: true },
+      props: { value: ["bold", "underline"], multiple: true }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("outline multiple, adjacent pressed", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold", "italic"], multiple: true, variant: "outline" },
+      props: { value: ["bold", "italic"], multiple: true },
+      look: { variant: "outline" },
+      separator: "default"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("a class on the root", async () => {
+    const result = await compare({
+      reference: { defaultValue: ["bold"], variant: "outline" },
+      props: { value: ["bold"] },
+      look: { variant: "outline" },
+      class: "w-full justify-center"
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("an item with text and a class", async () => {
+    const result = await parity({
+      reference: (
+        <CossToggleGroup defaultValue={["a"]} variant="outline">
+          <CossToggleGroupItem className="px-4" value="a">Day</CossToggleGroupItem>
+          <CossToggleGroupItem value="b">Week</CossToggleGroupItem>
+        </CossToggleGroup>
+      ),
+      effect: (h) =>
+        ToggleGroup(h, {
+          props: { value: ["a"], items: [{ value: "a" }, { value: "b" }] },
+          onEmit: () => undefined,
+          view: (toggleGroup) =>
+            ToggleGroupRoot(h, toggleGroup, { variant: "outline" }).children(
+              ToggleGroupItem(h, toggleGroup, { value: "a", variant: "outline", class: "px-4" }).children("Day"),
+              ToggleGroupItem(h, toggleGroup, { value: "b", variant: "outline" }).children("Week")
+            )
+        })
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("items as tooltip triggers", async () => {
+    const result = await parity({
+      reference: (
+        <CossTooltipProvider>
+          <CossToggleGroup defaultValue={["bold"]} multiple>
+            {marks.map((mark) => (
+              <CossTooltip key={mark.value}>
+                <CossTooltipTrigger render={<CossToggleGroupItem aria-label={mark.label} value={mark.value} />}>
+                  {mark.cossIcon}
+                </CossTooltipTrigger>
+                <CossTooltipPopup>{mark.label}</CossTooltipPopup>
+              </CossTooltip>
+            ))}
+          </CossToggleGroup>
+        </CossTooltipProvider>
+      ),
+      effect: (h) =>
+        TooltipProvider(h, {
+          props: {},
+          view: () =>
+            ToggleGroup(h, {
+              props: { value: ["bold"], multiple: true, items: marks.map(({ value }) => ({ value })) },
+              onEmit: () => undefined,
+              view: (toggleGroup) =>
+                ToggleGroupRoot(h, toggleGroup).children(
+                  marks.map((mark) =>
+                    Tooltip(h, {
+                      key: mark.value,
+                      props: { open: false, ...tooltipDefaults },
+                      onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                      view: (tooltip) =>
+                        h.div.class("contents").children(
+                          ToggleGroupItem(h, toggleGroup, { value: mark.value, element: TooltipTrigger(h, tooltip) })
+                            .attr("aria-label", mark.label)
+                            .children(mark.icon(h)),
+                          TooltipPopup(h, tooltip)?.children(mark.label)
+                        )
+                    })
+                  )
+                )
+            })
+        }),
+      // Each kit tooltip draws one node: the trigger and the popup share a wrapper that takes no box.
+      unwrap: { effect: ["[data-slot=toggle-group] > div"] }
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`
+      [
+        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
+        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
+        "effect only: wrapper <div> (unwrapped by "[data-slot=toggle-group] > div")",
+        "toggle-group > tooltip-trigger[1]: id "(generated)" is (absent)",
+        "toggle-group > tooltip-trigger[2]: id "(generated)" is (absent)",
+        "toggle-group > tooltip-trigger[3]: id "(generated)" is (absent)",
+      ]
+    `)
+  })
+})

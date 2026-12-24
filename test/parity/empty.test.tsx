@@ -1,0 +1,150 @@
+import { Button as CossButton } from "@coss/ui/components/button"
+import {
+  Empty as CossEmpty,
+  EmptyContent as CossEmptyContent,
+  EmptyDescription as CossEmptyDescription,
+  EmptyHeader as CossEmptyHeader,
+  EmptyMedia as CossEmptyMedia,
+  EmptyTitle as CossEmptyTitle
+} from "@coss/ui/components/empty"
+import type { Html } from "effect/ui/html"
+import { FolderIcon as LucideFolderIcon, RouteIcon as LucideRouteIcon } from "lucide-react"
+import { describe, expect, it } from "vitest"
+import { Icon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
+import { parity } from "../support/parity.tsx"
+
+const RouteIcon = (h: Html.H<never>, options: { class?: string } = {}) =>
+  Icon(h, "route", [
+    ["circle", { cx: "6", cy: "19", r: "3" }],
+    ["path", { d: "M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15" }],
+    ["circle", { cx: "18", cy: "5", r: "3" }]
+  ], options)
+
+const FolderIcon = (h: Html.H<never>) =>
+  Icon(h, "folder", [
+    ["path", { d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" }]
+  ])
+
+describe("empty", () => {
+  it("icon media, title, description and content", async () => {
+    const result = await parity({
+      reference: (
+        <CossEmpty>
+          <CossEmptyHeader>
+            <CossEmptyMedia variant="icon">
+              <LucideRouteIcon aria-hidden="true" />
+            </CossEmptyMedia>
+            <CossEmptyTitle>No upcoming meetings</CossEmptyTitle>
+            <CossEmptyDescription>Create a meeting to get started.</CossEmptyDescription>
+          </CossEmptyHeader>
+          <CossEmptyContent>
+            <div className="flex gap-2">
+              <CossButton size="sm">Create meeting</CossButton>
+              <CossButton size="sm" variant="outline">View docs</CossButton>
+            </div>
+          </CossEmptyContent>
+        </CossEmpty>
+      ),
+      effect: (h) =>
+        Empty(h).children(
+          EmptyHeader(h).children(
+            EmptyMedia(h, { variant: "icon" }).children(RouteIcon(h)),
+            EmptyTitle(h).children("No upcoming meetings"),
+            EmptyDescription(h).children("Create a meeting to get started.")
+          ),
+          EmptyContent(h).children(
+            h.div.class("flex gap-2").children(
+              Button(h, { size: "sm" }).children("Create meeting"),
+              Button(h, { size: "sm", variant: "outline" }).children("View docs")
+            )
+          )
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("default media", async () => {
+    const result = await parity({
+      reference: (
+        <CossEmptyHeader>
+          <CossEmptyMedia>
+            <LucideFolderIcon aria-hidden="true" className="size-8" />
+          </CossEmptyMedia>
+          <CossEmptyTitle>No projects yet</CossEmptyTitle>
+        </CossEmptyHeader>
+      ),
+      effect: (h) =>
+        EmptyHeader(h).children(
+          EmptyMedia(h).children(Icon(h, "folder", [
+            ["path", { d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" }]
+          ], { class: "size-8" })),
+          EmptyTitle(h).children("No projects yet")
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("default media, explicitly", async () => {
+    const result = await parity({
+      reference: (
+        <CossEmptyMedia variant="default">
+          <img alt="" className="size-12 rounded-full bg-muted" />
+        </CossEmptyMedia>
+      ),
+      effect: (h) =>
+        EmptyMedia(h, { variant: "default" }).children(h.img.attrs({ alt: "" }).class("size-12 rounded-full bg-muted"))
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("icon media with a class: on the wrapper, the box and the cards behind it", async () => {
+    const result = await parity({
+      reference: (
+        <CossEmptyMedia className="mb-4 size-12" variant="icon">
+          <LucideFolderIcon aria-hidden="true" />
+        </CossEmptyMedia>
+      ),
+      effect: (h) => EmptyMedia(h, { class: "mb-4 size-12", variant: "icon" }).children(FolderIcon(h))
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+
+  it("description with a link, classes on every part", async () => {
+    const result = await parity({
+      reference: (
+        <CossEmpty className="py-8">
+          <CossEmptyHeader className="max-w-md">
+            <CossEmptyTitle className="text-lg">Nothing here</CossEmptyTitle>
+            <CossEmptyDescription className="text-xs">
+              Read <a href="#docs">the docs</a> to start.
+            </CossEmptyDescription>
+          </CossEmptyHeader>
+          <CossEmptyContent className="gap-2">
+            <CossButton>Add Project</CossButton>
+          </CossEmptyContent>
+        </CossEmpty>
+      ),
+      effect: (h) =>
+        Empty(h, { class: "py-8" }).children(
+          EmptyHeader(h, { class: "max-w-md" }).children(
+            EmptyTitle(h, { class: "text-lg" }).children("Nothing here"),
+            EmptyDescription(h, { class: "text-xs" }).children("Read ", h.a.attr("href", "#docs").children("the docs"), " to start.")
+          ),
+          EmptyContent(h, { class: "gap-2" }).children(Button(h).children("Add Project"))
+        )
+    })
+    expect(result.design).toEqual([])
+    expect(result.rendered).toEqual([])
+    expect(result.deviations).toMatchInlineSnapshot(`[]`)
+  })
+})

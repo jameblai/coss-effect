@@ -1,0 +1,19 @@
+@import "tailwindcss";
+@import "../../src/styles/globals.css";
+/* Both sides are styled by one stylesheet: the port's classes and the reference's. */
+@source "../../src";
+@source "../../test";
+@source "../../node_modules/@coss/ui/src/components";
+
+/*
+ * Nothing is measured mid-transition, and a looping animation is measured at
+ * its first frame. A behaviour test of the animations themselves turns motion
+ * back on with `mount(component, props, { motion: true })`.
+ */
+:root:not([data-motion]) *,
+:root:not([data-motion]) *::before,
+:root:not([data-motion]) *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  animation-play-state: paused !important;
+}

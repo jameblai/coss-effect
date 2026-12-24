@@ -1,0 +1,39 @@
+{
+  "name": "effect-coss-ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc && node test/support/typecheck-tests.mjs",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "effect": "4.2.2",
+    "tailwind-merge": "^3.7.1"
+  },
+  "devDependencies": {
+    "@base-ui/react": "1.9.0",
+    "@coss/ui": "github:cosscom/ui#30e2d2bc4fdfa71087dd9d14cb309323023e7fd2&path:/packages/ui",
+    "@daypicker/react": "^10.0.3",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/browser-playwright": "^5.1.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "happy-dom": "^21.0.4",
+    "lucide-react": "^0.555.0",
+    "motion": "14.0.0",
+    "playwright": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  },
+  "imports": {
+    "#ui/*": "./src/ui/*.ts",
+    "#lib/*": "./src/lib/*.ts"
+  }
+}
