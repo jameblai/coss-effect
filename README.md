@@ -1,4 +1,4 @@
-# effect-coss-ui
+# coss-effect
 
 A [coss ui](https://coss.com/ui) component library for [Effect UI](https://ui.effect.website/), built on [`effect/ui/kit`](https://github.com/Effect-TS/effect/tree/main/packages/effect/src/ui/kit).
 
