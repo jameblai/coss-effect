@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite"
 import { playwright } from "@vitest/browser-playwright"
 import { readdirSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { build } from "vite"
 import { defineConfig } from "vitest/config"
 import type { BrowserCommand } from "vitest/node"
 import { docsContent } from "./docs/plugin/index.ts"
@@ -34,6 +35,21 @@ const drawPhotos: BrowserCommand<[]> = ({ context }) =>
       contentType: "image/svg+xml"
     })
   })
+
+/** Builds the docs without writing them, and gives the shell of a page and the stylesheet. */
+const buildDocs: BrowserCommand<[]> = async () => {
+  const built = await build({
+    build: { write: false },
+    configFile: fileURLToPath(new URL("./docs/vite.config.ts", import.meta.url)),
+    logLevel: "error",
+    root: fileURLToPath(new URL("./docs", import.meta.url))
+  })
+  const files = [built].flat().flatMap((bundle) => "output" in bundle ? bundle.output : [])
+  const textOf = (extension: string) =>
+    files.flatMap((file) => file.type === "asset" && file.fileName.endsWith(extension) ? [String(file.source)] : [])
+      .join("\n")
+  return { css: textOf(".css"), html: textOf(".html") }
+}
 
 export default defineConfig({
   plugins: [tailwindcss(), docsContent()],
@@ -78,7 +94,7 @@ export default defineConfig({
       provider: playwright(),
       instances: [{ browser: "chromium" }],
       viewport: { width: 1280, height: 800 },
-      commands: { drawPhotos },
+      commands: { buildDocs, drawPhotos },
       screenshotFailures: false
     }
   }

@@ -17,14 +17,16 @@ src/snippets/<slug>.ts          the TypeScript a page shows outside an example (
 src/components/                 the chrome; PageContent.ts draws each Markdown element
 src/lib/elements.ts             the elements a page can use, with their attributes
 src/lib/example.ts              what a particle exports, and the component each is drawn in
-src/styles.css                  the fonts, and coss's CSS for the code blocks and the steps
-plugin/                         compiles the pages, highlights the code, writes the static HTML
+src/styles.css                  the fonts and their stand-ins, and coss's CSS for the code blocks and the steps
+public/_headers                 how long Cloudflare lets a browser keep each file
+plugin/                         compiles the pages, highlights the code, preloads the fonts, writes the static HTML
 ../test/docs/particles.test.tsx each particle beside coss's, as pictures: at rest, then opened, hovered, typed in, submitted
 ../test/docs/particles-phone.test.tsx the same at rest, on a touch screen 390 wide
 ../test/docs/compare.tsx        what the two share: the frame, the fixed day, the comparison
 ../test/docs/differences.json   the pictures that can't be the same, and why
 ../test/docs/<slug>.test.ts     the examples with state, driven with clicks and keys
 ../test/docs/pages.test.ts      every page: it draws, its links lead somewhere, it links to what coss's links to, its ids are its own
+../test/docs/fonts.test.ts      the fonts' stand-ins are as wide and high as the fonts, and the built page preloads them
 ../scripts/look.mjs             a page beside coss's live one
 ```
 

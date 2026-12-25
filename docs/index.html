@@ -20,6 +20,13 @@
     </script>
   </head>
   <body class="relative bg-sidebar font-sans text-foreground antialiased">
+    <script>
+      // The fonts' stand-ins (`styles.css`), before the text is laid out. Firefox looks for no local font while a
+      // font before it in the list is loading, and would set the page in a plain sans-serif until then.
+      for (const face of document.fonts) {
+        if (/^"?(Cal Sans|Paper Mono) /.test(face.family)) face.load().catch(() => {})
+      }
+    </script>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

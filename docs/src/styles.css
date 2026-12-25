@@ -27,27 +27,168 @@
   font-family: "Paper Mono";
   src: url("../../node_modules/@coss/ui/src/fonts/PaperMono-Regular.woff2") format("woff2");
 }
-/* Stand in until the fonts load, at their size, and for the characters they lack. */
+
+/*
+ * Local fonts that stand in until the fonts load, one family for each, set to
+ * the fonts' width and height so the lines stay where they are. The numbers are read from the font files:
+ *
+ *   size-adjust       the width of these docs' own text in the font, divided by
+ *                     its width in the local font. For the sans, one number for
+ *                     each weight, over the text and the sizes the pages set in
+ *                     that weight: Cal Sans is drawn wider at a small size
+ *                     (`opsz` is the size in pixels, from 8 to 32).
+ *                     For the mono, one advance divided by the other.
+ *   ascent-override   the font's own ascent in its `hhea` table, divided by
+ *   descent-override  size-adjust, and its descent. Cal Sans: 90% and 24.5% of
+ *                     the size. Paper Mono: 97% and 23%.
+ *
+ * `test/docs/fonts.test.ts` sets the same text in both. A new version of a font
+ * needs new numbers. fontTools reads the tables and HarfBuzz sets the text.
+ */
+/* Arial on macOS, iOS and Windows, and the two fonts of its widths on Linux. */
 @font-face {
-  ascent-override: 83.85%;
-  descent-override: 22.83%;
-  font-family: "Cal Sans Fallback";
+  ascent-override: 86.30%;
+  descent-override: 23.49%;
+  font-family: "Cal Sans Arial";
+  font-weight: 400;
   line-gap-override: 0%;
-  size-adjust: 107.33%;
-  src: local("Arial");
+  size-adjust: 104.29%;
+  src:
+    local("Arial"),
+    local("ArialMT"),
+    local("Liberation Sans"),
+    local("LiberationSans"),
+    local("Arimo"),
+    local("Arimo Regular"),
+    local("Arimo-Regular");
 }
 @font-face {
-  ascent-override: 71.39%;
-  descent-override: 16.93%;
-  font-family: "Paper Mono Fallback";
+  ascent-override: 83.63%;
+  descent-override: 22.77%;
+  font-family: "Cal Sans Arial";
+  font-weight: 500;
   line-gap-override: 0%;
-  size-adjust: 135.87%;
-  src: local("Arial");
+  size-adjust: 107.62%;
+  src:
+    local("Arial"),
+    local("ArialMT"),
+    local("Liberation Sans"),
+    local("LiberationSans"),
+    local("Arimo"),
+    local("Arimo Regular"),
+    local("Arimo-Regular");
+}
+@font-face {
+  ascent-override: 89.84%;
+  descent-override: 24.46%;
+  font-family: "Cal Sans Arial";
+  font-weight: 600;
+  line-gap-override: 0%;
+  size-adjust: 100.18%;
+  src:
+    local("Arial Bold"),
+    local("Arial-BoldMT"),
+    local("Liberation Sans Bold"),
+    local("LiberationSans-Bold"),
+    local("Arimo Bold"),
+    local("Arimo-Bold");
+}
+@font-face {
+  ascent-override: 93.94%;
+  descent-override: 25.57%;
+  font-family: "Cal Sans Arial";
+  font-weight: 700;
+  line-gap-override: 0%;
+  size-adjust: 95.81%;
+  src:
+    local("Arial Bold"),
+    local("Arial-BoldMT"),
+    local("Liberation Sans Bold"),
+    local("LiberationSans-Bold"),
+    local("Arimo Bold"),
+    local("Arimo-Bold");
+}
+/* Android. */
+@font-face {
+  ascent-override: 86.03%;
+  descent-override: 23.42%;
+  font-family: "Cal Sans Roboto";
+  font-weight: 400;
+  line-gap-override: 0%;
+  size-adjust: 104.61%;
+  src: local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+}
+@font-face {
+  ascent-override: 83.70%;
+  descent-override: 22.78%;
+  font-family: "Cal Sans Roboto";
+  font-weight: 500;
+  line-gap-override: 0%;
+  size-adjust: 107.53%;
+  src:
+    local("Roboto Medium"),
+    local("Roboto-Medium"),
+    local("Roboto"),
+    local("Roboto Regular"),
+    local("Roboto-Regular");
+}
+@font-face {
+  ascent-override: 84.64%;
+  descent-override: 23.04%;
+  font-family: "Cal Sans Roboto";
+  font-weight: 600;
+  line-gap-override: 0%;
+  size-adjust: 106.33%;
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+}
+@font-face {
+  ascent-override: 88.28%;
+  descent-override: 24.03%;
+  font-family: "Cal Sans Roboto";
+  font-weight: 700;
+  line-gap-override: 0%;
+  size-adjust: 101.95%;
+  src: local("Roboto Bold"), local("Roboto-Bold"), local("Roboto"), local("Roboto Regular"), local("Roboto-Regular");
+}
+/* macOS and iOS, and Linux: Menlo is drawn on DejaVu Sans Mono. */
+@font-face {
+  ascent-override: 94.19%;
+  descent-override: 22.33%;
+  font-family: "Paper Mono Menlo";
+  line-gap-override: 0%;
+  size-adjust: 102.98%;
+  src: local("Menlo"), local("Menlo-Regular"), local("DejaVu Sans Mono"), local("DejaVuSansMono");
+}
+/* Windows. Its advance is 1126 of 2048 units. */
+@font-face {
+  ascent-override: 86.02%;
+  descent-override: 20.40%;
+  font-family: "Paper Mono Consolas";
+  line-gap-override: 0%;
+  size-adjust: 112.77%;
+  src: local("Consolas");
+}
+/* Every system: these have one advance, 1229 of 2048 units. */
+@font-face {
+  ascent-override: 93.88%;
+  descent-override: 22.26%;
+  font-family: "Paper Mono Courier New";
+  line-gap-override: 0%;
+  size-adjust: 103.32%;
+  src:
+    local("Droid Sans Mono"),
+    local("DroidSansMono"),
+    local("Liberation Mono"),
+    local("LiberationMono"),
+    local("Cousine"),
+    local("Cousine-Regular"),
+    local("Courier New"),
+    local("CourierNewPSMT");
 }
 
 :root {
-  --font-sans: "Cal Sans", "Cal Sans Fallback";
-  --font-mono: "Paper Mono", "Paper Mono Fallback";
+  --font-sans: "Cal Sans", "Cal Sans Arial", "Cal Sans Roboto", sans-serif;
+  --font-mono: "Paper Mono", "Paper Mono Menlo", "Paper Mono Consolas", "Paper Mono Courier New", monospace;
 }
 
 /* The rest is coss ui's own styling of its docs: the page's column and the code blocks. */
