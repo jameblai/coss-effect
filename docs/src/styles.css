@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "../../src/styles/globals.css";
+@source "../../src";
+@source "../content";
+@source ".";
+
+/*
+ * coss ui's fonts, loaded from its package: Cal Sans (Copyright 2026 Mark Davis
+ * DBA Wordmark) and Paper Mono (Copyright 2025 The Paper Mono Project Authors),
+ * both under the SIL Open Font License 1.1.
+ */
+@font-face {
+  font-display: swap;
+  font-family: "Cal Sans";
+  font-weight: 400 700;
+  src: url("../../node_modules/@coss/ui/src/fonts/CalSansVF.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: "Cal Sans";
+  font-style: italic;
+  font-weight: 400 700;
+  src: url("../../node_modules/@coss/ui/src/fonts/CalSansVF-Italic.woff2") format("woff2");
+}
+@font-face {
+  font-display: swap;
+  font-family: "Paper Mono";
+  src: url("../../node_modules/@coss/ui/src/fonts/PaperMono-Regular.woff2") format("woff2");
+}
+/* Stand in until the fonts load, at their size, and for the characters they lack. */
+@font-face {
+  ascent-override: 83.85%;
+  descent-override: 22.83%;
+  font-family: "Cal Sans Fallback";
+  line-gap-override: 0%;
+  size-adjust: 107.33%;
+  src: local("Arial");
+}
+@font-face {
+  ascent-override: 71.39%;
+  descent-override: 16.93%;
+  font-family: "Paper Mono Fallback";
+  line-gap-override: 0%;
+  size-adjust: 135.87%;
+  src: local("Arial");
+}
+
+:root {
+  --font-sans: "Cal Sans", "Cal Sans Fallback";
+  --font-mono: "Paper Mono", "Paper Mono Fallback";
+}
+
+/* The rest is coss ui's own styling of its docs: the page's column and the code blocks. */
+
+@layer base {
+  a:active,
+  button:active {
+    @apply opacity-72 md:opacity-100;
+  }
+}
+
+@utility container {
+  @apply mx-auto max-w-[1416px] px-4 lg:px-6;
+}
+
+@layer components {
+  .steps {
+    &:first-child {
+      @apply !mt-0;
+    }
+
+    &:first-child > h3:first-child {
+      @apply !mt-0;
+    }
+
+    > h3 {
+      @apply !mt-16;
+    }
+
+    > h3 + p {
+      @apply !mt-2;
+    }
+  }
+
+  [data-rehype-pretty-code-figure] {
+    background-color: var(--color-code);
+    color: var(--color-code-foreground);
+    border-radius: var(--radius-xl);
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--border);
+    margin-top: calc(var(--spacing) * 6);
+    overflow: hidden;
+    outline: none;
+    position: relative;
+
+    &:has([data-rehype-pretty-code-title]) [data-slot="copy-button"] {
+      top: calc(var(--spacing) * 1.5);
+    }
+
+    :where(*[data-tab="code"]) & {
+      border-width: 0px;
+    }
+  }
+
+  [data-rehype-pretty-code-title] {
+    min-height: calc(var(--spacing) * 11);
+    border-bottom: --alpha(var(--border) / 64%);
+    border-bottom-width: 1px;
+    border-bottom-style: solid;
+    padding-block: calc(var(--spacing) * 2.5);
+    padding-inline: calc(var(--spacing) * 4);
+    font-family: var(--font-mono);
+    color: var(--color-code-foreground);
+  }
+
+  [data-line-numbers] {
+    display: grid;
+    min-width: 100%;
+    white-space: pre;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    counter-reset: line;
+    box-decoration-break: clone;
+  }
+
+  [data-line-numbers] [data-line]::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: calc(var(--spacing) * 16);
+    padding-right: calc(var(--spacing) * 6);
+    text-align: right;
+    color: var(--color-muted-foreground);
+    background-color: var(--color-code);
+    position: sticky;
+    left: 0;
+  }
+
+  [data-line] {
+    padding-top: calc(var(--spacing) * 0.5);
+    padding-bottom: calc(var(--spacing) * 0.5);
+    min-height: calc(var(--spacing) * 1);
+    width: 100%;
+    display: inline-block;
+  }
+
+  [data-line] span {
+    color: var(--shiki-light);
+
+    @variant dark {
+      color: var(--shiki-dark) !important;
+    }
+  }
+}

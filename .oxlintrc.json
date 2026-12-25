@@ -86,6 +86,29 @@
   "overrides": [
     {
       "files": [
+        "docs/src/**"
+      ],
+      "rules": {
+        "import/no-unassigned-import": [
+          "error",
+          {
+            "allow": [
+              "**/*.css"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "scripts/**"
+      ],
+      "rules": {
+        "eslint/no-console": "off"
+      }
+    },
+    {
+      "files": [
         "test/**"
       ],
       "rules": {

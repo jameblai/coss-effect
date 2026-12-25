@@ -3,6 +3,8 @@ import { playwright } from "@vitest/browser-playwright"
 import { readdirSync, readFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitest/config"
+import type { BrowserCommand } from "vitest/node"
+import { docsContent } from "./docs/plugin/index.ts"
 
 // Every package the reference components import, so Vite prebundles them (several are CommonJS underneath).
 const referenceRoot = fileURLToPath(new URL("./node_modules/@coss/ui/src", import.meta.url))
@@ -21,13 +23,35 @@ const referenceImports = Array.from(
   )
 )
 
+/** Answers every photo of Unsplash that an example shows with a plain picture, one colour for each. */
+const drawPhotos: BrowserCommand<[]> = ({ context }) =>
+  context.route("https://images.unsplash.com/**", (route) => {
+    const [, id = "0"] = /photo-(\d+)/.exec(route.request().url()) ?? []
+    return route.fulfill({
+      body: `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96"><rect width="96" height="96" fill="hsl(${
+        Number(id) % 360
+      } 60% 60%)"/></svg>`,
+      contentType: "image/svg+xml"
+    })
+  })
+
 export default defineConfig({
-  plugins: [tailwindcss()],
+  plugins: [tailwindcss(), docsContent()],
+  resolve: {
+    // What coss's examples in `reference/` import, by the names its docs app has for them.
+    alias: [
+      { find: /^@\/registry\/default\/ui\//, replacement: `${referenceRoot}/components/` },
+      { find: /^@\/(?:registry\/default\/)?(hooks|lib)\//, replacement: `${referenceRoot}/$1/` },
+      { find: /^@\//, replacement: fileURLToPath(new URL("./reference/apps/ui/", import.meta.url)) },
+      { find: "next/link", replacement: fileURLToPath(new URL("./test/docs/next-link.tsx", import.meta.url)) }
+    ]
+  },
   // The reference library is written for Next.js.
   define: { "process.env.NODE_ENV": JSON.stringify("test") },
   optimizeDeps: {
     // The reference library ships TypeScript sources: Vite transforms them, and prebundles what they import.
-    exclude: ["@coss/ui"],
+    // `@remixicon/react` is only in examples of coss's that no page shows: it isn't installed.
+    exclude: ["@coss/ui", "@remixicon/react"],
     include: [
       "effect",
       "effect/ui",
@@ -39,6 +63,9 @@ export default defineConfig({
       "react/jsx-dev-runtime",
       "react-dom",
       "react-dom/client",
+      "@tanstack/react-table",
+      "date-fns",
+      "zod",
       ...referenceImports
     ]
   },
@@ -51,6 +78,7 @@ export default defineConfig({
       provider: playwright(),
       instances: [{ browser: "chromium" }],
       viewport: { width: 1280, height: 800 },
+      commands: { drawPhotos },
       screenshotFailures: false
     }
   }

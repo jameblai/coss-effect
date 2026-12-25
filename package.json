@@ -4,10 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "typecheck": "effect-tsgo tsc && node test/support/typecheck-tests.mjs",
+    "typecheck": "effect-tsgo tsc && effect-tsgo tsc -p docs && node test/support/typecheck-tests.mjs",
     "lint": "oxlint -f unix && dprint check",
     "lint-fix": "oxlint --fix && dprint fmt",
-    "test": "vitest run"
+    "test": "vitest run",
+    "docs:dev": "vite docs",
+    "docs:build": "vite build docs",
+    "docs:preview": "vite preview docs",
+    "docs:look": "node scripts/look.mjs",
+    "reference": "node scripts/reference.mjs"
   },
   "dependencies": {
     "effect": "4.2.2",
@@ -19,11 +24,14 @@
     "@daypicker/react": "^10.0.3",
     "@effect/tsgo": "^0.79.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-table": "9.3.1",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "^5.1.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
     "dprint": "^0.65.0",
     "lucide-react": "^0.555.0",
     "motion": "14.0.0",
@@ -31,10 +39,12 @@
     "playwright": "^1.66.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shiki": "3.23.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.5",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "imports": {
     "#ui/*": "./src/ui/*.ts",

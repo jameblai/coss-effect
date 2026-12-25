@@ -3,7 +3,10 @@
 /* Both sides are styled by one stylesheet: the port's classes and the reference's. */
 @source "../../src";
 @source "../../test";
+@source "../../docs/src";
 @source "../../node_modules/@coss/ui/src/components";
+@source "../../reference/apps/ui/registry/default/particles";
+@source "../../reference/apps/ui/components/component-preview-tabs.tsx";
 
 /*
  * The page of an app, as the design's own sets it up: the theme names its

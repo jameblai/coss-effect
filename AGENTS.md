@@ -10,7 +10,8 @@ kit's: its elements and tags, its ARIA, its focus and keyboard handling, its
 placement of popups, its state. A port is the kit's component, called as the
 kit means it to be called, wearing coss's classes.
 
-Only the component library is in scope: no docs site, no CLI, no registry.
+In scope are the component library and its docs site, whose guide is
+[`docs/AGENTS.md`](docs/AGENTS.md). There is no CLI and no registry.
 
 ## Sources of truth
 
@@ -18,8 +19,9 @@ Only the component library is in scope: no docs site, no CLI, no registry.
   source pinned by commit in `package.json` (React + Base UI + Tailwind). It
   gives every class, `data-slot`, variant, size and default. How coss composes
   its parts is in
-  `/private/tmp/claude-501/s/198189885113/scratchpad/refs/coss/apps/ui/registry/default/particles/p-<slug>-<n>.tsx`,
-  its docs in `.../refs/coss/apps/ui/content/docs/`.
+  `reference/apps/ui/registry/default/particles/p-<slug>-<n>.tsx`, its docs in
+  `reference/apps/ui/content/docs/`. `pnpm reference` fetches that folder, at
+  the same commit; git ignores it.
 - **The framework**: the "Building user interfaces with `effect/ui`" section of
   `node_modules/effect/AGENTS.md`, the guides in
   `node_modules/effect/ai-docs/src/90_ui/` (`01_basics`, `03_headless`,
@@ -29,7 +31,8 @@ Only the component library is in scope: no docs site, no CLI, no registry.
   API**. Effect UI is new: trust only these, never memory or the web.
 - **The model**: effectcn, another design on the same kit, written kit-first,
   at `/private/tmp/claude-501/s/198189885113/scratchpad/refs/effectcn/src/ui/<slug>.ts`
-  with examples in `.../effectcn/src/showcase/<slug>/examples/`. Where it has
+  with examples in `.../effectcn/src/showcase/<slug>/examples/`
+  (its repository is https://github.com/Effect-TS/effectcn). Where it has
   the component, a port has its **structure**: the same kit calls, the same
   kind of helpers, the same way of animating. Its classes and its look are its
   own: take none.
@@ -49,6 +52,8 @@ test/parity/adapted/<slug>.json  the classes a port spells its own way, and why
 test/behavior/<slug>.test.ts the port driven with real clicks and keys
 test/support/parity.tsx      the parity harness (read its header)
 test/support/mount.ts        mounts a stateful component for a behaviour test
+docs/, test/docs/            the docs site and its tests: docs/AGENTS.md
+scripts/reference.mjs        `pnpm reference`: fetches coss's pages and examples
 ```
 
 Import aliases: `#ui/<slug>` and `#lib/<name>`, without `.ts`.
