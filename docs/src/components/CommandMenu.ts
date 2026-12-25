@@ -16,7 +16,7 @@ import { Kbd, KbdGroup } from "#ui/kbd"
 import { Option, Schema } from "effect"
 import { Command, Router, UiSchema } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
-import { Autocomplete, Dialog } from "effect/ui/kit"
+import { Autocomplete, Dialog, makeAutocompleteFilter } from "effect/ui/kit"
 import { ArrowTurnBackwardIcon, Atom01Icon, BookOpen02Icon, Search01Icon } from "../lib/icons.ts"
 import { groups } from "../lib/pages.ts"
 import { PreloadPage } from "../lib/preload.ts"
@@ -45,6 +45,8 @@ const routeOf = (title: string) =>
     Option.flatMap((item) => AppRoute.parse(pathOf(item.value)))
   )
 
+const filter = makeAutocompleteFilter()
+
 /** The search: a palette of every page, opened by its button, by Cmd+K or Ctrl+K, and by `/`. */
 export const CommandMenu = Html.component({
   name: "CommandMenu",
@@ -60,7 +62,12 @@ export const CommandMenu = Html.component({
     RequestedOpenMenu: ($) => $.evolve({ open: true, query: "" }),
     RequestedCloseMenu: ($) => $.evolve({ open: false }),
     HighlightedItem: ($, { value }) => $.set($.model).run(PreloadPage.make({ path: pathOf(value) })),
-    UpdatedQuery: ($, { query }) => $.evolve({ query }),
+    UpdatedQuery: ($, { query }) => {
+      // The palette highlights the first match as the reader types, and only reports a highlight they move.
+      const first = items.find(({ label }) => filter.contains(label, query))
+      const updated = $.evolve({ query })
+      return first === undefined ? updated : updated.run(PreloadPage.make({ path: pathOf(first.value) }))
+    },
     PickedPage: ($, { title }) =>
       Option.match(routeOf(title), {
         onNone: () => $.model,

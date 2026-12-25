@@ -1,10 +1,13 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { findPage, isLoaded } from "../../docs/src/lib/pages.ts"
 import { passFrames, recordFrames } from "../support/frames.ts"
 import { leave, visit } from "./visit.ts"
 
-afterEach(leave)
+afterEach(async () => {
+  vi.restoreAllMocks()
+  await leave()
+})
 
 const heading = () => document.querySelector("h1")?.textContent
 const button = (name: string) => page.getByRole("button", { exact: true, name }).first()
@@ -73,6 +76,13 @@ describe("one click is one change", () => {
     expect(await framesOf(shown, () => tab("Preview").click())).toEqual([{ panels: 1, top }])
   })
 
+  it("draws the pill of tabs that aren't measured yet, as in the static HTML", async () => {
+    await visit("/docs/components/select")
+    const root = rootOf("Manual")
+    root.querySelector<HTMLElement>("[data-slot=tab-indicator]")!.hidden = true
+    expect(read(root, document.querySelector("h2")!)().picked).toBe(true)
+  })
+
   it("a source that is expanded and collapsed", async () => {
     await visit("/docs/components/select")
     await tab("Manual").click()
@@ -116,9 +126,22 @@ describe("a link to another page", () => {
   it("draws a long page at its full height from its first frame", async () => {
     await findPage("/docs/components/select")!.preload()
     await visit("/docs/components/kbd")
+    // A browser can paint a click before the tasks that follow it. Here they are always too late.
+    vi.spyOn(
+      (globalThis as unknown as { scheduler: { postTask: (task: () => void) => Promise<unknown> } }).scheduler,
+      "postTask"
+    )
+      .mockImplementation((task) => new Promise((resolve) => setTimeout(() => resolve(task()), 100)))
     const read = () => ({ heading: heading(), height: document.documentElement.scrollHeight })
     const before = read()
-    const frames = await framesOf(read, async () => link("select").click())
+    const frames = await framesOf(read, async () => {
+      // As a mouse that comes in and clicks: from a task, with work for the hover still waiting for one.
+      await new Promise((resolve) => setTimeout(resolve))
+      const over = { bubbles: true, pointerType: "mouse" }
+      link("select").dispatchEvent(new PointerEvent("pointermove", over))
+      link("select").dispatchEvent(new PointerEvent("pointerover", over))
+      link("select").click()
+    })
     expect(frames).toEqual([before, read()])
     expect(read().heading).toBe("Select")
   })
@@ -128,6 +151,15 @@ describe("a link to another page", () => {
     expect(isLoaded("/docs/components/fieldset")).toBe(false)
     await userEvent.hover(link("fieldset"))
     await expect.poll(() => isLoaded("/docs/components/fieldset"), { timeout: 10_000 }).toBe(true)
+    expect(heading()).toBe("Kbd")
+  })
+  it("loads the first match of the search as the reader types", async () => {
+    await visit("/docs/components/kbd")
+    expect(isLoaded("/docs/components/meter")).toBe(false)
+    await userEvent.keyboard("{ControlOrMeta>}k{/ControlOrMeta}")
+    await expect.poll(() => document.activeElement?.getAttribute("placeholder")).toBe("Search documentation…")
+    await userEvent.keyboard("meter")
+    await expect.poll(() => isLoaded("/docs/components/meter"), { timeout: 10_000 }).toBe(true)
     expect(heading()).toBe("Kbd")
   })
 })

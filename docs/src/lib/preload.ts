@@ -5,11 +5,11 @@ import { findPage, pages } from "./pages.ts"
 /** Loads the code of a page. A load that fails is tried again when the reader goes there. */
 const load = (path: string) => Effect.promise(() => findPage(path)?.preload() ?? Promise.resolve())
 
-/** Loads the code of a page that is only pointed at, once the reader stays on it. */
+/** Loads the code of a page that is highlighted in the search, once the reader stays on it. */
 export const PreloadPage = Command.make(
   "PreloadPage",
   { args: { path: Schema.String }, mode: "switch" },
-  ({ path }) => Effect.sleep("50 millis").pipe(Effect.andThen(load(path)), Effect.as(Component.noop))
+  ({ path }) => Effect.sleep("100 millis").pipe(Effect.andThen(load(path)), Effect.as(Component.noop))
 )
 
 /** Whether the reader asked for less data, or waits long for what they do ask for. Only Chromium tells. */

@@ -260,9 +260,12 @@ in coss's source has a comment or serves a difference of the content. `App.ts`
 holds the route and the choices made in the tabs (package manager, installation);
 each page is a lazy component made by `components/DocsPage.ts`. A page that is
 gone to is drawn once its code is there, and the one before stays until then; the
-links pointed at, and the pages before and after, load ahead (`lib/preload.ts`).
-`mount.ts` mounts the site, for the browser and for the tests. The site has its own
-name and no logo, product links, star counter or analytics of coss's.
+links pointed at, the first match of the search, and the pages before and after,
+load ahead (`lib/preload.ts`). `mount.ts` mounts the site, for the browser and
+for the tests, and has the fibers that are waiting finish before each frame is
+painted, so what a component measures never moves a page that is already shown.
+The site has its own name and no logo, product links, star counter or analytics
+of coss's.
 
 `pnpm docs:dev` serves the site as you write, `pnpm docs:build && pnpm docs:preview`
 as it is deployed. Stop either before you finish.
