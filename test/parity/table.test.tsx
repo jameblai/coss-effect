@@ -26,6 +26,13 @@ import {
   PaginationNext as CossPaginationNext,
   PaginationPrevious as CossPaginationPrevious
 } from "@coss/ui/components/pagination"
+import { Dialog as CossDialog, DialogPopup as CossDialogPopup, DialogTrigger as CossDialogTrigger } from "@coss/ui/components/dialog"
+import {
+  Menu as CossMenu,
+  MenuItem as CossMenuItem,
+  MenuPopup as CossMenuPopup,
+  MenuTrigger as CossMenuTrigger
+} from "@coss/ui/components/menu"
 import {
   Popover as CossPopover,
   PopoverPopup as CossPopoverPopup,
@@ -37,7 +44,7 @@ import {
   SelectValue as CossSelectValue
 } from "@coss/ui/components/select"
 import type { Html } from "effect/ui/html"
-import { Popover, Select } from "effect/ui/kit"
+import { Dialog, Menu, Popover, Select } from "effect/ui/kit"
 import { ChevronUpIcon as LucideChevronUp } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
@@ -46,7 +53,9 @@ import { ChevronUpIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { CardFrame, CardFrameFooter, CardFrameHeader, CardFrameTitle } from "#ui/card"
 import { Checkbox } from "#ui/checkbox"
+import { DialogPopup, DialogTrigger } from "#ui/dialog"
 import { Frame, FrameFooter } from "#ui/frame"
+import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
 import { Pagination, PaginationContent, PaginationItem, PaginationNext, PaginationPrevious } from "#ui/pagination"
 import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { selectDefaults, SelectTrigger, SelectValue } from "#ui/select"
@@ -138,6 +147,49 @@ const effectProjects = (h: Html.H<never>, variant?: TableVariant, caption?: bool
       )
     )
   )
+
+const CossLines = ({ variant }: { readonly variant: TableVariant }) => (
+  <CossDialog open>
+    <CossDialogTrigger render={<CossButton size="xs" variant="outline" />}>Lines</CossDialogTrigger>
+    <CossDialogPopup className="p-12" id="inner">
+      <CossTable variant={variant}>
+        <CossTableCaption>Lines</CossTableCaption>
+        <CossTableHeader>
+          <CossTableRow><CossTableHead>Item</CossTableHead><CossTableHead>Price</CossTableHead></CossTableRow>
+        </CossTableHeader>
+        <CossTableBody>
+          <CossTableRow><CossTableCell>Pen</CossTableCell><CossTableCell>$2</CossTableCell></CossTableRow>
+          <CossTableRow data-state="selected"><CossTableCell>Ink</CossTableCell><CossTableCell>$8</CossTableCell></CossTableRow>
+          <CossTableRow><CossTableCell>Pad</CossTableCell><CossTableCell>$4</CossTableCell></CossTableRow>
+        </CossTableBody>
+        <CossTableFooter>
+          <CossTableRow><CossTableCell>Total</CossTableCell><CossTableCell>$14</CossTableCell></CossTableRow>
+        </CossTableFooter>
+      </CossTable>
+    </CossDialogPopup>
+  </CossDialog>
+)
+
+const lines = (h: Html.H<never>, variant: TableVariant) => {
+  const row = (first: string, second: string) =>
+    TableRow(h).children(TableCell(h).children(first), TableCell(h).children(second))
+  return Dialog(h, {
+    props: { open: true },
+    onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined },
+    view: (dialog) =>
+      h.span.class("contents").children(
+        Button(h, { element: DialogTrigger(h, dialog), size: "xs", variant: "outline" }).children("Lines"),
+        DialogPopup(h, dialog, { class: "p-12" })?.attr("id", "inner").children(
+          Table(h, { variant }).children(
+            TableCaption(h).children("Lines"),
+            TableHeader(h).children(TableRow(h).children(TableHead(h).children("Item"), TableHead(h).children("Price"))),
+            TableBody(h).children(row("Pen", "$2"), row("Ink", "$8").attr("data-state", "selected"), row("Pad", "$4")),
+            TableFooter(h).children(row("Total", "$14"))
+          )
+        )
+      )
+  })
+}
 
 describe("table", () => {
   afterEach(() => document.documentElement.classList.remove("dark"))
@@ -853,6 +905,199 @@ describe("table", () => {
             )
           )
         )
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  const ignoreDialog = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
+
+  it("a cell with a checkbox of its own and an open popover that holds another", async () => {
+    const result = await parity({
+      scope: "[data-slot=table-container]",
+      reference: (
+        <CossTable>
+          <CossTableBody>
+            <CossTableRow>
+              <CossTableCell>
+                <span aria-checked="true" className="inline-block size-4 border" role="checkbox" />
+                <CossPopover open>
+                  <CossPopoverTrigger render={<CossButton size="xs" variant="outline" />}>Which</CossPopoverTrigger>
+                  <CossPopoverPopup align="start" className="w-32">
+                    <span aria-checked="true" className="inline-block size-4 border" role="checkbox" />
+                  </CossPopoverPopup>
+                </CossPopover>
+              </CossTableCell>
+              <CossTableCell>Website</CossTableCell>
+            </CossTableRow>
+          </CossTableBody>
+        </CossTable>
+      ),
+      effect: (h) => {
+        const checkbox = h.span.attrs({ "aria-checked": "true", class: "inline-block size-4 border", role: "checkbox" })
+        return Table(h).children(
+          TableBody(h).children(
+            TableRow(h).children(
+              Popover(h, {
+                props: { open: true, ...popoverDefaults, align: "start" },
+                onEmit: ignoreDialog,
+                view: (popover) =>
+                  TableCell(h).children(
+                    checkbox,
+                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children("Which"),
+                    PopoverPopup(h, popover, { class: "w-32" })?.children(checkbox)
+                  )
+              }),
+              TableCell(h).children("Website")
+            )
+          )
+        )
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  // A dialog opened from a table is drawn inside it: the table it holds keeps its own look.
+  for (const [outer, inner, theme] of [
+    ["card", "default", "light"],
+    ["card", "default", "dark"],
+    ["default", "card", "light"],
+    ["card", "card", "light"],
+    ["card", "card", "dark"],
+    ["default", "default", "light"]
+  ] as const) {
+    for (const row of ["body", "footer"] as const) {
+      it(`a dialog with a ${inner} table, opened from the ${row} of a ${outer} table, ${theme}`, async () => {
+        document.documentElement.classList.toggle("dark", theme === "dark")
+        const result = await parity({
+          // The popup around the inner table is the dialog's test. It inherits the caption side and the border spacing of the
+          // outer table, which nothing but a table shows, and the inner table sets its own.
+          scope: ["#outer [data-slot=table-container]", "#inner [data-slot=table]"],
+          reference: (
+            <div id="outer">
+              <CossTable variant={outer}>
+                <CossTableHeader><CossTableRow><CossTableHead>Order</CossTableHead></CossTableRow></CossTableHeader>
+                <CossTableBody>
+                  <CossTableRow><CossTableCell>One</CossTableCell></CossTableRow>
+                  {row === "body" && <CossTableRow><CossTableCell><CossLines variant={inner} /></CossTableCell></CossTableRow>}
+                </CossTableBody>
+                <CossTableFooter>
+                  <CossTableRow><CossTableCell>{row === "footer" ? <CossLines variant={inner} /> : "Total"}</CossTableCell></CossTableRow>
+                </CossTableFooter>
+              </CossTable>
+            </div>
+          ),
+          effect: (h) =>
+            h.div.id("outer").children(
+              Table(h, { variant: outer }).children(
+                TableHeader(h).children(TableRow(h).children(TableHead(h).children("Order"))),
+                TableBody(h).children(
+                  TableRow(h).children(TableCell(h).children("One")),
+                  row === "body" && TableRow(h).children(TableCell(h).children(lines(h, inner)))
+                ),
+                TableFooter(h).children(
+                  TableRow(h).children(TableCell(h).children(row === "footer" ? lines(h, inner) : "Total"))
+                )
+              )
+            ),
+          interact: async (body) => {
+            const first = body.querySelector("#inner [data-slot=table-body] > tr")!
+            await userEvent.hover(first)
+            await expect.poll(() => first.matches(":hover")).toBe(true)
+          }
+        })
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+  }
+
+  for (const variant of ["default", "card"] as const) {
+    it(`a menu in a row of another text style, open under the pointer, ${variant}: the row is not tinted`, async () => {
+      const result = await parity({
+        scope: "[data-slot=table-container]",
+        reference: (
+          <CossTable variant={variant}>
+            <CossTableBody>
+              <CossTableRow>
+                <CossTableCell>Website</CossTableCell>
+                <CossTableCell className="font-mono text-right uppercase">
+                  <CossMenu open>
+                    <CossMenuTrigger render={<CossButton size="xs" variant="outline" />}>Actions</CossMenuTrigger>
+                    <CossMenuPopup align="end">
+                      <CossMenuItem>Edit</CossMenuItem>
+                      <CossMenuItem>Delete</CossMenuItem>
+                    </CossMenuPopup>
+                  </CossMenu>
+                </CossTableCell>
+              </CossTableRow>
+              <CossTableRow><CossTableCell>Mobile</CossTableCell><CossTableCell /></CossTableRow>
+            </CossTableBody>
+          </CossTable>
+        ),
+        effect: (h) =>
+          Table(h, { variant }).children(
+            TableBody(h).children(
+              TableRow(h).children(
+                TableCell(h).children("Website"),
+                Menu(h, {
+                  props: {
+                    ...menuDefaults,
+                    align: "end",
+                    items: [{ label: "Edit", value: "edit" }, { label: "Delete", value: "delete" }],
+                    open: true
+                  },
+                  onEmit: () => undefined,
+                  view: (menu) =>
+                    TableCell(h, { class: "font-mono text-right uppercase" }).children(
+                      Button(h, { element: MenuTrigger(h, menu), size: "xs", variant: "outline" }).children("Actions"),
+                      MenuPopup(h, menu).children(
+                        MenuItem(h, menu, { value: "edit" }).children("Edit"),
+                        MenuItem(h, menu, { value: "delete" }).children("Delete")
+                      )
+                    )
+                })
+              ),
+              TableRow(h).children(TableCell(h).children("Mobile"), TableCell(h))
+            )
+          ),
+        interact: async (body) => {
+          const popup = body.querySelector("[data-slot=menu-popup]")!
+          // The popup's own padding, so no item is highlighted.
+          await userEvent.hover(popup, { position: { x: 3, y: 2 } })
+          await expect.poll(() => popup.matches(":hover")).toBe(true)
+        }
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("a card table whose body squares its corners where the page says it is scrolled", async () => {
+    const corners =
+      "in-data-overflow-x-start:in-data-[variant=card]:*:[tr]:first:*:[td]:first:rounded-ss-none in-data-overflow-x-end:in-data-[variant=card]:*:[tr]:last:*:[td]:last:rounded-ee-none"
+    const result = await parity({
+      reference: (
+        <div data-overflow-x-end="" data-overflow-x-start="">
+          <CossTable variant="card">
+            <CossTableBody className={corners}>
+              <CossTableRow><CossTableCell>One</CossTableCell><CossTableCell>Two</CossTableCell></CossTableRow>
+            </CossTableBody>
+          </CossTable>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.attrs({ "data-overflow-x-end": "", "data-overflow-x-start": "" }).children(
+          Table(h, { variant: "card" }).children(
+            TableBody(h, { class: corners }).children(
+              TableRow(h).children(TableCell(h).children("One"), TableCell(h).children("Two"))
+            )
+          )
+        ),
+      interact: (body) => {
+        expect(getComputedStyle(body.querySelector("td")!).borderStartStartRadius).toBe("0px")
       }
     })
     expect(result.pixels).toEqual([])

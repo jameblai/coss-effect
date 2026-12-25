@@ -7,13 +7,16 @@ import {
   EmptyMedia as CossEmptyMedia,
   EmptyTitle as CossEmptyTitle
 } from "@coss/ui/components/empty"
+import { Popover as CossPopover, PopoverPopup as CossPopoverPopup, PopoverTrigger as CossPopoverTrigger } from "@coss/ui/components/popover"
 import type { Html } from "effect/ui/html"
+import { Popover } from "effect/ui/kit"
 import { FolderIcon as LucideFolderIcon, RouteIcon as LucideRouteIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { parity } from "../support/parity.tsx"
 
 const RouteIcon = (h: Html.H<never>, options: { class?: string } = {}) =>
@@ -156,6 +159,33 @@ describe("empty", () => {
         await userEvent.hover(link)
         await expect.poll(() => link.matches(":hover")).toBe(true)
       }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a popover with an icon, opened from the icon media", async () => {
+    const result = await parity({
+      // The popup's own boxes and styles are the popover's test. The icon in it isn't the media's.
+      scope: ["[data-slot=empty-media]", "[data-slot=popover-popup] svg"],
+      reference: (
+        <CossPopover open>
+          <CossEmptyMedia variant="icon">
+            <CossPopoverTrigger aria-label="Folder"><LucideFolderIcon aria-hidden="true" /></CossPopoverTrigger>
+          </CossEmptyMedia>
+          <CossPopoverPopup><LucideFolderIcon aria-hidden="true" /></CossPopoverPopup>
+        </CossPopover>
+      ),
+      effect: (h) =>
+        Popover(h, {
+          props: { open: true, ...popoverDefaults },
+          onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined },
+          view: (popover) =>
+            EmptyMedia(h, { variant: "icon" }).children(
+              PopoverTrigger(h, popover).attr("aria-label", "Folder").children(FolderIcon(h)),
+              PopoverPopup(h, popover)?.children(FolderIcon(h))
+            )
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

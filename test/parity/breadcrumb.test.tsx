@@ -450,4 +450,18 @@ describe("breadcrumb", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
+
+  it("the classes of the landmark and of the ellipsis are written as given", async () => {
+    const result = await parity({
+      reference: (
+        <CossBreadcrumb className="px-2 px-1">
+          <CossBreadcrumbEllipsis className="inline-flex px-2 px-1" />
+        </CossBreadcrumb>
+      ),
+      effect: (h) =>
+        Breadcrumb(h, { class: "px-2 px-1" }).children(BreadcrumbEllipsis(h, { class: "inline-flex px-2 px-1" }))
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
 })

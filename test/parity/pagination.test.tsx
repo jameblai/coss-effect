@@ -8,7 +8,9 @@ import {
   PaginationNext as CossPaginationNext,
   PaginationPrevious as CossPaginationPrevious
 } from "@coss/ui/components/pagination"
+import { Tooltip as CossTooltip, TooltipPopup as CossTooltipPopup, TooltipTrigger as CossTooltipTrigger } from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
+import { Tooltip } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
@@ -21,6 +23,7 @@ import {
   PaginationNext,
   PaginationPrevious
 } from "#ui/pagination"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 describe("pagination", () => {
@@ -294,6 +297,66 @@ describe("pagination", () => {
             PaginationItem(h).children(PaginationNext(h).attr("href", "#"))
           )
         )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a tooltip open on a page link, in a row of another text style", async () => {
+    const result = await parity({
+      // The popup's own boxes and styles are the tooltip's test.
+      scope: "[data-slot=pagination]",
+      reference: (
+        <div className="flex h-96 items-center font-mono uppercase whitespace-nowrap">
+          <CossPagination>
+            <CossPaginationContent>
+              <CossPaginationItem>
+                <CossPaginationLink href="#1">1</CossPaginationLink>
+              </CossPaginationItem>
+              <CossPaginationItem>
+                <CossTooltip open>
+                  <CossTooltipTrigger render={<CossPaginationLink href="#2" isActive />}>2</CossTooltipTrigger>
+                  <CossTooltipPopup>Results 11 to 20</CossTooltipPopup>
+                </CossTooltip>
+              </CossPaginationItem>
+              <CossPaginationItem>
+                <CossPaginationNext href="#3" />
+              </CossPaginationItem>
+            </CossPaginationContent>
+          </CossPagination>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex h-96 items-center font-mono uppercase whitespace-nowrap").children(
+          Pagination(h).children(
+            PaginationContent(h).children(
+              PaginationItem(h).children(PaginationLink(h).attr("href", "#1").children("1")),
+              Tooltip(h, {
+                props: { open: true, ...tooltipDefaults },
+                onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                view: (tooltip) =>
+                  PaginationItem(h).children(
+                    TooltipTrigger(h, tooltip, { element: PaginationLink(h, { isActive: true }).attr("href", "#2") })
+                      .children("2"),
+                    TooltipPopup(h, tooltip).children("Results 11 to 20")
+                  )
+              }),
+              PaginationItem(h).children(PaginationNext(h).attr("href", "#3"))
+            )
+          )
+        )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("an element's class stays beside the link's, unmerged", async () => {
+    const result = await parity({
+      reference: (
+        <CossPaginationLink className="px-1" render={<button className="px-2" type="button" />}>1</CossPaginationLink>
+      ),
+      effect: (h) =>
+        PaginationLink(h, { class: "px-1", element: h.button.attr("type", "button").class("px-2") }).children("1")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

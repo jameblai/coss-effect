@@ -1,7 +1,14 @@
-import { Effect, Schema } from "effect"
+import { Effect, Schema, Stream } from "effect"
 import { Command, Component, Mount, UiSchema, View } from "effect/ui"
 import { Html, HtmlSubscription } from "effect/ui/html"
-import { Dialog, type SeparatorElement, type SeparatorProps, Tooltip } from "effect/ui/kit"
+import {
+  Dialog,
+  type SeparatorElement,
+  type SeparatorProps,
+  Tooltip,
+  TooltipAlign,
+  TooltipSide
+} from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { PanelLeftIcon } from "#lib/icons"
@@ -128,16 +135,82 @@ export const SidebarContext = Html.component({
   ]
 })
 
+/**
+ * The tooltip of a `SidebarMenuButton`: its text as `children`, and where and
+ * how it shows beside the button.
+ */
+export const SidebarTooltip = Schema.Struct({
+  children: Schema.String,
+  class: Schema.optional(Schema.String),
+  /** `"right"` unless set. */
+  side: Schema.optional(TooltipSide),
+  /** `"center"` unless set. */
+  align: Schema.optional(TooltipAlign),
+  /** `4` unless set. */
+  sideOffset: Schema.optional(Schema.Number)
+})
+export type SidebarTooltip = typeof SidebarTooltip.Type
+
 const UseSidebarMessage = UiSchema.TaggedEnum({
   ClickedToggle: {},
   ClickedOpen: { open: Schema.Boolean },
   ClickedOpenMobile: { open: Schema.Boolean },
   RequestedCloseSheet: {},
-  ReachedMenuButton: { id: Schema.String, tooltip: Schema.String },
+  ReachedMenuButton: { id: Schema.String, tooltip: SidebarTooltip },
+  ChangedShownMenuButton: { id: Schema.String, tooltip: SidebarTooltip },
   RequestedOpenTooltip: { id: Schema.NullOr(Schema.String) },
   RequestedCloseTooltip: {},
   ChangedSidebar: {}
 })
+
+const sameTooltip = Schema.toEquivalence(SidebarTooltip)
+
+// Lives as long as the button's element, so it knows the button the tooltip shows for when its text or its id change.
+const FollowMenuButton = Mount.makeStream(
+  "FollowMenuButton",
+  { args: { id: Schema.String, tooltip: SidebarTooltip, shown: Schema.Boolean } },
+  (_button: HTMLElement, args, changes) => {
+    let last = args
+    return changes.pipe(
+      Stream.filter((next) => {
+        const { id, shown, tooltip } = last
+        last = next
+        return shown && (id !== next.id || !sameTooltip(tooltip, next.tooltip))
+      }),
+      Stream.map(({ id, tooltip }) => UseSidebarMessage.ChangedShownMenuButton({ id, tooltip }))
+    )
+  }
+)
+
+const closureNode = () => View.text("")
+
+/**
+ * Numbers the menu buttons of one name in the order they are drawn, so each has
+ * an id of its own. A button is known by the `view` closure that drew it and
+ * its place among that closure's buttons of the name: a closure below, such as
+ * a collapsible's, can draw its buttons again by itself, and they keep their
+ * numbers.
+ */
+const menuButtonNumbers = () => {
+  const known = new Map<string, Array<{ readonly closure: object; readonly place: number }>>()
+  const drawing = new Map<object, Map<string, number>>()
+  return <Msg>(h: Html.H<Msg>, name: string): number => {
+    // `h.lazy` gives each closure the same node at every render, so the node stands for the closure.
+    const closure = h.lazy(closureNode)
+    let places = drawing.get(closure)
+    if (places === undefined) {
+      drawing.set(closure, places = new Map())
+      // A closure is drawn in one go: the next time counts from the start.
+      queueMicrotask(() => drawing.delete(closure))
+    }
+    const place = places.get(name) ?? 0
+    places.set(name, place + 1)
+    let buttons = known.get(name)
+    if (buttons === undefined) known.set(name, buttons = [])
+    const number = buttons.findIndex((button) => button.closure === closure && button.place === place)
+    return number === -1 ? buttons.push({ closure, place }) - 1 : number
+  }
+}
 
 /**
  * The parts of the sidebar, for a component of its own below a
@@ -151,7 +224,7 @@ export const useSidebar = Html.component({
   name: "useSidebar",
   // One tooltip serves all the menu buttons. `tooltips` is what it says for each one the pointer or the focus reached.
   model: Schema.Struct({
-    tooltips: Schema.Record(Schema.String, Schema.String),
+    tooltips: Schema.Record(Schema.String, SidebarTooltip),
     tooltipOpen: Schema.Boolean,
     tooltipId: Schema.NullOr(Schema.String)
   }),
@@ -167,12 +240,16 @@ export const useSidebar = Html.component({
     ClickedOpenMobile: ($, { open }) => $.send(SidebarContext, { _tag: "RequestedOpenMobile", open }),
     RequestedCloseSheet: ($) => $.send(SidebarContext, { _tag: "RequestedOpenMobile", open: false }),
     ReachedMenuButton: ($, { id, tooltip }) => $.evolve({ tooltips: { ...$.model.tooltips, [id]: tooltip } }),
+    ChangedShownMenuButton: ($, { id, tooltip }) =>
+      $.evolve({ tooltipId: id, tooltips: { ...$.model.tooltips, [id]: tooltip } }),
     RequestedOpenTooltip: ($, { id }) => $.evolve({ tooltipOpen: true, tooltipId: id }),
     RequestedCloseTooltip: ($) => $.evolve({ tooltipOpen: false }),
     ChangedSidebar: ($) => $.evolve({ tooltipOpen: false })
   },
   parts: (p, model) => {
     const { isMobile, open, openMobile, state } = p.reads.sidebar
+    const shown = model.tooltipId === null ? undefined : model.tooltips[model.tooltipId]
+    const numberOf = menuButtonNumbers()
     return p.child(Dialog, {
       props: { open: isMobile && openMobile },
       onEmit: {
@@ -186,8 +263,9 @@ export const useSidebar = Html.component({
             open: model.tooltipOpen,
             triggerId: model.tooltipId,
             disabled: state !== "collapsed" || isMobile,
-            side: "right",
-            ...tooltipDefaults
+            side: shown?.side ?? "right",
+            align: shown?.align ?? "center",
+            sideOffset: shown?.sideOffset ?? tooltipDefaults.sideOffset
           },
           onEmit: {
             RequestedOpen: ({ triggerId }) => UseSidebarMessage.RequestedOpenTooltip({ id: triggerId }),
@@ -211,14 +289,17 @@ export const useSidebar = Html.component({
             sheet,
             /** The parts of the tooltip the menu buttons share, which `Sidebar` draws. */
             tooltip,
-            /** What the tooltip says, for the button it shows for. */
-            tooltipText: model.tooltipId === null ? "" : model.tooltips[model.tooltipId] ?? "",
-            /** The `id` of a menu button that has none of its own. */
-            menuButtonId: (text: string) => p.id("menu-button", text),
+            /** The tooltip of the button it shows for, or last did. */
+            shownTooltip: shown,
+            /** The `id` of a menu button that has none of its own, told apart from the others of its `name`. */
+            menuButtonId: <Msg>(h: Html.H<Msg>, name: string) => p.id("menu-button", `${numberOf(h, name)}/${name}`),
             /** Tells the tooltip what it says for a menu button, once the pointer or the focus is on it. */
-            describe: p.part(["button", "a"], (b, id: string, text: string) => {
-              const reached = UseSidebarMessage.ReachedMenuButton({ id, tooltip: text })
-              return b.on("pointerenter", reached).on("focus", reached)
+            describe: p.part(["button", "a"], (b, id: string, tooltip: SidebarTooltip) => {
+              const reached = UseSidebarMessage.ReachedMenuButton({ id, tooltip })
+              return b
+                .on("pointerenter", reached)
+                .on("focus", reached)
+                .onMount(FollowMenuButton({ id, tooltip, shown: model.tooltipOpen && model.tooltipId === id }))
             })
           })
         })
@@ -289,7 +370,8 @@ export const SidebarProvider = <Msg, C extends View.Children<Msg>>(
   })
 
 const menuButtonTooltip = <Msg>(h: Html.H<Msg>, sidebar: SidebarParts) =>
-  TooltipPopup(h, sidebar.tooltip).children(sidebar.tooltipText)
+  TooltipPopup(h, sidebar.tooltip, { class: sidebar.shownTooltip?.class })
+    .children(sidebar.shownTooltip?.children ?? "")
 
 /** The side of the page a `Sidebar` is on. */
 export type SidebarSide = "left" | "right"
@@ -633,17 +715,17 @@ export interface SidebarMenuButtonOptions extends ClassOption {
   readonly size?: SidebarMenuButtonSize | undefined
   /**
    * The name shown beside the icon while the sidebar is collapsed to its
-   * icons. The button has to be in a `Sidebar`, as a `<button>` or a link with
-   * an `href`. One tooltip serves the buttons of a sidebar and knows them by
-   * their `id`, made from this text unless `element` has one: give each of two
-   * buttons with the same text its own.
+   * icons, or a `SidebarTooltip` to place or style it as well. The button has
+   * to be in a `Sidebar`, as a `<button>` or a link with an `href`. One tooltip
+   * serves all the buttons of a sidebar. Give a button an `id` of its own on
+   * `element`, not chained after this call.
    *
-   * For a tooltip that holds more than a text or shows elsewhere, leave this
-   * out and call the kit's `Tooltip` around the row, as `SidebarMenuItem` shows
-   * for a menu, with `tooltip.trigger(h.button)` as the button's
-   * `element` and a `TooltipPopup` beside it.
+   * For a tooltip that holds more than a text, or that shows beside an expanded
+   * sidebar too, leave this out and call the kit's `Tooltip` around the row, as
+   * `SidebarMenuItem` shows for a menu, with `tooltip.trigger(h.button)` as the
+   * button's `element` and a `TooltipPopup` beside it.
    */
-  readonly tooltip?: string | undefined
+  readonly tooltip?: string | SidebarTooltip | undefined
 }
 
 /**
@@ -679,8 +761,10 @@ export function SidebarMenuButton<Msg>(
     options.class
   ).attrs({ "data-active": String(options.isActive === true), "data-sidebar": "menu-button", "data-size": size })
   if (options.tooltip === undefined || options.tooltip === "") return button
-  const id = button.elementAttrs["id"] ?? sidebar.menuButtonId(options.tooltip)
-  return sidebar.describe(sidebar.tooltip.trigger(button.attr("id", id)), id, options.tooltip)
+  const tooltip = typeof options.tooltip === "string" ? { children: options.tooltip } : options.tooltip
+  // Where a link goes stays the same while its text changes.
+  const id = button.elementAttrs["id"] ?? sidebar.menuButtonId(h, button.elementAttrs["href"] ?? tooltip.children)
+  return sidebar.describe(sidebar.tooltip.trigger(button.attr("id", id)), id, tooltip)
 }
 
 /** The options of a `SidebarMenuAction`. */

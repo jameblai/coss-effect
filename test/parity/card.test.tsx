@@ -15,6 +15,7 @@ import {
   CardPanel as CossCardPanel,
   CardTitle as CossCardTitle
 } from "@coss/ui/components/card"
+import { Dialog as CossDialog, DialogPopup as CossDialogPopup, DialogTrigger as CossDialogTrigger } from "@coss/ui/components/dialog"
 import {
   Empty as CossEmpty,
   EmptyDescription as CossEmptyDescription,
@@ -23,7 +24,21 @@ import {
   EmptyTitle as CossEmptyTitle
 } from "@coss/ui/components/empty"
 import { Frame as CossFrame, FrameDescription as CossFrameDescription, FrameFooter as CossFrameFooter, FrameHeader as CossFrameHeader, FrameTitle as CossFrameTitle } from "@coss/ui/components/frame"
+import {
+  Select as CossSelect,
+  SelectItem as CossSelectItem,
+  SelectPopup as CossSelectPopup,
+  SelectTrigger as CossSelectTrigger,
+  SelectValue as CossSelectValue
+} from "@coss/ui/components/select"
+import {
+  Table as CossTable,
+  TableBody as CossTableBody,
+  TableCell as CossTableCell,
+  TableRow as CossTableRow
+} from "@coss/ui/components/table"
 import type { Html } from "effect/ui/html"
+import { Dialog, Select } from "effect/ui/kit"
 import { CircleAlertIcon as LucideCircleAlertIcon, PlusIcon as LucidePlusIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
@@ -45,8 +60,11 @@ import {
   CardPanel,
   CardTitle
 } from "#ui/card"
+import { DialogPopup, DialogTrigger } from "#ui/dialog"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
 import { Frame, FrameDescription, FrameFooter, FrameHeader, FrameTitle } from "#ui/frame"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
+import { Table, TableBody, TableCell, TableRow } from "#ui/table"
 import { parity } from "../support/parity.tsx"
 
 const formClass = "flex w-full flex-col gap-4"
@@ -437,6 +455,270 @@ describe("card", () => {
         await userEvent.tab()
         expect(body.querySelector("[data-slot=card]")!.matches(":focus-visible")).toBe(true)
       }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
+
+  // A dialog opened from a card is drawn inside it: neither card is spaced by the parts of the other.
+  for (const border of ["", "border-b"]) {
+    it(`a dialog holding a card with ${border === "" ? "a plain" : "a bordered"} header, opened from another card's footer`, async () => {
+      const result = await parity({
+        scope: ["#outer", "#inner"],
+        reference: (
+          <div id="outer">
+            <CossCard>
+              <CossCardHeader>
+                <CossCardTitle>Project</CossCardTitle>
+                <CossCardDescription>One header without an action</CossCardDescription>
+              </CossCardHeader>
+              <CossCardPanel>Panel</CossCardPanel>
+              <CossCardFooter>
+                <CossDialog open>
+                  <CossDialogTrigger render={<CossButton variant="outline" />}>Open</CossDialogTrigger>
+                  <CossDialogPopup className="p-12">
+                    <div id="inner">
+                      <CossCard>
+                        <CossCardHeader className={border}>
+                          <CossCardTitle>Member</CossCardTitle>
+                          <CossCardAction><CossButton size="xs">Edit</CossButton></CossCardAction>
+                        </CossCardHeader>
+                        <CossCardPanel>No footer under it</CossCardPanel>
+                      </CossCard>
+                      <CossCard>
+                        <CossCardHeader>Header</CossCardHeader>
+                        <CossCardFooter>No panel over it</CossCardFooter>
+                      </CossCard>
+                    </div>
+                  </CossDialogPopup>
+                </CossDialog>
+              </CossCardFooter>
+            </CossCard>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.id("outer").children(
+            Card(h).children(
+              CardHeader(h).children(
+                CardTitle(h).children("Project"),
+                CardDescription(h).children("One header without an action")
+              ),
+              CardPanel(h).children("Panel"),
+              Dialog(h, {
+                props: { open: true },
+                onEmit: ignore,
+                view: (dialog) =>
+                  CardFooter(h).children(
+                    Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open"),
+                    DialogPopup(h, dialog, { class: "p-12" })?.children(
+                      h.div.id("inner").children(
+                        Card(h).children(
+                          CardHeader(h, { class: border }).children(
+                            CardTitle(h).children("Member"),
+                            CardAction(h).children(Button(h, { size: "xs" }).children("Edit"))
+                          ),
+                          CardPanel(h).children("No footer under it")
+                        ),
+                        Card(h).children(
+                          CardHeader(h).children("Header"),
+                          CardFooter(h).children("No panel over it")
+                        )
+                      )
+                    )
+                  )
+              })
+            )
+          )
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("dialogs opened from headers, holding headers with an action, and from a frame, holding a table", async () => {
+    const result = await parity({
+      scope: ["#outer", "#inner"],
+      reference: (
+        <div id="outer">
+          <CossCardFrame>
+            <CossCardFrameHeader>
+              <CossCardFrameTitle>Frame</CossCardFrameTitle>
+              <CossCardFrameDescription>No action</CossCardFrameDescription>
+            </CossCardFrameHeader>
+            <CossCard>
+              <CossCardHeader>
+                <CossCardTitle>Card</CossCardTitle>
+                <CossCardDescription>
+                  <CossDialog open>
+                    <CossDialogTrigger>Open</CossDialogTrigger>
+                    <CossDialogPopup className="p-12">
+                      <div id="inner">
+                        <CossCardFrame>
+                          <CossCardFrameHeader>
+                            <CossCardFrameTitle>Inner frame</CossCardFrameTitle>
+                            <CossCardFrameAction>Act</CossCardFrameAction>
+                          </CossCardFrameHeader>
+                          <CossCard>
+                            <CossCardHeader>
+                              <CossCardTitle>Inner</CossCardTitle>
+                              <CossCardAction>Act</CossCardAction>
+                            </CossCardHeader>
+                          </CossCard>
+                          <CossTable variant="card">
+                            <CossTableBody><CossTableRow><CossTableCell>One</CossTableCell></CossTableRow></CossTableBody>
+                          </CossTable>
+                        </CossCardFrame>
+                      </div>
+                    </CossDialogPopup>
+                  </CossDialog>
+                </CossCardDescription>
+              </CossCardHeader>
+            </CossCard>
+          </CossCardFrame>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.id("outer").children(
+          CardFrame(h).children(
+            CardFrameHeader(h).children(
+              CardFrameTitle(h).children("Frame"),
+              CardFrameDescription(h).children("No action")
+            ),
+            Card(h).children(
+              CardHeader(h).children(
+                CardTitle(h).children("Card"),
+                Dialog(h, {
+                  props: { open: true },
+                  onEmit: ignore,
+                  view: (dialog) =>
+                    CardDescription(h).children(
+                      DialogTrigger(h, dialog).children("Open"),
+                      DialogPopup(h, dialog, { class: "p-12" })?.children(
+                        h.div.id("inner").children(
+                          CardFrame(h).children(
+                            CardFrameHeader(h).children(
+                              CardFrameTitle(h).children("Inner frame"),
+                              CardFrameAction(h).children("Act")
+                            ),
+                            Card(h).children(
+                              CardHeader(h).children(CardTitle(h).children("Inner"), CardAction(h).children("Act"))
+                            ),
+                            Table(h, { variant: "card" }).children(
+                              TableBody(h).children(TableRow(h).children(TableCell(h).children("One")))
+                            )
+                          )
+                        )
+                      )
+                    )
+                })
+              )
+            )
+          )
+        )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  for (const theme of ["light", "dark"] as const) {
+    it(`a select in a card's footer, open, ${theme}`, async () => {
+      document.documentElement.classList.toggle("dark", theme === "dark")
+      const items = [{ label: "Next.js", value: "next" }, { label: "Vite", value: "vite" }]
+      const result = await parity({
+        // The popup's own boxes and styles are the select's test.
+        scope: "#outer",
+        reference: (
+          <div className="h-120 pt-40" id="outer">
+            <CossCard className="font-mono uppercase">
+              <CossCardPanel>Panel</CossCardPanel>
+              <CossCardFooter>
+                <CossSelect items={items} open value="next">
+                  <CossSelectTrigger aria-label="Framework"><CossSelectValue /></CossSelectTrigger>
+                  <CossSelectPopup>
+                    {items.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
+                  </CossSelectPopup>
+                </CossSelect>
+              </CossCardFooter>
+            </CossCard>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.id("outer").class("h-120 pt-40").children(
+            Card(h, { class: "font-mono uppercase" }).children(
+              CardPanel(h).children("Panel"),
+              Select(h, {
+                props: { ...selectDefaults, items, open: true, value: "next" },
+                onEmit: () => undefined,
+                view: (select) =>
+                  CardFooter(h).children(
+                    SelectTrigger(h, select).attr("aria-label", "Framework").children(SelectValue(h, select)),
+                    SelectPopup(h, select).children(
+                      items.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
+                    )
+                  )
+              })
+            )
+          ),
+        interact: async (body) => {
+          const item = body.querySelector("[data-slot=select-item]")!
+          await userEvent.hover(item)
+          await expect.poll(() => item.matches(":hover")).toBe(true)
+        }
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("a frame around a table, with a dialog that holds another table open from a cell", async () => {
+    const result = await parity({
+      scope: "#outer",
+      reference: (
+        <div id="outer">
+          <CossCardFrame>
+            <CossTable variant="card">
+              <CossTableBody>
+                <CossTableRow>
+                  <CossTableCell>
+                    <CossDialog open>
+                      <CossDialogTrigger>Open</CossDialogTrigger>
+                      <CossDialogPopup className="p-12">
+                        <CossTable>
+                          <CossTableBody><CossTableRow><CossTableCell>One</CossTableCell></CossTableRow></CossTableBody>
+                        </CossTable>
+                      </CossDialogPopup>
+                    </CossDialog>
+                  </CossTableCell>
+                </CossTableRow>
+              </CossTableBody>
+            </CossTable>
+          </CossCardFrame>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.id("outer").children(
+          CardFrame(h).children(
+            Table(h, { variant: "card" }).children(
+              TableBody(h).children(
+                TableRow(h).children(
+                  Dialog(h, {
+                    props: { open: true },
+                    onEmit: ignore,
+                    view: (dialog) =>
+                      TableCell(h).children(
+                        DialogTrigger(h, dialog).children("Open"),
+                        DialogPopup(h, dialog, { class: "p-12" })?.children(
+                          Table(h).children(TableBody(h).children(TableRow(h).children(TableCell(h).children("One"))))
+                        )
+                      )
+                  })
+                )
+              )
+            )
+          )
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

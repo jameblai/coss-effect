@@ -1,7 +1,7 @@
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { Menu, Select, Tooltip } from "effect/ui/kit"
+import { Menu, NumberField, Select, Tooltip } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { PlusIcon } from "#lib/icons"
@@ -9,6 +9,7 @@ import { Button } from "#ui/button"
 import { Group, GroupSeparator } from "#ui/group"
 import { Input } from "#ui/input"
 import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
+import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
 import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { mount, type Mounted } from "../support/mount.ts"
@@ -138,6 +139,49 @@ const AddressBar = Html.component({
     })
 })
 
+/** A round group whose controls each have a `name`, and an open tooltip that sets nothing back. */
+const NamedControls = Html.component({
+  name: "NamedControls",
+  model: Schema.Struct({}),
+  message: Schema.Never
+}).make({
+  init: () => ({}),
+  update: ($) => $.model,
+  view: (h) =>
+    Select(h, {
+      props: { ...selectDefaults, items: protocols, name: "protocol", open: false, value: "https" },
+      onEmit: () => undefined,
+      view: (select) =>
+        NumberField(h, {
+          props: { name: "port", value: 80 },
+          onEmit: () => undefined,
+          view: (port) =>
+            Tooltip(h, {
+              props: { ...tooltipDefaults, open: true },
+              onEmit: () => undefined,
+              view: (tooltip) =>
+                h.form.class("p-20").children(
+                  Group(h, { class: "[--radius:9999px]" }).children(
+                    SelectTrigger(h, select, { class: "w-fit min-w-none" })
+                      .attr("aria-label", "Protocol")
+                      .children(SelectValue(h, select)),
+                    SelectPopup(h, select),
+                    GroupSeparator(h),
+                    NumberFieldRoot(h, port, { group: true }).children(
+                      NumberFieldInput(h, port).attr("aria-label", "Port")
+                    ),
+                    GroupSeparator(h),
+                    Button(h, { element: TooltipTrigger(h, tooltip), size: "icon", variant: "outline" })
+                      .attr("aria-label", "Go")
+                      .children(PlusIcon(h)),
+                    TooltipPopup(h, tooltip).children("Go")
+                  )
+                )
+            })
+        })
+    })
+})
+
 describe("a group with popups", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -213,6 +257,36 @@ describe("a group with popups", () => {
     await expect.poll(() => trigger.textContent).toContain("http://")
     const data = new FormData(document.querySelector("form")!)
     expect([data.getAll("protocol"), data.get("address")]).toEqual([["http"], ""])
+  })
+})
+
+describe("a group whose controls have a name", () => {
+  let mounted: Mounted | undefined
+  afterEach(async () => {
+    await mounted?.unmount()
+    mounted = undefined
+  })
+
+  const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=${name}]`)!
+  const corners = (name: string) => {
+    const { borderEndEndRadius, borderStartStartRadius } = getComputedStyle(slot(name))
+    return { start: borderStartStartRadius !== "0px", end: borderEndEndRadius !== "0px" }
+  }
+
+  it("joins a named number field, and not a named select, which the kit wraps", async () => {
+    mounted = await mount(NamedControls)
+    expect(corners("number-field")).toEqual({ start: false, end: false })
+    // The kit's boxless span around a select with a `name` hides it from the group.
+    expect(slot("select-trigger").parentElement).not.toBe(slot("group"))
+    expect(corners("select-trigger")).toEqual({ start: true, end: true })
+    const data = new FormData(document.querySelector("form")!)
+    expect([data.getAll("protocol"), data.getAll("port")]).toEqual([["https"], ["80"]])
+  })
+
+  it("hands a variable set on it to a popup drawn in it", async () => {
+    mounted = await mount(NamedControls)
+    // A tooltip has the theme's small corners. The group's `--radius` makes it a pill.
+    expect(Number.parseFloat(getComputedStyle(slot("tooltip-popup")).borderRadius)).toBeGreaterThan(1000)
   })
 })
 

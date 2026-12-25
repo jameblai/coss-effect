@@ -259,6 +259,15 @@ describe("sidebar", () => {
     expect(result.rendered).toEqual([])
   })
 
+  for (const variant of ["sidebar", "floating", "inset"] as const) {
+    it(`${variant}, collapsed to its icons, in the dark theme`, async () => {
+      document.documentElement.classList.add("dark")
+      const result = await parity(shell({ variant, collapsible: "icon" }, false))
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
   it("a menu taller than the screen", async () => {
     const result = await parity(shell({}, true, 8))
     expect(result.pixels).toEqual([])
@@ -297,6 +306,20 @@ describe("sidebar", () => {
     it("a sidebar that never collapses stays in the page", async () => {
       await page.viewport(400, 800)
       const result = await parity(shell({ collapsible: "none" }))
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+
+    it("the sheet, in the dark theme", async () => {
+      document.documentElement.classList.add("dark")
+      await page.viewport(400, 800)
+      const result = await parity({
+        ...shell({}),
+        interact: async (body) => {
+          await userEvent.click(slot(body, "sidebar-trigger"))
+          await until(body, () => expect(slot(body, "sheet-viewport")?.contains(document.activeElement)).toBe(true))
+        }
+      })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
     })
@@ -392,7 +415,50 @@ describe("sidebar", () => {
           ...shell({}),
           interact: focus(part),
           // The menu button has a tooltip, which neither side shows here: hidden, its styles aren't the same.
-          scope: "[data-slot=sidebar-inner]"
+          ...(part === "sidebar-menu-button" ? { scope: "[data-slot=sidebar-inner]" } : {})
+        })
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+
+    for (const part of ["sidebar-menu-action", "sidebar-group-action", "sidebar-menu-sub-button", "sidebar-trigger"]) {
+      for (const theme of ["light", "dark"]) {
+        it(`${part} hovered, ${theme}`, async () => {
+          document.documentElement.classList.toggle("dark", theme === "dark")
+          const result = await parity({
+            ...shell({}),
+            interact: async (body) => {
+              await userEvent.hover(slot(body, "sidebar-footer"))
+              await userEvent.hover(slot(body, part))
+            }
+          })
+          expect(result.pixels).toEqual([])
+          expect(result.rendered).toEqual([])
+        })
+      }
+    }
+
+    for (const variant of ["default", "outline"] as const) {
+      it(`a button hovered, ${variant}, in the dark theme`, async () => {
+        document.documentElement.classList.add("dark")
+        const result = await parity({
+          ...inSidebar(
+            <CossSidebarMenu>
+              <CossSidebarMenuItem>
+                <CossSidebarMenuButton variant={variant}>Search</CossSidebarMenuButton>
+                <CossSidebarMenuBadge>3</CossSidebarMenuBadge>
+              </CossSidebarMenuItem>
+            </CossSidebarMenu>,
+            (h, sidebar) =>
+              SidebarMenu(h).children(
+                SidebarMenuItem(h).children(
+                  SidebarMenuButton(h, sidebar, { variant }).children("Search"),
+                  SidebarMenuBadge(h).children("3")
+                )
+              )
+          ),
+          interact: (body) => userEvent.hover(slot(body, "sidebar-menu-button"))
         })
         expect(result.pixels).toEqual([])
         expect(result.rendered).toEqual([])
@@ -554,6 +620,57 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
+        ]
+      `)
+    })
+
+    it("placed and styled by the caller", async () => {
+      const result = await parity({
+        ...inSidebar(
+          <CossSidebarMenu>
+            <CossSidebarMenuItem>
+              <CossSidebarMenuButton
+                tooltip={{
+                  align: "start",
+                  children: "Find anything",
+                  className: "rounded-lg font-medium",
+                  side: "bottom",
+                  sideOffset: 10
+                }}
+              >
+                <CossSearchIcon />
+              </CossSidebarMenuButton>
+            </CossSidebarMenuItem>
+          </CossSidebarMenu>,
+          (h, sidebar) =>
+            SidebarMenu(h).children(
+              SidebarMenuItem(h).children(
+                SidebarMenuButton(h, sidebar, {
+                  tooltip: {
+                    align: "start",
+                    children: "Find anything",
+                    class: "rounded-lg font-medium",
+                    side: "bottom",
+                    sideOffset: 10
+                  }
+                }).children(SearchIcon(h))
+              )
+            ),
+          false
+        ),
+        interact: showTooltip
+      })
+      expect(result.pixels).toEqual([])
+      // The kit's popup has no size variables, and doesn't resize between two triggers. It grows from a whole pixel.
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > tooltip-positioner > tooltip-popup: transform-origin "10.9766px -10px" is "11px -10px"",
+          "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+          "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "90.0469px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "10.976550000000003px -10px" is "11px -10px"",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]

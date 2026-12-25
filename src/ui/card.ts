@@ -39,13 +39,13 @@ export const Card = cardPart(
  */
 export const CardFrame = cardPart(
   "card-frame",
-  "relative flex flex-col rounded-2xl border bg-card not-dark:bg-clip-padding text-card-foreground shadow-xs/5 [--clip-bottom:-1rem] [--clip-top:-1rem] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] has-data-[slot=table-container]:overflow-hidden *:data-[slot=card]:-m-px *:data-[slot=table-container]:-m-px *:data-[slot=table-container]:w-[calc(100%+2px)] *:not-first:data-[slot=card]:rounded-t-xl *:not-last:data-[slot=card]:rounded-b-xl *:data-[slot=card]:bg-clip-padding *:data-[slot=card]:shadow-none *:data-[slot=card]:before:hidden *:not-first:data-[slot=card]:before:rounded-t-[calc(var(--radius-xl)-1px)] *:not-last:data-[slot=card]:before:rounded-b-[calc(var(--radius-xl)-1px)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)] *:data-[slot=card]:[clip-path:inset(var(--clip-top)_1px_var(--clip-bottom)_1px_round_calc(var(--radius-2xl)-1px))] *:data-[slot=card]:last:[--clip-bottom:1px] *:data-[slot=card]:first:[--clip-top:1px]"
+  "relative flex flex-col rounded-2xl border bg-card not-dark:bg-clip-padding text-card-foreground shadow-xs/5 [--clip-bottom:-1rem] [--clip-top:-1rem] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:bg-muted/72 before:shadow-[0_1px_--theme(--color-black/4%)] has-data-[slot=table-container]:not-has-[[popover]_[data-slot=table-container]]:overflow-hidden has-[>[data-slot=table-container]]:overflow-hidden *:data-[slot=card]:-m-px *:data-[slot=table-container]:-m-px *:data-[slot=table-container]:w-[calc(100%+2px)] *:not-first:data-[slot=card]:rounded-t-xl *:not-last:data-[slot=card]:rounded-b-xl *:data-[slot=card]:bg-clip-padding *:data-[slot=card]:shadow-none *:data-[slot=card]:before:hidden *:not-first:data-[slot=card]:before:rounded-t-[calc(var(--radius-xl)-1px)] *:not-last:data-[slot=card]:before:rounded-b-[calc(var(--radius-xl)-1px)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)] *:data-[slot=card]:[clip-path:inset(var(--clip-top)_1px_var(--clip-bottom)_1px_round_calc(var(--radius-2xl)-1px))] *:data-[slot=card]:last:[--clip-bottom:1px] *:data-[slot=card]:first:[--clip-top:1px]"
 )
 
 /** The frame's header: title, description and an optional `CardFrameAction`. */
 export const CardFrameHeader = cardPart(
   "card-frame-header",
-  "relative flex grid auto-rows-min grid-rows-[auto_auto] flex-col items-start gap-x-4 px-6 py-4 has-data-[slot=card-frame-action]:grid-cols-[1fr_auto]"
+  "relative flex grid auto-rows-min grid-rows-[auto_auto] flex-col items-start gap-x-4 px-6 py-4 has-[>[data-slot=card-frame-action]]:grid-cols-[1fr_auto]"
 )
 
 /** The frame's heading: `CardFrameTitle(h).children("Members")`. Goes in a `CardFrameHeader`. */
@@ -69,7 +69,7 @@ export const CardFrameFooter = cardPart("card-frame-footer", "px-6 py-4")
  */
 export const CardHeader = cardPart(
   "card-header",
-  "grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 p-6 in-[[data-slot=card]:has(>[data-slot=card-panel])]:pb-4 has-data-[slot=card-action]:grid-cols-[1fr_auto]"
+  "grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 p-6 in-[[data-slot=card]:has(>[data-slot=card-panel])]:not-in-[[data-slot=card]_[popover]]:pb-4 in-[[popover]_[data-slot=card]:has(>[data-slot=card-panel])]:pb-4 has-[>[data-slot=card-action]]:grid-cols-[1fr_auto]"
 )
 
 /**
@@ -90,7 +90,7 @@ export const CardAction = cardPart(
 /** The card's body. Also exported as `CardContent`. */
 export const CardPanel = cardPart(
   "card-panel",
-  "flex-1 p-6 in-[[data-slot=card]:has(>[data-slot=card-header]:not(.border-b))]:pt-0 in-[[data-slot=card]:has(>[data-slot=card-footer]:not(.border-t))]:pb-0"
+  "flex-1 p-6 in-[[data-slot=card]:has(>[data-slot=card-header]:not(.border-b))]:not-in-[[data-slot=card]_[popover]]:pt-0 in-[[popover]_[data-slot=card]:has(>[data-slot=card-header]:not(.border-b))]:pt-0 in-[[data-slot=card]:has(>[data-slot=card-footer]:not(.border-t))]:not-in-[[data-slot=card]_[popover]]:pb-0 in-[[popover]_[data-slot=card]:has(>[data-slot=card-footer]:not(.border-t))]:pb-0"
 )
 
 /**
@@ -103,7 +103,7 @@ export const CardPanel = cardPart(
  */
 export const CardFooter = cardPart(
   "card-footer",
-  "flex items-center p-6 in-[[data-slot=card]:has(>[data-slot=card-panel])]:pt-4"
+  "flex items-center p-6 in-[[data-slot=card]:has(>[data-slot=card-panel])]:not-in-[[data-slot=card]_[popover]]:pt-4 in-[[popover]_[data-slot=card]:has(>[data-slot=card-panel])]:pt-4"
 )
 
 /** `CardPanel` under another name. */

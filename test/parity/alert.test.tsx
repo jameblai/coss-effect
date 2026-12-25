@@ -1,16 +1,19 @@
 import { Alert as CossAlert, AlertAction as CossAlertAction, AlertDescription as CossAlertDescription, AlertTitle as CossAlertTitle } from "@coss/ui/components/alert"
 import { Button as CossButton } from "@coss/ui/components/button"
+import { Dialog as CossDialog, DialogPopup as CossDialogPopup, DialogTrigger as CossDialogTrigger } from "@coss/ui/components/dialog"
 import {
   CircleAlertIcon as LucideCircleAlertIcon,
   CircleCheckIcon as LucideCircleCheckIcon,
   InfoIcon as LucideInfoIcon,
   TriangleAlertIcon as LucideTriangleAlertIcon
 } from "lucide-react"
+import { Dialog } from "effect/ui/kit"
 import { page } from "vitest/browser"
 import { afterEach, describe, expect, it } from "vitest"
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "#lib/icons"
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "#ui/alert"
 import { Button } from "#ui/button"
+import { DialogPopup, DialogTrigger } from "#ui/dialog"
 import { parity } from "../support/parity.tsx"
 
 describe("alert", () => {
@@ -83,7 +86,7 @@ describe("alert", () => {
 
   describe("with icon and action", () => {
     afterEach(async () => {
-      await page.viewport(414, 896)
+      await page.viewport(1280, 800)
     })
     it("wide screen", async () => {
       await page.viewport(1024, 768)
@@ -181,4 +184,61 @@ describe("alert", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
+
+  // The dialog is drawn inside the alert: the action it holds is not the alert's own.
+  for (const icon of [false, true]) {
+    it(`an alert ${icon ? "with an icon " : ""}that opens a dialog holding an alert with an action`, async () => {
+      const result = await parity({
+        scope: ["#outer", "#inner"],
+        reference: (
+          <div id="outer">
+            <CossAlert>
+              {icon && <LucideInfoIcon />}
+              <CossAlertTitle>Payment failed</CossAlertTitle>
+              <CossAlertDescription>
+                <CossDialog open>
+                  <CossDialogTrigger render={<CossButton size="xs" variant="outline" />}>Details</CossDialogTrigger>
+                  <CossDialogPopup className="p-12">
+                    <div id="inner">
+                      <CossAlert variant="error">
+                        <CossAlertTitle>Card expired</CossAlertTitle>
+                        <CossAlertDescription>Add another one.</CossAlertDescription>
+                        <CossAlertAction><CossButton size="xs">Add</CossButton></CossAlertAction>
+                      </CossAlert>
+                    </div>
+                  </CossDialogPopup>
+                </CossDialog>
+              </CossAlertDescription>
+            </CossAlert>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.id("outer").children(
+            Alert(h).children(
+              icon && InfoIcon(h),
+              AlertTitle(h).children("Payment failed"),
+              Dialog(h, {
+                props: { open: true },
+                onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined },
+                view: (dialog) =>
+                  AlertDescription(h).children(
+                    Button(h, { element: DialogTrigger(h, dialog), size: "xs", variant: "outline" }).children("Details"),
+                    DialogPopup(h, dialog, { class: "p-12" })?.children(
+                      h.div.id("inner").children(
+                        Alert(h, { variant: "error" }).children(
+                          AlertTitle(h).children("Card expired"),
+                          AlertDescription(h).children("Add another one."),
+                          AlertAction(h).children(Button(h, { size: "xs" }).children("Add"))
+                        )
+                      )
+                    )
+                  )
+              })
+            )
+          )
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
 })

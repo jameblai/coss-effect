@@ -7,6 +7,9 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
+// A popup opened from a cell stands inside the table, and may hold a table of its own. A default table in a card one is
+// `in-[[data-variant=card]_[data-variant=default]]`: the parts' card classes leave it out, their default ones take it in.
+
 export type TableVariant = "default" | "card"
 
 export interface TableOptions<Msg> extends ClassOption {
@@ -20,6 +23,10 @@ export interface TableOptions<Msg> extends ClassOption {
  * A data table in a container that scrolls sideways when it is too wide.
  * Both render from the result, which is the `<table>`: chain its rows on it,
  * `Table(h).children(TableHeader(h).children(...), TableBody(h).children(...))`.
+ *
+ * A popup opened from a cell goes in the cell: call the kit component around
+ * the `TableCell` and return the cell from its view, with the trigger and the
+ * popup as its children. A table in that popup keeps its own `variant`.
  */
 export const Table = <Msg>(h: Html.H<Msg>, options: TableOptions<Msg> = {}) => {
   // Whatever its tag, the container only takes an attribute and the table.
@@ -28,7 +35,7 @@ export const Table = <Msg>(h: Html.H<Msg>, options: TableOptions<Msg> = {}) => {
     .attr("data-variant", options.variant ?? "default")
   return h.table
     .class(cn(
-      "w-full caption-bottom in-data-[variant=card]:border-separate in-data-[variant=card]:border-spacing-0 text-sm",
+      "w-full caption-bottom in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:border-separate in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:border-spacing-0 text-sm",
       options.class
     ))
     .attr("data-slot", "table")
@@ -43,7 +50,7 @@ export const TableHeader = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 export const TableBody = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.tbody
     .class(cn(
-      "relative in-data-[variant=card]:rounded-xl in-data-[variant=card]:shadow-xs/5 before:pointer-events-none before:absolute before:inset-px not-in-data-[variant=card]:before:hidden before:rounded-[calc(var(--radius-xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/8%)] [&_tr:last-child]:border-0 in-data-[variant=card]:*:[tr]:border-0 in-data-[variant=card]:*:[tr]:*:[td]:border-b in-data-[variant=card]:*:[tr]:*:[td]:bg-card in-data-[variant=card]:*:[tr]:first:*:[td]:first:rounded-ss-xl in-data-[variant=card]:*:[tr]:*:[td]:first:border-s in-data-[variant=card]:*:[tr]:first:*:[td]:border-t in-data-[variant=card]:*:[tr]:last:*:[td]:last:rounded-ee-xl in-data-[variant=card]:*:[tr]:*:[td]:last:border-e in-data-[variant=card]:*:[tr]:first:*:[td]:last:rounded-se-xl in-data-[variant=card]:*:[tr]:last:*:[td]:first:rounded-es-xl in-data-[variant=card]:*:[tr]:hover:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)] in-data-[variant=card]:*:[tr]:data-[state=selected]:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_4%)] dark:in-data-[variant=card]:*:[tr]:data-[state=selected]:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_4%)] dark:in-data-[variant=card]:*:[tr]:hover:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)]",
+      "relative in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:rounded-xl in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:shadow-xs/5 before:pointer-events-none before:absolute before:inset-px not-in-data-[variant=card]:before:hidden in-[[data-variant=card]_[data-variant=default]]:before:hidden before:rounded-[calc(var(--radius-xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/8%)] [&>tr:last-child]:border-0 in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:border-0 in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:*:[td]:border-b in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:*:[td]:bg-card in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:first:*:[td]:first:rounded-ss-xl in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:*:[td]:first:border-s in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:first:*:[td]:border-t in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:last:*:[td]:last:rounded-ee-xl in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:*:[td]:last:border-e in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:first:*:[td]:last:rounded-se-xl in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:last:*:[td]:first:rounded-es-xl in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:hover:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)] in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:data-[state=selected]:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_4%)] dark:in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:data-[state=selected]:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_4%)] dark:in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:*:[tr]:hover:*:[td]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)]",
       options.class
     ))
     .attr("data-slot", "table-body")
@@ -52,7 +59,7 @@ export const TableBody = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 export const TableFooter = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.tfoot
     .class(cn(
-      "border-t in-data-[variant=card]:border-none bg-transparent not-in-data-[variant=card]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)] font-medium dark:not-in-data-[variant=card]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)] [&>tr]:last:border-b-0",
+      "border-t in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:border-none bg-transparent not-in-data-[variant=card]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)] in-[[data-variant=card]_[data-variant=default]]:bg-[color-mix(in_srgb,var(--card),var(--color-black)_2%)] font-medium dark:not-in-data-[variant=card]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)] dark:in-[[data-variant=card]_[data-variant=default]]:bg-[color-mix(in_srgb,var(--card),var(--color-white)_2%)] [&>tr]:last:border-b-0",
       options.class
     ))
     .attr("data-slot", "table-footer")
@@ -61,7 +68,7 @@ export const TableFooter = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 export const TableRow = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.tr
     .class(cn(
-      "relative border-b not-in-data-[variant=card]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-black)_2%)] not-in-data-[variant=card]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-black)_4%)] dark:not-in-data-[variant=card]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-white)_4%)] dark:not-in-data-[variant=card]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-white)_2%)]",
+      "relative border-b not-in-data-[variant=card]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-black)_2%)] in-[[data-variant=card]_[data-variant=default]]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-black)_2%)] not-in-data-[variant=card]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-black)_4%)] in-[[data-variant=card]_[data-variant=default]]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-black)_4%)] dark:not-in-data-[variant=card]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-white)_4%)] dark:in-[[data-variant=card]_[data-variant=default]]:data-[state=selected]:bg-[color-mix(in_srgb,var(--background),var(--color-white)_4%)] dark:not-in-data-[variant=card]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-white)_2%)] dark:in-[[data-variant=card]_[data-variant=default]]:hover:bg-[color-mix(in_srgb,var(--background),var(--color-white)_2%)]",
       options.class
     ))
     .attr("data-slot", "table-row")
@@ -71,6 +78,7 @@ export const TableHead = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.th
     .class(cn(
       "h-10 whitespace-nowrap px-2.5 text-left align-middle font-medium text-muted-foreground leading-none has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:w-px last:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:pe-0",
+      "has-[>[role=checkbox]]:w-px last:has-[>[role=checkbox]]:ps-0 first:has-[>[role=checkbox]]:pe-0",
       options.class
     ))
     .attr("data-slot", "table-head")
@@ -79,7 +87,8 @@ export const TableHead = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 export const TableCell = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.td
     .class(cn(
-      "whitespace-nowrap bg-clip-padding p-2.5 in-data-[slot=table-footer]:py-3.5 align-middle leading-none in-data-[variant=card]:first:ps-[calc(--spacing(2.5)-1px)] in-data-[variant=card]:last:pe-[calc(--spacing(2.5)-1px)] has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:w-px last:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:pe-0",
+      "whitespace-nowrap bg-clip-padding p-2.5 [:where([data-slot=table-footer]>*)>&]:py-3.5 align-middle leading-none in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:first:ps-[calc(--spacing(2.5)-1px)] in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:last:pe-[calc(--spacing(2.5)-1px)] has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:w-px last:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:ps-0 first:has-[[role=checkbox]]:not-has-[[popover]_[role=checkbox]]:pe-0",
+      "has-[>[role=checkbox]]:w-px last:has-[>[role=checkbox]]:ps-0 first:has-[>[role=checkbox]]:pe-0",
       options.class
     ))
     .attr("data-slot", "table-cell")
@@ -87,5 +96,5 @@ export const TableCell = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 /** What the table shows, in small text under it: `TableCaption(h).children("Recent invoices")`. */
 export const TableCaption = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.caption
-    .class(cn("in-data-[variant=card]:my-4 mt-4 text-muted-foreground text-sm", options.class))
+    .class(cn("in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:my-4 mt-4 text-muted-foreground text-sm", options.class))
     .attr("data-slot", "table-caption")

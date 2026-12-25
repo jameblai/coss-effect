@@ -1,9 +1,12 @@
 import { Badge as CossBadge, badgeVariants as CossBadgeVariants } from "@coss/ui/components/badge"
+import { Tooltip as CossTooltip, TooltipPopup as CossTooltipPopup, TooltipTrigger as CossTooltipTrigger } from "@coss/ui/components/tooltip"
+import { Tooltip } from "effect/ui/kit"
 import { CheckIcon as LucideCheckIcon, XIcon as LucideXIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { CheckIcon, XIcon } from "#lib/icons"
 import { Badge, badgeVariants } from "#ui/badge"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const variants = ["default", "destructive", "error", "info", "outline", "secondary", "success", "warning"] as const
@@ -263,11 +266,52 @@ describe("badge", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("badgeVariants gives the same string", () => {
+  it("badgeVariants gives the same string, but for the icons of a popup in the badge", () => {
     for (const variant of variants) {
       for (const size of sizes) {
-        expect(badgeVariants({ size, variant })).toBe(CossBadgeVariants({ size, variant }))
+        expect(badgeVariants({ size, variant }).replaceAll(":not(:where(&_[popover]_*))", "")).toBe(CossBadgeVariants({ size, variant }))
       }
     }
+  })
+
+  it("a tooltip with an icon, on the button inside a badge", async () => {
+    const result = await parity({
+      // The bubble's own boxes and styles are the tooltip's test. Its icon isn't the badge's.
+      scope: ["[data-slot=badge]", ".lucide-check"],
+      reference: (
+        <div className="flex h-96 items-center justify-center">
+          <CossBadge>
+            Removable
+            <CossTooltip open>
+              <CossTooltipTrigger aria-label="Remove badge"><LucideXIcon aria-hidden="true" /></CossTooltipTrigger>
+              <CossTooltipPopup><LucideCheckIcon aria-hidden="true" />Remove it</CossTooltipPopup>
+            </CossTooltip>
+          </CossBadge>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex h-96 items-center justify-center").children(
+          Tooltip(h, {
+            props: { open: true, ...tooltipDefaults },
+            onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+            view: (tooltip) =>
+              Badge(h).children(
+                "Removable",
+                TooltipTrigger(h, tooltip).attr("aria-label", "Remove badge").children(XIcon(h)),
+                TooltipPopup(h, tooltip).children(CheckIcon(h), "Remove it")
+              )
+          })
+        )
+    })
+    expect(result.pixels).toEqual([])
+    // Variables the design's tooltip sets on its popup, which every element in it inherits. The icon uses none.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --positioner-width "72.0312px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --transform-origin "35.99999999999997px calc(100% + 4px)" is "36px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --positioner-height "50px" is undefined",
+      ]
+    `)
   })
 })

@@ -179,6 +179,64 @@ const Teams = Html.component({
     })
 })
 
+const ProjectsMessage = UiSchema.TaggedEnum({ ClickedOpen: {}, ClickedAdd: {}, ReceivedMail: {} })
+
+// Buttons with the same tooltip and no id, in the sidebar's own view and in a collapsible's, and two whose text changes.
+const Projects = Html.component({
+  name: "Projects",
+  model: Schema.Struct({ open: Schema.Boolean, projects: Schema.Array(Schema.String), unread: Schema.Number }),
+  message: ProjectsMessage
+}).make({
+  init: () => ({ open: false, projects: ["b", "c"], unread: 1 }),
+  update: {
+    ClickedOpen: ($) => $.evolve({ open: !$.model.open }),
+    ClickedAdd: ($) => $.evolve({ projects: ["a", ...$.model.projects] }),
+    ReceivedMail: ($) => $.evolve({ unread: $.model.unread + 1 })
+  },
+  view: (h, model) =>
+    SidebarProvider(h, {
+      defaultOpen: false,
+      children: (sidebar) => {
+        const settings = (project: string) =>
+          SidebarMenuItem(h).key(project).attr("data-project", project).children(
+            SidebarMenuButton(h, sidebar, { tooltip: "Settings" }).children(SearchIcon(h), h.span.children("Settings"))
+          )
+        const unread = `Inbox, ${model.unread} new`
+        return [
+          Sidebar(h, sidebar, { collapsible: "icon" })?.children(
+            SidebarGroup(h).children(
+              SidebarMenu(h).children(model.projects.map(settings)),
+              Collapsible(h, {
+                props: { open: model.open },
+                onEmit: () => undefined,
+                view: (collapsible) =>
+                  CollapsibleRoot(h, collapsible).children(
+                    h.ul.children(settings("nested")),
+                    CollapsibleContent(h, collapsible)?.children("More")
+                  )
+              }),
+              SidebarMenu(h).children(
+                SidebarMenuItem(h).attr("data-project", "inbox").children(
+                  SidebarMenuButton(h, sidebar, { tooltip: { children: unread, side: "bottom" } })
+                    .children(SearchIcon(h), h.span.children("Inbox"))
+                ),
+                SidebarMenuItem(h).attr("data-project", "link").children(
+                  SidebarMenuButton(h, sidebar, { element: h.a.attr("href", "#inbox"), tooltip: unread })
+                    .children(SearchIcon(h), h.span.children("Inbox"))
+                )
+              )
+            )
+          ),
+          SidebarInset(h).children(
+            h.button.id("open").on("click", ProjectsMessage.ClickedOpen()).children("Open"),
+            h.button.id("add").on("click", ProjectsMessage.ClickedAdd()).children("Add"),
+            h.button.id("mail").on("click", ProjectsMessage.ReceivedMail()).children("Mail")
+          )
+        ]
+      }
+    })
+})
+
 const props = (options: Partial<{
   collapsible: "offcanvas" | "icon" | "none"
   side: "left" | "right"
@@ -386,6 +444,57 @@ describe("sidebar", { timeout: 60_000 }, () => {
       await shows("Projects", menuButton(2))
       await userEvent.click(menuButton(2))
       await until(() => expect(slot("menu-popup")?.checkVisibility()).toBe(true))
+      await isHidden()
+    })
+
+    const ofProject = (project: string) => document.querySelector<HTMLElement>(`[data-project=${project}] > *`)!
+    const ids = () => Array.from(document.querySelectorAll("[data-sidebar=menu-button]"), ({ id }) => id)
+
+    it("shows beside the button it is for, among buttons with the same text and no id", async () => {
+      mounted = await mount(Projects)
+      const before = ids()
+      expect(new Set(before).size).toBe(5)
+      for (const project of ["nested", "b", "c"]) {
+        await userEvent.hover(ofProject(project))
+        await shows("Settings", ofProject(project))
+      }
+      // The collapsible draws its button again by itself as it opens, and the ids stay.
+      byId("open").click()
+      await until(() => expect(slot("collapsible-panel")?.textContent).toBe("More"))
+      await mounted.settle()
+      expect(ids()).toEqual(before)
+    })
+
+    it("stays with its button when another with the same text is drawn before it", async () => {
+      mounted = await mount(Projects)
+      await userEvent.keyboard("{Shift}")
+      ofProject("b").focus()
+      await shows("Settings", ofProject("b"))
+      byId("add").click()
+      await until(() => expect(ofProject("a")).not.toBeNull())
+      expect(document.activeElement).toBe(ofProject("b"))
+      await shows("Settings", ofProject("b"))
+      expect(new Set(ids()).size).toBe(6)
+    })
+
+    it("follows a text that changes while it shows", async () => {
+      mounted = await mount(Projects)
+      await userEvent.keyboard("{Shift}")
+      ofProject("link").focus()
+      await shows("Inbox, 1 new", ofProject("link"))
+      byId("mail").click()
+      await shows("Inbox, 2 new", ofProject("link"))
+
+      ofProject("inbox").focus()
+      const isBelow = (text: string) =>
+        until(() => {
+          expect(popup().textContent).toBe(text)
+          expect(popup().getBoundingClientRect().top).toBeCloseTo(ofProject("inbox").getBoundingClientRect().bottom + 4, 0)
+        })
+      await isBelow("Inbox, 2 new")
+      byId("mail").click()
+      await isBelow("Inbox, 3 new")
+      await userEvent.keyboard("{Escape}")
       await isHidden()
     })
 
