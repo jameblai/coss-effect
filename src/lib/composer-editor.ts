@@ -522,7 +522,7 @@ const openEditor = (
       event.preventDefault()
       if (item === undefined) return
       const step = event.key === "ArrowDown" ? 1 : -1
-      const { id } = enabled[(enabled.indexOf(item) + step + enabled.length) % enabled.length]
+      const { id } = enabled[(enabled.indexOf(item) + step + enabled.length) % enabled.length] ?? item
       highlight(id)
       document.getElementById(optionId(args.listId, id))?.scrollIntoView({ block: "nearest" })
     } else if (event.key === "Enter" && (item !== undefined || !args.submitOnEmptySuggestions)) {

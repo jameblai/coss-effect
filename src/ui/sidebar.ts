@@ -165,7 +165,8 @@ export const useSidebar = Html.component({
     RequestedOpenMobile: ($, message) => $.send(SidebarContext, message),
     ReachedMenuButton: ($, { id, tooltip }) => {
       const { tooltipId, tooltips } = $.model
-      const shown = tooltipId !== null && tooltipId in tooltips ? { [tooltipId]: tooltips[tooltipId] } : {}
+      const last = tooltipId === null ? undefined : tooltips[tooltipId]
+      const shown = tooltipId === null || last === undefined ? {} : { [tooltipId]: last }
       return $.evolve({ tooltips: { ...shown, [id]: tooltip } })
     },
     ChangedShownMenuButton: ($, { id, tooltip }) =>

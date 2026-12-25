@@ -42,7 +42,8 @@
         "ignoreEffectWarningsInTscExitCode": true,
         "ignoreEffectErrorsInTscExitCode": false
       }
-    ]
+    ],
+    "noUncheckedIndexedAccess": true
   },
   "include": [
     "src"

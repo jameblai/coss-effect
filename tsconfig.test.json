@@ -8,6 +8,7 @@
     "types": [
       "vite/client",
       "@vitest/browser-playwright"
-    ]
+    ],
+    "noUncheckedIndexedAccess": false
   }
 }

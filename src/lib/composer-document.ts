@@ -115,6 +115,7 @@ export const sameValue = (left: ComposerValue, right: ComposerValue): boolean =>
   const parts = normalized(left)
   return parts.length === others.length && parts.every((part, index) => {
     const other = others[index]
+    if (other === undefined) return false
     return part.type === "text" || other.type === "text"
       ? part.type === other.type && part.text === other.text
       : part.type === other.type && part.id === other.id && part.label === other.label &&
@@ -184,7 +185,7 @@ const readNodes = (root: Node, options: { readonly skipLastBreak: boolean }): Co
         // Browsers end an empty line with a break that is no newline.
         if (!("composerPlaceholder" in node.dataset) && !(isLast && options.skipLastBreak)) newline()
       } else {
-        if (isBlock(node) && index > 0 && nodes[index - 1].nodeName !== "BR") newline()
+        if (isBlock(node) && index > 0 && nodes[index - 1]?.nodeName !== "BR") newline()
         visit(node)
         if (isBlock(node) && !isLast && !isBlock(nodes[index + 1])) newline()
       }

@@ -140,10 +140,12 @@ const rangeDayClassNames =
   "[&:is([data-outside-month],[data-disabled],[data-unavailable]):not([data-in-range])]:text-muted-foreground/72 data-in-range:bg-primary data-in-range:text-primary-foreground data-in-range:not-data-range-start:rounded-s-none data-in-range:not-data-range-end:rounded-e-none data-in-range:not-data-range-start:not-data-range-end:bg-accent data-in-range:not-data-range-start:not-data-range-end:text-foreground data-range-start:transition-[border-radius,box-shadow] data-range-end:transition-[border-radius,box-shadow] data-range-start:data-today:after:bg-background! data-range-end:data-today:after:bg-background!"
 
 /** The weeks of a month, and after them the days that make them six. */
-const sixWeeks = ([[first]]: CalendarMonth["weeks"]) =>
-  Array.from(
-    { length: 6 },
-    (_, week) => Array.from({ length: 7 }, (_, day) => DateTime.add(first, { days: week * 7 + day }))
+const sixWeeks = (weeks: CalendarMonth["weeks"]) =>
+  weeks.flat().slice(0, 1).flatMap((first) =>
+    Array.from(
+      { length: 6 },
+      (_, week) => Array.from({ length: 7 }, (_, day) => DateTime.add(first, { days: week * 7 + day }))
+    )
   )
 
 /** Two letters for each weekday, or its short name in a language where two letters don't tell the days apart. */
@@ -352,7 +354,7 @@ export const CalendarRoot = <
         h.tbody.attr("class", classNames.weeks).children(
           (options.fixedWeeks === false ? month.weeks : sixWeeks(month.weeks)).map((week) =>
             h.tr.attr("class", classNames.week).children(
-              options.showWeekNumber === true && drawWeekNumber(week[0]),
+              options.showWeekNumber === true && week.slice(0, 1).map(drawWeekNumber),
               week.map(drawDay)
             )
           )
