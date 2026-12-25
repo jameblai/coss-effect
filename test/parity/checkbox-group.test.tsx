@@ -412,7 +412,7 @@ describe("checkbox-group", () => {
                   field.group(CheckboxGroupRoot(h, checkboxGroup)).children(
                     frameworks.map((framework) =>
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null }).children(
+                        FieldLabel(h, field).attr("for", undefined).children(
                           Checkbox(h, {
                             key: framework.id,
                             props: { value: framework.id },
@@ -476,7 +476,7 @@ describe("checkbox-group", () => {
                   field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                     frameworks.map((framework) =>
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null }).children(
+                        FieldLabel(h, field).attr("for", undefined).children(
                           Checkbox(h, {
                             key: framework.id,
                             props: { value: framework.id },
@@ -538,7 +538,7 @@ describe("checkbox-group", () => {
                   .children(
                     frameworks.map((framework) =>
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null }).children(
+                        FieldLabel(h, field).attr("for", undefined).children(
                           Checkbox(h, {
                             key: framework.id,
                             props: { value: framework.id },

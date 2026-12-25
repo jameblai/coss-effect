@@ -1,4 +1,4 @@
-import { cn } from "#lib/cn"
+import { type ClassOption, styled } from "#lib/element"
 import type { Html } from "effect/ui/html"
 
 const base =
@@ -14,43 +14,32 @@ const variants = {
 
 export type AlertVariant = keyof typeof variants
 
-export interface AlertOptions {
-  readonly variant?: AlertVariant | undefined
-  readonly class?: string | undefined
-}
-
-export interface AlertPartOptions {
-  readonly class?: string | undefined
-}
-
 /**
- * A callout with `role="alert"`. Chain an optional icon, then its title,
- * description and action: `Alert(h, { variant: "info" }).children(InfoIcon(h), AlertTitle(h).children("Heads up!"))`.
+ * A callout with `role="alert"`:
+ * `Alert(h, { variant: "info" }).children(InfoIcon(h), AlertTitle(h).children("Heads up!"))`.
+ * The icon and the action are optional, and have to be children of the alert itself.
  */
-export const Alert = <Msg>(h: Html.H<Msg>, options: AlertOptions = {}) =>
-  h.div
-    .attr("class", cn(base, variants[options.variant ?? "default"], options.class))
-    .attr("data-slot", "alert")
-    .attr("role", "alert")
+export const Alert = <Msg>(
+  h: Html.H<Msg>,
+  options: ClassOption & { readonly variant?: AlertVariant | undefined } = {}
+) => styled(h.div, "alert", base, variants[options.variant ?? "default"], options.class).attr("role", "alert")
 
-/** The alert's heading: `AlertTitle(h).children("Heads up!")`. */
-export const AlertTitle = <Msg>(h: Html.H<Msg>, options: AlertPartOptions = {}) =>
-  h.div.attr("class", cn("font-medium [svg~&]:col-start-2", options.class)).attr("data-slot", "alert-title")
+export const AlertTitle = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
+  styled(h.div, "alert-title", "font-medium [svg~&]:col-start-2", options.class)
 
-/** The alert's body text, stacked under the title: `AlertDescription(h).children("Your trial ends today.")`. */
-export const AlertDescription = <Msg>(h: Html.H<Msg>, options: AlertPartOptions = {}) =>
-  h.div
-    .attr("class", cn("flex flex-col gap-2.5 text-muted-foreground [svg~&]:col-start-2", options.class))
-    .attr("data-slot", "alert-description")
+export const AlertDescription = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
+  styled(
+    h.div,
+    "alert-description",
+    "flex flex-col gap-2.5 text-muted-foreground [svg~&]:col-start-2",
+    options.class
+  )
 
 /** The alert's buttons: beside the text on a wide screen, under it on a small one. */
-export const AlertAction = <Msg>(h: Html.H<Msg>, options: AlertPartOptions = {}) =>
-  h.div
-    .attr(
-      "class",
-      cn(
-        "flex gap-1 max-sm:col-start-2 max-sm:mt-2 sm:row-start-1 sm:row-end-3 sm:self-center sm:[[data-slot=alert-description]~&]:col-start-2 sm:[[data-slot=alert-title]~&]:col-start-2 sm:[svg~&]:col-start-2 sm:[svg~[data-slot=alert-description]~&]:col-start-3 sm:[svg~[data-slot=alert-title]~&]:col-start-3",
-        options.class
-      )
-    )
-    .attr("data-slot", "alert-action")
+export const AlertAction = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
+  styled(
+    h.div,
+    "alert-action",
+    "flex gap-1 max-sm:col-start-2 max-sm:mt-2 sm:row-start-1 sm:row-end-3 sm:self-center sm:[[data-slot=alert-description]~&]:col-start-2 sm:[[data-slot=alert-title]~&]:col-start-2 sm:[svg~&]:col-start-2 sm:[svg~[data-slot=alert-description]~&]:col-start-3 sm:[svg~[data-slot=alert-title]~&]:col-start-3",
+    options.class
+  )

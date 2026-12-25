@@ -1,5 +1,6 @@
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type ClassOption, type ElementOption, styled } from "#lib/element"
+import type { Html } from "effect/ui/html"
 import { Toggle as KitToggle, type ToggleElement, type ToggleProps } from "effect/ui/kit"
 
 const base =
@@ -17,43 +18,33 @@ const variants = {
     "border-input bg-background not-dark:bg-clip-padding shadow-xs/5 not-disabled:not-active:not-data-pressed:before:shadow-[0_1px_--theme(--color-black/4%)] dark:bg-input/32 dark:data-pressed:bg-input dark:hover:bg-input/64 dark:not-disabled:not-active:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/6%)] dark:not-disabled:not-data-pressed:before:shadow-[0_-1px_--theme(--color-white/2%)] [:disabled,:active,[data-pressed]]:shadow-none"
 } as const
 
-/** `"default"` has no border, `"outline"` has one. */
 export type ToggleVariant = keyof typeof variants
 export type ToggleSize = keyof typeof sizes
 
-export interface ToggleVariantOptions {
+interface VariantOptions extends ClassOption {
   readonly variant?: ToggleVariant | undefined
   readonly size?: ToggleSize | undefined
-  readonly class?: string | undefined
 }
 
-/**
- * The toggle's classes, for an element that should look like one, such as a
- * kit part that sets `data-pressed`: `h.button.class(toggleVariants({ size: "sm" }))`.
- */
-export const toggleVariants = (options: ToggleVariantOptions = {}): string =>
+/** The toggle's classes, for an element that should look like one: a kit part that sets `data-pressed`. */
+export const toggleVariants = (options: VariantOptions = {}): string =>
   cn(base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class)
 
-export interface ToggleOptions<Msg, R = never> extends ToggleVariantOptions {
-  /** Whether the toggle is on, and whether it is disabled. The caller owns the value. */
-  readonly props: ToggleProps
-  /** The message a click sends, from the value the user asked for. */
-  readonly onToggle?: ((event: { readonly pressed: boolean }) => NoInfer<Msg> | undefined) | undefined
-  /** The caller's `h.button`, to stack another part on the toggle, such as a tooltip trigger. */
-  readonly element?: ToggleElement<Msg, R> | undefined
-}
-
 /**
- * A two-state button. Pass the value as `props.pressed`, store what
+ * A button that is on or off. Pass the value as `props.pressed`, store what
  * `onToggle` reports, and chain the label:
- * `Toggle(h, { variant: "outline", props: { pressed }, onToggle }).attr("aria-label", "Bold").children(icon)`.
+ * `Toggle(h, { props: { pressed }, onToggle }).attr("aria-label", "Bold").children(icon)`.
  */
 export const Toggle = <Msg, R = never>(
-  h: { readonly button: ToggleElement<Msg> },
-  options: ToggleOptions<Msg, R>
-): ToggleElement<Msg, R> =>
-  KitToggle<Msg, R>(h, {
-    element: styled<ToggleElement<Msg, R>>(options.element ?? h.button, "toggle", toggleVariants(options)),
-    props: options.props,
-    onToggle: options.onToggle
-  })
+  h: Html.H<Msg>,
+  options: VariantOptions & ElementOption<ToggleElement<Msg, R>> & {
+    readonly props: ToggleProps
+    /** The message a click sends, from the value the user asked for. */
+    readonly onToggle?: ((event: { readonly pressed: boolean }) => NoInfer<Msg> | undefined) | undefined
+  }
+) =>
+  styled(
+    KitToggle<Msg, R>(h, { element: options.element, props: options.props, onToggle: options.onToggle }),
+    "toggle",
+    toggleVariants(options)
+  )

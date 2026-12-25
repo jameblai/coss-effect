@@ -79,7 +79,7 @@ const Groups = Html.component({
                   ["react", "vue", "svelte"].map((value) => {
                     const disabled = value === "svelte"
                     return FieldItem(h, { disabled }).children(
-                      FieldLabel(h, field, { for: null }).children(
+                      FieldLabel(h, field).attr("for", undefined).children(
                         Checkbox(h, { key: value, element: field.member(h.button), props: { value, disabled } }),
                         h.span.attr("id", `${value}-text`).children(value)
                       )
@@ -101,7 +101,7 @@ const Groups = Html.component({
                 field.group(RadioGroupRoot(h, radioGroup)).children(
                   ["free", "pro"].map((value) =>
                     FieldItem(h).children(
-                      FieldLabel(h, field, { for: null }).children(
+                      FieldLabel(h, field).attr("for", undefined).children(
                         Radio(h, radioGroup, { element: field.member(h.button), value }),
                         h.span.attr("id", `${value}-text`).children(value)
                       )

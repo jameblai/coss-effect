@@ -1,117 +1,68 @@
-import { type Styleable, styled } from "#lib/element"
+import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Field } from "effect/ui/kit"
 
-/** What a kit `Field`'s `view` closure receives. */
+/** What a `Field`'s `view` closure receives. */
 export type FieldParts = Component.Headless.Parts<typeof Field>
-
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
-export interface FieldRootOptions<E> extends ClassOption {
-  /** The caller's element, to draw the root as another tag or on another part: `fieldset.root(h.fieldset)`. `h.div` when left out. */
-  readonly element?: E | undefined
-}
-
-/**
- * The field's root: a column of its label, control, description and error.
- *
- * ```ts
- * Field(h, {
- *   props: { described: true, invalid: model.submitted && model.name === "" },
- *   view: (field) =>
- *     FieldRoot(h, field).children(
- *       FieldLabel(h, field).children("Name"),
- *       Input(h, { element: field.control(h.input), props: { value: model.name }, onUpdate }),
- *       FieldDescription(h, field).children("Visible on your profile"),
- *       FieldError(h, field)?.children("Enter your name")
- *     )
- * })
- * ```
- *
- * The control is any element on the kit's own part: `field.control(h.input)`,
- * bare, or passed to `Input`, `Textarea`, `Switch` or `Checkbox` as
- * `element`. For markup that depends on the field's state, read
- * `field.invalid`, `field.valid`, `field.touched` and the like.
- *
- * The field doesn't validate. Check the value in `update` and pass the outcome
- * as `invalid` to the kit's `props`, or spread `fieldValidationProps` there.
- *
- * A control made of several goes on `field.group`, each of them on
- * `field.member`, and a `FieldLegend` names it: a one-time code, a range
- * slider, or a group of checkboxes or radios, which `FieldItem` shows. A
- * select is named by its own `SelectLabel`, in a root on
- * `field.focusWithin(FieldRoot(h, field))`, with its trigger on `field.member`.
- */
-export const FieldRoot = <Msg, E extends Styleable = ReturnType<Html.H<Msg>["div"]["attr"]>>(
-  h: Html.H<Msg>,
-  field: FieldParts,
-  options: FieldRootOptions<E> = {}
-): ReturnType<E["attr"]> =>
-  field.root(styled(options.element ?? h.div, "field", "flex flex-col items-start gap-2", options.class) as E)
 
 const label =
   "inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground data-disabled:opacity-64 sm:text-sm/4"
 
-export interface FieldLabelOptions extends ClassOption {
-  /**
-   * The `id` of the control it names: the field's own control when left out.
-   * `null` for a label around its control, as in a `FieldItem`.
-   */
-  readonly for?: string | null | undefined
-}
-
 /**
- * The label of the control drawn on `field.control`. It dims while the field,
- * or the `FieldItem` around it, is disabled. In a `FieldItem`, wrap it around
- * the item's own checkbox or radio with `for: null`, or point it at the `id`
- * of the one beside it.
- */
-export const FieldLabel = <Msg>(h: Html.H<Msg>, field: FieldParts, options: FieldLabelOptions = {}) => {
-  const element = field.label(styled(h.label, "field-label", label, options.class))
-  return options.for === undefined ? element : element.attr("for", options.for ?? undefined)
-}
-
-/**
- * The name of a field whose control is a `field.group`, such as a one-time
- * code or a group of radios. It looks like a `FieldLabel`.
- */
-export const FieldLegend = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>
-  field.legend(styled(h.div, "field-legend", label, options.class))
-
-export interface FieldItemOptions extends ClassOption {
-  /** Dims the label of this one option. Pass `disabled` to its control too. */
-  readonly disabled?: boolean | undefined
-}
-
-/**
- * One option of a checkbox or radio group in the field. Its label goes around
- * its control, with `for: null`, and the control goes on `field.member`:
+ * The column of a field's label, control, description and error. The control
+ * is any element on the kit's part, bare or as another component's `element`:
  *
  * ```ts
  * FieldRoot(h, field).children(
- *   FieldLegend(h, field).children("Plan"),
- *   RadioGroup(h, {
- *     props: { value, items, invalid: field.invalid, disabled: field.disabled },
- *     onEmit,
- *     view: (radioGroup) =>
- *       field.group(RadioGroupRoot(h, radioGroup)).children(
- *         items.map(({ label, value }) =>
- *           FieldItem(h).children(
- *             FieldLabel(h, field, { for: null }).children(
- *               Radio(h, radioGroup, { value, element: field.member(h.button) }),
- *               label
- *             )
- *           )
- *         )
- *       )
- *   })
+ *   FieldLabel(h, field).children("Name"),
+ *   Input(h, { element: field.control(h.input), props: { value }, onUpdate }),
+ *   FieldError(h, field)?.children("Enter your name")
+ * )
+ * ```
+ *
+ * A control made of several, such as a one-time code or a group of radios,
+ * goes on `field.group`, each of them on `field.member`, and a `FieldLegend`
+ * names it. A select goes in `field.focusWithin(FieldRoot(h, field))`, its
+ * trigger on `field.member`, and its own `SelectLabel` names it.
+ */
+export const FieldRoot = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
+  h: Html.H<Msg>,
+  field: FieldParts,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
+  field.root(styled(elementOr(options.element, h.div), "field", "flex flex-col items-start gap-2", options.class))
+
+/** The label of the control on `field.control`. */
+export const FieldLabel = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>
+  field.label(styled(h.label, "field-label", label, options.class))
+
+/** The name of a field drawn with `field.group`, in the look of a `FieldLabel`. */
+export const FieldLegend = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>
+  field.legend(styled(h.div, "field-legend", label, options.class))
+
+/**
+ * One option of a group of checkboxes or radios. Put its label around its
+ * control and clear the label's `for`, which points at `field.control`:
+ *
+ * ```ts
+ * field.group(RadioGroupRoot(h, radioGroup)).children(
+ *   FieldItem(h).children(
+ *     FieldLabel(h, field).attr("for", undefined).children(
+ *       Radio(h, radioGroup, { value: "pro", element: field.member(h.button) }),
+ *       "Pro"
+ *     )
+ *   )
  * )
  * ```
  */
-export const FieldItem = <Msg>(h: Html.H<Msg>, options: FieldItemOptions = {}) =>
+export const FieldItem = <Msg>(
+  h: Html.H<Msg>,
+  options: ClassOption & {
+    /** Dims the label. Disable the control itself too. */
+    readonly disabled?: boolean | undefined
+  } = {}
+) =>
   styled(
     h.div,
     "field-item",
@@ -120,13 +71,10 @@ export const FieldItem = <Msg>(h: Html.H<Msg>, options: FieldItemOptions = {}) =
     options.class
   )
 
-/** Help text under the control. Needs `described: true` in the field's props, so the control points at it. */
+/** Help text under the control. Needs `described: true` in the field's `props`. */
 export const FieldDescription = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>
   field.description(styled(h.p, "field-description", "text-muted-foreground text-xs", options.class))
 
-/**
- * The error message. `undefined` unless the field is invalid and enabled, so
- * chain with `?.`: `FieldError(h, field)?.children("Enter your email")`.
- */
+/** `undefined` unless the field is invalid and enabled: `FieldError(h, field)?.children("Enter your email")`. */
 export const FieldError = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>
   field.error(styled(h.div, "field-error", "text-destructive-foreground text-xs", options.class))

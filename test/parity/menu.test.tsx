@@ -21,7 +21,6 @@ import {
   MenuLinkItem,
   type MenuParts,
   MenuPopup,
-  type MenuPopupOptions,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -140,7 +139,7 @@ interface Case {
   readonly popup?: Record<string, unknown>
   /** The kit's props, beside `open`, `items` and `menuDefaults`. */
   readonly props?: Partial<MenuProps>
-  readonly options?: MenuPopupOptions<never>
+  readonly options?: Parameters<typeof MenuPopup<never>>[2]
   /** Attributes of the popup, on both sides. */
   readonly attrs?: Readonly<Record<string, string>>
   readonly interact?: (body: HTMLElement) => Promise<void>

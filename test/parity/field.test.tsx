@@ -365,7 +365,7 @@ describe("field", () => {
                       field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                         frameworks.map(([value, name]) =>
                           FieldItem(h).children(
-                            FieldLabel(h, field, { for: null }).children(
+                            FieldLabel(h, field).attr("for", undefined).children(
                               Checkbox(h, { key: value, element: field.member(h.button), props: { value } }),
                               " ",
                               name
@@ -426,7 +426,7 @@ describe("field", () => {
                   field.group(RadioGroupRoot(h, radioGroup)).children(
                     plans.map(([value, name]) =>
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null }).children(
+                        FieldLabel(h, field).attr("for", undefined).children(
                           Radio(h, radioGroup, { element: field.member(h.button), value }),
                           " ",
                           name
@@ -497,7 +497,7 @@ describe("field", () => {
                       field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).attr("aria-label", "Frameworks").children(
                         frameworks.map(([value, name]) =>
                           FieldItem(h).children(
-                            FieldLabel(h, field, { for: null }).children(
+                            FieldLabel(h, field).attr("for", undefined).children(
                               Checkbox(h, { key: value, element: field.member(h.button), props: { value } }),
                               " ",
                               name
@@ -560,7 +560,7 @@ describe("field", () => {
                       field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Plan").children(
                         plans.map(([value, name]) =>
                           FieldItem(h).children(
-                            FieldLabel(h, field, { for: null }).children(
+                            FieldLabel(h, field).attr("for", undefined).children(
                               Radio(h, radioGroup, { element: field.member(h.button), value }),
                               " ",
                               name
@@ -762,14 +762,14 @@ describe("field", () => {
           view: (field) =>
             FieldRoot(h, field).children(
               FieldItem(h, { disabled: true }).children(
-                FieldLabel(h, field, { for: null }).children(
+                FieldLabel(h, field).attr("for", undefined).children(
                   h.input.attrs({ disabled: "", type: "checkbox" }),
                   " React"
                 )
               ),
               FieldItem(h, { class: "gap-2" }).children(
                 h.input.attrs({ id: "vue", type: "checkbox" }),
-                FieldLabel(h, field, { for: "vue" }).children("Vue")
+                FieldLabel(h, field).attr("for", "vue").children("Vue")
               )
             )
         })

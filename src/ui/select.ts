@@ -1,25 +1,19 @@
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type ClassOption, type ElementOf, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { ButtonElement, Select } from "effect/ui/kit"
+import type { Select } from "effect/ui/kit"
 
-/** What a kit `Select`'s `view` closure receives. */
+/** What a `Select`'s `view` closure receives. */
 export type SelectParts = Component.Headless.Parts<typeof Select>
 
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
-type DivElement<Msg> = ReturnType<Html.H<Msg>["div"]["attr"]>
-
 /**
- * This design's placement, to spread into the select's `props`:
- * `Select(h, { props: { ...selectDefaults, open, value, items }, ... })`.
- * It counts where the popup sits next to the trigger instead of over it:
- * with `alignItemWithTrigger: false`, or when it doesn't fit.
+ * The placement of this design, for the select's `props`:
+ * `Select(h, { props: { ...selectDefaults, open, value, items }, ... })`. It
+ * counts where the popup stands next to the trigger instead of over it: with
+ * `alignItemWithTrigger: false`, or when it doesn't fit.
  */
 export const selectDefaults = { align: "start", sideOffset: 4 } as const
 
@@ -32,36 +26,29 @@ const triggerSizes = {
   sm: "min-h-8 gap-1.5 px-[calc(--spacing(2.5)-1px)] sm:min-h-7"
 } as const
 
-/** The heights of a trigger: `"default"`, `"sm"` and `"lg"`. */
 export type SelectTriggerSize = keyof typeof triggerSizes
 
-/** The options of `selectTriggerVariants`. `SelectTrigger` and `SelectButton` take them too. */
-export interface SelectTriggerVariantOptions extends ClassOption {
-  /** `"default"` when left out. */
+interface TriggerVariantOptions extends ClassOption {
   readonly size?: SelectTriggerSize | undefined
 }
 
-/** The trigger's classes, for an element that should look like one: `h.a.class(selectTriggerVariants({ size: "sm" }))`. */
-export const selectTriggerVariants = (options: SelectTriggerVariantOptions = {}): string =>
+/** The trigger's classes, for an element that should look like one. */
+export const selectTriggerVariants = (options: TriggerVariantOptions = {}): string =>
   cn(triggerBase, triggerSizes[options.size ?? "default"], options.class)
 
 /** The classes of the trigger's chevrons. */
 export const selectTriggerIconClassName = "-me-1 size-4.5 opacity-80 sm:size-4"
 
-/** The options of `SelectButton`. */
-export interface SelectButtonOptions<Msg, R = never> extends SelectTriggerVariantOptions {
-  /** The caller's `h.button`, for its handlers and attributes, or a kit trigger to give the look to. */
-  readonly element?: ButtonElement<Msg, R> | undefined
-}
-
 /**
- * A button that looks like a select's trigger, for the trigger of another
- * popup, such as a combobox or a menu. What is chained on it reaches the
- * label inside: the button's own attributes and handlers go on `element`.
- * `SelectButton(h, { element: MenuTrigger(h, menu) }).children("Options")`,
- * `SelectButton(h, { element: h.button.on("click", Message.PressedOptions()) }).children("Options")`.
+ * A button that looks like a select's trigger, for another popup:
+ * `SelectButton(h, { element: MenuTrigger(h, menu) }).children("Options")`.
+ * Its attributes and handlers go on the `element`, as what is chained reaches
+ * the label inside it.
  */
-export const SelectButton = <Msg, R = never>(h: Html.H<Msg>, options: SelectButtonOptions<Msg, R> = {}) =>
+export const SelectButton = <Msg>(
+  h: Html.H<Msg>,
+  options: TriggerVariantOptions & ElementOption<ElementOf<Msg, "button">> = {}
+) =>
   h.span
     .class("flex-1 truncate in-data-placeholder:text-muted-foreground/72")
     .forward((label) =>
@@ -74,95 +61,59 @@ export const SelectButton = <Msg, R = never>(h: Html.H<Msg>, options: SelectButt
       ).children(label, ChevronsUpDownIcon(h, { class: selectTriggerIconClassName }))
     )
 
-/** The options of `SelectTrigger`. */
-export interface SelectTriggerOptions<Msg> extends SelectTriggerVariantOptions {
-  /** The caller's `h.button`, to stack another part on the trigger: `element: field.member(h.button)`. */
-  readonly element?: ReturnType<Html.H<Msg>["button"]["attr"]> | undefined
-}
-
 /**
- * The button that opens the popup, with its chevrons. Put a `SelectValue`
- * inside, and an `aria-label` on it when there is no `SelectLabel`:
- * `SelectTrigger(h, select).attr("aria-label", "Theme").children(SelectValue(h, select))`.
+ * The button that opens the popup, with its chevrons:
+ * `SelectTrigger(h, select).children(SelectValue(h, select))`. Name it with a
+ * `SelectLabel`, in a field too, or with an `aria-label`. In a field, pass
+ * `element: field.member(h.button)`.
  *
- * In a field, a `SelectLabel` names the trigger, and a click on it focuses it:
- *
- * ```ts
- * Field(h, {
- *   view: (field) =>
- *     Select(h, {
- *       props: { ...selectDefaults, items, open, value },
- *       onEmit,
- *       view: (select) =>
- *         field.focusWithin(FieldRoot(h, field)).children(
- *           SelectLabel(h, select).children("Framework"),
- *           SelectTrigger(h, select, { element: field.member(h.button) }).children(SelectValue(h, select)),
- *           SelectPopup(h, select).children(items.map(({ label, value }) => SelectItem(h, select, { value }).children(label)))
- *         )
- *     })
- * })
- * ```
- *
- * In a container that styles its direct children, such as a `Group` or a
- * `CardFooter`, call the kit's `Select` around the container and return the
- * container from its view, as above, instead of a `<div>` around the trigger
- * and the popup. With a `name`, the kit puts the trigger in a boxless span
- * with the inputs that submit the value, so such a container doesn't see the
- * trigger as its child: there, leave `name` out and draw an
- * `h.input.attrs({ type: "hidden", name, value })` of your own outside it.
+ * In a container that styles its children, such as a `Group`, call `Select`
+ * around the container and return the container from its `view`. Leave `name`
+ * out there, as it puts the trigger in a span, and draw a hidden input outside.
  */
-export const SelectTrigger = <Msg>(h: Html.H<Msg>, select: SelectParts, options: SelectTriggerOptions<Msg> = {}) =>
+export const SelectTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
+  h: Html.H<Msg>,
+  select: SelectParts,
+  options: TriggerVariantOptions & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
   select
     .trigger(
       styled(
-        options.element ?? h.button,
+        elementOr(options.element, h.button),
         "select-trigger",
         // The popup over the trigger measures it: see `SelectPopup`.
         "data-popup-open:[anchor-name:--select-trigger]",
-        selectTriggerVariants({ size: options.size }),
-        options.class
+        selectTriggerVariants(options)
       )
     )
-    .forward((trigger) =>
+    .forward((trigger: ElementOf<Msg, "button">) =>
       trigger.children(
         select
-          .icon(h.span.attr("data-slot", "select-icon"))
+          .icon(styled(h.span, "select-icon"))
           .children(ChevronsUpDownIcon(h, { class: selectTriggerIconClassName }))
       )
     )
 
 /**
- * The selected label inside the trigger, or the select's `placeholder` prop
- * while nothing is selected. Chain children to draw the value yourself:
- * `SelectValue(h, select).children(icon, label)`.
+ * The selected label inside the trigger, or the select's `placeholder`. Chain
+ * children to draw the value yourself: `SelectValue(h, select).children(icon, label)`.
  */
 export const SelectValue = <Msg>(h: Html.H<Msg>, select: SelectParts, options: ClassOption = {}) =>
   select.value(
     styled(h.span, "select-value", "flex-1 truncate data-placeholder:text-muted-foreground", options.class)
   )
 
-/** The options of `SelectPopup`. */
-export interface SelectPopupOptions<Msg> extends ClassOption {
-  /**
-   * The caller's `h.div` for the popup itself, to give it attributes: what
-   * `.children(...)` and `class` reach is the list inside it.
-   */
-  readonly element?: DivElement<Msg> | undefined
-}
-
 /**
- * The list of options, with the popup around it, its scroll arrows and the
- * layer that places them. Chain the options:
+ * The list of options:
  * `SelectPopup(h, select).children(SelectItem(h, select, { value: "a" }).children("A"))`.
- * Draw it whether the select is open or not: the kit hides it while it is closed.
- *
- * Where it shows is the select's own props: `alignItemWithTrigger` (`true`),
- * `side` (`"bottom"`), `alignOffset`, and `align` and `sideOffset`, which
- * `selectDefaults` holds for this design. The positioner has no `data-slot`,
- * as it stays in the page beside its trigger, and containers such as a `Group`
- * select on the ones of their children.
+ * Draw it whether the select is open or not. An `element` is for attributes of
+ * the box around the list, as `class` and what is chained reach the list.
  */
-export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: SelectPopupOptions<Msg> = {}) =>
+export const SelectPopup = <Msg>(
+  h: Html.H<Msg>,
+  select: SelectParts,
+  options: ClassOption & ElementOption<ElementOf<Msg, "div">> = {}
+) =>
   select
     .list(
       styled(
@@ -176,6 +127,7 @@ export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
     )
     .forward((list) =>
       select
+        // Without a `data-slot`: it stays beside the trigger, where a group's selectors would count it as a control.
         .positioner(
           h.div.class(cn(
             popupInBody,
@@ -201,11 +153,11 @@ export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
             .children(
               select
                 .scrollUpArrow({
-                  element: h.div
-                    .class(
-                      "top-0 z-50 flex h-6 w-full cursor-default items-center justify-center before:pointer-events-none before:absolute before:inset-x-px before:top-px before:h-[200%] before:rounded-t-[calc(var(--radius-lg)-1px)] before:bg-linear-to-b before:from-50% before:from-popover"
-                    )
-                    .attr("data-slot", "select-scroll-up-arrow")
+                  element: styled(
+                    h.div,
+                    "select-scroll-up-arrow",
+                    "top-0 z-50 flex h-6 w-full cursor-default items-center justify-center before:pointer-events-none before:absolute before:inset-x-px before:top-px before:h-[200%] before:rounded-t-[calc(var(--radius-lg)-1px)] before:bg-linear-to-b before:from-50% before:from-popover"
+                  )
                 })
                 ?.children(ChevronUpIcon(h, { class: "relative size-4.5 sm:size-4" })),
               h.div
@@ -217,34 +169,31 @@ export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
                 .children(list),
               select
                 .scrollDownArrow({
-                  element: h.div
-                    .class(
-                      "bottom-0 z-50 flex h-6 w-full cursor-default items-center justify-center before:pointer-events-none before:absolute before:inset-x-px before:bottom-px before:h-[200%] before:rounded-b-[calc(var(--radius-lg)-1px)] before:bg-linear-to-t before:from-50% before:from-popover"
-                    )
-                    .attr("data-slot", "select-scroll-down-arrow")
+                  element: styled(
+                    h.div,
+                    "select-scroll-down-arrow",
+                    "bottom-0 z-50 flex h-6 w-full cursor-default items-center justify-center before:pointer-events-none before:absolute before:inset-x-px before:bottom-px before:h-[200%] before:rounded-b-[calc(var(--radius-lg)-1px)] before:bg-linear-to-t before:from-50% before:from-popover"
+                  )
                 })
                 ?.children(ChevronDownIcon(h, { class: "relative size-4.5 sm:size-4" }))
             )
         )
     )
 
-/** The options of `SelectItem`. */
-export interface SelectItemOptions<Msg> extends ClassOption {
-  /** One of the values in the select's `items`, which also say whether it is `disabled`. */
-  readonly value: string
-  /**
-   * The caller's `h.div` for the option itself, to give it attributes: what
-   * `.children(...)` reaches is the label inside it.
-   */
-  readonly element?: DivElement<Msg> | undefined
-}
-
 /**
- * One option, with a tick while it is selected. An item whose value is `""`
- * stands for no value, as "None" does:
- * `SelectItem(h, select, { value: "next" }).children("Next.js")`.
+ * One option, with a tick while it is selected:
+ * `SelectItem(h, select, { value: "next" }).children("Next.js")`. An
+ * `element` is for attributes of the option itself, as what is chained reaches
+ * the label inside it.
  */
-export const SelectItem = <Msg>(h: Html.H<Msg>, select: SelectParts, options: SelectItemOptions<Msg>) =>
+export const SelectItem = <Msg>(
+  h: Html.H<Msg>,
+  select: SelectParts,
+  options: ClassOption & ElementOption<ElementOf<Msg, "div">> & {
+    /** The option's `value` in the select's `items`, which also say whether it is `disabled`. */
+    readonly value: string
+  }
+) =>
   select.itemText(h.div.class("wrap-anywhere col-start-2 min-w-0")).forward((text) =>
     select
       .item({
@@ -279,24 +228,17 @@ export const SelectItem = <Msg>(h: Html.H<Msg>, select: SelectParts, options: Se
       )
   )
 
-/** A thin rule between options or groups. */
 export const SelectSeparator = <Msg>(h: Html.H<Msg>, select: SelectParts, options: ClassOption = {}) =>
   select.separator(styled(h.div, "select-separator", "mx-2 my-1 h-px bg-border", options.class))
 
-/** The options of `SelectGroup` and `SelectGroupLabel`. */
-export interface SelectGroupOptions extends ClassOption {
-  /** Any name that tells the select's groups apart. The group and its label share it. */
-  readonly group: string
-}
+/** A group of options. Give its `SelectGroupLabel` the same `group`, a name of its own in this select. */
+export const SelectGroup = <Msg>(
+  h: Html.H<Msg>,
+  select: SelectParts,
+  options: ClassOption & { readonly group: string }
+) => select.group({ element: styled(h.div, "select-group", options.class), group: options.group })
 
-/**
- * Options that belong together, under the `SelectGroupLabel` with the same `group`:
- * `SelectGroup(h, select, { group: "eu" }).children(SelectGroupLabel(h, select, { group: "eu" }).children("Europe"), ...)`.
- */
-export const SelectGroup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: SelectGroupOptions) =>
-  select.group({ element: styled(h.div, "select-group", options.class), group: options.group })
-
-/** The text above the trigger. It names the trigger, and a click on it focuses the trigger. */
+/** The text above the trigger, which it names. A click on it focuses the trigger. */
 export const SelectLabel = <Msg>(h: Html.H<Msg>, select: SelectParts, options: ClassOption = {}) =>
   select.label(
     styled(
@@ -307,8 +249,12 @@ export const SelectLabel = <Msg>(h: Html.H<Msg>, select: SelectParts, options: C
     )
   )
 
-/** The name of a `SelectGroup`. A `class` replaces its look instead of adding to it. */
-export const SelectGroupLabel = <Msg>(h: Html.H<Msg>, select: SelectParts, options: SelectGroupOptions) =>
+/** The small heading of a `SelectGroup`. A `class` replaces its look instead of adding to it. */
+export const SelectGroupLabel = <Msg>(
+  h: Html.H<Msg>,
+  select: SelectParts,
+  options: ClassOption & { readonly group: string }
+) =>
   select.groupLabel({
     element: styled(
       h.div,

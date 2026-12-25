@@ -21,7 +21,6 @@ import {
   DrawerPanel,
   type DrawerParts,
   DrawerPopup,
-  type DrawerPopupOptions,
   DrawerPortal,
   type DrawerPosition,
   DrawerSwipeArea,
@@ -140,7 +139,7 @@ const openCase = (options: {
   readonly rtl?: boolean
 }) => {
   const { position, rtl, ...popup } = options
-  const popupOptions: DrawerPopupOptions = { ...popup, position: rtl === true ? position : undefined }
+  const popupOptions: Parameters<typeof DrawerPopup>[2] = { ...popup, position: rtl === true ? position : undefined }
   const tree = (
     <CossDrawer open {...(position === undefined ? {} : { position })}>
       <CossDrawerTrigger render={<CossButton variant="outline" />}>Open drawer</CossDrawerTrigger>

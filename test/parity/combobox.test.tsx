@@ -10,7 +10,6 @@ import {
   ComboboxGroup,
   ComboboxGroupLabel,
   ComboboxInput,
-  type ComboboxInputOptions,
   ComboboxItem,
   ComboboxList,
   type ComboboxParts,
@@ -118,7 +117,7 @@ const cossItem = (item: Item) => <CossComboboxItem key={item.value} value={item}
 interface InputCase {
   /** coss's `ComboboxInput` props. */
   readonly reference?: ComponentProps<typeof CossComboboxInput>
-  readonly effect?: (h: Html.H<never>) => ComboboxInputOptions<never>
+  readonly effect?: (h: Html.H<never>) => Parameters<typeof ComboboxInput<never>>[2]
   readonly root?: CossRootProps
   readonly props?: Partial<ComboboxProps>
   readonly interact?: (body: HTMLElement) => Promise<void>

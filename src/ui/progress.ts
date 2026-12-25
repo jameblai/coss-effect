@@ -1,51 +1,37 @@
-import { cn } from "#lib/cn"
+import { type ClassOption, styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Progress } from "effect/ui/kit"
 
-/** What a kit `Progress`'s `view` closure receives. */
+/** What a `Progress`'s `view` closure receives. */
 export type ProgressParts = Component.Headless.Parts<typeof Progress>
 
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
 /**
- * The progress bar: a column for a label row and the track. Draw it in a kit
- * `Progress`'s `view`. Without children it draws the track and its fill:
- * `ProgressRoot(h, progress).attr("aria-label", "Loading")`. With children,
- * it draws only those: `ProgressRoot(h, progress).children(ProgressTrack(h, progress).children(ProgressIndicator(h, progress)))`.
+ * A progress bar, with its track and fill unless you give it children:
+ * `ProgressRoot(h, progress).attr("aria-label", "Uploading")`. With a label:
+ * `ProgressRoot(h, progress).children(ProgressLabel(h, progress).children("Uploading"), ProgressTrack(h, progress).children(ProgressIndicator(h, progress)))`.
  */
 export const ProgressRoot = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
   progress
-    .root(h.div.class(cn("flex w-full flex-col gap-2", options.class)).attr("data-slot", "progress"))
+    .root(styled(h.div, "progress", "flex w-full flex-col gap-2", options.class))
     // In `forward`, to see the children the caller chains.
     .forward((root) =>
-      root.content !== undefined && root.content.length > 0
-        ? root
-        : root.children(ProgressTrack(h, progress).children(ProgressIndicator(h, progress)))
+      root.content?.length ? root : root.children(ProgressTrack(h, progress).children(ProgressIndicator(h, progress)))
     )
 
-/** The bar's name, as text the bar points at. */
 export const ProgressLabel = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
-  progress.label(h.span.class(cn("font-medium text-sm", options.class)).attr("data-slot", "progress-label"))
+  progress.label(styled(h.span, "progress-label", "font-medium text-sm", options.class))
 
-/** The rail the fill runs along. Chain `ProgressIndicator` into it. */
+/** The rail that holds the `ProgressIndicator`. */
 export const ProgressTrack = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
   progress.track(
-    h.div
-      .class(cn("block h-1.5 w-full overflow-hidden rounded-full bg-input", options.class))
-      .attr("data-slot", "progress-track")
+    styled(h.div, "progress-track", "block h-1.5 w-full overflow-hidden rounded-full bg-input", options.class)
   )
 
 /** The fill, as wide as the value's share of the range. */
 export const ProgressIndicator = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
-  progress.indicator(
-    h.div
-      .class(cn("bg-primary transition-all duration-500", options.class))
-      .attr("data-slot", "progress-indicator")
-  )
+  progress.indicator(styled(h.div, "progress-indicator", "bg-primary transition-all duration-500", options.class))
 
-/** The value as text, the percentage unless you chain your own: `ProgressValue(h, progress).children("3 of 5")`. */
+/** The value as text: the percentage, unless you chain your own. */
 export const ProgressValue = <Msg>(h: Html.H<Msg>, progress: ProgressParts, options: ClassOption = {}) =>
-  progress.value(h.span.class(cn("text-sm tabular-nums", options.class)).attr("data-slot", "progress-value"))
+  progress.value(styled(h.span, "progress-value", "text-sm tabular-nums", options.class))

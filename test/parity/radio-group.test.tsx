@@ -534,7 +534,7 @@ describe("radio-group", () => {
                 field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Frameworks").children(
                   frameworks.map((item) =>
                     FieldItem(h).children(
-                      FieldLabel(h, field, { for: null }).children(
+                      FieldLabel(h, field).attr("for", undefined).children(
                         Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
                         " ",
                         item.label
@@ -877,7 +877,7 @@ describe("radio-group", () => {
                   field.group(RadioGroupRoot(h, radioGroup)).children(
                     frameworks.map((item) =>
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null }).children(
+                        FieldLabel(h, field).attr("for", undefined).children(
                           Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
                           " ",
                           item.label
@@ -951,7 +951,7 @@ describe("radio-group", () => {
                   field.group(RadioGroupRoot(h, radioGroup, { class: "flex-row gap-4" })).children(
                     themes.map((item) =>
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null, class: "cursor-pointer flex-col" }).children(
+                        FieldLabel(h, field, { class: "cursor-pointer flex-col" }).attr("for", undefined).children(
                           Radio(h, radioGroup, {
                             value: item.value,
                             class: "peer sr-only absolute",
@@ -1163,7 +1163,7 @@ describe("radio-group", () => {
                         h.label.children("On the baseline")
                       ),
                       FieldItem(h).children(
-                        FieldLabel(h, field, { for: null, class: size }).children(
+                        FieldLabel(h, field, { class: size }).attr("for", undefined).children(
                           Radio(h, radioGroup, { value: "field", element: field.member(h.button) }),
                           "In a field"
                         )

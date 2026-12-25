@@ -22,7 +22,6 @@ import {
   SidebarMenuSub,
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-  type SidebarOptions,
   type SidebarParts,
   SidebarProvider,
   SidebarRail,
@@ -78,7 +77,7 @@ import { parity } from "../support/parity.tsx"
 
 const long = "A project whose name is much too long to fit in the sidebar"
 
-type CossSidebarProps = Omit<SidebarOptions, "class">
+type CossSidebarProps = Omit<NonNullable<Parameters<typeof Sidebar>[2]>, "class">
 
 // The app shell of the docs: a header with a search, a scrolling menu, a footer, a rail and the page.
 const shell = (options: CossSidebarProps, defaultOpen = true, rows = 1) => ({

@@ -1,17 +1,13 @@
-import { styled } from "#lib/element"
+import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { ButtonElement, Toolbar } from "effect/ui/kit"
+import type { Toolbar } from "effect/ui/kit"
 
-/** What a kit `Toolbar`'s `view` closure receives. */
+/** What a `Toolbar`'s `view` closure receives. */
 export type ToolbarParts = Component.Headless.Parts<typeof Toolbar>
 
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
 /** The bar: `ToolbarRoot(h, toolbar).attr("aria-label", "Formatting").children(...)`. */
-export const ToolbarRoot = <Msg>(h: Html.H<Msg>, toolbar: Pick<ToolbarParts, "root">, options: ClassOption = {}) =>
+export const ToolbarRoot = <Msg>(h: Html.H<Msg>, toolbar: ToolbarParts, options: ClassOption = {}) =>
   toolbar.root(
     styled(
       h.div,
@@ -21,68 +17,46 @@ export const ToolbarRoot = <Msg>(h: Html.H<Msg>, toolbar: Pick<ToolbarParts, "ro
     )
   )
 
+interface ItemOptions extends ClassOption {
+  /** The `value` of its entry in the toolbar's `items` prop, or of a group's in `groups`. */
+  readonly value: string
+}
+
 /**
- * One button of the toolbar, for the `value` of its entry in the `items`
- * prop. It has no look of its own: pass it to `Button` as `element`, or pass
- * a toggle group's item as its `element`:
- * `Button(h, { element: ToolbarButton(h, toolbar, { value: "save" }) }).children("Save")`,
- * `ToolbarButton(h, toolbar, { value: "left", element: ToggleGroupItem(h, toggleGroup, { value: "left" }) })`.
- * A menu or a select whose trigger it is takes `disabled: toolbar.isDisabled("font")` in its own props.
+ * One button of the toolbar, without a look of its own:
+ * `Button(h, { element: ToolbarButton(h, toolbar, { value: "save" }) }).children("Save")`.
+ *
+ * To put another part in the toolbar, pass it as `element`:
+ * `ToolbarButton(h, toolbar, { value: "bold", element: ToggleGroupItem(h, toggleGroup, { value: "bold" }) })`.
+ * A menu or a select opened by the button takes `disabled: toolbar.isDisabled("font")` in its own `props`.
  */
-export const ToolbarButton = <Msg, R = never>(
+export const ToolbarButton = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
   h: Html.H<Msg>,
-  toolbar: Pick<ToolbarParts, "button">,
-  options: ClassOption & {
-    readonly value: string
-    /** Another kit part to draw the button on, such as a tooltip's trigger. `h.button` when left out. */
-    readonly element?: ButtonElement<Msg, R> | undefined
-  }
-): ButtonElement<Msg, R> =>
+  toolbar: ToolbarParts,
+  options: ItemOptions & ElementOption<E>
+): ReturnType<E["attr"]> =>
   toolbar.button({
-    element: styled<ButtonElement<Msg, R>>(options.element ?? h.button, "toolbar-button", options.class),
+    element: styled(elementOr(options.element, h.button), "toolbar-button", options.class),
     value: options.value
   })
 
-/**
- * A link among the toolbar's items, for the `value` of its entry in the
- * `items` prop: `ToolbarLink(h, toolbar, { value: "docs" }).attr("href", "/docs").children("Docs")`.
- */
-export const ToolbarLink = <Msg>(
-  h: Html.H<Msg>,
-  toolbar: Pick<ToolbarParts, "link">,
-  options: ClassOption & { readonly value: string }
-) => toolbar.link({ element: styled(h.a, "toolbar-link", options.class), value: options.value })
+/** A link in the toolbar: `ToolbarLink(h, toolbar, { value: "docs" }).attr("href", "/docs").children("Docs")`. */
+export const ToolbarLink = <Msg>(h: Html.H<Msg>, toolbar: ToolbarParts, options: ItemOptions) =>
+  toolbar.link({ element: styled(h.a, "toolbar-link", options.class), value: options.value })
 
-/**
- * A text input among the toolbar's items, for the `value` of its entry in the
- * `items` prop: `ToolbarInput(h, toolbar, { value: "search" }).attr("aria-label", "Search").value(model.query)`.
- */
-export const ToolbarInput = <Msg>(
-  h: Html.H<Msg>,
-  toolbar: Pick<ToolbarParts, "input">,
-  options: ClassOption & { readonly value: string }
-) => toolbar.input({ element: styled(h.input, "toolbar-input", options.class), value: options.value })
+/** A text input in the toolbar: `ToolbarInput(h, toolbar, { value: "search" }).attr("aria-label", "Search")`. */
+export const ToolbarInput = <Msg>(h: Html.H<Msg>, toolbar: ToolbarParts, options: ItemOptions) =>
+  toolbar.input({ element: styled(h.input, "toolbar-input", options.class), value: options.value })
 
-/**
- * A row of items, for the `value` of its entry in the `groups` prop, which can
- * disable them together: `ToolbarGroup(h, toolbar, { value: "format" }).children(...)`.
- */
-export const ToolbarGroup = <Msg>(
-  h: Html.H<Msg>,
-  toolbar: Pick<ToolbarParts, "group">,
-  options: ClassOption & { readonly value: string }
-) =>
+/** A row of items that can be disabled together: `ToolbarGroup(h, toolbar, { value: "format" }).children(...)`. */
+export const ToolbarGroup = <Msg>(h: Html.H<Msg>, toolbar: ToolbarParts, options: ItemOptions) =>
   toolbar.group({
     element: styled(h.div, "toolbar-group", "flex items-center gap-1", options.class),
     value: options.value
   })
 
-/** A line between items, across the toolbar's direction: `ToolbarSeparator(h, toolbar)`. */
-export const ToolbarSeparator = <Msg>(
-  h: Html.H<Msg>,
-  toolbar: Pick<ToolbarParts, "separator">,
-  options: ClassOption = {}
-) =>
+/** A line between items, across the toolbar's direction. */
+export const ToolbarSeparator = <Msg>(h: Html.H<Msg>, toolbar: ToolbarParts, options: ClassOption = {}) =>
   toolbar.separator(
     styled(
       h.div,

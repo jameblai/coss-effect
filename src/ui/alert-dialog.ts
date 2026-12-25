@@ -1,127 +1,100 @@
-import { cn } from "#lib/cn"
-import { type ElementOption, elementOr, type HeadingTag, type Styleable, styled } from "#lib/element"
-import { popupInBody } from "#lib/popup"
+import { type ClassOption, type ElementOption, elementOr, type HeadingTag, type Styleable, styled } from "#lib/element"
+import { DialogPortal } from "#ui/dialog"
 import type { Html } from "effect/ui/html"
-import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
-
-/** What a kit `AlertDialog`'s `view` closure receives. */
-export type AlertDialogParts = KitAlertDialogParts
-
-interface ClassOption {
-  readonly class?: string | undefined
-}
+import type { AlertDialogParts } from "effect/ui/kit"
 
 /**
- * The layer above the page that holds the alert dialog. `AlertDialogPopup`
- * draws it. `undefined` while the alert dialog is closed, unless the kit
- * `AlertDialog`'s `keepMounted` prop keeps it in the document.
- */
-export const AlertDialogPortal = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.portal(h.div.class(popupInBody))
-
-/**
- * The button that opens the alert dialog. To give it a look, pass it to `Button`:
+ * The button that opens the alert dialog, without a look of its own:
  * `Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "destructive-outline" }).children("Delete")`.
- * To open the alert dialog from another part of the page, pass `Button` the
- * kit's own `DialogTrigger` instead, with the alert dialog's `id` as its `popupId`.
  */
 export const AlertDialogTrigger = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.trigger(h.button.attr("data-slot", "alert-dialog-trigger"))
+  alertDialog.trigger(styled(h.button, "alert-dialog-trigger"))
 
-/**
- * The layer that dims and blurs the page. A press on it doesn't close the
- * alert dialog. `AlertDialogPopup` draws it. `undefined` in an alert dialog
- * nested in a dialog.
- */
+/** The layer that dims the page. A press on it doesn't close the alert dialog. `undefined` in a nested one. */
 export const AlertDialogBackdrop = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts, options: ClassOption = {}) =>
   alertDialog.backdrop(
-    h.div
-      .class(cn(
-        "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
-        options.class
-      ))
-      .attr("data-slot", "alert-dialog-backdrop")
+    styled(
+      h.div,
+      "alert-dialog-backdrop",
+      "fixed inset-0 z-50 bg-black/32 backdrop-blur-sm transition-all duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0",
+      options.class
+    )
   )
 
-/** The layer that places the popup on the screen. `AlertDialogPopup` draws it. */
+/** The layer that places the popup on the screen. */
 export const AlertDialogViewport = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts, options: ClassOption = {}) =>
   alertDialog.viewport(
-    h.div
-      .class(cn("fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4", options.class))
-      .attr("data-slot", "alert-dialog-viewport")
+    styled(
+      h.div,
+      "alert-dialog-viewport",
+      "fixed inset-0 z-50 grid grid-rows-[1fr_auto_3fr] justify-items-center p-4",
+      options.class
+    )
   )
 
-/** What `AlertDialogPopup` takes. */
-export interface AlertDialogPopupOptions extends ClassOption {
-  /** On a small screen, the popup sits at the bottom edge as a sheet. On unless `false`. */
-  readonly bottomStickOnMobile?: boolean | undefined
-}
-
 /**
- * The alert dialog's box, with its backdrop and its viewport. `undefined`
- * while the alert dialog is closed, so chain with `?.`:
- * `AlertDialogPopup(h, alertDialog)?.children(AlertDialogHeader(h).children(...))`.
- * The kit `AlertDialog`'s `keepMounted` prop keeps it in the document, hidden.
+ * The alert dialog's box, with its layers. `undefined` while the alert dialog
+ * is closed: `AlertDialogPopup(h, alertDialog)?.children(AlertDialogHeader(h).children(...))`.
  *
- * Its first Tab stop takes the focus as it opens. A `ScrollArea` in it that
- * overflows is one: put `alertDialog.initialFocus` on an answer to focus that instead.
+ * It has no close button: give it an answer that closes it, with
+ * `AlertDialogClose`. The first control in it takes the focus as it opens,
+ * unless another has `alertDialog.initialFocus`.
  */
 export const AlertDialogPopup = <Msg>(
   h: Html.H<Msg>,
   alertDialog: AlertDialogParts,
-  options: AlertDialogPopupOptions = {}
+  options: ClassOption & {
+    /** Draws the popup as a sheet at the bottom of a small screen. On unless `false`. */
+    readonly bottomStickOnMobile?: boolean | undefined
+  } = {}
 ) => {
-  const portal = AlertDialogPortal(h, alertDialog)
+  const portal = DialogPortal(h, alertDialog)
   if (portal === undefined) return undefined
   const bottomStickOnMobile = options.bottomStickOnMobile !== false
   return alertDialog
     .popup(
-      h.div
-        .class(cn(
-          "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-var(--nested-dialogs))] shadow-lg/5 transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:opacity-0 data-starting-style:opacity-0 sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:data-ending-style:scale-98 sm:data-starting-style:scale-98 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
-          bottomStickOnMobile &&
-            "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-t max-sm:border-b-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 max-sm:before:hidden max-sm:before:rounded-none",
-          options.class
-        ))
-        .attr("data-slot", "alert-dialog-popup")
+      styled(
+        h.div,
+        "alert-dialog-popup",
+        "relative row-start-2 flex max-h-full min-h-0 w-full min-w-0 max-w-lg origin-center flex-col rounded-2xl border bg-popover not-dark:bg-clip-padding text-popover-foreground opacity-[calc(1-var(--nested-dialogs))] shadow-lg/5 transition-[scale,opacity,translate] duration-200 ease-in-out will-change-transform before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-2xl)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] data-ending-style:opacity-0 data-starting-style:opacity-0 sm:scale-[calc(1-0.1*var(--nested-dialogs))] sm:data-ending-style:scale-98 sm:data-starting-style:scale-98 dark:before:shadow-[0_-1px_--theme(--color-white/6%)]",
+        bottomStickOnMobile &&
+          "max-sm:max-w-none max-sm:origin-bottom max-sm:rounded-none max-sm:border-x-0 max-sm:border-t max-sm:border-b-0 max-sm:data-ending-style:translate-y-4 max-sm:data-starting-style:translate-y-4 max-sm:before:hidden max-sm:before:rounded-none",
+        options.class
+      )
     )
-    // The popup is what the caller chains children on: its layers go around it once it is built.
     .forward((popup) =>
       portal.children(
         AlertDialogBackdrop(h, alertDialog),
         AlertDialogViewport(h, alertDialog, {
-          class: cn(bottomStickOnMobile && "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12")
+          class: bottomStickOnMobile ? "max-sm:grid-rows-[1fr_auto] max-sm:p-0 max-sm:pt-12" : undefined
         }).children(popup)
       )
     )
 }
 
-/** The title and description at the top. */
+/** The top of the popup, around its title and description. */
 export const AlertDialogHeader = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  h.div
-    .class(cn("flex flex-col gap-2 p-6 text-center max-sm:pb-4 sm:text-left", options.class))
-    .attr("data-slot", "alert-dialog-header")
+  styled(
+    h.div,
+    "alert-dialog-header",
+    "flex flex-col gap-2 p-6 text-center max-sm:pb-4 sm:text-left",
+    options.class
+  )
 
-/** What `AlertDialogFooter` takes. */
-export interface AlertDialogFooterOptions extends ClassOption {
-  /** `"bare"` drops the top border and the tinted background. */
-  readonly variant?: "default" | "bare" | undefined
-}
+/** The row of answers at the bottom. `variant: "bare"` drops its border and tinted background. */
+export const AlertDialogFooter = <Msg>(
+  h: Html.H<Msg>,
+  options: ClassOption & { readonly variant?: "default" | "bare" | undefined } = {}
+) =>
+  styled(
+    h.div,
+    "alert-dialog-footer",
+    "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
+    options.variant === "bare" ? "pb-6" : "border-t bg-muted/72 py-4",
+    options.class
+  )
 
-/** The row of answers at the bottom. */
-export const AlertDialogFooter = <Msg>(h: Html.H<Msg>, options: AlertDialogFooterOptions = {}) => {
-  const variant = options.variant ?? "default"
-  return h.div
-    .class(cn(
-      "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
-      variant === "default" && "border-t bg-muted/72 py-4",
-      variant === "bare" && "pb-6",
-      options.class
-    ))
-    .attr("data-slot", "alert-dialog-footer")
-}
-
-/** The heading that asks the question. An `<h2>` unless `element` is another heading, such as `h.h3`. */
+/** The heading that asks the question, an `<h2>`. For another level, `element: h.h3`. */
 export const AlertDialogTitle = <Msg, E extends Styleable<HeadingTag> = Html.H<Msg>["h2"]>(
   h: Html.H<Msg>,
   alertDialog: AlertDialogParts,
@@ -136,19 +109,21 @@ export const AlertDialogTitle = <Msg, E extends Styleable<HeadingTag> = Html.H<M
     )
   )
 
-/** What the answer leads to, under the title. Screen readers read it with the title as the alert dialog opens. */
 export const AlertDialogDescription = <Msg>(
   h: Html.H<Msg>,
   alertDialog: AlertDialogParts,
   options: ClassOption = {}
 ) =>
   alertDialog.description(
-    h.p.class(cn("text-muted-foreground text-sm", options.class)).attr("data-slot", "alert-dialog-description")
+    styled(h.p, "alert-dialog-description", "text-muted-foreground text-sm", options.class)
   )
 
 /** A button that closes the alert dialog. Pass it to `Button` as `element` to give it a look. */
 export const AlertDialogClose = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.close(h.button.attr("data-slot", "alert-dialog-close"))
+  alertDialog.close(styled(h.button, "alert-dialog-close"))
 
-/** Other names of `AlertDialogBackdrop` and `AlertDialogPopup`. */
-export { AlertDialogBackdrop as AlertDialogOverlay, AlertDialogPopup as AlertDialogContent }
+export {
+  AlertDialogBackdrop as AlertDialogOverlay,
+  AlertDialogPopup as AlertDialogContent,
+  DialogPortal as AlertDialogPortal
+}

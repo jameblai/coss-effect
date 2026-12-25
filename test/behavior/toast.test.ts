@@ -138,6 +138,16 @@ const Shell = Html.component({
     )
 }).pipe(Component.provide(ReportOffline.layer.pipe(Layer.provideMerge(Toaster.layer))))
 
+const SideBySide = Html.component({
+  name: "SideBySide",
+  model: Schema.Null,
+  message: Schema.Never
+}).make({
+  init: () => null,
+  update: ($) => $.model,
+  view: (h) => h.div(ToastProvider(h), AnchoredToastProvider(h))
+})
+
 const saved: ToastData = { id: "saved", title: "Saved", description: "Your draft was updated.", type: "success" }
 
 /** Waits for a condition, as long as a busy machine may need. */
@@ -211,6 +221,25 @@ describe("toast", () => {
     await press("notify")
     await waitFor(() => expect(stack()).toHaveLength(1))
     expect(stack()[0]!.className).not.toContain("animate-toast")
+  })
+
+  it("a toast added again while it leaves is a new one, with no replay", async () => {
+    await show({ motion: true })
+    await press("notify")
+    await waitFor(() => expect(titles()).toEqual(["Saved"]))
+    await waitFor(() => expect(stack()[0]!.getAnimations()).toEqual([]))
+    button("close").click()
+    await waitFor(() => expect(stack()[0]!.hasAttribute("data-ending-style")).toBe(true))
+    button("notify").click()
+    await waitFor(() => expect(stack()[0]!.hasAttribute("data-ending-style")).toBe(false))
+    expect(stack()).toHaveLength(1)
+    expect(stack()[0]!.className).not.toContain("animate-toast")
+  })
+
+  it("the two providers stand side by side in one view", async () => {
+    mounted = await mount(SideBySide, {})
+    expect(document.querySelectorAll("[data-slot=toast-viewport]")).toHaveLength(1)
+    expect(document.querySelectorAll("[data-slot=toast-viewport-anchored]")).toHaveLength(1)
   })
 
   it("stacks three toasts, hides older ones, and fans out under the pointer", async () => {

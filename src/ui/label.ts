@@ -1,22 +1,17 @@
-import { type Styleable, styled } from "#lib/element"
+import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import type { Html } from "effect/ui/html"
 
-export interface LabelOptions<E> {
-  readonly class?: string | undefined
-  /** The caller's element, to draw the label as another tag: `h.span`. A `<label>` when left out. */
-  readonly element?: E | undefined
-}
-
 /**
- * A form label. Point it at its control and chain the text:
- * `Label(h).attr("for", "email").children("Email")`.
+ * The label of a control, around it or pointing at its `id`:
+ * `Label(h).attr("for", "email").children("Email")`. In a field, use a
+ * `FieldLabel`.
  */
-export const Label = <Msg, E extends Styleable = ReturnType<Html.H<Msg>["label"]["attr"]>>(
+export const Label = <Msg, E extends Styleable = Html.H<Msg>["label"]>(
   h: Html.H<Msg>,
-  options: LabelOptions<E> = {}
+  options: ClassOption & ElementOption<E> = {}
 ): ReturnType<E["attr"]> =>
   styled(
-    (options.element ?? h.label) as E,
+    elementOr(options.element, h.label),
     "label",
     "inline-flex items-center gap-2 font-medium text-base/4.5 text-foreground sm:text-sm/4",
     options.class

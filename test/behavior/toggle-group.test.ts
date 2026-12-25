@@ -52,7 +52,7 @@ const Editor = Html.component({
         },
         onEmit: ({ value }) => Message.ToggledMarks({ value }),
         view: (toggleGroup) =>
-          ToggleGroupRoot(h, toggleGroup, { size: "sm", variant: "outline" }).attr("id", "marks").children(
+          ToggleGroupRoot(h, toggleGroup, { variant: "outline" }).attr("id", "marks").children(
             marks.map((value) =>
               ToggleGroupItem(h, toggleGroup, { value, size: "sm", variant: "outline" }).attr("aria-label", value)
                 .children(value)

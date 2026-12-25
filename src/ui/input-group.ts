@@ -1,19 +1,10 @@
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type ClassOption, styled } from "#lib/element"
 import { Input, type InputOptions } from "#ui/input"
-import { Textarea, type TextareaElement, type TextareaOptions } from "#ui/textarea"
-import { Effect, Stream } from "effect"
-import { Mount } from "effect/ui"
+import { Textarea, type TextareaOptions } from "#ui/textarea"
+import { Effect } from "effect"
+import { Component, Mount } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { InputElement } from "effect/ui/kit"
-
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
-// A popup drawn in the addon stands inside it, as a `[popover]`: its icons are not the addon's.
-const addonBase =
-  "flex h-auto cursor-text select-none items-center justify-center gap-2 [&>kbd]:rounded-[calc(var(--radius)-5px)] in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-']):not(:where(&_[popover]_*))]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-']):not(:where(&_[popover]_*))]:size-4 [&_svg:not(:where(&_[popover]_*))]:-mx-0.5 not-has-[button]:**:[svg:not([class*='opacity-'])]:opacity-80"
 
 const addonAligns = {
   "block-end":
@@ -28,19 +19,14 @@ const addonAligns = {
 
 export type InputGroupAddonAlign = keyof typeof addonAligns
 
-const inputGroupAddonVariants = (
-  options: ClassOption & { readonly align?: InputGroupAddonAlign | undefined } = {}
-): string => cn(addonBase, addonAligns[options.align ?? "inline-start"], options.class)
-
 /**
  * A frame that holds an `InputGroupInput` or an `InputGroupTextarea` with
- * addons beside, above or below it: icons, text, buttons, keys.
+ * addons beside, above or below it:
  * `InputGroup(h).children(InputGroupInput(h).attr("aria-label", "Search"), InputGroupAddon(h).children(SearchIcon(h)))`.
  *
- * Its looks go by its direct children, so the input and the addons sit
- * straight in it, with no element around them. To put a popup beside them,
- * call its component around the group and return the group from the view:
- * `Menu(h, { ..., view: (menu) => InputGroup(h).children(...) })`.
+ * The input and the addons have to be its own children, with no element around
+ * them. A popup that holds an input goes outside the group, whose frame would
+ * show that input's focus and errors as its own.
  */
 export const InputGroup = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   styled(
@@ -53,73 +39,49 @@ export const InputGroup = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 const interactive =
   "button, a, input, select, textarea, [role='button'], [role='combobox'], [role='listbox'], [data-slot='select-trigger']"
 
-/**
- * A press on an addon's text or icon focuses the group's input, as a press
- * on the input would. A press on a button or another control inside the
- * addon is left alone.
- */
-const FocusInputOnAddonPress = Mount.makeStream(
-  "InputGroupAddon.focusInputOnPress",
-  {},
-  (addon: HTMLElement) =>
-    Stream.callback<never>(() =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          const listener = (event: MouseEvent) => {
-            const target = event.target as Element
-            if (target.closest(interactive)) return
-            // A popup drawn in the addon is shown over the page, not in the addon.
-            const popup = target.closest(":popover-open")
-            if (popup !== null && addon.contains(popup)) return
-            event.preventDefault()
-            const parent = addon.parentElement
-            const input = parent?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")
-            if (input && !parent?.querySelector("input:focus, textarea:focus")) input.focus()
-          }
-          addon.addEventListener("mousedown", listener)
-          return listener
-        }),
-        (listener) => Effect.sync(() => addon.removeEventListener("mousedown", listener))
-      )
-    )
-)
+const FocusInputOnPress = Mount.make("FocusInputOnPress", {}, (addon: HTMLElement) => {
+  const onMouseDown = (event: MouseEvent) => {
+    const target = event.target
+    if (!(target instanceof Element) || target.closest(interactive) !== null) return
+    // A popup drawn in the addon is shown over the page, not in the addon.
+    const popup = target.closest(":popover-open")
+    if (popup !== null && addon.contains(popup)) return
+    event.preventDefault()
+    const group = addon.parentElement
+    const input = group?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")
+    if (group?.querySelector("input:focus, textarea:focus") === null) input?.focus()
+  }
+  return Effect.acquireRelease(
+    Effect.sync(() => addon.addEventListener("mousedown", onMouseDown)),
+    () => Effect.sync(() => addon.removeEventListener("mousedown", onMouseDown))
+  ).pipe(Effect.as(Component.noop))
+})
 
 /**
- * What sits beside the input: an icon, an `InputGroupText`, a `Button` or a
- * `Kbd`. `align` places it at the start or end of the line (`inline-*`), or
- * above or below the control (`block-*`). Pressing its text focuses the input.
+ * What sits at the start or the end of the input's line (`inline-*`), or above
+ * or below it (`block-*`): an icon, an `InputGroupText`, a `Button`, a `Kbd`.
+ * A press on its text or icon focuses the input.
  *
- * Its margins go by its direct children: a button in it sits closer to the
- * edge, one inside another element doesn't. So for a button that opens a
- * tooltip, a menu or another popup, don't wrap the two in an element. Call
- * the popup's component around the addon and return the addon from its view:
- *
- * ```ts
- * Tooltip(h, {
- *   props: { ...tooltipDefaults, open: model.open },
- *   onEmit,
- *   view: (tooltip) =>
- *     InputGroupAddon(h, { align: "inline-end" }).children(
- *       Button(h, { element: TooltipTrigger(h, tooltip), size: "icon-xs", variant: "ghost" })
- *         .attr("aria-label", "Copy")
- *         .children(CopyIcon(h)),
- *       TooltipPopup(h, tooltip).children("Copy to clipboard")
- *     )
- * })
- * ```
- *
- * A popup that holds an input, and one with no trigger in the addon, go
- * outside the `InputGroup`, whose frame would show that input's focus and
- * errors as its own:
- * `view: (popover) => h.div.children(InputGroup(h).children(...), PopoverPopup(h, popover)?.children(...))`.
+ * A button has to be its own child to sit close to the edge. For one that opens
+ * a popup, call the kit component around the addon and return the addon from
+ * its `view`, with the trigger and the popup both in it.
  */
 export const InputGroupAddon = <Msg>(
   h: Html.H<Msg>,
   options: ClassOption & { readonly align?: InputGroupAddonAlign | undefined } = {}
-) =>
-  styled(h.div, "input-group-addon", inputGroupAddonVariants(options))
-    .attr("data-align", options.align ?? "inline-start")
-    .onMount(FocusInputOnAddonPress())
+) => {
+  const align = options.align ?? "inline-start"
+  return styled(
+    h.div,
+    "input-group-addon",
+    // A popup drawn in the addon stands inside it, as a `[popover]`: its icons are not the addon's.
+    "flex h-auto cursor-text select-none items-center justify-center gap-2 [&>kbd]:rounded-[calc(var(--radius)-5px)] in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-']):not(:where(&_[popover]_*))]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-']):not(:where(&_[popover]_*))]:size-4 [&_svg:not(:where(&_[popover]_*))]:-mx-0.5 not-has-[button]:**:[svg:not([class*='opacity-'])]:opacity-80",
+    addonAligns[align],
+    options.class
+  )
+    .attr("data-align", align)
+    .onMount(FocusInputOnPress())
+}
 
 /** Muted text in an addon, such as a protocol, a domain or a unit. */
 export const InputGroupText = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
@@ -128,14 +90,10 @@ export const InputGroupText = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =
     options.class
   ))
 
-/** The input of an `InputGroup`: an `Input` without its own frame. Takes `Input`'s options. */
-export const InputGroupInput = <Msg, R = never>(
-  h: Html.H<Msg>,
-  options: InputOptions<Msg, R> = {}
-): InputElement<Msg, R> => Input(h, { ...options, unstyled: options.unstyled ?? true })
+/** The input of an `InputGroup`: an `Input` without a frame of its own. */
+export const InputGroupInput = <Msg, R = never>(h: Html.H<Msg>, options: InputOptions<Msg, R> = {}) =>
+  Input(h, { ...options, unstyled: options.unstyled ?? true })
 
-/** The textarea of an `InputGroup`: a `Textarea` without its own frame. Takes `Textarea`'s options. */
-export const InputGroupTextarea = <Msg, R = never>(
-  h: Html.H<Msg>,
-  options: TextareaOptions<Msg, R> = {}
-): TextareaElement<Msg, R> => Textarea(h, { ...options, unstyled: options.unstyled ?? true })
+/** The textarea of an `InputGroup`: a `Textarea` without a frame of its own. */
+export const InputGroupTextarea = <Msg, R = never>(h: Html.H<Msg>, options: TextareaOptions<Msg, R> = {}) =>
+  Textarea(h, { ...options, unstyled: options.unstyled ?? true })

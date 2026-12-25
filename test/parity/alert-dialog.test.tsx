@@ -6,7 +6,6 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogOverlay,
-  type AlertDialogParts,
   AlertDialogPopup,
   AlertDialogPortal,
   AlertDialogTitle,
@@ -52,7 +51,7 @@ import {
   DialogTitle as CossDialogTitle
 } from "@coss/ui/components/dialog"
 import type { Html } from "effect/ui/html"
-import { AlertDialog, Dialog, DialogTrigger as KitDialogTrigger } from "effect/ui/kit"
+import { AlertDialog, type AlertDialogParts, Dialog, DialogTrigger as KitDialogTrigger } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { page } from "vitest/browser"
 import { parity } from "../support/parity.tsx"

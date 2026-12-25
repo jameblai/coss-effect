@@ -13,7 +13,6 @@ import {
   popoverDefaults,
   PopoverDescription,
   PopoverPopup,
-  type PopoverPopupOptions,
   PopoverTitle,
   PopoverTrigger
 } from "#ui/popover"
@@ -75,14 +74,16 @@ const UserIcon = (h: Html.H<never>) =>
     ["circle", { cx: "12", cy: "7", r: "4" }]
   ])
 
+type PopupOptions = NonNullable<Parameters<typeof PopoverPopup<never>>[2]>
+
 interface Case {
   readonly frame?: string
   /** coss's `PopoverPopup` props. */
   readonly popup?: Record<string, unknown>
   /** The kit's placement props, beside `open` and `sideOffset`. */
   readonly props?: Partial<PopoverProps>
-  readonly options?: PopoverPopupOptions<never>
-  readonly element?: ((h: Html.H<never>) => NonNullable<PopoverPopupOptions<never>["element"]>) | undefined
+  readonly options?: PopupOptions
+  readonly element?: ((h: Html.H<never>) => NonNullable<PopupOptions["element"]>) | undefined
   readonly interact?: (body: HTMLElement) => Promise<void>
 }
 

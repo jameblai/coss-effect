@@ -1,17 +1,23 @@
-import { getComposerQuery } from "#lib/composer-query"
-import { Schema } from "effect"
+/**
+ * The composer's document model: the schemas of a draft, its suggestions and
+ * the query the caret is in, and the functions that read them from the page
+ * and write them back.
+ *
+ * In the page a draft is the value of a textarea, or the text and tokens in a
+ * contenteditable element. A token is an uneditable `<span data-composer-token>`
+ * that holds its fields as data attributes, so a copy the browser makes of it
+ * is a token too. A selection is two offsets in the draft's plain text, so it
+ * outlives the nodes it was in.
+ */
+import { Option, Schema } from "effect"
 import type { View } from "effect/ui"
 
-/**
- * The composer's draft and how it lives in the page: text nodes and token
- * elements inside a contenteditable element (or a textarea's value), read
- * from and written to it. Everything here works on the DOM directly.
- */
-
-const TokenFields = {
+/** A picked mention or action in a draft. */
+export const ComposerTokenPart = Schema.Struct({
+  type: Schema.Literals(["mention", "action"]),
   id: Schema.String,
   label: Schema.String,
-  /** The character that opened the suggestion list the token was picked from. */
+  /** The character that opened the suggestions the token was picked from. */
   trigger: Schema.String,
   /** A category of your own, such as `"person"` or `"team"`. */
   kind: Schema.optional(Schema.String),
@@ -19,12 +25,6 @@ const TokenFields = {
   data: Schema.optional(Schema.String),
   /** What the token reads as in plain text, `trigger` and `label` when left out. */
   text: Schema.optional(Schema.String)
-}
-
-/** A picked mention or action in a draft. */
-export const ComposerTokenPart = Schema.Struct({
-  type: Schema.Literals(["mention", "action"]),
-  ...TokenFields
 })
 export type ComposerTokenPart = typeof ComposerTokenPart.Type
 
@@ -64,9 +64,6 @@ export const ComposerItemValue = Schema.Struct({
 })
 export type ComposerItemValue = typeof ComposerItemValue.Type
 
-/** Decides whether an item matches the query's text. */
-export type ComposerItemFilter = (item: ComposerItemValue, query: string) => boolean
-
 /** One source of suggestions, opened by typing its `character` at the start of a word. */
 export const ComposerTrigger = Schema.Struct({
   character: Schema.String,
@@ -80,444 +77,345 @@ export const ComposerTrigger = Schema.Struct({
   /** Keeps the popup open when nothing matches. */
   showEmpty: Schema.optional(Schema.Boolean),
   maxQueryLength: Schema.optional(Schema.Finite),
-  /** Items whose label contains the query unless set. `null` shows `items` as they are. */
+  /** Decides which items match the query's text: the ones whose label contains it unless set, all for `null`. */
   filter: Schema.optional(
-    Schema.NullOr(Schema.declare((u): u is ComposerItemFilter => typeof u === "function"))
+    Schema.NullOr(
+      Schema.declare((u): u is (item: ComposerItemValue, query: string) => boolean => typeof u === "function")
+    )
   )
 })
 export type ComposerTrigger = typeof ComposerTrigger.Type
 
-const queryNodeIds = new WeakMap<Text, number>()
-let nextQueryNodeId = 0
-
-/** A query, with where it is in the page. */
-export type ActiveQuery = ComposerQuery & {
-  node: Text
-  start: number
-  end: number
-  spaceAfter: boolean
-}
-
-type MutablePart = { type: "text"; text: string } | ComposerTokenPart
-
-function pushText(parts: Array<MutablePart>, text: string): void {
-  if (!text) return
-  const previous = parts[parts.length - 1]
-  if (previous?.type === "text") previous.text += text
-  else parts.push({ type: "text", text })
-}
-
-export function readValue(
-  root: HTMLElement,
-  ignoreTrailingPlaceholder = true
-): ComposerValue {
-  if (root instanceof HTMLTextAreaElement) {
-    return root.value ? [{ type: "text", text: root.value }] : []
-  }
-  const parts: Array<MutablePart> = []
-  function children(parent: HTMLElement): void {
-    const nodes = Array.from(parent.childNodes)
-    for (const [index, node] of nodes.entries()) {
-      if (node instanceof Text) {
-        pushText(parts, node.data)
-        continue
-      }
-      if (!(node instanceof HTMLElement)) continue
-      const tokenType = node.dataset.composerToken
-      if (tokenType === "mention" || tokenType === "action") {
-        parts.push({
-          type: tokenType,
-          id: node.dataset.id ?? "",
-          label: node.dataset.label ?? "",
-          trigger: node.dataset.trigger ?? "@",
-          ...(node.dataset.kind ? { kind: node.dataset.kind } : {}),
-          ...(node.dataset.data !== undefined
-            ? { data: node.dataset.data }
-            : {}),
-          ...(node.dataset.text !== undefined
-            ? { text: node.dataset.text }
-            : {})
-        })
-      } else if (node.tagName === "BR") {
-        if (node.hasAttribute("data-composer-placeholder")) continue
-        // Browsers end empty lines with a placeholder BR, which is not another newline.
-        if (!ignoreTrailingPlaceholder || index !== nodes.length - 1) {
-          pushText(parts, "\n")
-        }
-      } else {
-        const isBlock = node.tagName === "DIV" || node.tagName === "P"
-        if (
-          isBlock &&
-          index > 0 &&
-          !(nodes[index - 1] instanceof HTMLBRElement)
-        ) {
-          pushText(parts, "\n")
-        }
-        children(node)
-        if (isBlock && index < nodes.length - 1) {
-          const next = nodes[index + 1]
-          if (
-            !(
-              next instanceof HTMLElement &&
-              (next.tagName === "DIV" || next.tagName === "P")
-            )
-          ) {
-            pushText(parts, "\n")
-          }
-        }
-      }
-    }
-  }
-  children(root)
-  return parts
-}
-
-function normalizeValue(value: ComposerValue): ComposerValue {
-  const parts: Array<MutablePart> = []
-  for (const part of value) {
-    if (part.type === "text") pushText(parts, part.text)
-    else parts.push(part)
-  }
-  return parts
-}
-
-export function equalValue(left: ComposerValue, right: ComposerValue): boolean {
-  const a = normalizeValue(left)
-  const b = normalizeValue(right)
-  return (
-    a.length === b.length &&
-    a.every((part, index) => {
-      const other = b[index]
-      if (part.type === "text") {
-        return other?.type === "text" && part.text === other.text
-      }
-      return (
-        other?.type !== "text" &&
-        other?.type === part.type &&
-        other.id === part.id &&
-        other.label === part.label &&
-        other.trigger === part.trigger &&
-        other.kind === part.kind &&
-        other.data === part.data &&
-        other.text === part.text
-      )
-    })
-  )
-}
+const textOf = (part: ComposerPart): string =>
+  part.type === "text" ? part.text : part.text ?? `${part.trigger}${part.label}`
 
 /** A draft as plain text. A token reads as its `text`, or as its trigger and label: `@Sam Rivera`. */
-export function getComposerText(value: ComposerValue): string {
-  return value
-    .map((part) =>
-      part.type === "text"
-        ? part.text
-        : (part.text ?? `${part.trigger}${part.label}`)
-    )
-    .join("")
+export const getComposerText = (value: ComposerValue): string => value.map(textOf).join("")
+
+// Adjacent runs of text are one part, and empty ones none.
+const pushPart = (parts: Array<ComposerPart>, part: ComposerPart): void => {
+  const last = parts.at(-1)
+  if (part.type !== "text") parts.push(part)
+  else if (last?.type === "text") parts[parts.length - 1] = { type: "text", text: last.text + part.text }
+  else if (part.text !== "") parts.push(part)
 }
 
-function createToken(part: ComposerTokenPart): HTMLSpanElement {
+/** Plain text as a draft. */
+export const textValue = (text: string): ComposerValue => text === "" ? [] : [{ type: "text", text }]
+
+const normalized = (value: ComposerValue): ComposerValue => {
+  const parts: Array<ComposerPart> = []
+  for (const part of value) pushPart(parts, part)
+  return parts
+}
+
+/** Whether two drafts are the same, however their text is split into parts. */
+export const sameValue = (left: ComposerValue, right: ComposerValue): boolean => {
+  const others = normalized(right)
+  const parts = normalized(left)
+  return parts.length === others.length && parts.every((part, index) => {
+    const other = others[index]
+    return part.type === "text" || other.type === "text"
+      ? part.type === other.type && part.text === other.text
+      : part.type === other.type && part.id === other.id && part.label === other.label &&
+        part.trigger === other.trigger && part.kind === other.kind && part.data === other.data &&
+        part.text === other.text
+  })
+}
+
+const isText = (node: Node | null | undefined): node is Text => node?.nodeType === 3
+
+const isHTMLElement = (node: Node | null | undefined): node is HTMLElement => node?.nodeType === 1
+
+/** Whether the input is a textarea, whose draft is only plain text. */
+export const isTextarea = (input: HTMLElement): input is HTMLTextAreaElement => input.tagName === "TEXTAREA"
+
+/** The token a node is in, or is itself. */
+export const closestToken = (node: Node | null): HTMLElement | null | undefined =>
+  (isHTMLElement(node) ? node : node?.parentElement)?.closest<HTMLElement>("[data-composer-token]")
+
+const decodeToken = Schema.decodeUnknownOption(ComposerTokenPart)
+
+/** Reads an element written for a token. */
+export const readToken = (node: Node): ComposerTokenPart | undefined =>
+  isHTMLElement(node) && node.dataset["composerToken"] !== undefined
+    ? Option.getOrUndefined(decodeToken({ ...node.dataset, type: node.dataset["composerToken"] }))
+    : undefined
+
+const createToken = (document: Document, { type, ...fields }: ComposerTokenPart): HTMLElement => {
   const token = document.createElement("span")
-  token.dataset.composerToken = part.type
-  token.dataset.id = part.id
-  token.dataset.label = part.label
-  token.dataset.trigger = part.trigger
-  if (part.kind) token.dataset.kind = part.kind
-  if (part.data !== undefined) token.dataset.data = part.data
-  if (part.text !== undefined) token.dataset.text = part.text
   token.contentEditable = "false"
+  token.dataset["composerToken"] = type
+  for (const [name, value] of Object.entries(fields)) {
+    if (value !== undefined) token.dataset[name] = value
+  }
+  // Read as the text beside the caret, whatever is drawn for the token.
   const fallback = document.createElement("span")
-  fallback.dataset.slot = "composer-token-fallback"
-  fallback.textContent = part.text ?? `${part.trigger}${part.label}`
+  fallback.dataset["slot"] = "composer-token-fallback"
+  fallback.hidden = true
+  fallback.textContent = textOf({ type, ...fields })
   const renderer = document.createElement("span")
-  renderer.dataset.slot = "composer-token-renderer"
+  renderer.dataset["slot"] = "composer-token-renderer"
   token.append(fallback, renderer)
   return token
 }
 
-export function writeValue(root: HTMLElement, value: ComposerValue): void {
-  if (root instanceof HTMLTextAreaElement) {
-    root.value = getComposerText(value)
-    return
-  }
+/** Draws a draft as text and token elements. */
+export const createNodes = (document: Document, value: ComposerValue): DocumentFragment => {
   const fragment = document.createDocumentFragment()
-  for (const part of value) {
-    if (part.type !== "text") fragment.append(createToken(part))
-    else if (part.text) fragment.append(document.createTextNode(part.text))
-  }
-  if (getComposerText(value).endsWith("\n")) {
-    const placeholder = document.createElement("br")
-    placeholder.dataset.composerPlaceholder = ""
-    fragment.append(placeholder)
-  }
-  root.replaceChildren(fragment)
-}
-
-export function insertPlainText(root: HTMLElement, text: string): void {
-  const selection = window.getSelection()
-  if (
-    !selection?.rangeCount ||
-    !root.contains(selection.anchorNode) ||
-    !root.contains(selection.focusNode)
-  ) {
-    return
-  }
-  const range = selection.getRangeAt(0)
-  range.deleteContents()
-  const node = document.createTextNode(text.replace(/\r\n?/g, "\n"))
-  range.insertNode(node)
-  range.setStart(node, node.length)
-  range.collapse(true)
-  selection.removeAllRanges()
-  selection.addRange(range)
-}
-
-function placeCaretAfterToken(
-  root: HTMLElement,
-  selection: Selection | null
-): void {
-  if (!selection?.rangeCount) return
-  const range = selection.getRangeAt(0)
-  if (!range.collapsed) return
-  const anchor = selection.anchorNode
-  const token = (
-    anchor instanceof Element ? anchor : anchor?.parentElement
-  )?.closest("[data-composer-token]")
-  if (token && root.contains(token)) {
-    const next = token.nextSibling
-    if (next instanceof Text && /^\s/u.test(next.data)) {
-      selection.collapse(next, 1)
-    } else if (token.parentNode) {
-      selection.collapse(
-        token.parentNode,
-        Array.from(token.parentNode.childNodes).indexOf(token) + 1
-      )
-    }
-    return
-  }
-  const { startContainer, startOffset } = range
-  if (startContainer instanceof Text) {
-    if (/^\s/u.test(startContainer.data.slice(startOffset))) {
-      selection.collapse(startContainer, startOffset + 1)
-    }
-  } else {
-    const next = startContainer.childNodes[startOffset]
-    if (next instanceof Text && /^\s/u.test(next.data)) {
-      selection.collapse(next, 1)
-    }
-  }
-}
-
-export function currentQuery(
-  root: HTMLElement,
-  triggers: ReadonlyArray<ComposerTrigger>
-): ActiveQuery | null {
-  const selection = window.getSelection()
-  if (!selection?.isCollapsed || !root.contains(selection.anchorNode)) {
-    return null
-  }
-  const node = selection.anchorNode
-  if (
-    !(node instanceof Text) ||
-    node.parentElement?.closest("[data-composer-token]")
-  ) {
-    return null
-  }
-  let caret = selection.anchorOffset
-  let merged = false
-  // Paste and token deletion can leave one query split across adjacent text nodes.
-  while (node.previousSibling instanceof Text) {
-    const previous = node.previousSibling
-    caret += previous.length
-    node.insertData(0, previous.data)
-    previous.remove()
-    merged = true
-  }
-  while (node.nextSibling instanceof Text) {
-    const next = node.nextSibling
-    node.appendData(next.data)
-    next.remove()
-    merged = true
-  }
-  if (merged) selection.collapse(node, caret)
-  const query = getComposerQuery(
-    node.data,
-    caret,
-    triggers.map((trigger) => trigger.character)
+  fragment.append(
+    ...normalized(value).map((part) => part.type === "text" ? part.text : createToken(document, part))
   )
-  if (
-    !query ||
-    query.text.length >
-      (triggers.find((trigger) => trigger.character === query.character)
-        ?.maxQueryLength ?? Number.POSITIVE_INFINITY)
-  ) {
-    return null
-  }
-  if (
-    query.start === 0 &&
-    node.previousSibling?.textContent &&
-    !/\s$/u.test(node.previousSibling.textContent)
-  ) {
-    return null
-  }
-  if (!queryNodeIds.has(node)) queryNodeIds.set(node, ++nextQueryNodeId)
-  return {
-    ...query,
-    node,
-    key: `${queryNodeIds.get(node)}:${query.character}:${query.start}:${caret}:${query.text}`
-  }
+  return fragment
 }
 
-export function getFilteredItems(
-  trigger: ComposerTrigger | undefined,
-  query: ComposerQuery | null,
-  defaultFilter: (text: string, query: string) => boolean
-): ReadonlyArray<ComposerItemValue> {
-  if (
-    !trigger ||
-    !query ||
-    (trigger.status && trigger.status !== "ready") ||
-    (trigger.itemsFor !== undefined && trigger.itemsFor !== query.text) ||
-    (trigger.queryKey !== undefined && trigger.queryKey !== query.key)
-  ) {
-    return []
-  }
-  if (trigger.filter === null) return trigger.items
-  return trigger.items.filter((item) =>
-    trigger.filter
-      ? trigger.filter(item, query.text)
-      : defaultFilter(item.label, query.text)
-  )
-}
+const isBlock = (node: Node | undefined): boolean => node?.nodeName === "DIV" || node?.nodeName === "P"
 
-export function hasVisibleItems(
-  trigger: ComposerTrigger | undefined,
-  options: ReadonlyArray<ComposerItemValue>
-): boolean {
-  return Boolean(
-    trigger &&
-      (options.length ||
-        trigger.showEmpty ||
-        trigger.status === "loading" ||
-        trigger.status === "error")
-  )
-}
-
-export function insertItem(
-  input: HTMLDivElement,
-  query: ActiveQuery,
-  suggestion: ComposerItemValue
-): void {
-  const range = document.createRange()
-  range.setStart(query.node, query.start)
-  range.setEnd(query.node, query.end)
-  const selection = window.getSelection()
-  selection?.removeAllRanges()
-  selection?.addRange(range)
-  input.focus({ preventScroll: true })
-  const node = suggestion.type === "text"
-    ? document.createTextNode(suggestion.text ?? suggestion.label)
-    : createToken({
-      type: suggestion.type ?? "mention",
-      id: suggestion.id,
-      label: suggestion.label,
-      trigger: query.character,
-      ...(suggestion.kind ? { kind: suggestion.kind } : {}),
-      ...(suggestion.data !== undefined ? { data: suggestion.data } : {}),
-      ...(suggestion.text !== undefined ? { text: suggestion.text } : {})
-    })
-  const hasSeparator = /^\s/u.test(query.node.data.slice(query.end))
-  const trailingSpace = hasSeparator ? "" : " "
-  range.deleteContents()
-  const space = trailingSpace ? document.createTextNode(trailingSpace) : null
-  if (space) range.insertNode(space)
-  range.insertNode(node)
-  if (space) range.setStart(space, 1)
-  else range.setStartAfter(node)
-  range.collapse(true)
-  selection?.removeAllRanges()
-  selection?.addRange(range)
-  placeCaretAfterToken(input, selection)
-  input.focus({ preventScroll: true })
-}
-
-export type ComposerSelection = { anchor: number; focus: number }
-
-// Use canonical text offsets so chip labels and their icons do not move the caret.
-export function readSelection(input: HTMLElement): ComposerSelection | null {
-  if (input instanceof HTMLTextAreaElement) {
-    return document.activeElement === input
-      ? {
-        anchor: input.selectionDirection === "backward"
-          ? input.selectionEnd
-          : input.selectionStart,
-        focus: input.selectionDirection === "backward"
-          ? input.selectionStart
-          : input.selectionEnd
+const readNodes = (root: Node, options: { readonly skipLastBreak: boolean }): ComposerValue => {
+  const parts: Array<ComposerPart> = []
+  const newline = () => pushPart(parts, { type: "text", text: "\n" })
+  const visit = (parent: Node): void =>
+    parent.childNodes.forEach((node, index, nodes) => {
+      const isLast = index === nodes.length - 1
+      const token = readToken(node)
+      if (token !== undefined) parts.push(token)
+      else if (isText(node)) pushPart(parts, { type: "text", text: node.data })
+      else if (isHTMLElement(node) && node.tagName === "BR") {
+        // Browsers end an empty line with a break that is no newline.
+        if (!("composerPlaceholder" in node.dataset) && !(isLast && options.skipLastBreak)) newline()
+      } else {
+        if (isBlock(node) && index > 0 && nodes[index - 1].nodeName !== "BR") newline()
+        visit(node)
+        if (isBlock(node) && !isLast && !isBlock(nodes[index + 1])) newline()
       }
-      : null
+    })
+  visit(root)
+  return parts
+}
+
+/** Reads the draft in an input. */
+export const readValue = (input: HTMLElement): ComposerValue =>
+  isTextarea(input)
+    ? textValue(input.value)
+    : readNodes(input, { skipLastBreak: true })
+
+/** Reads the part of a draft that a range covers. */
+export const readRange = (range: Range): ComposerValue => readNodes(range.cloneContents(), { skipLastBreak: false })
+
+export const writeValue = (input: HTMLElement, value: ComposerValue): void => {
+  const text = getComposerText(value)
+  if (isTextarea(input)) {
+    input.value = text
+    return
   }
-  const selection = window.getSelection()
-  if (
-    !selection?.anchorNode ||
-    !selection.focusNode ||
-    !input.contains(selection.anchorNode) ||
-    !input.contains(selection.focusNode)
-  ) {
-    return null
+  const nodes = createNodes(input.ownerDocument, value)
+  // A browser shows no last line that is empty without a break in it.
+  if (text.endsWith("\n")) {
+    const placeholder = input.ownerDocument.createElement("br")
+    placeholder.dataset["composerPlaceholder"] = ""
+    nodes.append(placeholder)
   }
-  function offset(node: Node, position: number): number {
+  input.replaceChildren(nodes)
+}
+
+/** The selected range, when all of it is in `input`. */
+export const selectedRange = (input: HTMLElement): Range | null => {
+  const selection = input.ownerDocument.getSelection()
+  return selection !== null && selection.rangeCount > 0 && input.contains(selection.anchorNode) &&
+      input.contains(selection.focusNode)
+    ? selection.getRangeAt(0)
+    : null
+}
+
+/** Puts the caret at the end of a range. */
+export const collapseAfter = (range: Range): void => {
+  range.collapse(false)
+  const selection = range.startContainer.ownerDocument?.getSelection()
+  selection?.removeAllRanges()
+  selection?.addRange(range)
+}
+
+/** Writes text over the selection, with the caret after it. */
+export const insertText = (input: HTMLElement, text: string): void => {
+  const range = selectedRange(input)
+  if (range === null) return
+  range.deleteContents()
+  const node = input.ownerDocument.createTextNode(text.replace(/\r\n?/g, "\n"))
+  range.insertNode(node)
+  // In the text and not after it, where a query is looked for.
+  range.selectNodeContents(node)
+  collapseAfter(range)
+}
+
+/** The selection of an input, as offsets in the text of its draft. */
+export interface ComposerSelection {
+  readonly anchor: number
+  readonly focus: number
+}
+
+export const readSelection = (input: HTMLElement): ComposerSelection | null => {
+  const document = input.ownerDocument
+  if (isTextarea(input)) {
+    if (document.activeElement !== input) return null
+    const { selectionDirection, selectionEnd, selectionStart } = input
+    return selectionDirection === "backward"
+      ? { anchor: selectionEnd, focus: selectionStart }
+      : { anchor: selectionStart, focus: selectionEnd }
+  }
+  if (selectedRange(input) === null) return null
+  const offsetOf = (node: Node | null, offset: number): number => {
     const range = document.createRange()
     range.selectNodeContents(input)
-    range.setEnd(node, position)
-    const fragment = document.createElement("div")
-    fragment.append(range.cloneContents())
-    return getComposerText(readValue(fragment, false)).length
+    range.setEnd(node ?? input, offset)
+    return getComposerText(readRange(range)).length
   }
-  return {
-    anchor: offset(selection.anchorNode, selection.anchorOffset),
-    focus: offset(selection.focusNode, selection.focusOffset)
-  }
+  const { anchorNode, anchorOffset, focusNode, focusOffset } = document.getSelection()!
+  return { anchor: offsetOf(anchorNode, anchorOffset), focus: offsetOf(focusNode, focusOffset) }
 }
 
-export function restoreSelection(
-  input: HTMLElement,
-  selection: ComposerSelection | null
-): void {
-  if (!selection) return
-  if (input instanceof HTMLTextAreaElement) {
-    input.setSelectionRange(
-      Math.min(selection.anchor, selection.focus),
-      Math.max(selection.anchor, selection.focus),
-      selection.anchor > selection.focus ? "backward" : "forward"
-    )
+export const restoreSelection = (input: HTMLElement, selection: ComposerSelection | null): void => {
+  if (selection === null) return
+  const { anchor, focus } = selection
+  if (isTextarea(input)) {
+    input.setSelectionRange(Math.min(anchor, focus), Math.max(anchor, focus), anchor > focus ? "backward" : "forward")
     return
   }
-  function point(offset: number): [Node, number] {
+  const pointAt = (offset: number): readonly [Node, number] => {
     let remaining = offset
-    for (const [index, node] of Array.from(input.childNodes).entries()) {
-      const length = node instanceof HTMLElement && node.dataset.composerToken
-        ? (
-          node.dataset.text ??
-            `${node.dataset.trigger ?? ""}${node.dataset.label ?? ""}`
-        ).length
-        : (node.textContent ?? "").length
-      if (remaining <= length) {
-        if (node instanceof Text) return [node, remaining]
-        return [input, index + (remaining > 0 ? 1 : 0)]
-      }
+    for (const [index, node] of input.childNodes.entries()) {
+      const token = readToken(node)
+      const { length } = token === undefined ? node.textContent ?? "" : textOf(token)
+      if (remaining <= length) return isText(node) ? [node, remaining] : [input, index + (remaining > 0 ? 1 : 0)]
       remaining -= length
     }
     return [input, input.childNodes.length]
   }
-  const [anchor, anchorOffset] = point(selection.anchor)
-  const [focus, focusOffset] = point(selection.focus)
-  window
-    .getSelection()
-    ?.setBaseAndExtent(anchor, anchorOffset, focus, focusOffset)
+  input.ownerDocument.getSelection()?.setBaseAndExtent(...pointAt(anchor), ...pointAt(focus))
 }
 
-export type ComposerSnapshot = {
-  value: ComposerValue
-  selection: ComposerSelection | null
+/** A query, with where it is in the page. */
+export interface ActiveQuery extends ComposerQuery {
+  readonly node: Text
+  readonly start: number
+  readonly end: number
+  /** Whether the caret is after a space. */
+  readonly spaceAfter: boolean
+}
+
+// Finds the query the caret is in, such as `sam r` in `Hi @sam r`: a trigger at the start of a word, then letters,
+// digits, spaces and a little punctuation.
+const findQuery = (text: string, caret: number, characters: ReadonlyArray<string>) => {
+  let start = -1
+  let character = ""
+  for (const candidate of characters) {
+    if (candidate.length > caret) continue
+    const index = text.lastIndexOf(candidate, caret - candidate.length)
+    if (index > start) {
+      start = index
+      character = candidate
+    }
+  }
+  if (start < 0 || (start > 0 && !/\s/u.test(text.charAt(start - 1)))) return null
+  const beforeCaret = text.slice(start + character.length, caret)
+  if (/^\s/u.test(beforeCaret) || !/^[\p{L}\p{M}\p{N}\p{Zs}_.’'+-]*$/u.test(beforeCaret)) return null
+  // The word the caret is in belongs to the query, and what follows it doesn't.
+  const suffix = /^[\p{L}\p{M}\p{N}_.’'+-]*/u.exec(text.slice(caret))?.[0] ?? ""
+  return {
+    character,
+    text: (beforeCaret + suffix).replace(/\p{Zs}+/gu, " ").trim(),
+    start,
+    end: caret + suffix.length,
+    spaceAfter: suffix === "" && /\p{Zs}$/u.test(beforeCaret)
+  }
+}
+
+const nodeIds = new WeakMap<Text, number>()
+let nodeCount = 0
+
+/** Finds the query the caret is in. */
+export const readQuery = (input: HTMLElement, triggers: ReadonlyArray<ComposerTrigger>): ActiveQuery | null => {
+  const selection = input.ownerDocument.getSelection()
+  const node = selection?.anchorNode
+  if (!selection?.isCollapsed || !isText(node) || !input.contains(node) || closestToken(node)) return null
+  let caret = selection.anchorOffset
+  // A paste and a removed token can leave one query in several text nodes.
+  while (isText(node.previousSibling)) {
+    caret += node.previousSibling.length
+    node.insertData(0, node.previousSibling.data)
+    node.previousSibling.remove()
+  }
+  while (isText(node.nextSibling)) {
+    node.appendData(node.nextSibling.data)
+    node.nextSibling.remove()
+  }
+  if (caret !== selection.anchorOffset) selection.collapse(node, caret)
+  const query = findQuery(node.data, caret, triggers.map(({ character }) => character))
+  if (query === null) return null
+  const trigger = triggers.find(({ character }) => character === query.character)
+  if (query.text.length > (trigger?.maxQueryLength ?? Infinity)) return null
+  // Right after a token, the trigger is not at the start of a word.
+  if (query.start === 0 && /\S$/u.test(node.previousSibling?.textContent ?? "")) return null
+  if (!nodeIds.has(node)) nodeIds.set(node, ++nodeCount)
+  return {
+    ...query,
+    node,
+    key: `${nodeIds.get(node)}:${query.character}:${query.start}:${caret}:${query.text}`
+  }
+}
+
+/** Takes a query out of the draft, with the caret where it was. */
+export const removeQuery = ({ end, node, start }: ActiveQuery): Range => {
+  const range = node.ownerDocument.createRange()
+  range.setStart(node, start)
+  range.setEnd(node, end)
+  range.deleteContents()
+  collapseAfter(range)
+  return range
+}
+
+/** Writes a picked suggestion over its query, with a space after it and the caret after the space. */
+export const insertItem = (query: ActiveQuery, item: ComposerItemValue): void => {
+  const { data, id, kind, label, text, type = "mention" } = item
+  const document = query.node.ownerDocument
+  const node = type === "text"
+    ? document.createTextNode(text ?? label)
+    : createToken(document, { type, id, label, trigger: query.character, kind, data, text })
+  const nodes = document.createDocumentFragment()
+  nodes.append(node)
+  if (!/^\s/u.test(query.node.data.slice(query.end))) nodes.append(" ")
+  removeQuery(query).insertNode(nodes)
+  document.getSelection()?.collapse(node.nextSibling, 1)
+}
+
+// Whether a label has more words after the query, so a space typed after it keeps the suggestions open.
+const continuesPastQuery = (label: string, query: string): boolean => {
+  const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/gu, " ").toLocaleLowerCase()
+  return ` ${plain(label)}`.includes(` ${plain(query)} `)
+}
+
+/** The suggestions for a query, and whether there is something to show for it. */
+export const suggestionsFor = (
+  triggers: ReadonlyArray<ComposerTrigger>,
+  query: (ComposerQuery & Pick<ActiveQuery, "spaceAfter">) | null,
+  contains: (text: string, query: string) => boolean
+): {
+  readonly status: NonNullable<ComposerTrigger["status"]>
+  readonly items: ReadonlyArray<ComposerItemValue>
+  readonly open: boolean
+} => {
+  const trigger = triggers.find(({ character }) => character === query?.character)
+  if (query === null || trigger === undefined) return { status: "ready", items: [], open: false }
+  const { filter, itemsFor = query.text, queryKey = query.key, showEmpty, status = "ready" } = trigger
+  const items = status !== "ready" || itemsFor !== query.text || queryKey !== query.key
+    ? []
+    : trigger.items.filter((item) =>
+      filter === undefined ? contains(item.label, query.text) : filter === null || filter(item, query.text)
+    )
+  return {
+    status,
+    items,
+    open: query.spaceAfter
+      ? items.some((item) => continuesPastQuery(item.label, query.text))
+      : items.length > 0 || showEmpty === true || status !== "ready"
+  }
 }

@@ -1,3 +1,4 @@
 {
-  "select-positioner": "Nothing: the kit keeps the positioner beside its trigger, open or closed, where the design puts it at the end of the body. With a data-slot, the selectors of a group would count it as one of its controls."
+  "select-positioner": "Nothing: the kit keeps the positioner beside its trigger, open or closed, where the design puts it at the end of the body. With a data-slot, the selectors of a group would count it as one of its controls.",
+  "alignOffset": "Nothing: the placement is the kit component's own props, which the consumer passes."
 }

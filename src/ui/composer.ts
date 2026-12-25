@@ -1,4 +1,3 @@
-import { cn } from "#lib/cn"
 import {
   type ComposerItemValue,
   type ComposerQuery,
@@ -13,7 +12,7 @@ import {
   ComposerPopover,
   type RenderComposerToken
 } from "#lib/composer-editor"
-import { type Styleable, styled } from "#lib/element"
+import { type ClassOption, type ElementOf, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
 import { ScrollArea } from "#ui/scroll-area"
 import type { Component, View } from "effect/ui"
@@ -27,35 +26,21 @@ import { Button as KitButton, makeAutocompleteFilter, type PopoverProps } from "
  * yours do that:
  * `Button(h, { element: composer.insertTrigger(h.button, "@"), size: "icon" })`.
  *
- * This is `useComposerContext`: hand it to the functions that draw what is
- * inside the composer.
+ * Hand them to the functions that draw what is inside the composer.
  */
 export type ComposerParts = Component.Headless.Parts<typeof ComposerEditor>
 
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
-/** Where a composer has its actions. */
-export type ComposerLayout = "stacked" | "adaptive"
 /** How a `ComposerToken` looks. */
 export type ComposerTokenVariant = "default" | "chip"
 
-type FrameElement<Msg> =
-  | ReturnType<Html.H<Msg>["form"]["attr"]>
-  | ReturnType<Html.H<Msg>["div"]["attr"]>
-
-/** The options of a `Composer`. */
-export interface ComposerOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
+/** The options of a `Composer`. Its `element` is an `h.div` for a composer inside another form. */
+export interface ComposerProps<Msg, C extends View.Children<Msg> = View.Children<Msg>>
+  extends ClassOption, ElementOption<ElementOf<Msg, "form" | "div">>
+{
   /** Tells two composers drawn by one view apart. */
   readonly key?: string | undefined
-  /**
-   * The caller's `h.form`, with attributes of its own, or an `h.div` for a composer inside another form.
-   * `h.form` when left out.
-   */
-  readonly element?: FrameElement<Msg> | undefined
   /** `"adaptive"` puts the actions beside a one-line draft, and below a longer one. `"stacked"` unless set. */
-  readonly layout?: ComposerLayout | undefined
+  readonly layout?: "stacked" | "adaptive" | undefined
   /** The draft, kept in your Model from `onValueChange`. Left out, the composer keeps its own. */
   readonly value?: ComposerValue | undefined
   /** The draft the composer starts with, and goes back to when its form is reset. */
@@ -89,14 +74,8 @@ export interface ComposerOptions<Msg, C extends View.Children<Msg>> extends Clas
   readonly children?: ((composer: ComposerParts) => C) | undefined
 }
 
-/** The options of a `Composer`, by the name of the component. */
-export type ComposerProps<Msg, C extends View.Children<Msg> = View.Children<Msg>> = ComposerOptions<Msg, C>
-
 const defaultAnnouncement = (count: number): string =>
   `${count} suggestion${count === 1 ? "" : "s"} available. Use the up and down arrow keys to navigate.`
-
-const noTriggers: ReadonlyArray<ComposerTrigger> = []
-const emptyValue: ComposerValue = []
 
 /**
  * A message box that grows with its text, with mentions, commands and other
@@ -124,15 +103,15 @@ const emptyValue: ComposerValue = []
  */
 export const Composer = <Msg, C extends View.Children<Msg> = []>(
   h: Html.H<Msg>,
-  options: ComposerOptions<Msg, C> = {}
+  options: ComposerProps<Msg, C> = {}
 ) => {
   const announce = options.getSuggestionsAnnouncement ?? defaultAnnouncement
   return ComposerEditor(h, {
     key: options.key,
     props: {
       value: options.value,
-      defaultValue: options.defaultValue ?? emptyValue,
-      triggers: options.triggers ?? noTriggers,
+      defaultValue: options.defaultValue ?? [],
+      triggers: options.triggers ?? [],
       disabled: options.disabled === true,
       readOnly: options.readOnly === true,
       submitDisabled: options.submitDisabled === true,
@@ -147,13 +126,11 @@ export const Composer = <Msg, C extends View.Children<Msg> = []>(
       ChangedQuery: ({ query }) => options.onQueryChange?.(query),
       SelectedAction: ({ item, query }) => options.onAction?.(item, query)
     },
-    view: (composer) => {
-      // Either element takes the same attributes and children: only its tag differs.
-      const element = (options.element ?? h.form) as ReturnType<Html.H<Msg>["form"]["attr"]>
-      return composer
+    view: (composer) =>
+      composer
         .root(
           styled(
-            element,
+            options.element ?? h.form,
             "composer",
             "relative flex min-h-0 min-w-0 cursor-text flex-col data-disabled:cursor-default rounded-(--composer-radius) border border-input bg-background not-dark:bg-clip-padding pb-[calc(var(--composer-padding)-1px)] text-foreground shadow-xs/5 ring-ring/24 transition-shadow [--composer-radius:var(--radius-xl)] [--composer-max-rows:4] [--composer-padding:--spacing(2)] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--composer-radius)-1px)] not-data-disabled:not-has-[[data-slot=composer-input]:focus-visible]:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] has-[[data-slot=composer-input]:focus-visible]:has-aria-invalid:border-destructive/64 has-[[data-slot=composer-input]:focus-visible]:has-aria-invalid:ring-destructive/16 has-[[data-slot=composer-input]:focus-visible]:border-ring has-aria-invalid:border-destructive/36 has-[[data-slot=composer-input]:focus-visible]:shadow-none has-aria-invalid:shadow-none has-[[data-slot=composer-input]:focus-visible]:ring-[3px] aria-invalid:border-destructive/36 aria-invalid:shadow-none data-disabled:opacity-64 data-disabled:shadow-none dark:bg-input/32 dark:aria-invalid:ring-destructive/24 dark:has-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-has-[[data-slot=composer-input]:focus-visible]:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] md:[--composer-max-rows:8]",
             "data-[layout=adaptive]:data-multiline:grid-rows-[minmax(0,1fr)_auto] data-[layout=adaptive]:grid data-[layout=adaptive]:grid-cols-[auto_minmax(0,1fr)_auto] data-[layout=adaptive]:items-center data-[layout=adaptive]:not-data-multiline:px-[calc(--spacing(2)-1px)] data-[layout=adaptive]:not-data-multiline:pt-[calc(var(--composer-padding)-1px)]",
@@ -163,7 +140,7 @@ export const Composer = <Msg, C extends View.Children<Msg> = []>(
         .attr("data-layout", options.layout ?? "stacked")
         .children(
           options.children?.(composer) ?? [],
-          options.name !== undefined && options.name !== "" &&
+          options.name !== undefined &&
             h.input
               .attrs({ type: "hidden", name: options.name, value: getComposerText(composer.value) })
               .disabled(composer.disabled),
@@ -172,24 +149,7 @@ export const Composer = <Msg, C extends View.Children<Msg> = []>(
             .attr("role", "status")
             .children(composer.suggestionCount > 0 ? announce(composer.suggestionCount) : "")
         )
-    }
   })
-}
-
-type InputElement<Msg> =
-  | ReturnType<Html.H<Msg>["div"]["attr"]>
-  | ReturnType<Html.H<Msg>["textarea"]["attr"]>
-
-/** The options of a `ComposerInput`. */
-export interface ComposerInputOptions<Msg> extends ClassOption {
-  /**
-   * The caller's `h.div`, with an `aria-label` and other attributes, or an `h.textarea` for a draft that is
-   * only plain text. `h.div` when left out.
-   */
-  readonly element?: InputElement<Msg> | undefined
-  readonly placeholder?: string | undefined
-  /** Draws a picked mention or action, usually a `ComposerToken`. Its content sends no messages. */
-  readonly renderToken?: RenderComposerToken | undefined
 }
 
 const defaultToken: RenderComposerToken = (h, token) => ComposerToken(h, { token })
@@ -198,17 +158,20 @@ const defaultToken: RenderComposerToken = (h, token) => ComposerToken(h, { token
  * Where the draft is written, in a scroll area that grows with it up to
  * `--composer-max-rows`. Give it a name:
  * `ComposerInput(h, composer, { element: h.div.attr("aria-label", "Message") })`.
+ * With an `h.textarea` the draft is only plain text, without suggestions.
  */
 export const ComposerInput = <Msg>(
   h: Html.H<Msg>,
   composer: ComposerParts,
-  options: ComposerInputOptions<Msg> = {}
+  options: ClassOption & ElementOption<ElementOf<Msg, "div" | "textarea">> & {
+    readonly placeholder?: string | undefined
+    /** Draws a picked mention or action, usually a `ComposerToken`. Its content sends no messages. */
+    readonly renderToken?: RenderComposerToken | undefined
+  } = {}
 ) => {
-  // As in `Composer`, the part tells the two tags apart.
-  const element = (options.element ?? h.div) as ReturnType<Html.H<Msg>["div"]["attr"]>
   const input = composer.input(
     styled(
-      element,
+      options.element ?? h.div,
       "composer-input",
       "field-sizing-content wrap-anywhere relative block min-h-[calc(var(--composer-min-rows,1)*1lh+--spacing(2))] w-full min-w-0 resize-none whitespace-pre-wrap border-0 bg-transparent in-[[data-layout=adaptive]:not([data-multiline])]:px-1 px-[calc(--spacing(3)-1px)] py-1 outline-none placeholder:text-muted-foreground/72 data-empty:before:pointer-events-none data-empty:before:absolute data-empty:before:text-muted-foreground/72 data-empty:before:content-[attr(data-placeholder)] md:in-data-[layout=adaptive]:min-h-[calc(var(--composer-min-rows,1)*1lh+--spacing(2))] md:min-h-[calc(var(--composer-min-rows,2)*1lh+--spacing(2))]",
       options.class
@@ -240,36 +203,37 @@ export const ComposerToken = <Msg, C extends View.Children<Msg> = []>(
     readonly children?: C | undefined
   }
 ) => {
-  const { icon, token } = options
   const variant = options.variant ?? "default"
-  return h.span
-    .class(cn(
-      "wrap-break-word inline cursor-default align-baseline font-normal text-primary data-[variant=default]:font-medium data-[variant=chip]:box-decoration-clone data-[variant=chip]:rounded-md data-[variant=chip]:bg-accent data-[variant=chip]:px-1.5 data-[variant=chip]:py-px data-[variant=chip]:text-accent-foreground [&_[data-slot=composer-token-icon]:empty]:hidden [&_[data-slot=composer-token-icon]>svg]:size-3.5",
-      options.class
-    ))
-    .attrs({ "data-slot": "composer-token", "data-variant": variant })
+  return styled(
+    h.span,
+    "composer-token",
+    "wrap-break-word inline cursor-default align-baseline font-normal text-primary data-[variant=default]:font-medium data-[variant=chip]:box-decoration-clone data-[variant=chip]:rounded-md data-[variant=chip]:bg-accent data-[variant=chip]:px-1.5 data-[variant=chip]:py-px data-[variant=chip]:text-accent-foreground [&_[data-slot=composer-token-icon]:empty]:hidden [&_[data-slot=composer-token-icon]>svg]:size-3.5",
+    options.class
+  )
+    .attr("data-variant", variant)
     .children(
-      variant === "chip" && icon !== undefined &&
-        h.span
+      variant === "chip" && options.icon !== undefined &&
+        styled(
+          h.span,
+          "composer-token-icon",
           // Raw, so Tailwind reads the class from this file as the browser gets it.
-          .class(
-            String
-              .raw`inline whitespace-nowrap opacity-80 after:content-['\2060\00a0'] [&>svg]:inline-block [&>svg]:align-[-0.125em]`
-          )
-          .attrs({ "aria-hidden": "true", "data-slot": "composer-token-icon" })
-          .children(icon),
-      h.span
-        .attr("data-slot", "composer-token-label")
-        .children(variant === "default" && token.trigger, options.children ?? token.label)
+          String
+            .raw`inline whitespace-nowrap opacity-80 after:content-['\2060\00a0'] [&>svg]:inline-block [&>svg]:align-[-0.125em]`
+        )
+          .attr("aria-hidden", "true")
+          .children(options.icon),
+      styled(h.span, "composer-token-label")
+        .children(variant === "default" && options.token.trigger, options.children ?? options.token.label)
     )
 }
 
 /** The options of a `ComposerPopup`. */
 export interface ComposerPopupProps<Msg, C extends View.Children<Msg>>
-  extends ClassOption, Pick<PopoverProps, "side" | "align" | "sideOffset" | "alignOffset" | "anchor" | "keepMounted">
+  extends
+    ClassOption,
+    ElementOption<ElementOf<Msg, "div">>,
+    Pick<PopoverProps, "side" | "align" | "sideOffset" | "alignOffset" | "anchor" | "keepMounted">
 {
-  /** The caller's `h.div` for the popup, to give it attributes such as `aria-busy`. */
-  readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
   /** Classes for the box that places the popup. */
   readonly positionerClass?: string | undefined
   readonly children?: C | undefined
@@ -326,14 +290,11 @@ export const ComposerPopup = <Msg, C extends View.Children<Msg> = []>(
 export const ComposerList = <Msg, Item extends View.Children<Msg>[number] = never>(
   h: Html.H<Msg>,
   composer: ComposerParts,
-  options: ClassOption & {
-    /** The caller's `h.div` for the list. */
-    readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
+  options: ClassOption & ElementOption<ElementOf<Msg, "div">> & {
     readonly children?: ReadonlyArray<Item> | ((item: ComposerItemValue, index: number) => Item) | undefined
   } = {}
 ) => {
-  const { children } = options
-  const items = typeof children === "function" ? composer.items.map(children) : children ?? []
+  const { children = [] } = options
   return ScrollArea(h, {
     key: `${composer.id}-list`,
     class: "flex flex-col *:data-[slot=scroll-area-viewport]:max-h-64 *:data-[slot=scroll-area-viewport]:min-h-0",
@@ -350,7 +311,7 @@ export const ComposerList = <Msg, Item extends View.Children<Msg>[number] = neve
             options.class
           )
         )
-        .children(items)
+        .children(typeof children === "function" ? composer.items.map(children) : children)
     ]
   })
 }
@@ -365,44 +326,35 @@ export const ComposerItem = <Msg>(
   h: Html.H<Msg>,
   composer: ComposerParts,
   options: ClassOption & {
-    readonly value?: ComposerItemValue | undefined
+    readonly value: ComposerItemValue
     readonly disabled?: boolean | undefined
-  } = {}
-) => {
-  const { value } = options
-  return composer.item(
+  }
+) =>
+  composer.item(
     styled(
-      value === undefined ? h.button : h.button.key(value.id),
+      h.button.key(options.value.id),
       "composer-item",
       "flex min-h-8 w-full cursor-default select-none items-center gap-2 rounded-sm px-2 py-1 text-start text-base outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm",
       options.class
     ),
-    value,
-    options.disabled === true || value?.disabled === true
+    options.value,
+    options.disabled === true || options.value.disabled === true
   )
-}
 
 /**
  * A line of text in the popup, such as "Searching…", that is also read out.
- * Pass `element` to draw it as another tag, `ComposerStatus(h, { element: h.p })`,
- * and chain `.attr("role", "alert")` for one that interrupts what is being read.
+ * Chain `.attr("role", "alert")` for one that interrupts what is being read.
  */
-export function ComposerStatus<Msg>(h: Html.H<Msg>, options?: ClassOption): ReturnType<Html.H<Msg>["div"]["attr"]>
-export function ComposerStatus<Msg, E extends Styleable>(
+export const ComposerStatus = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   h: Html.H<Msg>,
-  options: ClassOption & { readonly element: E }
-): ReturnType<E["attr"]>
-export function ComposerStatus<Msg>(
-  h: Html.H<Msg>,
-  options: ClassOption & { readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined } = {}
-): unknown {
-  return styled(
-    options.element ?? h.div,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
+  styled(
+    elementOr(options.element, h.div),
     "composer-status",
     "px-3 py-2 font-medium text-muted-foreground text-xs empty:m-0 empty:p-0",
     options.class
   ).attr("role", "status")
-}
 
 /**
  * The row of controls. Put it after the input, with one or two
@@ -413,29 +365,27 @@ export function ComposerStatus<Msg>(
  * `Tooltip(h, { ..., view: (tooltip) => ComposerActionGroup(h).children(TooltipTrigger(h, tooltip), TooltipPopup(h, tooltip).children("Attach")) })`.
  */
 export const ComposerActions = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  h.div
-    .class(cn(
-      "in-data-[layout=adaptive]:col-span-full in-data-[layout=adaptive]:row-start-2 mx-[calc(--spacing(2)-1px)] flex in-[[data-layout=adaptive]:not([data-multiline])]:contents shrink-0 items-center justify-between gap-2",
-      options.class
-    ))
-    .attr("data-slot", "composer-actions")
+  styled(
+    h.div,
+    "composer-actions",
+    "in-data-[layout=adaptive]:col-span-full in-data-[layout=adaptive]:row-start-2 mx-[calc(--spacing(2)-1px)] flex in-[[data-layout=adaptive]:not([data-multiline])]:contents shrink-0 items-center justify-between gap-2",
+    options.class
+  )
 
-/** Controls at the `"start"` or the `"end"` of the row. `ComposerActions` shows how to put one with a popup in it. */
+/** Controls at the `"start"` of the row, or at the `"end"` with `align`. */
 export const ComposerActionGroup = <Msg>(
   h: Html.H<Msg>,
   options: ClassOption & { readonly align?: "start" | "end" | undefined } = {}
-) => {
-  const align = options.align ?? "start"
-  return h.div
-    .class(cn(
-      "in-[[data-layout=adaptive]:not([data-multiline])]:row-start-1 flex min-w-0 flex-wrap items-center gap-1",
-      align === "start"
-        ? "in-[[data-layout=adaptive]:not([data-multiline])]:col-start-1 in-[[data-layout=adaptive]:not([data-multiline])]:me-2"
-        : "in-[[data-layout=adaptive]:not([data-multiline])]:col-start-3 in-[[data-layout=adaptive]:not([data-multiline])]:ms-2 ms-auto justify-end",
-      options.class
-    ))
-    .attr("data-slot", "composer-action-group")
-}
+) =>
+  styled(
+    h.div,
+    "composer-action-group",
+    "in-[[data-layout=adaptive]:not([data-multiline])]:row-start-1 flex min-w-0 flex-wrap items-center gap-1",
+    options.align !== "end"
+      ? "in-[[data-layout=adaptive]:not([data-multiline])]:col-start-1 in-[[data-layout=adaptive]:not([data-multiline])]:me-2"
+      : "in-[[data-layout=adaptive]:not([data-multiline])]:col-start-3 in-[[data-layout=adaptive]:not([data-multiline])]:ms-2 ms-auto justify-end",
+    options.class
+  )
 
 /**
  * The button that submits the draft, disabled while it can't be. To give it a
@@ -472,5 +422,4 @@ export {
   ComposerValue,
   getComposerText
 } from "#lib/composer-document"
-export type { ComposerItemFilter } from "#lib/composer-document"
-export type { ComposerChangeDetails, RenderComposerToken } from "#lib/composer-editor"
+export type { ComposerChangeDetails } from "#lib/composer-editor"

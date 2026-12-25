@@ -1,4 +1,5 @@
 import { cn } from "#lib/cn"
+import { styled } from "#lib/element"
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderCircleIcon, TriangleAlertIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import { buttonVariants } from "#ui/button"
@@ -12,64 +13,52 @@ import {
   ToastProvider as KitToastProvider
 } from "effect/ui/kit"
 
-const TOAST_ICONS = {
-  error: CircleAlertIcon,
-  info: InfoIcon,
-  loading: LoaderCircleIcon,
-  success: CircleCheckIcon,
-  warning: TriangleAlertIcon
+/** The ways a swipe closes a toast, by where the toasts stack. */
+const swipeDirections = {
+  "top-left": ["left", "up"],
+  "top-center": ["up"],
+  "top-right": ["right", "up"],
+  "bottom-left": ["left", "down"],
+  "bottom-center": ["down"],
+  "bottom-right": ["right", "down"]
 } as const
 
 /** Where on the screen a `ToastProvider` stacks its toasts. */
-export type ToastPosition =
-  | "top-left"
-  | "top-center"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-center"
-  | "bottom-right"
-
-type SwipeDirection = "up" | "down" | "left" | "right"
-
-const getSwipeDirection = (position: ToastPosition): ReadonlyArray<SwipeDirection> => {
-  const verticalDirection: SwipeDirection = position.startsWith("top") ? "up" : "down"
-  if (position.includes("center")) return [verticalDirection]
-  if (position.includes("left")) return ["left", verticalDirection]
-  return ["right", verticalDirection]
-}
+export type ToastPosition = keyof typeof swipeDirections
 
 // What this design adds to the kit's toast. The kit's provider doesn't carry it, so the manager keeps it by id.
 const extraFields = {
+  /** A button in the toast, with `children` as its label. `toastManager` says how to answer its press. */
   actionProps: Schema.optional(Schema.Struct({ children: Schema.String })),
   data: Schema.optional(Schema.Struct({
+    /** Attributes for the toast's element. */
     rootProps: Schema.optional(Schema.Record(Schema.String, Schema.String)),
+    /** Draws an anchored toast as a tooltip, with its title only. */
     tooltipStyle: Schema.optional(Schema.Boolean)
   })),
+  /** For an anchored toast: `anchor`, the `id` of the element it shows next to, and the kit's placement options. */
   positionerProps: Schema.optional(Schema.Struct(Positioning.PositionerFields))
 }
+const extraKeys = Struct.keys(extraFields)
 
 /**
- * A toast as `toastManager` and `anchoredToastManager` take it.
+ * A toast, as `toastManager` and `anchoredToastManager` take it:
+ * `{ id: "saved", title: "Saved", type: "success" }`. The `type` picks its
+ * icon: `"success"`, `"error"`, `"info"`, `"warning"`, or `"loading"`, which
+ * never times out.
  *
- * - `id`: picked by the sender. Adding a toast whose `id` already shows
- *   updates it in place, restarts its timer and replays a short animation.
- * - `title`, `description`: its text.
- * - `type`: `"success"`, `"error"`, `"info"`, `"warning"` or `"loading"` for
- *   an icon. A loading toast never times out.
- * - `timeout`: milliseconds before it closes, the provider's by default. `0` keeps it.
- * - `priority`: `"high"` has screen readers announce it at once.
- * - `actionProps`: `{ children }`, the label of a button. See `toastManager` for its press.
- * - `data`: `rootProps` are attributes for the toast's element, and
- *   `tooltipStyle` draws an anchored toast as a tooltip, with its title only.
- * - `positionerProps`: for an anchored toast, `anchor`, the `id` of the
- *   element it shows next to, with `side` (`"top"`), `align` (`"center"`),
- *   `sideOffset` (`4`) and the kit's other placement options.
+ * The sender picks the `id`. Adding a toast whose `id` already shows updates it
+ * in place, restarts its timer and replays a short animation.
  */
 export const ToastData = Schema.Struct({ ...KitToastData.fields, ...extraFields })
-/** A toast, as the `ToastData` schema describes it. */
 export type ToastData = typeof ToastData.Type
 
-const extraKeys = ["actionProps", "data", "positionerProps"] as const
+const Extras = Schema.Struct({
+  ...extraFields,
+  /** How often the toast was added again or updated while it shows. */
+  updateKey: Schema.Finite
+})
+type Extras = typeof Extras.Type
 
 const ToastManagerMessage = UiSchema.TaggedEnum({
   RequestedAdd: { toast: ToastData },
@@ -79,35 +68,33 @@ const ToastManagerMessage = UiSchema.TaggedEnum({
   RemovedToasts: { ids: Schema.Array(Schema.String) }
 })
 
-const Extras = Schema.Struct({
-  ...extraFields,
-  /** How often the toast was added again or updated while it shows. */
-  updateKey: Schema.Finite
+const ToastManagerProps = Schema.Struct({
+  /** The toasts the kit's provider holds. */
+  toasts: Schema.Array(Schema.Struct({ id: Schema.String, transitionStatus: Schema.optional(Schema.String) }))
 })
-type Extras = typeof Extras.Type
 
-const noExtras: Extras = { updateKey: 0 }
+const ToastManagerModel = Schema.Struct({
+  extras: Schema.Record(Schema.String, Extras),
+  /** The last press of an action button. The `count` makes a second press of the same one a change. */
+  action: Schema.NullOr(Schema.Struct({ id: Schema.String, count: Schema.Finite }))
+})
 
-/** What a manager shares with the components that read it: the last press of a toast's action button. */
-export interface ToastManagerValue {
-  /** `null` before the first press. `count` grows with each, so pressing the same toast's action again is a change. */
-  readonly action: { readonly id: string; readonly count: number } | null
-}
+// `undefined` for a toast that leaves, too: added again, it is a new one.
+const extrasOfShown = (
+  { extras }: typeof ToastManagerModel.Type,
+  { toasts }: typeof ToastManagerProps.Type,
+  id: string
+): Extras | undefined =>
+  toasts.some((toast) => toast.id === id && toast.transitionStatus === "ending") ? undefined : extras[id]
 
 const makeToastManager = <const Name extends string>(name: Name) =>
   Html.component({
     name,
-    // The toasts the kit's provider holds.
-    props: Schema.Struct({
-      toasts: Schema.Array(Schema.Struct({ id: Schema.String, transitionStatus: Schema.optional(Schema.String) }))
-    }),
-    model: Schema.Struct({
-      extras: Schema.Record(Schema.String, Extras),
-      action: Schema.NullOr(Schema.Struct({ id: Schema.String, count: Schema.Finite }))
-    }),
+    props: ToastManagerProps,
+    model: ToastManagerModel,
     message: ToastManagerMessage,
     shares: {
-      value: ({ model }): ToastManagerValue => ({ action: model.action }),
+      value: ({ model }) => ({ action: model.action }),
       receives: ["RequestedAdd", "RequestedUpdate", "RequestedClose"]
     },
     restore: false
@@ -119,97 +106,59 @@ const makeToastManager = <const Name extends string>(name: Name) =>
     },
     update: {
       RequestedAdd: ($, { toast }) => {
-        const { extras } = $.model
-        // Added again while it leaves, a toast is a new one.
-        const existing = closing($.props.toasts, toast.id) ? undefined : extras[toast.id]
+        const existing = extrasOfShown($.model, $.props, toast.id)
         const updateKey = existing === undefined ? 0 : existing.updateKey + 1
-        return $.evolve({ extras: { ...extras, [toast.id]: { ...Struct.pick(toast, extraKeys), updateKey } } })
-          .send(KitToastProvider, { _tag: "RequestedAdd", toast: Struct.omit(toast, extraKeys) })
+        return $.evolve({
+          extras: { ...$.model.extras, [toast.id]: { ...Struct.pick(toast, extraKeys), updateKey } }
+        }).send(KitToastProvider, { _tag: "RequestedAdd", toast: Struct.omit(toast, extraKeys) })
       },
       RequestedUpdate: ($, changes) => {
-        const { extras } = $.model
-        const existing = extras[changes.id]
-        // One that leaves, or that this manager didn't add, has nothing here to change.
-        const next = existing === undefined || closing($.props.toasts, changes.id)
-          ? extras
-          : {
-            ...extras,
+        const existing = extrasOfShown($.model, $.props, changes.id)
+        const step = $.send(KitToastProvider, Struct.omit(changes, extraKeys))
+        return existing === undefined ? step : step.evolve({
+          extras: {
+            ...$.model.extras,
             [changes.id]: { ...existing, ...Struct.pick(changes, extraKeys), updateKey: existing.updateKey + 1 }
           }
-        return $.evolve({ extras: next }).send(KitToastProvider, Struct.omit(changes, extraKeys))
+        })
       },
       RequestedClose: ($, message) => $.send(KitToastProvider, message),
       PressedAction: ($, { id }) => $.evolve({ action: { id, count: ($.model.action?.count ?? 0) + 1 } }),
-      RemovedToasts: ($, { ids }) =>
-        $.evolve({
-          extras: Object.fromEntries(Object.entries($.model.extras).filter(([id]) => !ids.includes(id)))
-        })
+      RemovedToasts: ($, { ids }) => $.evolve({ extras: Struct.omit($.model.extras, ids) })
     },
     parts: (p, model) => ({
-      extrasOf: (id: string): Extras => model.extras[id] ?? noExtras,
+      // A toast posted with the kit's `Toaster` has none.
+      extrasOf: (id: string): Extras => model.extras[id] ?? { updateKey: 0 },
       action: p.part("button", (b, id: string) => b.on("click", ToastManagerMessage.PressedAction({ id })))
     })
   })
 
-const closing = (
-  toasts: ReadonlyArray<{ readonly id: string; readonly transitionStatus?: string | undefined }>,
-  id: string
-): boolean => toasts.some((toast) => toast.id === id && toast.transitionStatus === "ending")
-
 /**
- * The stacked toasts of the `ToastProvider` above. Any component below it
- * posts from its `update`, naming the toast by an `id` it picks:
+ * The stacked toasts of the `ToastProvider` above. Any `update` below it posts
+ * with `$.send(toastManager, { _tag: "RequestedAdd", toast })`, changes the
+ * fields it names with `{ _tag: "RequestedUpdate", id, ...changes }`, and
+ * closes a toast with `{ _tag: "RequestedClose", id }`. Code outside the
+ * components posts with the kit's `Toaster` service, through a `ToasterRelay`
+ * in the provider's children.
  *
- * ```ts
- * ClickedSave: ($) =>
- *   $.send(toastManager, {
- *     _tag: "RequestedAdd",
- *     toast: { id: "saved", title: "Saved", type: "success" }
- *   })
- * ```
- *
- * `{ _tag: "RequestedUpdate", id, ...changes }` changes the fields it names,
- * `undefined` clearing one, and `{ _tag: "RequestedClose", id }` closes the
- * toast. Work that shows its progress is a `RequestedAdd` with
- * `type: "loading"`, then a `RequestedUpdate` with the result.
- *
- * Code outside the components posts with the kit's `Toaster` service: draw the
- * kit's `ToasterRelay` in the `ToastProvider`'s children. It posts what the
- * kit's toast has, so no `actionProps`, `data` or `positionerProps`.
- *
- * The component that wants the press of a toast's action button reads the
- * manager, and answers when the press is of its own toast:
- *
- * ```ts
- * reads: {
- *   toasts: {
- *     provider: toastManager,
- *     onChange: ({ action }) => action?.id === "archived" ? Message.PressedUndo() : undefined
- *   }
- * }
- * ```
+ * A component answers the action button of its toast by reading the manager:
+ * `reads: { toasts: { provider: toastManager, onChange: ({ action }) => action?.id === "archived" ? Message.PressedUndo() : undefined } }`.
  */
 export const toastManager = makeToastManager("toastManager")
 
 /**
- * The anchored toasts of the `AnchoredToastProvider` above, each shown next
- * to an element. It takes the same messages as `toastManager`, with the
- * element's `id` in `positionerProps`:
- *
- * ```ts
- * $.send(anchoredToastManager, {
- *   _tag: "RequestedAdd",
- *   toast: { id: "copied", title: "Copied!", data: { tooltipStyle: true }, positionerProps: { anchor: "copy-button" } }
- * })
- * ```
+ * The toasts of the `AnchoredToastProvider` above, each next to an element. It
+ * takes the messages of `toastManager`, with the element's `id` in the toast:
+ * `{ id: "copied", title: "Copied!", positionerProps: { anchor: "copy-button" } }`.
  */
 export const anchoredToastManager = makeToastManager("anchoredToastManager")
 
 type ToastManagerParts = Component.Headless.Parts<typeof toastManager>
 type KitParts = Component.Headless.Parts<typeof KitToastProvider>
 
-const upsertReplayClassName = (type: string | undefined, updateKey: number): string | undefined => {
-  if (updateKey <= 0) return undefined
+// Two names of one animation take turns, so each update starts it again.
+const replayAnimation = (type: string | undefined, updateKey: number) => {
+  if (updateKey === 0) return undefined
   const isEven = updateKey % 2 === 0
   if (type === "error") {
     return isEven
@@ -221,46 +170,45 @@ const upsertReplayClassName = (type: string | undefined, updateKey: number): str
     : "animate-toast-success-odd motion-reduce:animate-none"
 }
 
+const icons = new Map([
+  ["error", CircleAlertIcon],
+  ["info", InfoIcon],
+  ["loading", LoaderCircleIcon],
+  ["success", CircleCheckIcon],
+  ["warning", TriangleAlertIcon]
+])
+
 const toastTitle = <Msg>(h: Html.H<Msg>, kit: KitParts, toast: ToastItem, className?: string) =>
   toast.title !== undefined &&
-  kit
-    .title({ element: h.div.attrs({ class: className, "data-slot": "toast-title" }), toast })
-    .children(toast.title)
+  kit.title({ element: styled(h.div, "toast-title", className), toast }).children(toast.title)
 
 // The icon, the text and the action button: the inside of every toast but a tooltip-like one.
 const toastBody = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManagerParts, toast: ToastItem) => {
-  const icon = Object.hasOwn(TOAST_ICONS, toast.type ?? "")
-    ? TOAST_ICONS[toast.type as keyof typeof TOAST_ICONS]
-    : undefined
+  const icon = icons.get(toast.type ?? "")
   const { actionProps } = manager.extrasOf(toast.id)
   return [
     h.div.class("flex gap-2").children(
       icon !== undefined &&
-        h.div
-          .class("[&>svg]:h-lh [&>svg]:w-4 [&_svg]:pointer-events-none [&_svg]:shrink-0")
-          .attr("data-slot", "toast-icon")
-          .children(icon(h, {
-            class:
-              "in-data-[type=loading]:animate-spin in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=success]:text-success in-data-[type=warning]:text-warning in-data-[type=loading]:opacity-80"
-          })),
+        styled(
+          h.div,
+          "toast-icon",
+          "[&>svg]:h-lh [&>svg]:w-4 [&_svg]:pointer-events-none [&_svg]:shrink-0"
+        ).children(icon(h, {
+          class:
+            "in-data-[type=loading]:animate-spin in-data-[type=error]:text-destructive in-data-[type=info]:text-info in-data-[type=success]:text-success in-data-[type=warning]:text-warning in-data-[type=loading]:opacity-80"
+        })),
       h.div.class("flex flex-col gap-0.5").children(
         toastTitle(h, kit, toast, "font-medium"),
         toast.description !== undefined &&
           kit
-            .description({
-              element: h.div.class("text-muted-foreground").attr("data-slot", "toast-description"),
-              toast
-            })
+            .description({ element: styled(h.div, "toast-description", "text-muted-foreground"), toast })
             .children(toast.description)
       )
     ),
     actionProps !== undefined &&
     manager
       .action(
-        kit.action({
-          element: h.button.class(buttonVariants({ size: "xs" })).attr("data-slot", "toast-action"),
-          toast
-        }),
+        kit.action({ element: styled(h.button.class(buttonVariants({ size: "xs" })), "toast-action"), toast }),
         toast.id
       )
       .children(actionProps.children)
@@ -275,21 +223,21 @@ const stackedToasts = <Msg>(
 ) =>
   kit
     .viewport(
-      h.div
-        .class(cn(
-          popupInBody,
-          // The browser's own box of a popover is cleared, and the resting place of a swipe is set.
-          "inset-auto overflow-visible [--toast-swipe-movement-x:0px] [--toast-swipe-movement-y:0px]",
-          "fixed z-60 mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-90 [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]",
-          // Vertical positioning
-          "data-[position*=top]:top-(--toast-inset)",
-          "data-[position*=bottom]:bottom-(--toast-inset)",
-          // Horizontal positioning
-          "data-[position*=left]:left-(--toast-inset)",
-          "data-[position*=right]:right-(--toast-inset)",
-          "data-[position*=center]:left-1/2 data-[position*=center]:-translate-x-1/2"
-        ))
-        .attrs({ "data-position": position, "data-slot": "toast-viewport" })
+      styled(
+        h.div,
+        "toast-viewport",
+        popupInBody,
+        // The browser's own box of a popover is cleared, and the resting place of a swipe is set.
+        "inset-auto overflow-visible [--toast-swipe-movement-x:0px] [--toast-swipe-movement-y:0px]",
+        "fixed z-60 mx-auto flex w-[calc(100%-var(--toast-inset)*2)] max-w-90 [--toast-inset:--spacing(4)] sm:[--toast-inset:--spacing(8)]",
+        // Vertical positioning
+        "data-[position*=top]:top-(--toast-inset)",
+        "data-[position*=bottom]:bottom-(--toast-inset)",
+        // Horizontal positioning
+        "data-[position*=left]:left-(--toast-inset)",
+        "data-[position*=right]:right-(--toast-inset)",
+        "data-[position*=center]:left-1/2 data-[position*=center]:-translate-x-1/2"
+      ).attr("data-position", position)
     )
     .children(
       kit.toasts.map((toast) => {
@@ -340,7 +288,7 @@ const stackedToasts = <Msg>(
                 "data-expanded:data-ending-style:data-[swipe-direction=right]:transform-[translateX(calc(var(--toast-swipe-movement-x)+100%+var(--toast-inset)))_translateY(var(--toast-calc-offset-y))]",
                 "data-expanded:data-ending-style:data-[swipe-direction=up]:transform-[translateY(calc(var(--toast-swipe-movement-y)-100%-var(--toast-inset)))]",
                 "data-expanded:data-ending-style:data-[swipe-direction=down]:transform-[translateY(calc(var(--toast-swipe-movement-y)+100%+var(--toast-inset)))]",
-                upsertReplayClassName(toast.type, updateKey)
+                replayAnimation(toast.type, updateKey)
               ))
               .attrs({ ...data?.rootProps, "data-position": position }),
             toast
@@ -361,22 +309,23 @@ const stackedToasts = <Msg>(
 const anchoredToasts = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManagerParts) =>
   kit
     .viewport(
-      h.div
-        .class(cn(
-          popupInBody,
-          // A strip with no height at the page's origin, which the positioners count from.
-          "absolute inset-auto top-0 left-0 w-full overflow-visible",
-          "outline-none"
-        ))
-        .attr("data-slot", "toast-viewport-anchored")
+      styled(
+        h.div,
+        "toast-viewport-anchored",
+        popupInBody,
+        // A strip with no height at the page's origin, which the positioners count from.
+        "absolute inset-auto top-0 left-0 w-full overflow-visible",
+        "outline-none"
+      )
     )
     .children(
       kit.toasts.map((toast) => {
         const { data, positionerProps, updateKey } = manager.extrasOf(toast.id)
         if (positionerProps?.anchor === undefined) return null
-        const tooltipStyle = data?.tooltipStyle ?? false
+        const tooltipStyle = data?.tooltipStyle === true
         const placement = Positioning.trackArgs(
           { ...positionerProps, sideOffset: positionerProps.sideOffset ?? 4 },
+          // The toast names its own anchor, so the selector for a default one matches nothing.
           { side: "top", anchorSelector: ":not(*)" }
         )
         return h.div
@@ -394,7 +343,7 @@ const anchoredToasts = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManage
                     tooltipStyle
                       ? "rounded-md shadow-md/5 before:rounded-[calc(var(--radius-md)-1px)]"
                       : "rounded-lg shadow-lg/5 before:rounded-[calc(var(--radius-lg)-1px)]",
-                    upsertReplayClassName(toast.type, updateKey)
+                    replayAnimation(toast.type, updateKey)
                   ))
                   .attrs({ ...data?.rootProps, "data-slot": "toast-popup" }),
                 toast
@@ -417,9 +366,8 @@ const anchoredToasts = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManage
       })
     )
 
-interface ProviderOptions<Msg, C extends View.Children<Msg>> {
-  /** Tells two providers of one kind drawn by one view apart. */
-  readonly key?: string | undefined
+/** What `AnchoredToastProvider` takes. */
+export interface AnchoredToastProviderProps<Msg, C extends View.Children<Msg> = []> {
   /** Milliseconds before a toast without its own `timeout` closes, 5000 by default. `0` keeps toasts until closed. */
   readonly timeout?: number | undefined
   /** How many toasts show at once, 3 by default. */
@@ -430,19 +378,16 @@ interface ProviderOptions<Msg, C extends View.Children<Msg>> {
   readonly children?: C | undefined
 }
 
-/** The options of `ToastProvider`. */
-export interface ToastProviderProps<Msg, C extends View.Children<Msg> = []> extends ProviderOptions<Msg, C> {
-  /** The corner or edge of the screen the toasts stack at. `"bottom-right"` unless set. */
+/** What `ToastProvider` takes. */
+export interface ToastProviderProps<Msg, C extends View.Children<Msg> = []> extends AnchoredToastProviderProps<Msg, C> {
+  /** `"bottom-right"` unless set. */
   readonly position?: ToastPosition | undefined
 }
-
-/** The options of `AnchoredToastProvider`. */
-export interface AnchoredToastProviderProps<Msg, C extends View.Children<Msg> = []> extends ProviderOptions<Msg, C> {}
 
 /**
  * Shows the toasts posted to `toastManager`, stacked at `position`. Draw it
  * once, around the app:
- * `ToastProvider(h, { position: "top-center", children: [AnchoredToastProvider(h, { children: [App(h, {})] })] })`.
+ * `ToastProvider(h, { position: "top-center", children: [App(h, {})] })`.
  */
 export const ToastProvider = <Msg, C extends View.Children<Msg> = []>(
   h: Html.H<Msg>,
@@ -450,8 +395,8 @@ export const ToastProvider = <Msg, C extends View.Children<Msg> = []>(
 ) => {
   const position = options.position ?? "bottom-right"
   return KitToastProvider(h, {
-    key: options.key ?? "toasts",
-    props: { timeout: options.timeout, limit: options.limit, swipeDirections: getSwipeDirection(position) },
+    key: "toasts",
+    props: { timeout: options.timeout, limit: options.limit, swipeDirections: swipeDirections[position] },
     onEmit: { Dismissed: ({ id }) => options.onDismissed?.(id) },
     view: (kit) =>
       toastManager(h, {
@@ -466,16 +411,16 @@ export const ToastProvider = <Msg, C extends View.Children<Msg> = []>(
 }
 
 /**
- * Shows the toasts posted to `anchoredToastManager`, each next to its
- * anchor. Draw it once, around the app, inside or around `ToastProvider`. A
- * toast without `positionerProps.anchor` isn't drawn.
+ * Shows the toasts posted to `anchoredToastManager`, each next to its anchor.
+ * Draw it once, around the app, inside or around `ToastProvider`. A toast
+ * without `positionerProps.anchor` isn't drawn.
  */
 export const AnchoredToastProvider = <Msg, C extends View.Children<Msg> = []>(
   h: Html.H<Msg>,
   options: AnchoredToastProviderProps<Msg, C> = {}
 ) =>
   KitToastProvider(h, {
-    key: options.key ?? "anchored-toasts",
+    key: "anchored-toasts",
     props: { timeout: options.timeout, limit: options.limit },
     onEmit: { Dismissed: ({ id }) => options.onDismissed?.(id) },
     view: (kit) =>

@@ -1,15 +1,11 @@
-import { type Styleable, styled } from "#lib/element"
+import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
-import type { Component, View } from "effect/ui"
+import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { PreviewCard } from "effect/ui/kit"
 
-/** What a kit `PreviewCard`'s `view` closure receives. */
+/** What a `PreviewCard`'s `view` closure receives. */
 export type PreviewCardParts = Component.Headless.Parts<typeof PreviewCard>
-
-interface ClassOption {
-  readonly class?: string | undefined
-}
 
 /**
  * The placement of this design, for the card's `props`:
@@ -17,51 +13,35 @@ interface ClassOption {
  */
 export const previewCardDefaults = { sideOffset: 4 } as const
 
-/** The options of `PreviewCardTrigger`. */
-export interface PreviewCardTriggerOptions<B> extends ClassOption {
-  /** The caller's `h.a`, with its `href`, and an `id` when the card has several triggers. `h.a` when left out. */
-  readonly element?: B | undefined
-  /** Milliseconds the mouse rests on the link, or keyboard focus stays on it, before the card opens, 600 by default. */
-  readonly delay?: number | undefined
-  /** Milliseconds after the pointer leaves the link and the card before the card closes, 300 by default. */
-  readonly closeDelay?: number | undefined
-}
-
 /**
- * The link the card previews. It has no look of its own: pass a styled
- * `h.a` as `element`, such as one with `buttonVariants({ variant: "ghost" })`:
+ * The link the card previews, without a look of its own. Pass an `h.a` with
+ * its `href` as `element`, and with an `id` when there are several:
  * `PreviewCardTrigger(h, previewCard, { element: h.a.attr("href", "/guides") }).children("Guides")`.
  */
-export const PreviewCardTrigger = <
-  Msg,
-  B extends View.PartTarget<"a"> & Styleable = ReturnType<Html.H<Msg>["a"]["attr"]>
->(
+export const PreviewCardTrigger = <Msg, E extends Styleable<"a"> = Html.H<Msg>["a"]>(
   h: Html.H<Msg>,
   previewCard: PreviewCardParts,
-  options: PreviewCardTriggerOptions<B> = {}
-): ReturnType<B["attr"]> =>
+  options: ClassOption & ElementOption<E> & {
+    /** How long the mouse or the keyboard focus rests on the link before the card opens, in milliseconds. 600 unless set. */
+    readonly delay?: number | undefined
+    /** How long the card stays after the pointer has left it and the link, in milliseconds. 300 unless set. */
+    readonly closeDelay?: number | undefined
+  } = {}
+): ReturnType<E["attr"]> =>
   previewCard.trigger({
-    element: styled(options.element ?? h.a, "preview-card-trigger", options.class) as B,
+    element: styled(elementOr(options.element, h.a), "preview-card-trigger", options.class),
     delay: options.delay,
     closeDelay: options.closeDelay
-  }) as ReturnType<B["attr"]>
+  })
 
 /**
- * The card, with the layers that place it. Chain its content:
+ * The card, with the layers that place it. `undefined` while it is closed:
  * `PreviewCardPopup(h, previewCard)?.children(h.p("A preview"))`.
- * `undefined` while the card is closed, unless its `keepMounted` prop is set.
  *
- * Where it shows is the card's own props: `side` (`"bottom"`), `align`
- * (`"center"`), `anchor` and `sideOffset`, which is `4` in this design: spread
- * `previewCardDefaults` into them. One card serves several links through their
- * ids: store the `triggerId` of `RequestedOpen`, pass it back as a prop, and
- * choose the content by `previewCard.triggerId`.
+ * For several links, store the `triggerId` of `RequestedOpen`, pass it back as
+ * a prop and choose the content by `previewCard.triggerId`.
  */
-export const PreviewCardPopup = <Msg>(
-  h: Html.H<Msg>,
-  previewCard: PreviewCardParts,
-  options: ClassOption = {}
-) => {
+export const PreviewCardPopup = <Msg>(h: Html.H<Msg>, previewCard: PreviewCardParts, options: ClassOption = {}) => {
   const portal = previewCard.portal(h.div.class(popupInBody))
   if (portal === undefined) return undefined
   return previewCard
@@ -75,12 +55,9 @@ export const PreviewCardPopup = <Msg>(
     )
     .forward((popup) =>
       portal.children(
-        previewCard
-          .positioner(h.div.class("z-50 w-max").attr("data-slot", "preview-card-positioner"))
-          .children(popup)
+        previewCard.positioner(styled(h.div, "preview-card-positioner", "z-50 w-max")).children(popup)
       )
     )
 }
 
-/** Other names for `PreviewCardPopup` and `PreviewCardTrigger`. */
 export { PreviewCardPopup as HoverCardContent, PreviewCardTrigger as HoverCardTrigger }

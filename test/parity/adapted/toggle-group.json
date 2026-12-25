@@ -1,0 +1,3 @@
+{
+  "default": "Nothing: any variant but \"outline\" gets the default's gap, and an item's own defaults are in toggleVariants()."
+}

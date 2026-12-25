@@ -1,51 +1,36 @@
 import { cn } from "#lib/cn"
+import { type ClassOption, styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Meter } from "effect/ui/kit"
 
-/** What a kit `Meter`'s `view` closure receives. */
+/** What a `Meter`'s `view` closure receives. */
 export type MeterParts = Component.Headless.Parts<typeof Meter>
 
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
 /**
- * The meter: a column for a label row and the track. Draw it in a kit
- * `Meter`'s `view`. Without children it draws the track and its fill:
- * `MeterRoot(h, meter).attr("aria-label", "Storage")`. With children, it
- * draws only those: `MeterRoot(h, meter).children(MeterTrack(h, meter).children(MeterIndicator(h, meter)))`.
+ * A meter, with its track and fill unless you give it children:
+ * `MeterRoot(h, meter).attr("aria-label", "Storage")`. With a label:
+ * `MeterRoot(h, meter).children(MeterLabel(h, meter).children("Storage"), MeterTrack(h, meter).children(MeterIndicator(h, meter)))`.
  */
 export const MeterRoot = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: ClassOption = {}) =>
   meter
     .root(h.div.class(cn("flex w-full flex-col gap-2", options.class)))
     // In `forward`, to see the children the caller chains.
     .forward((root) =>
-      root.content !== undefined && root.content.length > 0
-        ? root
-        : root.children(MeterTrack(h, meter).children(MeterIndicator(h, meter)))
+      root.content?.length ? root : root.children(MeterTrack(h, meter).children(MeterIndicator(h, meter)))
     )
 
-/** The meter's name, as text the meter points at. */
 export const MeterLabel = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: ClassOption = {}) =>
-  meter.label(h.span.class(cn("font-medium text-foreground text-sm", options.class)).attr("data-slot", "meter-label"))
+  meter.label(styled(h.span, "meter-label", "font-medium text-foreground text-sm", options.class))
 
-/** The rail the fill runs along. Chain `MeterIndicator` into it. */
+/** The rail that holds the `MeterIndicator`. */
 export const MeterTrack = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: ClassOption = {}) =>
-  meter.track(
-    h.div.class(cn("block h-2 w-full overflow-hidden bg-input", options.class)).attr("data-slot", "meter-track")
-  )
+  meter.track(styled(h.div, "meter-track", "block h-2 w-full overflow-hidden bg-input", options.class))
 
 /** The fill, as wide as the value's share of the range. */
 export const MeterIndicator = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: ClassOption = {}) =>
-  meter.indicator(
-    h.div
-      .class(cn("bg-primary transition-all duration-500", options.class))
-      .attr("data-slot", "meter-indicator")
-  )
+  meter.indicator(styled(h.div, "meter-indicator", "bg-primary transition-all duration-500", options.class))
 
-/** The value as text, the percentage unless you chain your own: `MeterValue(h, meter).children("3 / 5")`. */
+/** The value as text: the percentage, unless you chain your own. */
 export const MeterValue = <Msg>(h: Html.H<Msg>, meter: MeterParts, options: ClassOption = {}) =>
-  meter.value(
-    h.span.class(cn("text-foreground text-sm tabular-nums", options.class)).attr("data-slot", "meter-value")
-  )
+  meter.value(styled(h.span, "meter-value", "text-foreground text-sm tabular-nums", options.class))

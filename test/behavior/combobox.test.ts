@@ -127,7 +127,9 @@ const FruitPicker = Html.component({
               ),
               ComboboxList(h, combobox, {
                 children: combobox.items.map((item) =>
-                  ComboboxItem(h, combobox, { value: item.value }).children(item.label)
+                  ComboboxItem(h, combobox, { element: h.div.attr("title", item.label), value: item.value }).children(
+                    item.label
+                  )
                 )
               })
             )
@@ -388,6 +390,7 @@ describe("combobox with its input in the popup", () => {
     })
     await userEvent.keyboard("ban")
     await vi.waitFor(() => expect(texts("item")).toEqual(["Banana"]))
+    expect(slot("item")!.title).toBe("Banana")
     await userEvent.keyboard("{ArrowDown}{Enter}")
     await closed()
     await vi.waitFor(() => expect(slot("trigger")!.textContent).toBe("Banana"))

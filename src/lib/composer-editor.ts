@@ -1,91 +1,90 @@
-import { COMPOSER_CLIPBOARD_TYPE, parseComposerClipboard } from "#lib/composer-clipboard"
+/**
+ * The composer's behaviour, without its look: `ComposerEditor` holds the
+ * draft, the suggestion query and the highlighted suggestion, and
+ * `ComposerPopover` places the suggestions.
+ *
+ * A browser edits a contenteditable element by itself, so while the user
+ * writes, the page is ahead of the Model. `TrackComposer`, a mount on the
+ * input, reports each edit with a growing `revision`. Once the args of the
+ * mount come back with the latest one, its owner has answered: a page that
+ * differs from the owner's draft is written over, keeping the selection.
+ */
 import {
   type ActiveQuery,
+  closestToken,
+  collapseAfter,
   ComposerItemValue,
   ComposerQuery,
   type ComposerSelection,
-  type ComposerSnapshot,
   ComposerTokenPart,
   ComposerTrigger,
   ComposerValue,
-  currentQuery,
-  equalValue,
+  createNodes,
   getComposerText,
-  getFilteredItems,
-  hasVisibleItems,
   insertItem,
-  insertPlainText,
+  insertText,
+  isTextarea,
+  readQuery,
+  readRange,
   readSelection,
+  readToken,
   readValue,
+  removeQuery,
   restoreSelection,
+  sameValue,
+  selectedRange,
+  suggestionsFor,
+  textValue,
   writeValue
 } from "#lib/composer-document"
-import { continuesPastQuery } from "#lib/composer-query"
-import { Effect, Exit, Queue, Schema, Scope, Stream } from "effect"
-import { Command, Component, Mount, UiSchema, type View } from "effect/ui"
+import { Effect, Exit, Option, Queue, Schema, Scope, Stream } from "effect"
+import { Command, Component, Mount, type Renderer, UiSchema, type View } from "effect/ui"
 import { BrowserHost, Html } from "effect/ui/html"
 import { makeAutocompleteFilter, Popover, Positioning } from "effect/ui/kit"
 
-/**
- * The composer's behaviour, without its look: `ComposerEditor` holds the
- * draft, the suggestion query and the highlighted item, and `TrackComposer`,
- * a mount on the input, turns the browser's editing into its messages.
- */
-
-// --- policy, shared by the component and the mount --------------------------------
-
 const ChangeReason = Schema.Literals(["input", "selection", "history", "reset"])
+type ChangeReason = typeof ChangeReason.Type
 
 /** Why a draft changed: typing, a picked suggestion, undo or redo, or a reset. */
 export interface ComposerChangeDetails {
-  readonly reason: typeof ChangeReason.Type
+  readonly reason: ChangeReason
 }
 
-const SubmitOnEnter = Schema.Literals(["desktop", "always", "never"])
-
-const Policy = {
+const SettingsFields = {
   triggers: Schema.Array(ComposerTrigger),
   disabled: Schema.Boolean,
   readOnly: Schema.Boolean,
   submitDisabled: Schema.Boolean,
   allowEmpty: Schema.Boolean,
-  submitOnEnter: SubmitOnEnter,
+  submitOnEnter: Schema.Literals(["desktop", "always", "never"]),
   submitOnEmptySuggestions: Schema.Boolean,
   /** Picking an `"action"` item only reports it, and inserts no token. */
   reportsActions: Schema.Boolean
 }
-type Policy = Schema.Struct.Type<typeof Policy>
+type Settings = Schema.Struct.Type<typeof SettingsFields>
 
 /** A query as the Model holds it: without the text node it is in. */
 const ShownQuery = Schema.Struct({ ...ComposerQuery.fields, spaceAfter: Schema.Boolean })
 type ShownQuery = typeof ShownQuery.Type
 
-const canSubmitDraft = (policy: Policy, value: ComposerValue, composing: boolean): boolean =>
-  !composing && !policy.disabled && !policy.readOnly && !policy.submitDisabled &&
-  (policy.allowEmpty || Boolean(getComposerText(value).trim()))
+const queryOf = ({ character, key, text }: ComposerQuery): ComposerQuery => ({ character, key, text })
 
-/** What the suggestion popup shows for a query. */
-const suggestionsFor = (policy: Policy, query: ShownQuery | null, composing: boolean) => {
-  const trigger = policy.triggers.find((item) => item.character === query?.character)
-  const items = getFilteredItems(trigger, query, makeAutocompleteFilter().contains)
-  const open = !composing && !policy.disabled && !policy.readOnly && query !== null &&
-    (query.spaceAfter
-      ? items.some((item) => continuesPastQuery(item.label, query.text))
-      : hasVisibleItems(trigger, items))
-  return { trigger, items, open }
+const isLocked = (settings: Settings): boolean => settings.disabled || settings.readOnly
+
+const canSubmitDraft = (settings: Settings, value: ComposerValue, composing: boolean): boolean =>
+  !composing && !isLocked(settings) && !settings.submitDisabled &&
+  (settings.allowEmpty || getComposerText(value).trim() !== "")
+
+const shownSuggestions = (settings: Settings, query: ShownQuery | null, composing: boolean) => {
+  const { open, ...suggestions } = suggestionsFor(settings.triggers, query, makeAutocompleteFilter().contains)
+  return { ...suggestions, open: open && !composing && !isLocked(settings) }
 }
 
-const itemElementId = (listId: string, id: string): string => `${listId}-${encodeURIComponent(id)}`
+const optionId = (listId: string, id: string): string => `${listId}-${encodeURIComponent(id)}`
 
 /** The id of the suggestion an option stands for. */
-const optionItemId = (listId: string, option: Element | null): string | undefined =>
+const itemIdOf = (listId: string, option: Element | null): string | undefined =>
   option?.id.startsWith(`${listId}-`) === true ? decodeURIComponent(option.id.slice(listId.length + 1)) : undefined
-
-/** The ids of the suggestions drawn in the composer that can be picked, in its list or beside it. */
-const enabledItemIds = (root: Element, listId: string): ReadonlyArray<string> =>
-  Array.from(root.querySelectorAll("[role=option]:not([data-disabled])"))
-    .map((option) => optionItemId(listId, option))
-    .filter((id) => id !== undefined)
 
 const highlightedOf = (
   items: ReadonlyArray<ComposerItemValue>,
@@ -93,19 +92,20 @@ const highlightedOf = (
   highlighted: string | null
 ) => {
   const enabled = items.filter((item) => item.disabled !== true && enabledIds.includes(item.id))
-  return { enabled, item: enabled.find((item) => item.id === highlighted) ?? enabled[0] }
+  return { enabled, item: enabled.find((item) => item.id === highlighted) ?? enabled.at(0) }
 }
-
-// --- tokens ------------------------------------------------------------------------
 
 /** Draws a token of the draft. Its content can hold components, but sends no messages. */
 export type RenderComposerToken = (h: Html.H<never>, token: ComposerTokenPart) => View.Content<never>
 
 const RenderToken = Schema.declare((u): u is RenderComposerToken => typeof u === "function")
 
+const TokenProps = Schema.Struct({ token: ComposerTokenPart, render: RenderToken })
+type TokenProps = typeof TokenProps.Type
+
 const ComposerTokenView = Html.component({
   name: "ComposerTokenView",
-  props: Schema.Struct({ token: ComposerTokenPart, render: RenderToken }),
+  props: TokenProps,
   model: Schema.Null,
   message: Schema.Never
 }).make({
@@ -114,173 +114,123 @@ const ComposerTokenView = Html.component({
   view: (h) => h.props.render(h, h.props.token)
 })
 
-let tokenCount = 0
-
 interface TokenTree {
   readonly scope: Scope.Closeable
-  setRender: ((render: RenderComposerToken) => void) | undefined
+  readonly root: Renderer.Root<null, never, TokenProps>
+  readonly token: ComposerTokenPart
+  render: RenderComposerToken
 }
 
-/** Draws tokens in elements the browser edits around, which no view can hold: each is a small tree of its own. */
-class TokenRenderer {
-  private readonly trees = new Map<HTMLElement, TokenTree>()
-  private render: RenderComposerToken
-  constructor(render: RenderComposerToken) {
-    this.render = render
-  }
+let tokenCount = 0
 
-  setRender(render: RenderComposerToken): void {
-    if (render === this.render) return
-    this.render = render
-    for (const tree of this.trees.values()) tree.setRender?.(render)
+/**
+ * Draws the tokens of an input. No view can hold them, as the browser moves
+ * and removes them while it edits, so each is a small tree of its own.
+ */
+const tokenRenderer = (input: HTMLElement) => {
+  const trees = new Map<HTMLElement, TokenTree>()
+  const close = (element: HTMLElement, { scope }: TokenTree) => {
+    trees.delete(element)
+    Effect.runFork(Scope.close(scope, Exit.void))
   }
-
-  sync(input: HTMLElement): void {
-    const hosts = new Set(input.querySelectorAll<HTMLElement>("[data-slot=\"composer-token-renderer\"]"))
-    for (const [host, tree] of this.trees) {
-      if (hosts.has(host)) continue
-      this.trees.delete(host)
-      Effect.runFork(Scope.close(tree.scope, Exit.void))
-    }
-    for (const host of hosts) {
-      if (!this.trees.has(host)) this.draw(host)
-    }
-  }
-
-  clear(): void {
-    for (const tree of this.trees.values()) Effect.runFork(Scope.close(tree.scope, Exit.void))
-    this.trees.clear()
-  }
-
-  private draw(host: HTMLElement): void {
-    const { composerToken, data, id, kind, label, text, trigger } = host.parentElement!.dataset
-    const token: ComposerTokenPart = {
-      type: composerToken === "action" ? "action" : "mention",
-      id: id ?? "",
-      label: label ?? "",
-      trigger: trigger ?? "@",
-      ...(kind ? { kind } : {}),
-      ...(data !== undefined ? { data } : {}),
-      ...(text !== undefined ? { text } : {})
-    }
-    // A copy the browser made of a drawn token comes with what the original drew.
-    host.replaceChildren()
-    const tree: TokenTree = { scope: Scope.makeUnsafe(), setRender: undefined }
-    this.trees.set(host, tree)
-    const render = this.render
-    Effect.runFork(
-      BrowserHost.mountEffect(ComposerTokenView, { token, render }, host, {
-        head: false,
-        key: String(++tokenCount)
-      }).pipe(
-        Effect.tap((root) =>
-          Effect.sync(() => {
-            tree.setRender = (next) => root.setProps({ token, render: next })
-            if (this.render !== render) tree.setRender(this.render)
-          })
-        ),
-        Scope.provide(tree.scope)
-      )
-    )
-    const fallback = host.previousElementSibling
-    if (fallback instanceof HTMLElement) fallback.hidden = true
+  return {
+    draw: (render: RenderComposerToken) => {
+      for (const [element, tree] of trees) {
+        if (!input.contains(element)) close(element, tree)
+      }
+      for (const element of input.querySelectorAll<HTMLElement>("[data-composer-token]")) {
+        const tree = trees.get(element)
+        const token = tree?.token ?? readToken(element)
+        const host = element.querySelector("[data-slot=composer-token-renderer]")
+        if (tree?.render === render || token === undefined || host === null) continue
+        if (tree !== undefined) {
+          tree.render = render
+          tree.root.setProps({ token, render })
+          continue
+        }
+        const scope = Scope.makeUnsafe()
+        const root = Effect.runSync(
+          BrowserHost.mountEffect(ComposerTokenView, { token, render }, host, {
+            head: false,
+            key: String(++tokenCount)
+          }).pipe(Scope.provide(scope))
+        )
+        trees.set(element, { scope, root, token, render })
+      }
+    },
+    close: () => trees.forEach((tree, element) => close(element, tree))
   }
 }
-
-// --- layout ------------------------------------------------------------------------
 
 /**
  * Keeps the measured line height and padding on the scroll area, for its
  * `max-height`, and `data-multiline` on an adaptive composer whose draft
- * doesn't fit on one line beside the controls.
+ * doesn't fit on one line beside the controls. Returns what measures again.
  */
-const trackLayout = (input: HTMLElement, signal: AbortSignal): () => void => {
-  const window = input.ownerDocument.defaultView!
-  const scroll = input.closest<HTMLElement>("[data-slot=\"composer-scroll-area\"]")
-  if (scroll === null) return () => {}
-  const frame = scroll.closest<HTMLElement>("[data-slot=\"composer\"]")
-  const controls = new Set<HTMLElement>()
-  let animationFrame: number | null = null
-  const schedule = (): void => {
-    if (animationFrame !== null || signal.aborted) return
-    animationFrame = window.requestAnimationFrame(() => {
-      animationFrame = null
+const trackLayout = (input: HTMLElement, root: HTMLElement, signal: AbortSignal): () => void => {
+  const view = input.ownerDocument.defaultView!
+  const scroll = input.closest<HTMLElement>("[data-slot=composer-scroll-area]")
+  const controls = new WeakSet<Element>()
+  let frame: number | undefined
+  const schedule = () => {
+    if (signal.aborted) return
+    frame ??= view.requestAnimationFrame(() => {
+      frame = undefined
       measure()
     })
   }
-  const observer = new ResizeObserver(schedule)
-  const measure = (): void => {
+  const resizes = new ResizeObserver(schedule)
+  const measure = () => {
     // The groups themselves are observed: the row around them has no box beside a one-line draft.
-    const nextControls = new Set(
-      frame?.querySelectorAll<HTMLElement>(
-        ":scope > [data-slot=\"composer-actions\"] > [data-slot=\"composer-action-group\"]"
-      )
+    const groups = root.querySelectorAll(
+      ":scope > [data-slot=composer-actions] > [data-slot=composer-action-group]"
     )
-    for (const control of controls) {
-      if (nextControls.has(control)) continue
-      observer.unobserve(control)
-      controls.delete(control)
+    for (const group of groups) {
+      if (controls.has(group)) continue
+      controls.add(group)
+      resizes.observe(group)
     }
-    for (const control of nextControls) {
-      if (controls.has(control)) continue
-      observer.observe(control)
-      controls.add(control)
-    }
-    const style = window.getComputedStyle(input)
+    const style = view.getComputedStyle(input)
     const lineHeight = Number.parseFloat(style.lineHeight) || Number.parseFloat(style.fontSize) * 1.2
     const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom)
-    for (
-      const [property, value] of [
-        ["--composer-line-height", `${lineHeight}px`],
-        ["--composer-input-padding", `${padding}px`]
-      ] as const
-    ) {
-      if (scroll.style.getPropertyValue(property) !== value) scroll.style.setProperty(property, value)
-    }
-    if (frame === null || frame.dataset["layout"] !== "adaptive" || controls.size === 0) {
-      frame?.removeAttribute("data-multiline")
-      return
-    }
-    if (Number.parseFloat(style.getPropertyValue("--composer-min-rows")) > 1) {
-      frame.toggleAttribute("data-multiline", true)
-      return
-    }
+    scroll?.style.setProperty("--composer-line-height", `${lineHeight}px`)
+    scroll?.style.setProperty("--composer-input-padding", `${padding}px`)
     // Measured at the narrow, one-line width even once the controls are below. Otherwise a draft that
     // fits the full width but not the narrow one would switch back and forth.
-    frame.removeAttribute("data-multiline")
+    root.removeAttribute("data-multiline")
+    if (root.dataset["layout"] !== "adaptive" || groups.length === 0) return
+    if (Number.parseFloat(style.getPropertyValue("--composer-min-rows")) > 1) {
+      root.setAttribute("data-multiline", "")
+      return
+    }
     const minHeight = input.style.getPropertyValue("min-height")
     const priority = input.style.getPropertyPriority("min-height")
     input.style.setProperty("min-height", "0px", "important")
-    const contentHeight = input.scrollHeight
-    if (minHeight) input.style.setProperty("min-height", minHeight, priority)
-    else input.style.removeProperty("min-height")
-    frame.toggleAttribute("data-multiline", contentHeight > lineHeight * 1.5 + padding)
+    const { scrollHeight } = input
+    input.style.setProperty("min-height", minHeight, priority)
+    root.toggleAttribute("data-multiline", scrollHeight > lineHeight * 1.5 + padding)
   }
   measure()
-  observer.observe(input)
+  resizes.observe(input)
+  resizes.observe(root)
   // Controls that come and go, and a changed `layout` or class.
   const mutations = new MutationObserver(schedule)
-  if (frame !== null) {
-    observer.observe(frame)
-    mutations.observe(frame, { attributes: true, attributeFilter: ["data-layout", "class"], childList: true })
-    const actions = frame.querySelector(":scope > [data-slot=\"composer-actions\"]")
-    if (actions !== null) mutations.observe(actions, { childList: true })
-  }
+  mutations.observe(root, { attributes: true, attributeFilter: ["data-layout", "class"], childList: true })
+  const actions = root.querySelector(":scope > [data-slot=composer-actions]")
+  if (actions !== null) mutations.observe(actions, { childList: true })
   input.addEventListener("input", schedule, { signal })
-  window.addEventListener("resize", schedule, { signal })
+  // Another font can wrap the draft otherwise at the same size of the input.
   input.ownerDocument.fonts.addEventListener("loadingdone", schedule, { signal })
   signal.addEventListener("abort", () => {
-    if (animationFrame !== null) window.cancelAnimationFrame(animationFrame)
-    observer.disconnect()
+    if (frame !== undefined) view.cancelAnimationFrame(frame)
+    resizes.disconnect()
     mutations.disconnect()
   })
   return schedule
 }
 
-// --- editing -----------------------------------------------------------------------
-
-const EditorArgs = Schema.Struct({
-  ...Policy,
+const TrackComposerArgs = Schema.Struct({
+  ...SettingsFields,
   rootId: Schema.String,
   listId: Schema.String,
   value: ComposerValue,
@@ -292,7 +242,7 @@ const EditorArgs = Schema.Struct({
   highlighted: Schema.NullOr(Schema.String),
   renderToken: RenderToken
 })
-type EditorArgs = typeof EditorArgs.Type
+type TrackComposerArgs = typeof TrackComposerArgs.Type
 
 const ComposerMessage = UiSchema.TaggedEnum({
   ChangedValue: { value: ComposerValue, reason: ChangeReason, revision: Schema.Finite },
@@ -302,18 +252,22 @@ const ComposerMessage = UiSchema.TaggedEnum({
   ChangedOptions: { ids: Schema.Array(Schema.String), listed: Schema.Boolean },
   SelectedAction: { item: ComposerItemValue, query: ComposerQuery },
   Submitted: { value: ComposerValue },
-  MovedOverItem: { id: Schema.String },
-  ClickedItem: { rootId: Schema.String, id: Schema.String },
   ClickedSubmit: { rootId: Schema.String },
   ClickedInsertTrigger: { rootId: Schema.String, character: Schema.String },
   ClickedReset: { rootId: Schema.String }
 })
 type ComposerMessage = typeof ComposerMessage.Type
 
+interface Snapshot {
+  readonly value: ComposerValue
+  readonly selection: ComposerSelection | null
+}
+
 interface History {
-  current: ComposerSnapshot
-  past: Array<ComposerSnapshot>
-  future: Array<ComposerSnapshot>
+  current: Snapshot
+  past: Array<Snapshot>
+  future: Array<Snapshot>
+  /** The kind of the last edit, which one more of its kind soon after joins. */
   inputType: string
   timestamp: number
 }
@@ -326,651 +280,503 @@ const freshHistory = (value: ComposerValue): History => ({
   timestamp: 0
 })
 
-const queryOf = ({ character, key, text }: ComposerQuery): ComposerQuery => ({ character, key, text })
+const HISTORY_LIMIT = 100
+const HISTORY_GROUP_MS = 1000
 
-// Controls a press inside the frame is meant for, so it doesn't focus the input.
+// Keeps the tokens of a copied draft, beside its plain text.
+const CLIPBOARD_TYPE = "application/x-coss-composer"
+const decodeClipboard = Schema.decodeUnknownOption(Schema.fromJsonString(ComposerValue))
+
+// What a press in the frame is meant for, so it doesn't focus the input.
 const interactive =
   "button, a, input, select, textarea, label, summary, [data-slot='composer-input'], [contenteditable], [role='button'], [role='combobox'], [role='menuitem'], [tabindex]:not([tabindex='-1'])"
 
-/**
- * The browser's side of one composer input. The page holds the draft while
- * the user edits it: each edit is reported with a growing `revision`, and
- * once the owner's answer to the latest one comes back in the args, a draft
- * that differs from it is written over, keeping the selection.
- */
-class EditorController {
-  private readonly input: HTMLElement
-  private readonly document: Document
-  private readonly send: (message: ComposerMessage) => void
-  private readonly abort = new AbortController()
-  private readonly tokens: TokenRenderer
-  private readonly scheduleMeasure: () => void
-  private args: EditorArgs
+/** The place in the page under the pointer. */
+const rangeAt = (document: Document, { clientX, clientY }: DragEvent): Range | null => {
+  // Older versions of Safari have only `caretRangeFromPoint`.
+  const position = document.caretPositionFromPoint?.(clientX, clientY)
+  if (!position) return document.caretRangeFromPoint?.(clientX, clientY) ?? null
+  const range = document.createRange()
+  range.setStart(position.offsetNode, position.offset)
+  return range
+}
+
+interface Editor {
+  readonly update: (args: TrackComposerArgs) => void
+  readonly submit: () => void
+  readonly reset: () => void
+  readonly insertTrigger: (character: string) => void
+  /** Closes the popup until the query changes. */
+  readonly closePopup: () => void
+  readonly close: () => void
+}
+
+// The editors in the page, by the id of their root, for the Commands below.
+const editors = new Map<string, Editor>()
+
+const openEditor = (
+  input: HTMLElement,
+  initial: TrackComposerArgs,
+  send: (message: ComposerMessage) => void
+): Editor => {
+  const document = input.ownerDocument
+  const view = document.defaultView!
+  const root = input.closest<HTMLElement>(`#${CSS.escape(initial.rootId)}`)!
+  const plain = isTextarea(input)
+  const tokens = tokenRenderer(input)
+  const listening = new AbortController()
+  const { signal } = listening
+
+  let args = initial
   /** The draft last reported, or last written. */
-  private known: ComposerValue
-  private revision: number
-  private history: History
-  private pending: { type: string; selection: ComposerSelection | null } = { type: "", selection: null }
-  private lastSelection: ComposerSelection | null = null
-  private composing = false
-  private compositionValue: ComposerValue = []
-  private ignoreCompositionInput = false
-  private query: ActiveQuery | null = null
-  private dismissedQuery: string | null = null
-  private highlighted: string | null
+  let known = args.value
+  let revision = args.revision
+  let history = freshHistory(known)
+  /** What the edit about to happen is, and the selection before it. */
+  let pending: { readonly type: string; readonly selection: ComposerSelection | null } = { type: "", selection: null }
+  /** Where the caret was when the input lost the focus. */
+  let lastSelection: ComposerSelection | null = null
+  /** The draft an input method started from, while it composes. */
+  let composing: ComposerValue | null = null
+  let query: ActiveQuery | null = null
+  let dismissedKey: string | null = null
+  let highlighted = args.highlighted
 
-  constructor(input: HTMLElement, args: EditorArgs, send: (message: ComposerMessage) => void) {
-    this.input = input
-    this.document = input.ownerDocument
-    this.send = send
-    this.args = args
-    this.known = args.value
-    this.revision = args.revision
-    this.history = freshHistory(args.value)
-    this.highlighted = args.highlighted
-    this.tokens = new TokenRenderer(args.renderToken)
-    this.reconcile()
-    this.listen()
-    this.scheduleMeasure = trackLayout(input, this.abort.signal)
-  }
+  const hasTrigger = (character: string) => args.triggers.some((trigger) => trigger.character === character)
 
-  close(): void {
-    this.abort.abort()
-    this.tokens.clear()
-  }
+  const isBusy = () => isLocked(args) || composing !== null
 
-  private get plain(): boolean {
-    return this.input instanceof HTMLTextAreaElement
-  }
-
-  private get locked(): boolean {
-    return this.args.disabled || this.args.readOnly
-  }
-
-  private get root(): HTMLElement | null {
-    return this.input.closest<HTMLElement>(`#${CSS.escape(this.args.rootId)}`)
-  }
-
-  // --- the owner's side
-
-  update(args: EditorArgs): void {
-    if (args.highlighted !== this.args.highlighted) this.highlighted = args.highlighted
-    this.args = args
-    this.tokens.setRender(args.renderToken)
-    if (
-      this.query !== null &&
-      (this.locked || !args.triggers.some((item) => item.character === this.query?.character))
-    ) this.setQuery(null)
-    this.reconcile()
-    this.scheduleMeasure()
-  }
-
-  /** Makes the page show the owner's draft, unless it hasn't answered the latest edit yet. */
-  private reconcile(): void {
-    if (this.composing || this.args.revision !== this.revision) return
-    const text = getComposerText(this.args.value)
-    const expected: ComposerValue = !this.plain ? this.args.value : text ? [{ type: "text", text }] : []
-    this.known = expected
-    if (!equalValue(this.history.current.value, expected)) {
-      this.lastSelection = null
-      this.history = freshHistory(expected)
-    }
-    if (!equalValue(readValue(this.input), expected)) {
-      const selection = readSelection(this.input)
-      writeValue(this.input, expected)
-      restoreSelection(this.input, selection)
-      this.setQuery(null)
-      this.dismissedQuery = null
-    }
-    this.tokens.sync(this.input)
-  }
-
-  private report(value: ComposerValue, reason: ComposerChangeDetails["reason"]): void {
-    this.known = value
-    this.send(ComposerMessage.ChangedValue({ value, reason, revision: ++this.revision }))
-  }
-
-  /** Reports what the user left in the input. */
-  private publish(reason: ComposerChangeDetails["reason"] = "input"): void {
-    if (this.composing || this.locked) return
-    const next = readValue(this.input)
-    if (!this.plain) {
-      const history = this.history
-      if (!equalValue(history.current.value, next)) {
-        const before = this.pending
-        const now = Date.now()
-        const group = reason === "input" &&
-          /^(insertText|deleteContentBackward|deleteContentForward)$/.test(before.type) &&
-          history.inputType === before.type &&
-          now - history.timestamp < 1000 &&
-          before.selection?.anchor === history.current.selection?.anchor &&
-          before.selection?.focus === history.current.selection?.focus
-        if (!group) history.past.push({ ...history.current, selection: before.selection })
-        if (history.past.length > 100) history.past.shift()
-        history.future = []
-        history.current = { value: next, selection: readSelection(this.input) }
-        history.inputType = before.type
-        history.timestamp = now
-      }
-      this.pending = { type: "", selection: null }
-    }
-    if (!equalValue(next, this.known)) this.report(next, reason)
-    this.tokens.sync(this.input)
-    this.dismissedQuery = null
-    this.updateQuery()
-  }
-
-  // --- suggestions
-
-  private setQuery(next: ActiveQuery | null): void {
-    if (this.query?.key === next?.key && this.query?.node === next?.node) return
-    this.query = next
-    this.send(ComposerMessage.ChangedQuery({
+  const setQuery = (next: ActiveQuery | null) => {
+    if (query?.key === next?.key) return
+    query = next
+    send(ComposerMessage.ChangedQuery({
       query: next === null ? null : { ...queryOf(next), spaceAfter: next.spaceAfter }
     }))
   }
 
-  private readonly updateQuery = (): void => {
-    const next = !this.composing && this.document.activeElement === this.input &&
-        this.args.triggers.length > 0 && !this.locked && !this.plain
-      ? currentQuery(this.input, this.args.triggers)
-      : null
-    if (!next || next.key !== this.dismissedQuery) this.dismissedQuery = null
-    this.setQuery(next?.key === this.dismissedQuery ? null : next)
+  const updateQuery = () => {
+    const next = !plain && !isBusy() && document.activeElement === input ? readQuery(input, args.triggers) : null
+    if (next?.key !== dismissedKey) dismissedKey = null
+    setQuery(dismissedKey === null ? next : null)
   }
 
-  private dismiss(): void {
-    this.dismissedQuery = this.query?.key ?? null
-    this.setQuery(null)
+  const dismiss = () => {
+    dismissedKey = query?.key ?? null
+    setQuery(null)
   }
 
-  /** Closes the popup for a press outside it, until the query changes. */
-  closePopup(): void {
-    this.dismiss()
-    this.highlight(null)
+  const highlight = (id: string | null) => {
+    if (highlighted === id) return
+    highlighted = id
+    send(ComposerMessage.ChangedHighlight({ id }))
   }
 
-  private suggestions() {
-    const { items, open } = suggestionsFor(this.args, this.query, this.composing)
-    const { root } = this
+  const closePopup = () => {
+    dismiss()
+    highlight(null)
+  }
+
+  /** The suggestions drawn in the composer that can be picked, in its list or beside it. */
+  const enabledIds = (): ReadonlyArray<string> =>
+    Array.from(
+      root.querySelectorAll("[role=option]:not([data-disabled])"),
+      (option) => itemIdOf(args.listId, option)
+    ).filter((id) => id !== undefined)
+
+  const suggestions = () => {
+    const { items, open } = shownSuggestions(args, query, composing !== null)
     // A key pressed right after a letter can come before the options are drawn for it: go by the items then.
-    const enabledIds = this.query !== null && this.args.queryKey !== this.query.key
-      ? items.map((item) => item.id)
-      : root === null
-      ? []
-      : enabledItemIds(root, this.args.listId)
-    return { open, ...highlightedOf(items, enabledIds, this.highlighted) }
+    const ids = query !== null && args.queryKey !== query.key ? items.map(({ id }) => id) : enabledIds()
+    return { open, ...highlightedOf(items, ids, highlighted) }
   }
 
-  private highlight(id: string | null): void {
-    if (this.highlighted === id) return
-    this.highlighted = id
-    this.send(ComposerMessage.ChangedHighlight({ id }))
+  const report = (value: ComposerValue, reason: ChangeReason) => {
+    known = value
+    send(ComposerMessage.ChangedValue({ value, reason, revision: ++revision }))
   }
 
-  /** Picks a suggestion that is shown and enabled. */
-  pick(id: string): void {
-    const { enabled, open } = this.suggestions()
-    const item = enabled.find((item) => item.id === id)
-    if (!open || item === undefined) return
-    const key = this.query?.key ?? null
-    this.insert(item)
-    this.dismissedQuery = key
-    this.setQuery(null)
-    this.highlight(null)
+  const remember = (value: ComposerValue, reason: ChangeReason) => {
+    const { selection, type } = pending
+    pending = { type: "", selection: null }
+    const { current, inputType, timestamp } = history
+    if (sameValue(current.value, value)) return
+    const now = Date.now()
+    const joins = reason === "input" && /^(insertText|deleteContent(Backward|Forward))$/.test(type) &&
+      inputType === type && now - timestamp < HISTORY_GROUP_MS &&
+      selection?.anchor === current.selection?.anchor && selection?.focus === current.selection?.focus
+    if (!joins) history.past = [...history.past, { ...current, selection }].slice(-HISTORY_LIMIT)
+    history.future = []
+    history.current = { value, selection: readSelection(input) }
+    history.inputType = type
+    history.timestamp = now
   }
 
-  private insert(item: ComposerItemValue): void {
-    const query = this.query
-    if (this.locked || this.composing || query === null || !this.input.contains(query.node)) return
-    this.pending = { type: "selection", selection: readSelection(this.input) }
-    if (item.type === "action" && this.args.reportsActions) {
-      const range = this.document.createRange()
-      range.setStart(query.node, query.start)
-      range.setEnd(query.node, query.end)
-      range.deleteContents()
-      range.collapse(true)
-      const selection = window.getSelection()
-      selection?.removeAllRanges()
-      selection?.addRange(range)
-      this.publish("selection")
-      this.setQuery(null)
-      this.send(ComposerMessage.SelectedAction({ item, query: queryOf(query) }))
-      return
+  /** Reports what an edit left in the input. */
+  const publish = (reason: ChangeReason = "input") => {
+    if (isBusy()) return
+    const value = readValue(input)
+    if (!plain) remember(value, reason)
+    if (!sameValue(value, known)) report(value, reason)
+    tokens.draw(args.renderToken)
+    dismissedKey = null
+    updateQuery()
+  }
+
+  /** Makes the page show the owner's draft, unless it hasn't answered the latest edit yet. */
+  const reconcile = () => {
+    if (composing !== null || args.revision !== revision) return
+    known = plain ? textValue(getComposerText(args.value)) : args.value
+    if (!sameValue(history.current.value, known)) {
+      lastSelection = null
+      history = freshHistory(known)
     }
-    insertItem(this.input as HTMLDivElement, query, item)
-    this.publish("selection")
-    this.setQuery(null)
-  }
-
-  insertTrigger(character: string): void {
-    const input = this.input
-    if (
-      this.plain || this.locked || this.composing ||
-      !this.args.triggers.some((trigger) => trigger.character === character)
-    ) return
-    const text = getComposerText(readValue(input))
-    const selection = readSelection(input) ?? this.lastSelection ?? { anchor: text.length, focus: text.length }
-    input.focus({ preventScroll: true })
-    restoreSelection(input, selection)
-    const start = Math.min(selection.anchor, selection.focus)
-    const end = Math.max(selection.anchor, selection.focus)
-    const preceding = text.slice(0, start)
-    const following = text.slice(end)
-    const prefix = preceding && !/\s$/u.test(preceding) ? " " : ""
-    const suffix = following && !/^\s/u.test(following) ? " " : ""
-    this.pending = { type: "trigger", selection: readSelection(input) }
-    insertPlainText(input, `${prefix}${character}${suffix}`)
-    if (suffix) {
-      const caret = start + prefix.length + character.length
-      restoreSelection(input, { anchor: caret, focus: caret })
+    if (!sameValue(readValue(input), known)) {
+      const selection = readSelection(input)
+      writeValue(input, known)
+      restoreSelection(input, selection)
+      setQuery(null)
+      dismissedKey = null
     }
-    this.publish()
-    this.lastSelection = readSelection(input)
+    tokens.draw(args.renderToken)
   }
 
-  // --- history, submission and reset
-
-  private travel(direction: "undo" | "redo"): void {
-    if (this.plain || this.locked || this.composing) return
-    const history = this.history
-    const source = direction === "undo" ? history.past : history.future
-    const destination = direction === "undo" ? history.future : history.past
-    const snapshot = source.pop()
+  const travel = (direction: "undo" | "redo") => {
+    if (isBusy()) return
+    const [from, to] = direction === "undo" ? [history.past, history.future] : [history.future, history.past]
+    const snapshot = from.pop()
     if (snapshot === undefined) return
-    destination.push({ value: readValue(this.input), selection: readSelection(this.input) })
+    to.push({ value: readValue(input), selection: readSelection(input) })
     history.current = snapshot
     history.inputType = ""
-    writeValue(this.input, snapshot.value)
-    restoreSelection(this.input, snapshot.selection)
-    this.report(snapshot.value, "history")
-    this.tokens.sync(this.input)
-    this.dismiss()
+    writeValue(input, snapshot.value)
+    restoreSelection(input, snapshot.selection)
+    report(snapshot.value, "history")
+    tokens.draw(args.renderToken)
+    dismiss()
   }
 
-  private get canSubmit(): boolean {
-    return canSubmitDraft(this.args, this.known, this.composing)
+  const pick = (item: ComposerItemValue) => {
+    if (query === null) return
+    const picked = query
+    pending = { type: "selection", selection: readSelection(input) }
+    const reports = item.type === "action" && args.reportsActions
+    if (reports) removeQuery(picked)
+    else insertItem(picked, item)
+    publish("selection")
+    dismissedKey = picked.key
+    setQuery(null)
+    if (reports) send(ComposerMessage.SelectedAction({ item, query: queryOf(picked) }))
+    highlight(null)
   }
 
-  /** Submits as a press on a submit button would: a form validates its fields first. */
-  submit(): void {
-    if (!this.canSubmit) return
-    const root = this.root
-    if (root instanceof HTMLFormElement) root.requestSubmit()
-    else this.performSubmit()
+  const insertTrigger = (character: string) => {
+    if (plain || isBusy() || !hasTrigger(character)) return
+    const text = getComposerText(readValue(input))
+    const selection = readSelection(input) ?? lastSelection ?? { anchor: text.length, focus: text.length }
+    input.focus({ preventScroll: true })
+    restoreSelection(input, selection)
+    pending = { type: "trigger", selection }
+    const start = Math.min(selection.anchor, selection.focus)
+    const prefix = /\S$/u.test(text.slice(0, start)) ? " " : ""
+    const suffix = /^\S/u.test(text.slice(Math.max(selection.anchor, selection.focus))) ? " " : ""
+    insertText(input, `${prefix}${character}${suffix}`)
+    const caret = start + prefix.length + character.length
+    if (suffix !== "") restoreSelection(input, { anchor: caret, focus: caret })
+    publish()
   }
 
-  private performSubmit(): void {
-    if (!this.canSubmit) return
-    this.dismiss()
-    this.send(ComposerMessage.Submitted({ value: this.known }))
+  const canSubmit = () => canSubmitDraft(args, known, composing !== null)
+
+  const performSubmit = () => {
+    if (!canSubmit()) return
+    dismiss()
+    send(ComposerMessage.Submitted({ value: known }))
   }
 
-  reset(): void {
-    const value = this.args.defaultValue
-    this.lastSelection = null
-    this.history = freshHistory(value)
-    this.dismiss()
-    this.report(value, "reset")
+  // As a press on a submit button would: a form validates its fields first.
+  const submit = () => {
+    if (!canSubmit()) return
+    if (root instanceof view.HTMLFormElement) root.requestSubmit()
+    else performSubmit()
   }
 
-  // --- events
-
-  private listen(): void {
-    const { signal } = this.abort
-    const { document, input } = this
-    const on = <K extends keyof HTMLElementEventMap>(name: K, listener: (event: HTMLElementEventMap[K]) => void) =>
-      input.addEventListener(name, listener, { signal })
-
-    // Before `focusin`, while a drawer that moves its popup for the software keyboard still holds it in
-    // place, so Safari doesn't scroll to an empty input's caret.
-    on("focus", () => {
-      if (this.plain || this.locked || this.composing || readValue(input).length > 0) return
-      document.getSelection()?.setBaseAndExtent(input, 0, input, 0)
-    })
-    on("focus", this.updateQuery)
-    on("click", this.updateQuery)
-    on("keydown", (event) => this.onKeyDown(event))
-    on("keyup", (event) => {
-      if (!event.defaultPrevented && !this.composing) this.updateQuery()
-    })
-    on("blur", () => {
-      this.lastSelection = readSelection(input) ?? this.lastSelection
-      this.dismissedQuery = null
-      this.setQuery(null)
-    })
-    on("beforeinput", (event) => this.onBeforeInput(event))
-    on("input", () => {
-      if (!this.ignoreCompositionInput) this.publish()
-    })
-    on("compositionstart", () => {
-      this.pending = { type: "composition", selection: readSelection(input) }
-      this.composing = true
-      this.compositionValue = this.known
-      this.setQuery(null)
-      this.send(ComposerMessage.ChangedComposing({ composing: true }))
-    })
-    on("compositionend", () => {
-      this.composing = false
-      this.send(ComposerMessage.ChangedComposing({ composing: false }))
-      this.ignoreCompositionInput = true
-      queueMicrotask(() => {
-        this.ignoreCompositionInput = false
-      })
-      // A draft its owner replaced meanwhile wins over what was composed.
-      if (equalValue(this.compositionValue, this.args.value)) this.publish()
-      else this.reconcile()
-    })
-    on("copy", (event) => {
-      this.copy(event)
-    })
-    on("cut", (event) => {
-      const range = this.copy(event)
-      if (range === null || this.locked || this.composing) return
-      this.pending = { type: "cut", selection: readSelection(input) }
-      range.deleteContents()
-      this.publish()
-    })
-    on("paste", (event) => this.onPaste(event))
-    on("drop", (event) => this.onDrop(event))
-    document.addEventListener("selectionchange", () => {
-      if (document.activeElement !== input || this.composing) return
-      this.lastSelection = readSelection(input)
-      this.updateQuery()
-    }, { signal })
-
-    const root = this.root
-    root?.addEventListener("submit", (event) => {
-      if (event.defaultPrevented || event.target !== root) return
-      event.preventDefault()
-      this.performSubmit()
-    }, { signal })
-    root?.addEventListener("pointerdown", (event) => this.onPressFrame(event, root), { signal })
-    root?.addEventListener("mousedown", (event) => this.onPressFrame(event, root), { signal })
-    root?.addEventListener("click", (event) => this.focusFrom(event, root), { signal })
-    input.closest("form")?.addEventListener("reset", (event) => {
-      queueMicrotask(() => {
-        if (!event.defaultPrevented && !signal.aborted) this.reset()
-      })
-    }, { signal })
+  const reset = () => {
+    lastSelection = null
+    history = freshHistory(args.defaultValue)
+    dismiss()
+    report(args.defaultValue, "reset")
   }
 
-  private onPressFrame(event: MouseEvent, root: HTMLElement): void {
-    const submit = event.target instanceof Element ? event.target.closest("[data-slot=\"composer-submit\"]") : null
-    if (submit !== null) {
-      // Focus stays in the input, so a phone's keyboard stays up from one message to the next.
-      if (event.button === 0 && this.document.activeElement === this.input) event.preventDefault()
-    } else if (event.type === "mousedown") {
-      this.focusFrom(event, root)
-    }
-  }
-
-  private focusFrom(event: MouseEvent, root: HTMLElement): void {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return
-    const target = event.target.closest(interactive)
-    if (target !== null && target !== root && root.contains(target)) return
-    if (this.input.matches(":disabled, [aria-disabled='true']")) return
-    if (event.type === "mousedown") event.preventDefault()
-    this.input.focus()
-  }
-
-  private onBeforeInput(event: InputEvent): void {
-    if (this.plain || event.defaultPrevented) return
-    if (this.locked || event.inputType.startsWith("format")) {
-      event.preventDefault()
-      return
-    }
-    if (event.inputType === "historyUndo" || event.inputType === "historyRedo") {
-      event.preventDefault()
-      this.travel(event.inputType === "historyUndo" ? "undo" : "redo")
-    } else if (!this.composing) {
-      this.pending = { type: event.inputType, selection: readSelection(this.input) }
-    }
-  }
-
-  private onKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || this.composing || event.isComposing || event.keyCode === 229) return
-    this.onSuggestionsKeyDown(event)
-    if (event.defaultPrevented) return
-    const key = event.key.toLowerCase()
-    if (
-      !this.plain && (event.metaKey || event.ctrlKey) && !event.altKey &&
-      (key === "z" || (event.ctrlKey && key === "y"))
-    ) {
-      event.preventDefault()
-      this.travel(event.shiftKey || key === "y" ? "redo" : "undo")
-      return
-    }
-    const { submitOnEnter } = this.args
-    if (
-      event.key === "Enter" && !event.shiftKey &&
-      (submitOnEnter === "always" ||
-        (submitOnEnter === "desktop" && window.matchMedia("(pointer: fine)").matches))
-    ) {
-      event.preventDefault()
-      this.submit()
-    }
-  }
-
-  private onSuggestionsKeyDown(event: KeyboardEvent): void {
-    const { enabled, item, open } = this.suggestions()
+  const onSuggestionsKeyDown = (event: KeyboardEvent) => {
+    const { enabled, item, open } = suggestions()
     if (!open) return
     if (event.key === "Escape") {
       event.preventDefault()
       event.stopPropagation()
-      this.closePopup()
+      closePopup()
     } else if (event.key === "Tab" || (event.key === "Enter" && event.shiftKey)) {
-      this.dismiss()
+      dismiss()
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
       if (item === undefined) return
-      const direction = event.key === "ArrowDown" ? 1 : -1
-      const next = enabled[(enabled.indexOf(item) + direction + enabled.length) % enabled.length]
-      if (next === undefined) return
-      this.highlight(next.id)
-      this.document.getElementById(itemElementId(this.args.listId, next.id))?.scrollIntoView({ block: "nearest" })
-    } else if (event.key === "Enter") {
-      if (enabled.length === 0 && this.args.submitOnEmptySuggestions) return
+      const step = event.key === "ArrowDown" ? 1 : -1
+      const { id } = enabled[(enabled.indexOf(item) + step + enabled.length) % enabled.length]
+      highlight(id)
+      document.getElementById(optionId(args.listId, id))?.scrollIntoView({ block: "nearest" })
+    } else if (event.key === "Enter" && (item !== undefined || !args.submitOnEmptySuggestions)) {
       event.preventDefault()
-      if (item !== undefined) this.pick(item.id)
+      if (item !== undefined) pick(item)
     }
   }
 
-  // --- clipboard
-
-  /** The selection's range, when it is all inside the input. */
-  private selectedRange(collapsed: boolean): Range | null {
-    const selection = window.getSelection()
+  const onKeyDown = (event: KeyboardEvent) => {
+    // Safari doesn't set `isComposing` on the key that composes.
+    if (event.defaultPrevented || composing !== null || event.isComposing || event.keyCode === 229) return
+    onSuggestionsKeyDown(event)
+    if (event.defaultPrevented) return
+    const key = event.key.toLowerCase()
     if (
-      !selection?.rangeCount || (selection.isCollapsed && !collapsed) ||
-      !this.input.contains(selection.anchorNode) || !this.input.contains(selection.focusNode)
-    ) return null
-    return selection.getRangeAt(0)
+      !plain && (event.metaKey || event.ctrlKey) && !event.altKey &&
+      (key === "z" || (event.ctrlKey && key === "y"))
+    ) {
+      event.preventDefault()
+      travel(event.shiftKey || key === "y" ? "redo" : "undo")
+    } else if (
+      event.key === "Enter" && !event.shiftKey &&
+      (args.submitOnEnter === "always" ||
+        (args.submitOnEnter === "desktop" && view.matchMedia("(pointer: fine)").matches))
+    ) {
+      event.preventDefault()
+      submit()
+    }
   }
 
-  private copy(event: ClipboardEvent): Range | null {
-    if (event.defaultPrevented || this.plain) return null
-    const range = this.selectedRange(false)
-    if (range === null) return null
-    const fragment = this.document.createElement("div")
-    fragment.append(range.cloneContents())
-    const value = readValue(fragment, false)
+  const onBeforeInput = (event: InputEvent) => {
+    if (plain || event.defaultPrevented) return
+    if (isLocked(args) || event.inputType.startsWith("format")) event.preventDefault()
+    else if (event.inputType === "historyUndo" || event.inputType === "historyRedo") {
+      event.preventDefault()
+      travel(event.inputType === "historyUndo" ? "undo" : "redo")
+    } else if (composing === null) pending = { type: event.inputType, selection: readSelection(input) }
+  }
+
+  const onCompositionEnd = () => {
+    const before = composing
+    composing = null
+    send(ComposerMessage.ChangedComposing({ composing: false }))
+    // A draft its owner replaced meanwhile wins over what was composed.
+    if (before !== null && sameValue(before, args.value)) publish()
+    else reconcile()
+  }
+
+  const onCopy = (event: ClipboardEvent) => {
+    if (event.defaultPrevented || plain) return
+    const range = selectedRange(input)
+    if (range === null || range.collapsed) return
+    const value = readRange(range)
     event.clipboardData?.setData("text/plain", getComposerText(value))
-    event.clipboardData?.setData(COMPOSER_CLIPBOARD_TYPE, JSON.stringify(value))
+    event.clipboardData?.setData(CLIPBOARD_TYPE, JSON.stringify(value))
     event.preventDefault()
-    return range
+    if (event.type !== "cut" || isBusy()) return
+    pending = { type: "cut", selection: readSelection(input) }
+    range.deleteContents()
+    publish()
   }
 
-  private onPaste(event: ClipboardEvent): void {
-    if (event.defaultPrevented || this.plain) return
+  const onPaste = (event: ClipboardEvent) => {
+    if (event.defaultPrevented || plain) return
     event.preventDefault()
-    if (this.locked || this.composing) return
-    this.pending = { type: "paste", selection: readSelection(this.input) }
-    const pasted = parseComposerClipboard(event.clipboardData?.getData(COMPOSER_CLIPBOARD_TYPE) ?? "")
-    if (pasted === null) {
-      insertPlainText(this.input, event.clipboardData?.getData("text/plain") ?? "")
-    } else {
-      const range = this.selectedRange(true)
-      if (range === null) return
+    const range = selectedRange(input)
+    if (isBusy() || range === null) return
+    pending = { type: "paste", selection: readSelection(input) }
+    const copied = decodeClipboard(event.clipboardData?.getData(CLIPBOARD_TYPE))
+    if (Option.isSome(copied)) {
       range.deleteContents()
-      const fragment = this.document.createElement("div")
-      writeValue(fragment, pasted)
-      const nodes = Array.from(fragment.childNodes).filter((node) =>
-        !(node instanceof HTMLElement && node.hasAttribute("data-composer-placeholder"))
-      )
-      const last = nodes.at(-1)
-      for (const node of nodes.reverse()) range.insertNode(node)
-      if (last !== undefined) range.setStartAfter(last)
-      range.collapse(true)
-      const selection = window.getSelection()
-      selection?.removeAllRanges()
-      selection?.addRange(range)
-    }
-    this.publish()
+      range.insertNode(createNodes(document, copied.value))
+      collapseAfter(range)
+    } else insertText(input, event.clipboardData?.getData("text/plain") ?? "")
+    publish()
   }
 
-  private onDrop(event: DragEvent): void {
-    if (event.defaultPrevented || this.plain) return
+  const onDrop = (event: DragEvent) => {
+    if (event.defaultPrevented || plain) return
     event.preventDefault()
-    if (this.locked || this.composing) return
-    const text = event.dataTransfer?.getData("text/plain")
-    if (!text) return
-    const page = this.document as Document & {
-      caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null
-      caretRangeFromPoint?: (x: number, y: number) => Range | null
-    }
-    const position = page.caretPositionFromPoint?.(event.clientX, event.clientY)
-    const range = page.caretRangeFromPoint?.(event.clientX, event.clientY)
-    const node = position?.offsetNode ?? range?.startContainer
-    const offset = position?.offset ?? range?.startOffset
-    if (node === undefined || offset === undefined || !this.input.contains(node)) return
-    const token = (node instanceof Element ? node : node.parentElement)?.closest("[data-composer-token]")
-    const selection = window.getSelection()
-    if (token) {
-      const afterToken = this.document.createRange()
-      afterToken.setStartAfter(token)
-      afterToken.collapse(true)
-      selection?.removeAllRanges()
-      selection?.addRange(afterToken)
-    } else {
-      selection?.collapse(node, offset)
-    }
-    this.input.focus({ preventScroll: true })
-    this.pending = { type: "drop", selection: readSelection(this.input) }
-    insertPlainText(this.input, text)
-    this.publish()
+    const text = event.dataTransfer?.getData("text/plain") ?? ""
+    const range = rangeAt(document, event)
+    if (isBusy() || text === "" || range === null || !input.contains(range.startContainer)) return
+    const token = closestToken(range.startContainer)
+    if (token) range.selectNode(token)
+    collapseAfter(range)
+    input.focus({ preventScroll: true })
+    pending = { type: "drop", selection: readSelection(input) }
+    insertText(input, text)
+    publish()
   }
-}
 
-const controllers = new Map<string, EditorController>()
+  const focusFrom = (event: MouseEvent) => {
+    if (event.defaultPrevented || !(event.target instanceof view.Element) || args.disabled) return
+    const control = event.target.closest(interactive)
+    if (control !== null && control !== root && root.contains(control)) return
+    if (event.type === "mousedown") event.preventDefault()
+    input.focus()
+  }
+
+  const onPress = (event: MouseEvent) => {
+    if (event.target instanceof view.Element && event.target.closest("[data-slot=composer-submit]") !== null) {
+      // Focus stays in the input, so a phone's keyboard stays up from one message to the next.
+      if (event.button === 0 && document.activeElement === input) event.preventDefault()
+    } else if (event.type === "mousedown") focusFrom(event)
+  }
+
+  // Heard on its way up from the item, so a handler on the item itself can cancel it.
+  const onClick = (event: MouseEvent) => {
+    if (event.defaultPrevented || !(event.target instanceof view.Element)) return
+    const id = itemIdOf(args.listId, event.target.closest("[role=option]"))
+    const { enabled, open } = suggestions()
+    const item = enabled.find((item) => item.id === id)
+    if (open && item !== undefined) pick(item)
+    else focusFrom(event)
+  }
+
+  const listen = <K extends keyof HTMLElementEventMap>(
+    node: HTMLElement,
+    names: ReadonlyArray<K>,
+    listener: (event: HTMLElementEventMap[K]) => void
+  ) => names.forEach((name) => node.addEventListener(name, listener, { signal }))
+
+  listen(input, ["focus"], () => {
+    // Before `focusin`, while a drawer that moves its popup for the software keyboard still holds it in
+    // place, so Safari doesn't scroll to an empty input's caret.
+    if (!plain && !isBusy() && readValue(input).length === 0) document.getSelection()?.collapse(input, 0)
+    updateQuery()
+  })
+  listen(input, ["keydown"], onKeyDown)
+  listen(input, ["keyup"], (event) => {
+    if (!event.defaultPrevented) updateQuery()
+  })
+  listen(input, ["blur"], () => {
+    lastSelection = readSelection(input) ?? lastSelection
+    dismissedKey = null
+    setQuery(null)
+  })
+  listen(input, ["beforeinput"], onBeforeInput)
+  listen(input, ["input"], () => publish())
+  listen(input, ["compositionstart"], () => {
+    pending = { type: "composition", selection: readSelection(input) }
+    composing = known
+    setQuery(null)
+    send(ComposerMessage.ChangedComposing({ composing: true }))
+  })
+  listen(input, ["compositionend"], onCompositionEnd)
+  listen(input, ["copy", "cut"], onCopy)
+  listen(input, ["paste"], onPaste)
+  listen(input, ["drop"], onDrop)
+  document.addEventListener("selectionchange", () => {
+    if (document.activeElement !== input || composing !== null) return
+    lastSelection = readSelection(input)
+    updateQuery()
+  }, { signal })
+  listen(root, ["pointerdown", "mousedown"], onPress)
+  listen(root, ["click"], onClick)
+  listen(root, ["submit"], (event) => {
+    if (event.defaultPrevented || event.target !== root) return
+    event.preventDefault()
+    performSubmit()
+  })
+  input.closest("form")?.addEventListener("reset", (event) => {
+    queueMicrotask(() => {
+      if (!event.defaultPrevented && !signal.aborted) reset()
+    })
+  }, { signal })
+
+  // The consumer may leave suggestions out, disable them or draw them beside the list.
+  let lastOptions = ""
+  const reportOptions = () => {
+    const ids = enabledIds()
+    const listed = root.querySelector(`#${CSS.escape(args.listId)}`) !== null
+    const options = JSON.stringify([listed, ids])
+    if (options === lastOptions) return
+    lastOptions = options
+    send(ComposerMessage.ChangedOptions({ ids, listed }))
+  }
+  const optionChanges = new MutationObserver(reportOptions)
+  optionChanges.observe(root, {
+    attributes: true,
+    attributeFilter: ["id", "data-disabled"],
+    childList: true,
+    subtree: true
+  })
+
+  reconcile()
+  reportOptions()
+  const scheduleMeasure = trackLayout(input, root, signal)
+
+  const editor: Editor = {
+    update: (next) => {
+      if (next.highlighted !== args.highlighted) highlighted = next.highlighted
+      args = next
+      if (query !== null && (isLocked(args) || !hasTrigger(query.character))) setQuery(null)
+      reconcile()
+      scheduleMeasure()
+    },
+    submit,
+    reset,
+    insertTrigger,
+    closePopup,
+    close: () => {
+      listening.abort()
+      optionChanges.disconnect()
+      tokens.close()
+      if (editors.get(initial.rootId) === editor) editors.delete(initial.rootId)
+    }
+  }
+  editors.set(initial.rootId, editor)
+  return editor
+}
 
 const TrackComposer = Mount.makeStream(
   "TrackComposer",
-  { args: EditorArgs },
-  (node: HTMLElement, args, changes) =>
+  { args: TrackComposerArgs },
+  (input: HTMLElement, args, changes) =>
     Stream.callback<ComposerMessage>((queue) =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          const controller = new EditorController(node, args, (message) => Queue.offerUnsafe(queue, message))
-          controllers.set(args.rootId, controller)
-          return controller
-        }),
-        (controller) =>
-          Effect.sync(() => {
-            controller.close()
-            if (controllers.get(args.rootId) === controller) controllers.delete(args.rootId)
-          })
-      ).pipe(
-        Effect.flatMap((controller) =>
-          Effect.forkScoped(Stream.runForEach(changes, (next) => Effect.sync(() => controller.update(next))))
+      Effect.gen(function*() {
+        const editor = yield* Effect.acquireRelease(
+          Effect.sync(() => openEditor(input, args, (message) => Queue.offerUnsafe(queue, message))),
+          (editor) => Effect.sync(editor.close)
         )
-      )
-    )
-)
-
-/**
- * Reports which suggestions the composer draws, since the consumer may leave
- * some out, disable them or draw them beside the list, and which one is
- * clicked. The click is heard here, on its way up from the item, so a handler
- * on the item itself can cancel it.
- */
-const TrackComposerOptions = Mount.makeStream(
-  "TrackComposerOptions",
-  { args: Schema.Struct({ rootId: Schema.String, listId: Schema.String }) },
-  (root: HTMLElement, { listId, rootId }) =>
-    Stream.callback<ComposerMessage>((queue) =>
-      Effect.acquireRelease(
-        Effect.sync(() => {
-          let last: string | undefined
-          const report = (): void => {
-            const ids = enabledItemIds(root, listId)
-            const listed = root.querySelector(`#${CSS.escape(listId)}`) !== null
-            const key = JSON.stringify([listed, ids])
-            if (key === last) return
-            last = key
-            Queue.offerUnsafe(queue, ComposerMessage.ChangedOptions({ ids, listed }))
-          }
-          const click = (event: MouseEvent): void => {
-            if (event.defaultPrevented || !(event.target instanceof Element)) return
-            const id = optionItemId(listId, event.target.closest("[role=option]"))
-            if (id !== undefined) Queue.offerUnsafe(queue, ComposerMessage.ClickedItem({ rootId, id }))
-          }
-          const observer = new MutationObserver(report)
-          observer.observe(root, {
-            attributes: true,
-            attributeFilter: ["id", "data-disabled"],
-            childList: true,
-            subtree: true
-          })
-          root.addEventListener("click", click)
-          report()
-          return () => {
-            observer.disconnect()
-            root.removeEventListener("click", click)
-          }
-        }),
-        (stop) => Effect.sync(stop)
-      )
+        yield* Stream.runForEach(changes, (next) => Effect.sync(() => editor.update(next))).pipe(Effect.forkScoped)
+      })
     )
 )
 
 /** Runs `use` on the editor of a composer that is in the page. */
-const withEditor = (rootId: string, use: (editor: EditorController) => void) =>
+const withEditor = (rootId: string, use: (editor: Editor) => void) =>
   Effect.sync(() => {
-    const editor = controllers.get(rootId)
+    const editor = editors.get(rootId)
     if (editor !== undefined) use(editor)
     return Component.noop
   })
 
-const editorArgs = { rootId: Schema.String }
-
-const PickSuggestion = Command.make(
-  "PickSuggestion",
-  { args: { ...editorArgs, id: Schema.String } },
-  ({ id, rootId }) => withEditor(rootId, (editor) => editor.pick(id))
-)
 const InsertTrigger = Command.make(
   "InsertTrigger",
-  { args: { ...editorArgs, character: Schema.String } },
+  { args: { rootId: Schema.String, character: Schema.String } },
   ({ character, rootId }) => withEditor(rootId, (editor) => editor.insertTrigger(character))
 )
 const SubmitDraft = Command.make(
   "SubmitDraft",
-  { args: editorArgs },
+  { args: { rootId: Schema.String } },
   ({ rootId }) => withEditor(rootId, (editor) => editor.submit())
 )
 const ResetDraft = Command.make(
   "ResetDraft",
-  { args: editorArgs },
+  { args: { rootId: Schema.String } },
   ({ rootId }) => withEditor(rootId, (editor) => editor.reset())
 )
 const DismissSuggestions = Command.make(
   "DismissSuggestions",
-  { args: editorArgs },
+  { args: { rootId: Schema.String } },
   ({ rootId }) => withEditor(rootId, (editor) => editor.closePopup())
 )
-
-// --- the component -----------------------------------------------------------------
 
 const ComposerEditorEvents = UiSchema.TaggedEnum({
   Updated: { value: ComposerValue, reason: ChangeReason },
@@ -981,11 +787,13 @@ const ComposerEditorEvents = UiSchema.TaggedEnum({
 
 const flag = (on: boolean): "" | undefined => (on ? "" : undefined)
 
+const idle = { revision: 0, query: null, composing: false, highlighted: null, options: [], listed: false }
+
 /** The headless composer: its parts wire an input, a suggestion list and buttons to one draft. */
 export const ComposerEditor = Html.component({
   name: "ComposerEditor",
   props: Schema.Struct({
-    ...Policy,
+    ...SettingsFields,
     value: Schema.optional(ComposerValue),
     defaultValue: ComposerValue
   }),
@@ -1004,59 +812,37 @@ export const ComposerEditor = Html.component({
   message: ComposerMessage,
   events: ComposerEditorEvents,
   // The query and the edits in flight belong to the page as it is now.
-  restore: (model) => ({
-    ...model,
-    revision: 0,
-    query: null,
-    composing: false,
-    highlighted: null,
-    options: [],
-    listed: false
-  })
+  restore: ({ value }) => ({ value, ...idle })
 }).make({
-  init: ({ props }) => ({
-    value: props.defaultValue,
-    revision: 0,
-    query: null,
-    composing: false,
-    highlighted: null,
-    options: [],
-    listed: false
-  }),
+  init: ({ props }) => ({ value: props.defaultValue, ...idle }),
   update: {
     ChangedValue: ($, { reason, revision, value }) =>
       $.evolve({ revision, ...($.props.value === undefined ? { value } : {}) })
         .emit(ComposerEditorEvents.Updated({ value, reason })),
-    ChangedQuery: ($, { query }) => {
-      const same = query?.key === $.model.query?.key
-      const next = $.evolve({ query })
-      return same
-        ? next
-        : next.emit(ComposerEditorEvents.ChangedQuery({ query: query === null ? null : queryOf(query) }))
-    },
+    ChangedQuery: ($, { query }) =>
+      $.evolve({ query })
+        .emit(ComposerEditorEvents.ChangedQuery({ query: query === null ? null : queryOf(query) })),
     ChangedComposing: ($, { composing }) => $.evolve({ composing }),
     ChangedHighlight: ($, { id }) => $.evolve({ highlighted: id }),
     ChangedOptions: ($, { ids, listed }) => $.evolve({ options: ids, listed }),
-    MovedOverItem: ($, { id }) => $.evolve({ highlighted: id }),
     SelectedAction: ($, { item, query }) => $.emit(ComposerEditorEvents.SelectedAction({ item, query })),
     Submitted: ($, { value }) => $.emit(ComposerEditorEvents.Submitted({ value })),
-    ClickedItem: ($, { id, rootId }) => $.run(PickSuggestion.make({ rootId, id })),
     ClickedSubmit: ($, { rootId }) => $.run(SubmitDraft.make({ rootId })),
     ClickedInsertTrigger: ($, { character, rootId }) => $.run(InsertTrigger.make({ rootId, character })),
     ClickedReset: ($, { rootId }) => $.run(ResetDraft.make({ rootId }))
   },
   parts: (p, model) => {
-    const { defaultValue, value: controlled, ...policy } = p.props
-    const { disabled, readOnly } = policy
+    const { defaultValue, value: controlled, ...settings } = p.props
+    const { disabled, readOnly } = settings
     const value = controlled ?? model.value
     const rootId = p.id("root")
     const listId = p.id("list")
-    const { items, open, trigger } = suggestionsFor(policy, model.query, model.composing)
+    const { items, open, status } = shownSuggestions(settings, model.query, model.composing)
     const listed = open && model.listed
     const { enabled, item: highlighted } = highlightedOf(items, model.options, model.highlighted)
-    const suggests = policy.triggers.length > 0 && !model.composing && !disabled && !readOnly
+    const suggests = settings.triggers.length > 0 && !model.composing && !isLocked(settings)
     const isEmpty = getComposerText(value) === ""
-    const canSubmit = canSubmitDraft(policy, value, model.composing)
+    const canSubmit = canSubmitDraft(settings, value, model.composing)
     return {
       /** Tells this composer's own components apart from another's in the same view. */
       id: p.id("composer"),
@@ -1067,13 +853,11 @@ export const ComposerEditor = Html.component({
       disabled,
       readOnly,
       /** The active trigger's `status`. */
-      status: trigger?.status ?? "ready",
+      status,
       /** Whether the suggestion popup shows. */
       open,
       /** The suggestions that match the query. */
       items,
-      /** The highlighted suggestion's id. */
-      highlightedId: highlighted?.id,
       /** How many suggestions the shown list lets the user pick. */
       suggestionCount: listed ? enabled.length : 0,
       root: p.part(["form", "div"], (b) =>
@@ -1082,7 +866,7 @@ export const ComposerEditor = Html.component({
           "data-swipe-ignore": "",
           "data-disabled": flag(disabled),
           "data-readonly": flag(readOnly)
-        }).onMount(TrackComposerOptions({ rootId, listId }))),
+        })),
       input: p.part(["div", "textarea"], (b, options: {
         readonly placeholder: string | undefined
         readonly renderToken: RenderComposerToken
@@ -1098,7 +882,7 @@ export const ComposerEditor = Html.component({
             "data-placeholder": options.placeholder
           })
           .onMount(TrackComposer({
-            ...policy,
+            ...settings,
             rootId,
             listId,
             value,
@@ -1115,35 +899,36 @@ export const ComposerEditor = Html.component({
             ...(options.placeholder === undefined ? {} : { placeholder: options.placeholder })
           })
           : shared.attrs({
-            contenteditable: String(!disabled && !readOnly),
+            contenteditable: String(!isLocked(settings)),
             "data-empty": flag(isEmpty && !model.composing),
             "aria-autocomplete": suggests ? "list" : undefined,
             "aria-haspopup": suggests ? "listbox" : undefined,
             "aria-controls": listed ? listId : undefined,
             "aria-activedescendant": listed && highlighted !== undefined
-              ? itemElementId(listId, highlighted.id)
+              ? optionId(listId, highlighted.id)
               : undefined
           })
       }),
       list: p.part("div", (b) => b.attrs({ id: listId, role: "listbox", "aria-label": "Suggestions" })),
-      item: p.part("button", (b, item: ComposerItemValue | undefined, itemDisabled: boolean) => {
-        const isHighlighted = item !== undefined && item.id === highlighted?.id
-        const option = b
+      item: p.part("button", (b, item: ComposerItemValue, itemDisabled: boolean) => {
+        const isHighlighted = item.id === highlighted?.id
+        return b
           .attrs({
-            id: item === undefined ? undefined : itemElementId(listId, item.id),
+            id: optionId(listId, item.id),
             role: "option",
             type: "button",
             tabindex: "-1",
-            "aria-selected": isHighlighted ? "true" : "false",
+            "aria-selected": `${isHighlighted}`,
             "data-highlighted": flag(isHighlighted),
             "data-disabled": flag(itemDisabled)
           })
           .disabled(itemDisabled)
           // Focus stays in the input.
           .on("mousedown", () => undefined, { preventDefault: "always" })
-        return item === undefined || itemDisabled
-          ? option
-          : option.on("pointermove", () => isHighlighted ? undefined : ComposerMessage.MovedOverItem({ id: item.id }))
+          .on(
+            "pointermove",
+            () => isHighlighted || itemDisabled ? undefined : ComposerMessage.ChangedHighlight({ id: item.id })
+          )
       }),
       /** A button that submits the draft, when the composer lets it. */
       submit: p.part("button", (b) => b.attr("type", "button").on("click", ComposerMessage.ClickedSubmit({ rootId }))),
@@ -1162,9 +947,10 @@ export const ComposerEditor = Html.component({
 const ComposerPopoverMessage = UiSchema.TaggedEnum({ RequestedClosePopover: {} })
 
 /**
- * The suggestion popup: the kit's popover, placed against the frame. It leaves the focus in the input, and it
- * is no dialog to a screen reader, which is led to the list in it by the input. A component of its own, since
- * the popover asks to close by a message, which the composer answers and not the consumer.
+ * The suggestion popup: the kit's popover, placed against the frame. It leaves
+ * the focus in the input, and it is no dialog to a screen reader, which the
+ * input leads to the list in it. It is a component of its own because the
+ * composer answers when the popover asks to close, and not the consumer.
  */
 export const ComposerPopover = Html.component({
   name: "ComposerPopover",

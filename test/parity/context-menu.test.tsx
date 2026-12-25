@@ -8,7 +8,6 @@ import {
   ContextMenuLinkItem,
   type ContextMenuParts,
   ContextMenuPopup,
-  type ContextMenuPopupOptions,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
   ContextMenuSeparator,
@@ -128,7 +127,7 @@ interface Case {
   readonly popup?: Record<string, unknown>
   /** The kit's props, beside `open`, `items` and `contextMenuDefaults`. */
   readonly props?: Partial<ContextMenuProps>
-  readonly options?: ContextMenuPopupOptions<never>
+  readonly options?: Parameters<typeof ContextMenuPopup<never>>[2]
   /** Attributes of the popup, on both sides. */
   readonly attrs?: Readonly<Record<string, string>>
   readonly interact?: (body: HTMLElement) => Promise<void>
