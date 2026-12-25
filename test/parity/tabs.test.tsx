@@ -21,7 +21,7 @@ import type { ReactNode } from "react"
 import type { Html } from "effect/ui/html"
 import { Tabs, type TabsTab as KitTabsTab, Tooltip } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Badge } from "#ui/badge"
 import { TabsList, TabsPanel, TabsRoot, TabsTab, type TabsSize, type TabsVariant } from "#ui/tabs"
@@ -192,7 +192,10 @@ const check = (result: Awaited<ReturnType<typeof parity>>) => {
 
 /** Draws a case in the dark theme. */
 const inTheDark = () => document.documentElement.classList.add("dark")
-afterEach(() => document.documentElement.classList.remove("dark"))
+afterEach(async () => {
+  document.documentElement.classList.remove("dark")
+  await page.viewport(1280, 800)
+})
 
 describe("tabs", () => {
   it("default (p-tabs-1)", async () => {
@@ -434,6 +437,58 @@ describe("tabs", () => {
   it("tabs with tooltips, one open (p-tabs-13)", async () => {
     const result = await withTooltips("tab-2")
     check(result)
+  })
+
+  for (const open of [false, true]) {
+    it(`a tooltip called around the tabs, so its tab stays the list's child, ${open ? "open" : "closed"}`, async () => {
+      const result = await parity({
+        reference: (
+          <CossTooltipProvider>
+            <div className="flex h-96 items-center">
+              <CossTabs value="a">
+                <CossTabsList variant="underline">
+                  <CossTabsTab value="a">A</CossTabsTab>
+                  <CossTooltip open={open}>
+                    <CossTooltipTrigger render={<CossTabsTab value="b" />}>B</CossTooltipTrigger>
+                    <CossTooltipPopup align="start">Second</CossTooltipPopup>
+                  </CossTooltip>
+                </CossTabsList>
+                <CossTabsPanel value="a">{content("A")}</CossTabsPanel>
+              </CossTabs>
+            </div>
+          </CossTooltipProvider>
+        ),
+        effect: (h) =>
+          h.div.class("flex h-96 items-center").children(
+            Tabs(h, {
+              props: { value: "a", tabs: [{ value: "a" }, { value: "b" }] },
+              onEmit: ignore,
+              view: (parts) =>
+                Tooltip(h, {
+                  props: { open, align: "start", ...tooltipDefaults },
+                  onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                  view: (tooltip) =>
+                    TabsRoot(h, parts).children(
+                      TabsList(h, parts, { variant: "underline" }).children(
+                        TabsTab(h, parts, { value: "a" }).children("A"),
+                        TabsTab(h, parts, { value: "b", element: TooltipTrigger(h, tooltip) }).children("B")
+                      ),
+                      TabsPanel(h, parts, { value: "a" })?.children(effectContent(h, "A")),
+                      TooltipPopup(h, tooltip).children("Second")
+                    )
+                })
+            })
+          ),
+        // The popup is compared in the tooltip's own test: here its picture is enough.
+        scope: "[data-slot=tabs-list]"
+      })
+      check(result)
+    })
+  }
+
+  it("on a small screen", async () => {
+    await page.viewport(400, 800)
+    check(await parity(particle({ value: "tab-2" }, withIcons)))
   })
 
   for (const size of ["sm", "default", "lg"] as const) {

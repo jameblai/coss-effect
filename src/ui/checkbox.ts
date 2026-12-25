@@ -35,15 +35,20 @@ const mark = <Msg>(h: Html.H<Msg>, d: string) =>
 export interface CheckboxOptions<Msg> {
   /** Tells two checkboxes drawn by one view apart. */
   readonly key?: string | undefined
-  /** `checked`, `indeterminate`, `disabled`, the form field, and inside a `CheckboxGroup`, `value` or `parent`. */
+  /**
+   * `checked`, `indeterminate`, `disabled`, `required`, `readOnly`, the form
+   * field, the `id` a label points at, and inside a `CheckboxGroup`, `value`
+   * or `parent`.
+   */
   readonly props?: CheckboxProps | undefined
   /** The message a click sends, from the value the user asked for. */
   readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<Msg> | undefined) | undefined
   readonly class?: string | undefined
   /**
-   * The caller's `h.button`, to give the box an `id`, an `aria-label` or
+   * The caller's `h.button`, to give the box an `aria-label` or
    * `aria-invalid`, or to draw it on a field's control:
-   * `Checkbox(h, { element: h.button.attr("id", "terms") })`.
+   * `Checkbox(h, { element: h.button.attr("aria-label", "Select row") })`,
+   * `Checkbox(h, { element: field.control(h.button), props: { checked, disabled: field.disabled } })`.
    */
   readonly element?: Html.Element<Msg, never, Html.EventsOf<"button">, HTMLButtonElement, "button"> | undefined
 }

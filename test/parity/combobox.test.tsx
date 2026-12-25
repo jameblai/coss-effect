@@ -407,7 +407,7 @@ describe("combobox input", () => {
                     "Select an item..."
                   ),
                   described && FieldDescription(h, field).children("One only."),
-                FieldError(h, field)?.children("Please select a item.")
+                  FieldError(h, field)?.children("Please select a item.")
                 )
             })
         })
@@ -1068,6 +1068,21 @@ describe("combobox chips", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("focused and open, in the dark theme", async () => {
+    document.documentElement.classList.add("dark")
+    try {
+      const result = await chipsCase({
+        selected: [apple, strawberry],
+        open: true,
+        interact: async (body) => body.querySelector<HTMLElement>("[data-slot=combobox-chips-input]")!.focus()
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    } finally {
+      document.documentElement.classList.remove("dark")
+    }
+  })
+
   it("invalid, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
     try {
@@ -1188,6 +1203,27 @@ describe("combobox chips", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
+
+  it("open, with an addon and a padding of the input's own", async () => {
+    const result = await chipsCase({ selected: [apple, strawberry], addon: true, inputClass: "ps-6", open: true })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a remove button, hovered", async () => {
+    const result = await chipsCase({
+      selected: [apple, strawberry],
+      interact: (body) => userEvent.hover(body.querySelector("[data-slot=combobox-chip-remove]")!)
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("open, inside a styled ancestor", async () => {
+    const result = await chipsCase({ selected: [apple], open: true, width: `w-80 p-4 ${styledAncestor}` })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
 })
 
 describe("combobox with its input in the popup", () => {
@@ -1200,11 +1236,12 @@ describe("combobox with its input in the popup", () => {
     readonly value?: Item
     readonly disabled?: boolean
     readonly multiple?: ReadonlyArray<Item>
+    readonly around?: string
   }
   const pickerCase = (c: PickerCase) =>
     parity({
       reference: (
-        <div className="w-80 p-4">
+        <div className={`w-80 p-4 ${c.around ?? ""}`}>
           <CossCombobox
             defaultValue={(c.multiple ?? c.value ?? null) as never}
             disabled={c.disabled}
@@ -1260,7 +1297,7 @@ describe("combobox with its input in the popup", () => {
           },
           onEmit: ignore,
           view: (combobox) =>
-            h.div.class("w-80 p-4").children(
+            h.div.class(`w-80 p-4 ${c.around ?? ""}`).children(
               c.look === "plain"
                 ? ComboboxTrigger(h, combobox).children(ComboboxValue(h, combobox))
                 : c.look === "button"
@@ -1315,6 +1352,23 @@ describe("combobox with its input in the popup", () => {
     const result = await pickerCase({ look: "button", open: true, value: apple })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
+  })
+
+  it("open, inside a styled ancestor", async () => {
+    const result = await pickerCase({ around: styledAncestor, look: "button", open: true, value: apple })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("open, in the dark theme", async () => {
+    document.documentElement.classList.add("dark")
+    try {
+      const result = await pickerCase({ look: "select", multiple: [apple, banana], open: true })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    } finally {
+      document.documentElement.classList.remove("dark")
+    }
   })
 
   it("open, from a select button", async () => {

@@ -263,6 +263,14 @@ const expectSame = (result: ParityResult) => {
   expect(result.rendered).toEqual([])
 }
 
+// The open trigger has a name, by which the popup over it finds how wide it is. A name draws nothing.
+const named = "div > select-trigger: anchor-name \"none\" is \"--select-trigger\""
+
+const expectSameOpen = (result: ParityResult) => {
+  expect(result.pixels).toEqual([])
+  expect(result.rendered).toEqual([named])
+}
+
 const CableIcon = (h: Html.H<never>) =>
   Icon(h, "cable", [
     ["path", { d: "M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z" }],
@@ -322,16 +330,19 @@ describe("select trigger", () => {
     expectSame(result)
   })
 
-  it("focused from the keyboard, and invalid", async () => {
-    for (const invalid of [{}, { "aria-invalid": "true" }]) {
-      const result = await closedCase({ trigger: { "aria-label": "Select framework", ...invalid } }, {
-        // With the focus on the trigger, the reference draws its closed popup too, hidden.
-        scope: "[data-slot=select-trigger]",
-        interact: async () => {
-          await userEvent.tab()
-        }
-      })
-      expectSame(result)
+  it("focused from the keyboard, and invalid, light and dark", async () => {
+    for (const dark of [false, true]) {
+      document.documentElement.classList.toggle("dark", dark)
+      for (const invalid of [{}, { "aria-invalid": "true" }]) {
+        const result = await closedCase({ trigger: { "aria-label": "Select framework", ...invalid } }, {
+          // With the focus on the trigger, the reference draws its closed popup too, hidden.
+          scope: "[data-slot=select-trigger]",
+          interact: async () => {
+            await userEvent.tab()
+          }
+        })
+        expectSame(result)
+      }
     }
   })
 
@@ -483,6 +494,24 @@ describe("select button", () => {
     }
   })
 
+  it("focused, disabled, invalid and dark", async () => {
+    const button = (attrs: { readonly "aria-invalid"?: "true" }, disabled: boolean) => ({
+      reference: <CossSelectButton {...attrs} className="w-64" disabled={disabled}>Options</CossSelectButton>,
+      effect: (h: Html.H<never>) =>
+        SelectButton(h, {
+          class: "w-64",
+          element: h.button.attrs({ type: "button", ...attrs }).disabled(disabled)
+        }).children("Options")
+    })
+    for (const dark of [false, true]) {
+      document.documentElement.classList.toggle("dark", dark)
+      expectSame(await parity(button({}, false)))
+      expectSame(await parity(button({}, true)))
+      expectSame(await parity(button({ "aria-invalid": "true" }, false)))
+      expectSame(await parity({ ...button({}, false), interact: () => userEvent.tab() }))
+    }
+  })
+
   it("as the trigger of another popup", async () => {
     const result = await parity({
       reference: (
@@ -517,40 +546,34 @@ describe("select button", () => {
 describe("select popup over the trigger", () => {
   it("the first item selected", async () => {
     const result = await openCase({})
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("dark", async () => {
     document.documentElement.classList.add("dark")
     const result = await openCase({ value: "vite" })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("another item selected, and another highlighted", async () => {
     const result = await openCase({ value: "vite" }, () => userEvent.keyboard("{Home}"))
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("nothing selected, a small trigger", async () => {
     const result = await openCase({ placeholder: "Select framework", size: "sm", value: null })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("nothing selected, a large trigger", async () => {
     const result = await openCase({ placeholder: "Select framework", size: "lg", value: null })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("on a small screen", async () => {
     await resize(400, 800)
     const result = await openCase({ value: "vite" })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("groups, labels and separators", async () => {
@@ -587,8 +610,7 @@ describe("select popup over the trigger", () => {
         ]
       }
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("an item for no value: `null` in the reference, an empty string in the kit", async () => {
@@ -601,16 +623,14 @@ describe("select popup over the trigger", () => {
       effect: (h) => Drawn(h, {})
     })
     expect(result.effectHtml).toContain("data-placeholder")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("disabled items", async () => {
     const result = await openCase({
       items: [...frameworks, { disabled: true, label: "Remix (coming soon)", value: "remix" }, { label: "Nuxt", value: "nuxt" }]
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("items and value with icons", async () => {
@@ -635,8 +655,7 @@ describe("select popup over the trigger", () => {
       drawItem: { coss, effect },
       drawValue: { coss: coss(items[1]!), effect: (h) => effect(h, items[1]!) }
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("two-line items in a taller trigger", async () => {
@@ -664,8 +683,7 @@ describe("select popup over the trigger", () => {
       drawItem: { coss, effect },
       drawValue: { coss: coss(items[2]!), effect: (h) => effect(h, items[2]!) }
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("avatars, and items with a class", async () => {
@@ -713,8 +731,7 @@ describe("select popup over the trigger", () => {
       expect(html.match(/data-slot="avatar-image"/g)).toHaveLength(3)
       expect(html).not.toContain("avatar-fallback")
     }
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   const many = Array.from({ length: 80 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
@@ -730,27 +747,23 @@ describe("select popup over the trigger", () => {
 
   it("a long list on option-1: scroll arrows down", async () => {
     const result = await longList("option-1", ["down"])
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("a long list on option-40: scroll arrows up and down", async () => {
     const result = await longList("option-40", ["up", "down"])
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("a long list on option-80: scroll arrows up", async () => {
     const result = await longList("option-80", ["up"])
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("too close to the top of the page: next to the trigger instead", async () => {
     const result = await openCase({ frame: "mx-auto w-64" })
     expect(result.effectHtml).toContain("data-side=\"bottom\"")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 })
 
@@ -778,12 +791,13 @@ describe("select popup right to left", () => {
           })
           expect(result.effectHtml).toContain(`data-side="${over ? "none" : "bottom"}"`)
           expect(result.pixels).toEqual([])
-          // At the page's edge the reference also works out a place above the trigger, which it doesn't use while the
-          // popup covers the trigger. The list's `max-height` is as long as before, and nothing is cut off.
+          // The trigger's name, as above. At the page's edge the reference also works out a place above the trigger, which
+          // it doesn't use while the popup covers the trigger. The list's `max-height` is as long as before, and nothing
+          // is cut off.
           expect(result.rendered).toEqual(
             over && place === "start"
-              ? ["div[2] > select-positioner > select-popup: --available-height \"215px\" is \"535px\""]
-              : []
+              ? [named, "div[2] > select-positioner > select-popup: --available-height \"215px\" is \"535px\""]
+              : [named]
           )
         })
       }
@@ -791,40 +805,77 @@ describe("select popup right to left", () => {
   }
 })
 
-// The kit lines the popup up with the value before it writes `--anchor-width`, and the popup, which hangs from its left
-// edge, then widens to that. `SelectPopup` gives it a width beforehand from the kit's `--item-aligned-width`, which
-// knows neither the padding of a small trigger nor what is drawn before the value.
-describe("right to left over the trigger, where the kit's own width falls short", () => {
+// Where the popup sits follows from its width, which the kit reads before the options have the width of the trigger.
+describe("select popup over the trigger, in its place whatever the trigger holds", () => {
   afterEach(() => document.documentElement.removeAttribute("dir"))
 
-  const rightToLeft = (c: Case) => {
-    document.documentElement.dir = "rtl"
-    drawn = { value: "vite", ...c }
-    return parity({
-      effect: (h) => Drawn(h, {}),
-      interact: openWithKeyboard,
-      reference: <CossDirectionProvider direction="rtl">{drawReference(drawn)}</CossDirectionProvider>
+  const icon = { coss: <CossCableIcon aria-hidden="true" />, effect: CableIcon }
+  const long = [{ label: "A framework with quite a long name, longer than its trigger", value: "vite" }]
+  const many = Array.from({ length: 80 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
+
+  // The last is the reference's `--available-height` at the page's start, as in the cases above, and the port's.
+  const cases: ReadonlyArray<readonly [name: string, c: Case, heights?: readonly [string, string]]> = [
+    ["a small trigger", { size: "sm" }, ["217px", "537px"]],
+    ["a large trigger", { size: "lg" }, ["213px", "533px"]],
+    ["an icon before the value", { before: icon }, ["215px", "535px"]],
+    ["a small trigger with an icon", { before: icon, size: "sm" }, ["217px", "537px"]],
+    ["an option longer than the trigger", { before: icon, items: long }],
+    ["a long list with scroll arrows", { before: icon, items: many, value: "option-40" }]
+  ]
+  const places = [["start", "me-auto"], ["center", "mx-auto"], ["end", "ms-auto"]] as const
+
+  for (const dir of ["ltr", "rtl"] as const) {
+    for (const [name, c, heights] of cases) {
+      it(`${dir}: ${name}, in the middle and against both edges of the page`, async () => {
+        document.documentElement.dir = dir
+        for (const [place, margin] of places) {
+          drawn = { value: "vite", ...c, frame: `${margin} flex h-[30rem] w-48 items-center` }
+          const result = await parity({
+            effect: (h) => Drawn(h, {}),
+            interact: openWithKeyboard,
+            reference: <CossDirectionProvider direction={dir}>{drawReference(drawn)}</CossDirectionProvider>
+          })
+          expect(result.effectHtml).toContain("data-side=\"none\"")
+          expect(result.pixels).toEqual([])
+          expect(result.rendered, place).toEqual(
+            place === "start" && heights !== undefined
+              ? [named, `div[2] > select-positioner > select-popup: --available-height "${heights[0]}" is "${heights[1]}"`]
+              : [named]
+          )
+        }
+      })
+    }
+
+    // A container query, a scroll area and a transform around the trigger each change what a name can be seen from.
+    it(`${dir}: in a scrolling container that queries its own size`, async () => {
+      document.documentElement.dir = dir
+      drawn = {
+        before: icon,
+        frame: "@container mx-auto flex h-[30rem] w-48 translate-x-3 items-center overflow-auto",
+        size: "sm",
+        value: "vite"
+      }
+      const result = await parity({
+        effect: (h) => Drawn(h, {}),
+        interact: openWithKeyboard,
+        reference: <CossDirectionProvider direction={dir}>{drawReference(drawn)}</CossDirectionProvider>
+      })
+      expect(result.effectHtml).toContain("data-side=\"none\"")
+      expectSameOpen(result)
+    })
+
+    it(`${dir}: as wide as a small screen, with an icon`, async () => {
+      await resize(400, 800)
+      document.documentElement.dir = dir
+      drawn = { before: icon, frame: "mx-4 flex h-[30rem] items-center", value: "vite" }
+      const result = await parity({
+        effect: (h) => Drawn(h, {}),
+        interact: openWithKeyboard,
+        reference: <CossDirectionProvider direction={dir}>{drawReference(drawn)}</CossDirectionProvider>
+      })
+      expectSameOpen(result)
     })
   }
-  const popupBox = (result: ParityResult) => result.rendered.filter((line) => line.includes("select-popup: box"))
-
-  it("a small trigger: the popup is 2px wider", async () => {
-    const result = await rightToLeft({ size: "sm" })
-    expect(popupBox(result)).toMatchInlineSnapshot(`
-      [
-        "div[2] > select-positioner > select-popup: box 509,193 286×94 is 507,193 288×94",
-      ]
-    `)
-  })
-
-  it("a trigger with an icon before the value: the popup is off by the icon and its gap", async () => {
-    const result = await rightToLeft({ before: { coss: <CossCableIcon aria-hidden="true" />, effect: CableIcon } })
-    expect(popupBox(result)).toMatchInlineSnapshot(`
-      [
-        "div[2] > select-positioner > select-popup: box 483,193 286×94 is 507,193 286×94",
-      ]
-    `)
-  })
 })
 
 describe("select popup in text styled another way", () => {
@@ -834,14 +885,12 @@ describe("select popup in text styled another way", () => {
 
   it("over the trigger", async () => {
     const result = await openCase({ frame: `${middle} ${styled}` })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("next to the trigger", async () => {
     const result = await openCase({ frame: `${middle} ${styled}`, placement: { alignItemWithTrigger: false } })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 })
 
@@ -852,44 +901,37 @@ describe("select popup next to the trigger", () => {
 
   it("bottom, start", async () => {
     const result = await placed("bottom", "start")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("bottom, center", async () => {
     const result = await placed("bottom", "center")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("bottom, end", async () => {
     const result = await placed("bottom", "end")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("top, start", async () => {
     const result = await placed("top", "start")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("left, start", async () => {
     const result = await placed("left", "start")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("right, end", async () => {
     const result = await placed("right", "end")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("with its own offsets and no class", async () => {
     const result = await openCase({ placement: { alignItemWithTrigger: false, alignOffset: 6, sideOffset: 10 } })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("several values", async () => {
@@ -898,8 +940,7 @@ describe("select popup next to the trigger", () => {
       value: ["vite", "astro"],
       drawValue: { coss: "Vite (+1 more)", effect: () => ["Vite (+1 more)"] }
     })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("several values, joined by their labels, and none", async () => {
@@ -913,8 +954,7 @@ describe("select popup next to the trigger", () => {
     const result = await openCase({ items, placement: { alignItemWithTrigger: false }, value: "option-40" }, scrollList(900))
     expect(result.effectHtml).toContain("select-scroll-up-arrow")
     expect(result.effectHtml).toContain("select-scroll-down-arrow")
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    expectSameOpen(result)
   })
 
   it("SelectContent is SelectPopup", () => {

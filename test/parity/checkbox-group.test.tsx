@@ -8,12 +8,11 @@ import {
 } from "@coss/ui/components/field"
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
 import { Label as CossLabel } from "@coss/ui/components/label"
-import { CheckboxGroup, Field, Fieldset } from "effect/ui/kit"
+import { CheckboxGroup, Field } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { Checkbox } from "#ui/checkbox"
 import { CheckboxGroupRoot } from "#ui/checkbox-group"
-import { FieldItem, FieldLabel, FieldRoot } from "#ui/field"
-import { FieldsetLegend } from "#ui/fieldset"
+import { FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
 import { Label } from "#ui/label"
 import { parity } from "../support/parity.tsx"
 
@@ -386,7 +385,7 @@ describe("checkbox-group", () => {
     `)
   })
 
-  it("in a field drawn as a fieldset with a legend", async () => {
+  it("in a field, under a legend", async () => {
     const result = await parity({
       reference: (
         <CossField name="frameworks" render={(props) => <CossFieldset {...props} />}>
@@ -407,39 +406,38 @@ describe("checkbox-group", () => {
         Field(h, {
           props: { filled: true },
           view: (field) =>
-            Fieldset(h, {
-              props: {},
-              view: (fieldset) =>
-                FieldRoot(h, field, { element: fieldset.root(h.fieldset) }).children(
-                  FieldsetLegend(h, fieldset, { class: "font-medium text-sm" }).children("Frameworks"),
-                  CheckboxGroup(h, {
-                    props: { value: ["next"], name: "frameworks" },
-                    onEmit: ignore,
-                    view: (checkboxGroup) =>
-                      field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
-                        frameworks.map((framework) =>
-                          FieldItem(h, field).children(
-                            FieldLabel(h, field, { for: null }).children(
-                              Checkbox(h, {
-                                key: framework.id,
-                                props: { value: framework.id },
-                                element: field.member(h.button)
-                              }),
-                              framework.name
-                            )
-                          )
+            FieldRoot(h, field).children(
+              FieldLegend(h, field, { class: "text-sm sm:text-sm" }).children("Frameworks"),
+              CheckboxGroup(h, {
+                props: { value: ["next"], name: "frameworks" },
+                onEmit: ignore,
+                view: (checkboxGroup) =>
+                  field.group(CheckboxGroupRoot(h, checkboxGroup)).children(
+                    frameworks.map((framework) =>
+                      FieldItem(h).children(
+                        FieldLabel(h, field, { for: null }).children(
+                          Checkbox(h, {
+                            key: framework.id,
+                            props: { value: framework.id },
+                            element: field.member(h.button)
+                          }),
+                          framework.name
                         )
                       )
-                  })
-                )
-            })
+                    )
+                  )
+              })
+            )
         })
     })
     expect(result.pixels).toEqual([])
-    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
-    // the span's is on a line of text.
+    // coss draws a <fieldset>, which has a smallest width and an isolated direction of its own. For the rest, the
+    // kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where the
+    // span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "field: min-inline-size, min-width "min-content" is "0px"",
+        "field: unicode-bidi "normal" is "isolate"",
         "field > div > field-item[1] > field-label > checkbox: appearance "none" is "button"",
         "field > div > field-item[1] > field-label > checkbox: text-align "start" is "center"",
         "field > div > field-item[1] > field-label > checkbox: vertical-align "baseline" is "1px"",
@@ -480,7 +478,7 @@ describe("checkbox-group", () => {
                 view: (checkboxGroup) =>
                   field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
                     frameworks.map((framework) =>
-                      FieldItem(h, field).children(
+                      FieldItem(h).children(
                         FieldLabel(h, field, { for: null }).children(
                           Checkbox(h, {
                             key: framework.id,
@@ -542,7 +540,7 @@ describe("checkbox-group", () => {
                   .attr("aria-label", "Frameworks")
                   .children(
                     frameworks.map((framework) =>
-                      FieldItem(h, field).children(
+                      FieldItem(h).children(
                         FieldLabel(h, field, { for: null }).children(
                           Checkbox(h, {
                             key: framework.id,

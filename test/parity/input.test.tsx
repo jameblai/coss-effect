@@ -1,7 +1,7 @@
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { afterEach, describe, expect, it } from "vitest"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { Input } from "#ui/input"
 import { Label } from "#ui/label"
 import { parity } from "../support/parity.tsx"
@@ -94,6 +94,37 @@ describe("input", () => {
     const result = await parity({
       reference: <CossInput aria-label="Search" placeholder="Search…" type="search" />,
       effect: (h) => Input(h).attrs({ "aria-label": "Search", placeholder: "Search…", type: "search" })
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  for (const state of ["focused", "hovered"] as const) {
+    it(`search with a value, ${state}, without the browser's clear button`, async () => {
+      const result = await parity({
+        reference: <CossInput aria-label="Search" defaultValue="coss" type="search" />,
+        effect: (h) => Input(h).attrs({ "aria-label": "Search", type: "search", value: "coss" }),
+        interact: (body) =>
+          state === "focused" ? focusInput(body) : userEvent.hover(body.querySelector("[data-slot=input]")!)
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("file, dark and disabled", async () => {
+    const result = await parity({
+      reference: (
+        <div className="dark">
+          <CossInput aria-label="File" type="file" />
+          <CossInput aria-label="Disabled file" disabled type="file" />
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("dark").children(
+          Input(h).attrs({ "aria-label": "File", type: "file" }),
+          Input(h).attrs({ "aria-label": "Disabled file", disabled: "", type: "file" })
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

@@ -11,7 +11,7 @@ interface ClassOption {
 }
 
 export interface FieldRootOptions<E> extends ClassOption {
-  /** The caller's element, to draw the root on another part: `fieldset.root(h.fieldset)`. `h.div` when left out. */
+  /** The caller's element, to draw the root as another tag or on another part: `fieldset.root(h.fieldset)`. `h.div` when left out. */
   readonly element?: E | undefined
 }
 
@@ -39,12 +39,10 @@ export interface FieldRootOptions<E> extends ClassOption {
  * The field doesn't validate. Check the value in `update` and pass the outcome
  * as `invalid` to the kit's `props`, or spread `fieldValidationProps` there.
  *
- * A control made of several, such as a one-time code or a range slider, goes
- * on `field.group` with a `FieldLegend`. A group of checkboxes or radios under
- * a legend is a field on a fieldset's root,
- * `FieldRoot(h, field, { element: fieldset.root(h.fieldset) })`, with a
- * `FieldsetLegend`, the group's root in `field.focusWithin` and a `FieldItem`
- * for each option. A select is named by its own `SelectLabel`, in a root on
+ * A control made of several goes on `field.group`, each of them on
+ * `field.member`, and a `FieldLegend` names it: a one-time code, a range
+ * slider, or a group of checkboxes or radios, which `FieldItem` shows. A
+ * select is named by its own `SelectLabel`, in a root on
  * `field.focusWithin(FieldRoot(h, field))`, with its trigger on `field.member`.
  */
 export const FieldRoot = <Msg, E extends Styleable = ReturnType<Html.H<Msg>["div"]["attr"]>>(
@@ -68,18 +66,17 @@ export interface FieldLabelOptions extends ClassOption {
 /**
  * The label of the control drawn on `field.control`. It dims while the field,
  * or the `FieldItem` around it, is disabled. In a `FieldItem`, wrap it around
- * the item's own checkbox or radio with `for: null`.
+ * the item's own checkbox or radio with `for: null`, or point it at the `id`
+ * of the one beside it.
  */
 export const FieldLabel = <Msg>(h: Html.H<Msg>, field: FieldParts, options: FieldLabelOptions = {}) => {
-  const element = field.label(
-    styled(h.label, "field-label", label, "in-[[data-slot=field-item][data-disabled]]:opacity-64", options.class)
-  )
+  const element = field.label(styled(h.label, "field-label", label, options.class))
   return options.for === undefined ? element : element.attr("for", options.for ?? undefined)
 }
 
 /**
  * The name of a field whose control is a `field.group`, such as a one-time
- * code. It looks like a `FieldLabel`.
+ * code or a group of radios. It looks like a `FieldLabel`.
  */
 export const FieldLegend = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>
   field.legend(styled(h.div, "field-legend", label, options.class))
@@ -91,25 +88,37 @@ export interface FieldItemOptions extends ClassOption {
 
 /**
  * One option of a checkbox or radio group in the field. Its label goes around
- * its control, with `for: null`, and the control goes on `field.member`. The
- * group's root around the items goes in `field.focusWithin`, so the field
- * knows when it is focused and left.
+ * its control, with `for: null`, and the control goes on `field.member`:
  *
  * ```ts
- * field.focusWithin(RadioGroupRoot(h, radioGroup)).children(
- *   FieldItem(h, field).children(
- *     FieldLabel(h, field, { for: null }).children(
- *       Radio(h, radioGroup, { value: "pro", element: field.member(h.button) }),
- *       " Pro"
- *     )
- *   )
+ * FieldRoot(h, field).children(
+ *   FieldLegend(h, field).children("Plan"),
+ *   RadioGroup(h, {
+ *     props: { value, items, invalid: field.invalid, disabled: field.disabled },
+ *     onEmit,
+ *     view: (radioGroup) =>
+ *       field.group(RadioGroupRoot(h, radioGroup)).children(
+ *         items.map(({ label, value }) =>
+ *           FieldItem(h).children(
+ *             FieldLabel(h, field, { for: null }).children(
+ *               Radio(h, radioGroup, { value, element: field.member(h.button) }),
+ *               label
+ *             )
+ *           )
+ *         )
+ *       )
+ *   })
  * )
  * ```
  */
-export const FieldItem = <Msg>(h: Html.H<Msg>, field: FieldParts, options: FieldItemOptions = {}) => {
-  const item = field.root(styled(h.div, "field-item", "flex", options.class))
-  return options.disabled === true ? item.attr("data-disabled", "") : item
-}
+export const FieldItem = <Msg>(h: Html.H<Msg>, options: FieldItemOptions = {}) =>
+  styled(
+    h.div,
+    "field-item",
+    "flex",
+    options.disabled === true && "**:data-[slot=field-label]:opacity-64",
+    options.class
+  )
 
 /** Help text under the control. Needs `described: true` in the field's props, so the control points at it. */
 export const FieldDescription = <Msg>(h: Html.H<Msg>, field: FieldParts, options: ClassOption = {}) =>

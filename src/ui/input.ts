@@ -16,7 +16,11 @@ export type InputOptions<Msg, R = never> = {
   readonly element?: InputElement<Msg, R> | undefined
 } & (
   | {
-    /** `value` and `disabled`. Leave `props` out for an input that keeps what the user types. */
+    /**
+     * `value` and `disabled`, which counts here only: one chained on the
+     * result is dropped. Leave `props` out for an input that keeps what the
+     * user types.
+     */
     readonly props: InputProps
     /** The message an edit sends, from the value the user left in the field. */
     readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<Msg> | undefined) | undefined

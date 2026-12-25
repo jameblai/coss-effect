@@ -13,8 +13,8 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { ToggleGroup, Tooltip, type TooltipProps, TooltipProvider } from "effect/ui/kit"
-import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon } from "lucide-react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
@@ -28,16 +28,8 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // The trigger sits in the middle of a tall box, so the popup fits on every side.
 const frame = "flex h-96 items-center justify-center"
 
-// The theme names its fonts by variables an app sets on <html>. Without them, `font-mono` changes nothing.
 const root = document.documentElement
-beforeEach(() => {
-  root.style.setProperty("--font-sans", "Arial, sans-serif")
-  root.style.setProperty("--font-mono", "Courier New, monospace")
-})
-afterEach(() => {
-  root.removeAttribute("style")
-  root.classList.remove("dark")
-})
+afterEach(() => root.classList.remove("dark"))
 
 interface Case {
   readonly frame?: string
@@ -82,6 +74,9 @@ const ItalicIcon = <Msg,>(h: Html.H<Msg>) =>
     ["line", { x1: "14", x2: "5", y1: "20", y2: "20" }],
     ["line", { x1: "15", x2: "9", y1: "4", y2: "20" }]
   ])
+
+const UnderlineIcon = <Msg,>(h: Html.H<Msg>) =>
+  Icon(h, "underline", [["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }], ["line", { x1: "4", x2: "20", y1: "20", y2: "20" }]])
 
 const HintMessage = UiSchema.TaggedEnum({ RequestedOpenHint: {}, RequestedCloseHint: {} })
 
@@ -248,6 +243,19 @@ describe("tooltip", () => {
 
   it("right", async () => {
     const result = await openCase({ popup: { side: "right" }, props: { side: "right" } })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+      ]
+    `)
+  })
+
+  it("right, aligned to the start", async () => {
+    const result = await openCase({ popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -487,12 +495,94 @@ describe("tooltip", () => {
                   )
               })
           })
-        )
+        ),
+      // The closed tooltip's popup is in the page too, so the open ones are paired by name: they are the first.
+      scope: ["[data-slot=toggle-group]", "[data-slot=tooltip-popup]"]
     })
     expect(result.pixels).toEqual([])
-    // The closed tooltip's popup is in the page too, so the two sides have another number of them and only the
-    // group and its items pair.
-    expect(result.rendered).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: inset-inline-end, right "-0.015625px" is "0px"",
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "42.0312px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "20.999999999999975px calc(100% + 4px)" is "21px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+      ]
+    `)
+  })
+
+  it("one popup for several toggle group items, above the last", async () => {
+    const formats = [
+      { value: "bold", hint: "Make text bold", coss: <CossBoldIcon aria-hidden="true" />, icon: BoldIcon },
+      { value: "italic", hint: "Apply italic formatting to text", coss: <CossItalicIcon aria-hidden="true" />, icon: ItalicIcon },
+      { value: "underline", hint: "Underline text", coss: <CossUnderlineIcon aria-hidden="true" />, icon: UnderlineIcon }
+    ]
+    const gap = "after:absolute after:left-full after:h-full after:w-1"
+    const handle = CossTooltipCreateHandle<string>()
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossTooltipProvider>
+            <CossToggleGroup defaultValue={["bold"]} multiple>
+              {formats.map(({ coss, hint, value }) => (
+                <CossTooltipTrigger
+                  className={gap}
+                  handle={handle}
+                  id={value}
+                  key={value}
+                  payload={hint}
+                  render={<CossToggleGroupItem aria-label={value} value={value} />}
+                >
+                  {coss}
+                </CossTooltipTrigger>
+              ))}
+            </CossToggleGroup>
+            <CossTooltip handle={handle} open triggerId="underline">
+              {({ payload }) => (
+                <CossTooltipPopup><span>{payload}</span></CossTooltipPopup>
+              )}
+            </CossTooltip>
+          </CossTooltipProvider>
+        </div>
+      ),
+      effect: (h) =>
+        Tooltip(h, {
+          props: { open: true, triggerId: "underline", ...tooltipDefaults },
+          onEmit: ignore,
+          view: (tooltip) =>
+            h.div.class(frame).children(
+              ToggleGroup(h, {
+                props: { value: ["bold"], multiple: true, items: formats.map(({ value }) => ({ value })) },
+                onEmit: () => undefined,
+                view: (toggleGroup) =>
+                  ToggleGroupRoot(h, toggleGroup).children(
+                    formats.map(({ icon, value }) =>
+                      ToggleGroupItem(h, toggleGroup, {
+                        value,
+                        element: TooltipTrigger(h, tooltip, { class: gap, element: h.button.id(value) })
+                      }).attr("aria-label", value).children(icon(h).attr("aria-hidden", "true"))
+                    )
+                  )
+              }),
+              TooltipPopup(h, tooltip).children(
+                h.span.children(formats.find(({ value }) => value === tooltip.triggerId)?.hint ?? "")
+              )
+            )
+        })
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
+        "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
+        "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "92.0469px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "46.00000000000003px calc(100% + 4px)" is "46px calc(100% + 4px)"",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+      ]
+    `)
   })
 
   it("one popup for several triggers, on the side", async () => {

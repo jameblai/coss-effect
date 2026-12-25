@@ -97,7 +97,9 @@ export interface SheetPopupOptions extends ClassOption {
  * The kit `Dialog`'s `keepMounted` prop keeps it in the document, hidden.
  *
  * Another sheet drawn in this one, as a child of the popup or of the `view`,
- * is nested: it has no backdrop of its own.
+ * is nested: it has no backdrop of its own. Draw sheets nested more than
+ * three deep as children of the `view`, or their sections are spaced by each
+ * other's.
  */
 export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: SheetPopupOptions = {}) => {
   const portal = SheetPortal(h, sheet)
@@ -118,7 +120,7 @@ export const SheetPopup = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: Shee
           side === "right" &&
             "col-start-2 w-[calc(100%-(--spacing(12)))] max-w-md border-s data-ending-style:translate-x-8 data-starting-style:translate-x-8",
           variant === "inset" &&
-            "before:hidden sm:rounded-2xl sm:border sm:before:rounded-[calc(var(--radius-2xl)-1px)] sm:not-data-nested:**:not-in-data-nested:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:data-nested:**:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+            "before:hidden sm:rounded-2xl sm:border sm:before:rounded-[calc(var(--radius-2xl)-1px)] sm:not-in-[[data-slot=sheet-popup]]:**:not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:in-[[data-slot=sheet-popup]]:not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:**:not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:**:data-[slot=sheet-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
           options.class
         ))
         .attr("data-slot", "sheet-popup")
@@ -150,7 +152,7 @@ export const SheetHeader = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   styled(
     (options.element ?? h.div) as E,
     "sheet-header",
-    "flex flex-col gap-2 p-6 not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-nested]_*))]:pb-3 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-panel])]:pb-3 max-sm:pb-4",
+    "flex flex-col gap-2 p-6 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pb-3 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pb-3 in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pb-3 max-sm:pb-4",
     options.class
   )
 
@@ -171,7 +173,7 @@ export const SheetFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
     "sheet-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end",
     variant === "default" && "border-t bg-muted/72 py-4",
-    variant === "bare" && "not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-nested]_*))]:pt-3 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-panel])]:pt-3 pt-4 pb-6",
+    variant === "bare" && "not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-3 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-3 in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pt-3 pt-4 pb-6",
     options.class
   )
 }
@@ -213,13 +215,15 @@ export const SheetPanel = <Msg, C extends View.Children<Msg> = [], E extends Sty
 ) =>
   ScrollArea(h, {
     key: options.key,
+    // A sheet opened from the panel is drawn in it: the pointer over that one is over the panel too.
+    class: "has-[[data-nested]:is([data-open],[data-ending-style])]:*:data-[slot=scroll-area-scrollbar]:opacity-0!",
     overscrollContain: true,
     scrollFade: options.scrollFade !== false,
     children: [
       styled(
         (options.element ?? h.div) as Html.H<Msg>["div"],
         "sheet-panel",
-        "p-6 not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-header]:not([data-nested]_*))]:pt-1 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-header])]:pt-1 not-in-data-nested:in-[[data-slot=sheet-popup]:has([data-slot=sheet-footer]:not(.border-t):not([data-nested]_*))]:pb-1 in-[[data-slot=sheet-popup][data-nested]:has([data-slot=sheet-footer]:not(.border-t))]:pb-1",
+        "p-6 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]:has([data-slot=sheet-header]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-1 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-header]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-1 in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-header])]:pt-1 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]:has([data-slot=sheet-footer]:not(.border-t):not([data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pb-1 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-footer]:not(.border-t):not([data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pb-1 in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-footer]:not(.border-t))]:pb-1",
         options.class
       ).children(options.children ?? [])
     ]

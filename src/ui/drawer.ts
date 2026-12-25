@@ -63,6 +63,9 @@ const positions: Record<DrawerSwipeDirection, DrawerPosition> = {
  * software keyboard. In a right-to-left page `"left"` and `"right"` are the
  * other way around: pass `direction: "rtl"`, and the same `position` to
  * `DrawerPopup`.
+ *
+ * A drawer focuses its first control as it opens. With `initialFocus: false`
+ * among its props, a modal one focuses its popup instead, which shows no ring.
  */
 export const drawerDefaults = (
   position: DrawerPosition = "bottom",
@@ -195,11 +198,11 @@ const popupClass = (position: DrawerPosition, variant: DrawerVariant, className:
       cn(
         position === "bottom" && "rounded-t-2xl",
         position === "top" &&
-          "rounded-b-2xl not-data-nested:**:not-in-data-nested:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] data-nested:**:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+          "rounded-b-2xl not-in-[[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] in-[[data-slot=drawer-popup]]:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
         position === "left" &&
-          "rounded-e-2xl not-data-nested:**:not-in-data-nested:data-[slot=drawer-footer]:rounded-ee-[calc(var(--radius-2xl)-1px)] data-nested:**:data-[slot=drawer-footer]:rounded-ee-[calc(var(--radius-2xl)-1px)]",
+          "rounded-e-2xl not-in-[[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-ee-[calc(var(--radius-2xl)-1px)] in-[[data-slot=drawer-popup]]:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-ee-[calc(var(--radius-2xl)-1px)] in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:data-[slot=drawer-footer]:rounded-ee-[calc(var(--radius-2xl)-1px)]",
         position === "right" &&
-          "rounded-s-2xl not-data-nested:**:not-in-data-nested:data-[slot=drawer-footer]:rounded-es-[calc(var(--radius-2xl)-1px)] data-nested:**:data-[slot=drawer-footer]:rounded-es-[calc(var(--radius-2xl)-1px)]"
+          "rounded-s-2xl not-in-[[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-es-[calc(var(--radius-2xl)-1px)] in-[[data-slot=drawer-popup]]:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-es-[calc(var(--radius-2xl)-1px)] in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:data-[slot=drawer-footer]:rounded-es-[calc(var(--radius-2xl)-1px)]"
       ),
     variant === "default" &&
       cn(
@@ -209,7 +212,7 @@ const popupClass = (position: DrawerPosition, variant: DrawerVariant, className:
         position === "right" && "before:rounded-s-[calc(var(--radius-2xl)-1px)]"
       ),
     variant === "inset" &&
-      "before:hidden sm:rounded-2xl sm:border sm:after:bg-transparent sm:before:rounded-[calc(var(--radius-2xl)-1px)] sm:not-data-nested:**:not-in-data-nested:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:data-nested:**:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
+      "before:hidden sm:rounded-2xl sm:border sm:after:bg-transparent sm:before:rounded-[calc(var(--radius-2xl)-1px)] sm:not-in-[[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:in-[[data-slot=drawer-popup]]:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:not-in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]_[data-slot=drawer-popup]]:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)] sm:in-[[data-slot=drawer-popup]_[data-slot=drawer-popup]]:**:data-[slot=drawer-footer]:rounded-b-[calc(var(--radius-2xl)-1px)]",
     variant === "straight" && "[--stack-step:0]",
     (position === "bottom" || position === "top") &&
       "[interpolate-size:allow-keywords] [--height:max(0px,calc(var(--drawer-frontmost-height,var(--drawer-height))))] data-nested-drawer-open:h-(--height)",
@@ -245,7 +248,8 @@ export interface DrawerPopupOptions extends ClassOption, PositionOption {
  *
  * Another drawer drawn in this one, as a child of the popup or of the `view`,
  * is nested: it has no backdrop of its own, and this one steps back while it
- * is open.
+ * is open. Draw drawers nested more than three deep as children of the `view`, or
+ * their sections are spaced by each other's.
  */
 export const DrawerPopup = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: DrawerPopupOptions = {}) => {
   const portal = DrawerPortal(h, drawer)
@@ -364,7 +368,11 @@ export const DrawerPanel = <Msg, C extends View.Children<Msg> = []>(
   if (options.scrollable === false) return content
   return ScrollArea(h, {
     key: options.key,
-    class: "touch-auto *:data-[slot=scroll-area-viewport]:pb-0!",
+    class: cn(
+      "touch-auto *:data-[slot=scroll-area-viewport]:pb-0!",
+      // A drawer opened from the panel is drawn in it: the pointer over that one is over the panel too.
+      "has-[[data-nested]:is([data-open],[data-ending-style])]:*:data-[slot=scroll-area-scrollbar]:opacity-0!"
+    ),
     overscrollContain: true,
     scrollFade: options.scrollFade !== false,
     children: [content]
@@ -590,7 +598,6 @@ export interface DrawerMenuRadioItemOptions<Msg, C extends View.Children<Msg>> e
   /** The `value` of one of the group's `items`. Disable it there. */
   readonly value: string
   /** The caller's `h.button`, to give the item attributes. */
-
   readonly element?: MenuButton<Msg> | undefined
   /** The label. */
   readonly children?: C | undefined

@@ -311,6 +311,18 @@ describe("autocomplete input", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("clear button, hovered", async () => {
+    const result = await inputCase({
+      reference: { showClear: true },
+      effect: () => ({ showClear: true }),
+      root: { value: "Apple" },
+      props: { value: "Apple" },
+      interact: (body) => userEvent.hover(body.querySelector("[data-slot=autocomplete-clear]")!)
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("clear button with text, small, disabled", async () => {
     const result = await inputCase({
       reference: { showClear: true, size: "sm" },

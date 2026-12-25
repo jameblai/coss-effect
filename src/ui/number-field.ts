@@ -1,7 +1,7 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { InputElement, NumberField } from "effect/ui/kit"
-import { type Styleable, styled } from "#lib/element"
+import { styled } from "#lib/element"
 import { MinusIcon, PlusIcon } from "#lib/icons"
 import { Label } from "#ui/label"
 
@@ -17,13 +17,11 @@ interface ClassOption {
 const groupClass =
   "relative flex w-full justify-between rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base text-foreground shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-within:border-ring focus-within:ring-[3px] has-aria-invalid:border-destructive/36 focus-within:has-aria-invalid:border-destructive/64 focus-within:has-aria-invalid:ring-destructive/16 data-disabled:pointer-events-none data-disabled:opacity-64 sm:text-sm dark:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-focus-within:not-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0 [[data-disabled],:focus-within,[aria-invalid]]:shadow-none"
 
-export interface NumberFieldRootOptions<E> extends ClassOption {
+export interface NumberFieldRootOptions extends ClassOption {
   /** Sizes the input and the buttons inside. `"default"` unless set. */
   readonly size?: NumberFieldSize | undefined
   /** Draws the root and its `NumberFieldGroup` as one element: for an input without buttons, such as one in a `Group`. */
   readonly group?: boolean | undefined
-  /** The caller's element, to draw another part on it: `field.root(h.div)` when the number field is a whole field. */
-  readonly element?: E | undefined
 }
 
 /**
@@ -48,19 +46,19 @@ export interface NumberFieldRootOptions<E> extends ClassOption {
  * In a `Group`, whose looks go by its direct children, draw that root straight
  * in the `Group`.
  */
-export const NumberFieldRoot = <Msg, E extends Styleable = ReturnType<Html.H<Msg>["div"]["attr"]>>(
+export const NumberFieldRoot = <Msg>(
   h: Html.H<Msg>,
   numberField: NumberFieldParts,
-  options: NumberFieldRootOptions<E> = {}
-): ReturnType<E["attr"]> => {
-  const root = (styled(
-    options.element ?? h.div,
+  options: NumberFieldRootOptions = {}
+) => {
+  const root = styled(
+    h.div,
     "number-field",
     options.group === true && groupClass,
     "flex w-full flex-col items-start gap-2",
     options.class
-  ) as ReturnType<Html.H<Msg>["div"]["attr"]>).attr("data-size", options.size ?? "default")
-  return numberField.root(options.group === true ? numberField.group(root) : root) as ReturnType<E["attr"]>
+  ).attr("data-size", options.size ?? "default")
+  return numberField.root(options.group === true ? numberField.group(root) : root)
 }
 
 /** The frame around the input and its two buttons: `NumberFieldDecrement`, `NumberFieldInput`, `NumberFieldIncrement`. */

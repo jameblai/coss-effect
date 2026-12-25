@@ -64,6 +64,36 @@ const Toolbar = Html.component({
     )
 })
 
+const FormMessage = UiSchema.TaggedEnum({ SubmittedForm: {} })
+
+// A trigger with no element of its own beside one the caller made a submit button.
+const HintForm = Html.component({
+  name: "HintForm",
+  model: Schema.Struct({ submits: Schema.Number }),
+  message: FormMessage
+}).make({
+  init: () => ({ submits: 0 }),
+  update: { SubmittedForm: ($) => $.evolve({ submits: $.model.submits + 1 }) },
+  view: (h, model) => {
+    const requested = { RequestedOpen: () => undefined, RequestedClose: () => undefined }
+    return h.form.on("submit", FormMessage.SubmittedForm()).children(
+      Tooltip(h, {
+        key: "help",
+        props: { open: false, ...tooltipDefaults },
+        onEmit: requested,
+        view: (tooltip) => TooltipTrigger(h, tooltip).id("help").children("?")
+      }),
+      Tooltip(h, {
+        key: "save",
+        props: { open: false, ...tooltipDefaults },
+        onEmit: requested,
+        view: (tooltip) => Button(h, { element: TooltipTrigger(h, tooltip), type: "submit" }).id("save").children("Save")
+      }),
+      h.output.id("submits").children(String(model.submits))
+    )
+  }
+})
+
 const SharedMessage = UiSchema.TaggedEnum({
   RequestedOpenHint: { tip: Schema.NullOr(Schema.String) },
   RequestedCloseHint: {}
@@ -72,6 +102,7 @@ const SharedMessage = UiSchema.TaggedEnum({
 // One tooltip for both buttons, which moves from the one to the other.
 const Shared = Html.component({
   name: "Shared",
+  props: Schema.Struct({ side: Schema.optional(Schema.Literals(["top", "bottom", "left", "right", "inline-start", "inline-end"])) }),
   model: Schema.Struct({ open: Schema.Boolean, tip: Schema.NullOr(Schema.String) }),
   message: SharedMessage
 }).make({
@@ -82,18 +113,22 @@ const Shared = Html.component({
   },
   view: (h, model) =>
     Tooltip(h, {
-      props: { open: model.open, triggerId: model.tip, delay: 0, closeDelay: 50, ...tooltipDefaults },
+      props: { open: model.open, triggerId: model.tip, delay: 0, closeDelay: 50, side: h.props.side, ...tooltipDefaults },
       onEmit: {
         RequestedOpen: ({ triggerId }) => SharedMessage.RequestedOpenHint({ tip: triggerId }),
         RequestedClose: () => SharedMessage.RequestedCloseHint()
       },
       view: (tooltip) =>
-        h.div.class("flex h-96 items-center justify-center gap-2").children(
+        h.div.class("flex h-96 items-center justify-center gap-2").class(
+          // The popup beside one button would cover the next.
+          h.props.side === undefined || h.props.side === "top" || h.props.side === "bottom" ? "flex-row" : "flex-col"
+        ).children(
           tips.map(({ label, tip }) =>
-            Button(h, { element: TooltipTrigger(h, tooltip, { element: h.button.id(tip) }), variant: "outline" })
+            Button(h, { class: "w-20", element: TooltipTrigger(h, tooltip, { element: h.button.id(tip) }), variant: "outline" })
               .children(label)
           ),
-          TooltipPopup(h, tooltip, { element: h.div.id("shared-popup") }).children(
+          // One text takes a line and the other two.
+          TooltipPopup(h, tooltip, { class: "max-w-32", element: h.div.id("shared-popup") }).children(
             tips.find(({ tip }) => tip === tooltip.triggerId)?.hint ?? ""
           )
         )
@@ -129,6 +164,7 @@ describe("tooltip", () => {
     stop = undefined
     await mounted?.unmount()
     mounted = undefined
+    document.documentElement.removeAttribute("dir")
   })
 
   const element = (id: string) => document.getElementById(id)!
@@ -253,6 +289,92 @@ describe("tooltip", () => {
       atRest("shared-popup")
     })
     expect(watch.ran.toSorted()).toEqual(["popup opacity 0", "popup scale 0.98"])
+  })
+
+  for (
+    const { dir, side } of [
+      { dir: "ltr", side: "top" },
+      { dir: "ltr", side: "bottom" },
+      { dir: "ltr", side: "left" },
+      { dir: "ltr", side: "right" },
+      { dir: "ltr", side: "inline-start" },
+      { dir: "rtl", side: "inline-end" }
+    ] as const
+  ) {
+    it(`slides only along its triggers when its text changes size, on the ${side}, ${dir}`, async () => {
+      document.documentElement.dir = dir
+      mounted = await mount(Shared, { side }, { motion: true })
+      await userEvent.hover(element("bold"))
+      await until(() => {
+        expect(shown("shared-popup")).toBe(true)
+        expect(getComputedStyle(element("shared-popup")).opacity).toBe("1")
+        atRest("shared-popup")
+      })
+      const small = boxOf("shared-popup")
+      const watch = watchTransitions()
+      stop = watch.stop
+      await userEvent.hover(element("italic"))
+      await until(() => {
+        expect(element("shared-popup").textContent).toBe("Apply italic formatting to text")
+        expect(watch.ran.length).toBeGreaterThan(0)
+        atRest("shared-popup")
+      })
+      const box = boxOf("shared-popup")
+      expect(box.height).toBeGreaterThan(small.height + 10)
+      expect(box.width).toBeGreaterThan(small.width + 10)
+      // A step away from the triggers would draw the larger popup over them until it ends.
+      const along = side === "top" || side === "bottom" ? "left" : "top"
+      expect(new Set(watch.ran.map((run) => run.split(" ").slice(0, 2).join(" ")))).toEqual(new Set([`positioner ${along}`]))
+    })
+  }
+
+  it("comes back when it is opened again on its way out", async () => {
+    mounted = await mount(Shared, {}, { motion: true })
+    await userEvent.hover(element("bold"))
+    await until(() => {
+      expect(shown("shared-popup")).toBe(true)
+      expect(getComputedStyle(element("shared-popup")).opacity).toBe("1")
+    })
+    const reopened = new Promise<void>((resolve) => {
+      element("shared-popup").addEventListener("transitionrun", () => {
+        element("bold").focus({ focusVisible: true } as FocusOptions)
+        resolve()
+      }, { once: true })
+    })
+    await leave()
+    await reopened
+    await until(() => {
+      expect(element("bold").hasAttribute("data-popup-open")).toBe(true)
+      expect(shown("shared-popup")).toBe(true)
+      expect(getComputedStyle(element("shared-popup")).opacity).toBe("1")
+    })
+  })
+
+  it("does not submit the form around it, unless the caller made it a submit button", async () => {
+    mounted = await mount(HintForm)
+    await userEvent.click(element("help"))
+    await userEvent.click(element("save"))
+    await until(() => expect(element("submits").textContent).not.toBe("0"))
+    expect(element("submits").textContent).toBe("1")
+  })
+
+  it("swaps with the next tooltip of its group at once, with no transition on either", async () => {
+    mounted = await mount(Toolbar, { side: "top" }, { motion: true })
+    await userEvent.hover(element("bold"))
+    await until(() => {
+      expect(shown("bold-popup")).toBe(true)
+      expect(getComputedStyle(element("bold-popup")).opacity).toBe("1")
+      atRest("bold-popup")
+    })
+    const watch = watchTransitions()
+    stop = watch.stop
+    await userEvent.hover(element("italic"))
+    await until(() => {
+      expect(shown("italic-popup")).toBe(true)
+      expect(shown("bold-popup")).toBe(false)
+    })
+    expect(getComputedStyle(element("italic-popup")).opacity).toBe("1")
+    expect(watch.ran).toEqual([])
   })
 
   it("moves at once with the keyboard focus", async () => {

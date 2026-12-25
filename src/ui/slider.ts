@@ -23,7 +23,8 @@ const thumb =
   "block size-5 shrink-0 select-none rounded-full border border-input bg-white not-dark:bg-clip-padding shadow-xs/5 outline-none transition-[box-shadow,scale] before:absolute before:inset-0 before:rounded-full before:shadow-[0_1px_--theme(--color-black/4%)] has-focus-visible:ring-[3px] has-focus-visible:ring-ring/24 data-dragging:scale-120 sm:size-4 dark:border-background dark:has-focus-visible:ring-ring/48 [:has(*:focus-visible),[data-dragging]]:shadow-none"
 
 // The ends of the scale are half a thumb in from the control's, so the thumb never overhangs: the control is
-// padded by that much, and the rail and the fill are drawn back out over it.
+// padded by that much, and the rail and the fill are drawn back out over it. A held thumb grows from its own share
+// of its length, so it doesn't overhang then either: from its left side at 0%, from its right side at 100%.
 const placed = {
   horizontal: {
     control: "px-2.5 sm:px-2",
@@ -32,7 +33,8 @@ const placed = {
       "absolute -start-2.5 h-full w-[calc(var(--slider-indicator-size)+--spacing(2.5))] sm:-start-2 sm:w-[calc(var(--slider-indicator-size)+--spacing(2))]",
     betweenThumbs:
       "absolute start-(--slider-indicator-start) h-full w-(--slider-indicator-size) rtl:start-[calc(100%-var(--slider-indicator-start)-var(--slider-indicator-size))]",
-    thumb: "absolute top-1/2 left-(--slider-thumb-position) -translate-1/2 focus-within:z-1"
+    thumb:
+      "absolute top-1/2 left-(--slider-thumb-position) origin-[var(--slider-thumb-position)_50%] -translate-1/2 focus-within:z-1"
   },
   vertical: {
     control: "py-2.5 sm:py-2",
@@ -40,7 +42,8 @@ const placed = {
     fromStart:
       "absolute -bottom-2.5 h-[calc(var(--slider-indicator-size)+--spacing(2.5))] w-full sm:-bottom-2 sm:h-[calc(var(--slider-indicator-size)+--spacing(2))]",
     betweenThumbs: "absolute bottom-(--slider-indicator-start) h-(--slider-indicator-size) w-full",
-    thumb: "absolute bottom-(--slider-thumb-position) left-1/2 -translate-x-1/2 translate-y-1/2 focus-within:z-1"
+    thumb:
+      "absolute bottom-(--slider-thumb-position) left-1/2 origin-[50%_calc(100%-var(--slider-thumb-position))] -translate-x-1/2 translate-y-1/2 focus-within:z-1"
   }
 } as const
 
@@ -73,7 +76,8 @@ export interface SliderOptions<Msg, C extends View.Children<Msg>> extends ClassO
   /**
    * The range input inside each thumb, by index, for a form name, the text of
    * its value, or a field: `input: () => h.input.attr("name", "volume")`,
-   * `input: () => field.control(h.input)`. `h.input` unless set.
+   * `input: () => field.control(h.input)`, with `disabled: field.disabled` in
+   * `props`. `h.input` unless set.
    */
   readonly input?: ((index: number) => ReturnType<Html.H<Msg>["input"]["attr"]>) | undefined
   /** What goes above the track, such as a label row with `SliderValue`. A function gets the slider's parts. */

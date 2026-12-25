@@ -63,12 +63,6 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 const styledAncestor =
   "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
 
-/** The fonts of the page, as an application sets them. */
-const setFonts = () => {
-  document.documentElement.style.setProperty("--font-sans", "Arial, sans-serif")
-  document.documentElement.style.setProperty("--font-mono", "Courier, monospace")
-}
-
 const open = (h: Html.H<never>, view: (alertDialog: AlertDialogParts) => unknown) =>
   AlertDialog(h, {
     props: { open: true },
@@ -168,7 +162,6 @@ const detachedTrigger = (isOpen: boolean) => {
 describe("alert-dialog", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
-    document.documentElement.removeAttribute("style")
     await page.viewport(1280, 800)
   })
 
@@ -234,7 +227,6 @@ describe("alert-dialog", () => {
   })
 
   it("in text styled another way", async () => {
-    setFonts()
     const result = await parity({
       reference: (
         <CossAlertDialog open>

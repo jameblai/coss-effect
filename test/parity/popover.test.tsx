@@ -1,7 +1,11 @@
 import { Button as CossButton } from "@coss/ui/components/button"
+import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
+import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
 import { Field as CossField } from "@coss/ui/components/field"
 import { Form as CossForm } from "@coss/ui/components/form"
+import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import { InputGroup as CossInputGroup, InputGroupAddon as CossInputGroupAddon, InputGroupInput as CossInputGroupInput } from "@coss/ui/components/input-group"
+import { Label as CossLabel } from "@coss/ui/components/label"
 import {
   Popover as CossPopover,
   PopoverClose as CossPopoverClose,
@@ -14,15 +18,19 @@ import {
 } from "@coss/ui/components/popover"
 import { Textarea as CossTextarea } from "@coss/ui/components/textarea"
 import type { Html } from "effect/ui/html"
-import { Field, Form, Popover, type PopoverProps } from "effect/ui/kit"
-import { BellIcon as CossBellIcon, InfoIcon as CossInfoIcon, UserIcon as CossUserIcon, XIcon as CossXIcon } from "lucide-react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { CheckboxGroup, Field, Form, Popover, type PopoverProps } from "effect/ui/kit"
+import { BellIcon as CossBellIcon, ChevronDownIcon as CossChevronDownIcon, InfoIcon as CossInfoIcon, UserIcon as CossUserIcon, XIcon as CossXIcon } from "lucide-react"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Icon, InfoIcon, XIcon } from "#lib/icons"
+import { ChevronDownIcon, Icon, InfoIcon, XIcon } from "#lib/icons"
 import { Button } from "#ui/button"
+import { Checkbox } from "#ui/checkbox"
+import { CheckboxGroupRoot } from "#ui/checkbox-group"
 import { FieldRoot } from "#ui/field"
 import { FormRoot } from "#ui/form"
+import { Group, GroupSeparator } from "#ui/group"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
+import { Label } from "#ui/label"
 import {
   PopoverClose,
   PopoverContent,
@@ -41,16 +49,8 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // The trigger sits in the middle of a tall box, so the popup fits on every side.
 const frame = "flex h-[30rem] items-center justify-center"
 
-// The theme names its fonts by variables an app sets on <html>. Without them, `font-mono` changes nothing.
 const root = document.documentElement
-beforeEach(() => {
-  root.style.setProperty("--font-sans", "Arial, sans-serif")
-  root.style.setProperty("--font-mono", "Courier New, monospace")
-})
-afterEach(() => {
-  root.removeAttribute("style")
-  root.classList.remove("dark")
-})
+afterEach(() => root.classList.remove("dark"))
 
 const BellIcon = <Msg,>(h: Html.H<Msg>) =>
   Icon(h, "bell", [
@@ -569,6 +569,140 @@ describe("popover", () => {
     `)
   })
 
+  it("kept mounted while closed, which draws nothing", async () => {
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossPopover>
+            <CossPopoverTrigger render={<CossButton variant="outline" />}>Open Popover</CossPopoverTrigger>
+            <CossPopoverPopup portalProps={{ keepMounted: true }}>Content</CossPopoverPopup>
+          </CossPopover>
+        </div>
+      ),
+      effect: (h) =>
+        Popover(h, {
+          props: { open: false, keepMounted: true, ...popoverDefaults },
+          onEmit: ignore,
+          view: (popover) =>
+            h.div.class(frame).children(
+              Button(h, { element: PopoverTrigger(h, popover), variant: "outline" }).children("Open Popover"),
+              PopoverPopup(h, popover)?.children("Content")
+            )
+        }),
+      // The closed popup is hidden by its positioner on one side and by its portal on the other.
+      scope: "[data-slot=popover-trigger]"
+    })
+    expect(result.effectHtml).toContain("popover-popup")
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("in a group, with a checkbox group and a disabled close button", async () => {
+    const occurrences = ["9:00 – 9:30am", "10:00 – 10:30am"]
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossGroup aria-label="Confirm booking">
+            <CossButton size="xs">Confirm all</CossButton>
+            <CossGroupSeparator className="bg-primary/72" />
+            <CossPopover open>
+              <CossPopoverTrigger render={<CossButton aria-label="Choose occurrences to confirm" size="icon-xs" />}>
+                <CossChevronDownIcon aria-hidden="true" />
+              </CossPopoverTrigger>
+              <CossPopoverPopup align="end" className="w-84">
+                <div className="mb-3">
+                  <CossPopoverTitle className="text-sm">Confirm occurrences</CossPopoverTitle>
+                  <CossPopoverDescription className="text-xs">2 pending for this booking</CossPopoverDescription>
+                </div>
+                <CossCheckboxGroup
+                  aria-label="Occurrences to confirm"
+                  className="gap-0 self-stretch"
+                  value={occurrences.slice(0, 1)}
+                >
+                  {occurrences.map((time) => (
+                    <CossLabel className="flex w-full gap-2 py-1.5" key={time}>
+                      <CossCheckbox value={time} />
+                      <span className="tabular-nums">{time}</span>
+                      <span className="ms-auto font-normal text-muted-foreground">Wed, Jul 15</span>
+                    </CossLabel>
+                  ))}
+                </CossCheckboxGroup>
+                <div className="mt-3 flex justify-end gap-2">
+                  <CossPopoverClose disabled render={<CossButton size="xs" variant="ghost" />}>
+                    Reject selected
+                  </CossPopoverClose>
+                  <CossPopoverClose render={<CossButton size="xs" />}>Confirm selected</CossPopoverClose>
+                </div>
+              </CossPopoverPopup>
+            </CossPopover>
+          </CossGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class(frame).children(
+          Popover(h, {
+            props: { open: true, align: "end", ...popoverDefaults },
+            onEmit: ignore,
+            view: (popover) =>
+              Group(h).attr("aria-label", "Confirm booking").children(
+                Button(h, { size: "xs" }).children("Confirm all"),
+                GroupSeparator(h, { class: "bg-primary/72" }),
+                Button(h, { element: PopoverTrigger(h, popover), size: "icon-xs" })
+                  .attr("aria-label", "Choose occurrences to confirm")
+                  .children(ChevronDownIcon(h).attr("aria-hidden", "true")),
+                PopoverPopup(h, popover, { class: "w-84" })?.children(
+                  h.div.class("mb-3").children(
+                    PopoverTitle(h, popover, { class: "text-sm" }).children("Confirm occurrences"),
+                    PopoverDescription(h, popover, { class: "text-xs" }).children("2 pending for this booking")
+                  ),
+                  CheckboxGroup(h, {
+                    props: { value: occurrences.slice(0, 1) },
+                    onEmit: () => undefined,
+                    view: (checkboxGroup) =>
+                      CheckboxGroupRoot(h, checkboxGroup, { class: "gap-0 self-stretch" })
+                        .attr("aria-label", "Occurrences to confirm")
+                        .children(
+                          occurrences.map((time) =>
+                            Label(h, { class: "flex w-full gap-2 py-1.5" }).children(
+                              Checkbox(h, { key: time, props: { value: time } }),
+                              h.span.class("tabular-nums").children(time),
+                              h.span.class("ms-auto font-normal text-muted-foreground").children("Wed, Jul 15")
+                            )
+                          )
+                        )
+                  }),
+                  h.div.class("mt-3 flex justify-end gap-2").children(
+                    Button(h, { disabled: true, element: PopoverClose(h, popover), size: "xs", variant: "ghost" })
+                      .children("Reject selected"),
+                    Button(h, { element: PopoverClose(h, popover), size: "xs" }).children("Confirm selected")
+                  )
+                )
+              )
+          })
+        )
+    })
+    expect(result.pixels).toEqual([])
+    // The checkboxes are the kit's `<button>`, which has the browser's `appearance` and `text-align`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > popover-positioner: bottom, inset-block-end "370px" is "-430px"",
+        "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
+        "div[2] > popover-positioner: inset-block-start, top "256px" is "252px"",
+        "div[2] > popover-positioner: inset-inline-end, right "591.328px" is "-689px"",
+        "div[2] > popover-positioner: inset-inline-start, left "352.672px" is "353px"",
+        "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > popover-positioner: perspective-origin, transform-origin "168px 87px" is "168px 89px"",
+        "div[2] > popover-positioner: box 352.67,256 336×174 is 353,252 336×178",
+        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: appearance "none" is "button"",
+        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: text-align "start" is "center"",
+        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[1] > checkbox: vertical-align "baseline" is "1px"",
+        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: appearance "none" is "button"",
+        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: text-align "start" is "center"",
+        "div[2] > popover-positioner > popover-popup > popover-viewport > div > div[2] > label[2] > checkbox: vertical-align "baseline" is "1px"",
+      ]
+    `)
+  })
+
   it("a disabled trigger", async () => {
     const result = await parity({
       reference: (
@@ -681,6 +815,94 @@ describe("popover", () => {
         "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
         "div[2] > popover-positioner: perspective-origin, transform-origin "48.125px 21px" is "48.125px 23px"",
         "div[2] > popover-positioner: box 591.86,260 96.25×42 is 592,256 96.25×46",
+      ]
+    `)
+  })
+
+  it("around a form whose date picker is open, in a popover of its own", async () => {
+    // Both popups stand on whole pixels on both sides: only the outer of two is lined up before the photograph.
+    const startFrame = "flex h-[30rem] items-center ps-40"
+    const result = await parity({
+      reference: (
+        <div className={startFrame}>
+          <CossPopover open>
+            <CossPopoverTrigger render={<CossButton variant="outline" />}>New event</CossPopoverTrigger>
+            <CossPopoverPopup align="start">
+              <CossPopover open>
+                <CossPopoverTrigger render={<CossButton variant="outline" />}>Pick a date</CossPopoverTrigger>
+                <CossPopoverPopup align="start">
+                  <div data-slot="calendar">September</div>
+                </CossPopoverPopup>
+              </CossPopover>
+            </CossPopoverPopup>
+          </CossPopover>
+        </div>
+      ),
+      effect: (h) =>
+        Popover(h, {
+          props: { open: true, align: "start", ...popoverDefaults },
+          onEmit: ignore,
+          view: (event) =>
+            h.div.class(startFrame).children(
+              Button(h, { element: PopoverTrigger(h, event), variant: "outline" }).children("New event"),
+              PopoverPopup(h, event)?.children(
+                Popover(h, {
+                  props: { open: true, align: "start", ...popoverDefaults },
+                  onEmit: ignore,
+                  view: (date) =>
+                    h.div.class("contents").children(
+                      Button(h, { element: PopoverTrigger(h, date), variant: "outline" }).children("Pick a date"),
+                      PopoverPopup(h, date)?.children(h.div.attr("data-slot", "calendar").children("September"))
+                    )
+                })
+              )
+            )
+        }),
+      // The inner popup is in the outer one here, and beside it there: each is paired with its own.
+      interact: async (body) => {
+        for (const popup of body.querySelectorAll<HTMLElement>("[data-slot=popover-popup]")) {
+          popup.id = popup.querySelector("[data-slot=popover-trigger]") === null ? "date" : "event"
+        }
+        ;(document.activeElement as HTMLElement | null)?.blur()
+      },
+      scope: ["#event", "#date"]
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("taller than the room below its trigger and too wide for its sides", async () => {
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossPopover open>
+            <CossPopoverTrigger render={<CossButton variant="outline" />}>Open Popover</CossPopoverTrigger>
+            <CossPopoverPopup className="w-[56rem]"><p>{longText.repeat(60)}</p></CossPopoverPopup>
+          </CossPopover>
+        </div>
+      ),
+      effect: (h) =>
+        Popover(h, {
+          props: { open: true, ...popoverDefaults },
+          onEmit: ignore,
+          view: (popover) =>
+            h.div.class(frame).children(
+              Button(h, { element: PopoverTrigger(h, popover), variant: "outline" }).children("Open Popover"),
+              PopoverPopup(h, popover, { class: "w-[56rem]" })?.children(h.p.children(longText.repeat(60)))
+            )
+        })
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > popover-positioner: bottom, inset-block-end "-526px" is "-1326px"",
+        "div[2] > popover-positioner: box-sizing "border-box" is "content-box"",
+        "div[2] > popover-positioner: inset-block-start, top "260px" is "256px"",
+        "div[2] > popover-positioner: inset-inline-end, right "192.016px" is "-1088px"",
+        "div[2] > popover-positioner: inset-inline-start, left "191.992px" is "192px"",
+        "div[2] > popover-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > popover-positioner: perspective-origin, transform-origin "448px 533px" is "448px 535px"",
+        "div[2] > popover-positioner: box 191.98,260 896×1066 is 192,256 896×1070",
       ]
     `)
   })

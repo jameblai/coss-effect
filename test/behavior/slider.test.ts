@@ -251,8 +251,9 @@ describe("slider", () => {
       await mounted!.settle()
     }
 
+    // A held thumb is a fifth larger and kept inside the control, so near an end its centre is up to 1.6px further in.
     const underPointer = (index: number, point: { x: number; y: number }, axis: "x" | "y" = "x") =>
-      expect(Math.abs(centreOf(index)[axis] - point[axis])).toBeLessThan(1)
+      expect(Math.abs(centreOf(index)[axis] - point[axis])).toBeLessThan(thumbOf(`Thumb ${index}`).hasAttribute("data-dragging") ? 2 : 1)
 
     // The scale runs between the thumb's two extremes: half a thumb at each end of the control is off it.
     it.each([[4, 0], [44, 23], [88, 50], [132, 78], [172, 100]])("a press at %ipx sets %i, under the pointer", async (offset, value) => {
@@ -288,8 +289,10 @@ describe("slider", () => {
       expect(values()).toEqual([100])
       await moveTo(at(400))
       expect(values()).toEqual([100])
+      expect(thumbOf("Thumb 0").getBoundingClientRect().right).toBeCloseTo(control().getBoundingClientRect().right, 1)
       await moveTo(at(8))
       expect(values()).toEqual([0])
+      expect(thumbOf("Thumb 0").getBoundingClientRect().left).toBeCloseTo(control().getBoundingClientRect().left, 1)
       expect(committed()).toBe("")
       await moveTo(at(48))
       await release(at(48))

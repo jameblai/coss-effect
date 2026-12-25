@@ -417,6 +417,30 @@ describe("avatar", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("a group with a style of its own keeps the cut-outs", async () => {
+    const result = await parity({
+      reference: (
+        <CossAvatarGroup style={{ "--avatar-size": "48px" } as never}>
+          <CossAvatar>
+            <CossAvatarFallback>FK</CossAvatarFallback>
+          </CossAvatar>
+          <CossAvatar>
+            <CossAvatarFallback>NE</CossAvatarFallback>
+          </CossAvatar>
+          <CossAvatarGroupCount>+2</CossAvatarGroupCount>
+        </CossAvatarGroup>
+      ),
+      effect: (h) =>
+        AvatarGroup(h).style({ "--avatar-size": "48px" }).children(
+          effectAvatar(h, { key: "FK", fallback: "FK" }),
+          effectAvatar(h, { key: "NE", fallback: "NE" }),
+          AvatarGroupCount(h).children("+2")
+        )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   const control = "cursor-pointer outline-offset-2 focus-visible:outline-2 focus-visible:outline-ring"
 
   it("p-avatar-17: drawn as a button", async () => {

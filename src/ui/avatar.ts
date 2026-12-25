@@ -75,8 +75,7 @@ export interface AvatarGroupOptions extends ClassOption {
 
 /**
  * A row of avatars, each one overlapping the next and cut out where it
- * does. Size them all with `--avatar-size` in `class`, as a chained `.style`
- * would replace the picture of the cut-outs:
+ * does. Size them all with `--avatar-size`:
  * `AvatarGroup(h, { class: "[--avatar-size:--spacing(6)]" }).children(...)`.
  * The cut-outs go by siblings, so each avatar is a child of the group itself:
  * one tooltip for all of them goes around the group, with its popup in what
@@ -105,7 +104,13 @@ export const AvatarGroup = <Msg>(h: Html.H<Msg>, options: AvatarGroupOptions = {
       options.class
     ))
     .attr("data-slot", "avatar-group")
-    .style({ "--avatar-group-cut-image": AVATAR_GROUP_CUT })
+    // A `.style` chained by the caller is written after the picture of the cut-outs, not in its place.
+    .forward((node) =>
+      node.attr(
+        "style",
+        [`--avatar-group-cut-image:${AVATAR_GROUP_CUT}`, node.elementAttrs["style"]].filter(Boolean).join(";")
+      )
+    )
 }
 
 /**

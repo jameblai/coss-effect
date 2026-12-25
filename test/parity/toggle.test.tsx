@@ -8,7 +8,7 @@ import type { Html } from "effect/ui/html"
 import { Tooltip } from "effect/ui/kit"
 import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Toggle } from "#ui/toggle"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
@@ -33,7 +33,10 @@ const on = { pressed: true }
 
 /** Draws a case in the dark theme. */
 const inTheDark = () => document.documentElement.classList.add("dark")
-afterEach(() => document.documentElement.classList.remove("dark"))
+afterEach(async () => {
+  document.documentElement.classList.remove("dark")
+  await page.viewport(1280, 800)
+})
 
 describe("toggle", () => {
   it("default", async () => {
@@ -189,6 +192,24 @@ describe("toggle", () => {
           Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle bold").children(BoldIcon(h)),
           Toggle(h, { variant: "outline", props: on }).attr("aria-label", "Toggle italic").children(ItalicIcon(h)),
           Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle underline").children(UnderlineIcon(h))
+        )
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("every size on a small screen", async () => {
+    await page.viewport(400, 800)
+    const sizes = ["sm", "default", "lg"] as const
+    const result = await parity({
+      reference: (
+        <div className="flex gap-2">
+          {sizes.map((size) => <CossToggle key={size} size={size} variant="outline"><CossBoldIcon />Bold</CossToggle>)}
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex gap-2").children(
+          sizes.map((size) => Toggle(h, { size, variant: "outline", props: off }).children(BoldIcon(h), "Bold"))
         )
     })
     expect(result.pixels).toEqual([])

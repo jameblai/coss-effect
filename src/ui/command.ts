@@ -133,7 +133,11 @@ export const CommandDialogPopup = <Msg>(
  * `CommandInput(h, command).attr("placeholder", "Search for commands...")`.
  * It draws a search icon unless given another `startAddon`. It has the
  * `autofocus` attribute, so the dialog around it focuses it as it opens:
- * chain `.attr("autofocus", undefined)` to leave the focus where it is.
+ * chain `.attr("autofocus", undefined)` to leave the focus where it is. An
+ * input drawn later, as for another page of an open palette, is focused by
+ * the `update` that draws it: chain `.ref(Search)`, with
+ * `const Search = Html.ref("Search", "input")`, and
+ * `$.run(HtmlCommand.focus(Search, () => Component.noop))`.
  */
 export const CommandInput = <Msg, R = never>(
   h: Html.H<Msg>,

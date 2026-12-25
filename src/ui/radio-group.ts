@@ -7,7 +7,10 @@ import { styled } from "#lib/element"
 export type RadioGroupParts = Component.Headless.Parts<typeof RadioGroup>
 
 const radio =
-  "relative inline-flex size-4.5 shrink-0 cursor-[inherit] items-center justify-center rounded-full border border-input bg-background align-[1px] not-dark:bg-clip-padding shadow-xs/5 outline-none transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-full not-data-disabled:not-data-checked:not-in-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background not-data-disabled:in-aria-invalid:border-destructive/36 focus-visible:in-aria-invalid:border-destructive/64 focus-visible:in-aria-invalid:ring-destructive/48 data-disabled:cursor-not-allowed data-disabled:opacity-64 sm:size-4 dark:not-data-checked:bg-input/32 dark:in-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-data-checked:not-in-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] in-aria-invalid:shadow-none [[data-disabled],[data-checked]]:shadow-none"
+  "relative inline-flex size-4.5 shrink-0 items-center justify-center rounded-full border border-input bg-background not-dark:bg-clip-padding shadow-xs/5 outline-none transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-full not-data-disabled:not-data-checked:not-in-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background not-data-disabled:in-aria-invalid:border-destructive/36 focus-visible:in-aria-invalid:border-destructive/64 focus-visible:in-aria-invalid:ring-destructive/48 data-disabled:cursor-not-allowed data-disabled:opacity-64 sm:size-4 dark:not-data-checked:bg-input/32 dark:in-aria-invalid:ring-destructive/24 dark:not-data-disabled:not-data-checked:not-in-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)] in-aria-invalid:shadow-none [[data-disabled],[data-checked]]:shadow-none"
+
+/** What the `<button>` needs: the cursor of the label around it, and its bottom border on the baseline of a line of text. */
+const button = "cursor-[inherit] align-[1px]"
 
 export interface RadioGroupRootOptions {
   readonly class?: string | undefined
@@ -21,9 +24,11 @@ export interface RadioGroupRootOptions {
  * The kit's `invalid` prop marks the group, and every enabled radio in it
  * looks invalid.
  *
- * In a field, put `field.focusWithin` on it and draw each radio on
- * `field.member`, so the field knows when its group is focused and left:
- * `field.focusWithin(RadioGroupRoot(h, radioGroup)).children(...)`.
+ * In a field, put it on `field.group`, which a `FieldLegend` names, draw each
+ * radio on `field.member`, and pass `invalid: field.invalid` and
+ * `disabled: field.disabled` in the group's props:
+ * `field.group(RadioGroupRoot(h, radioGroup)).children(...)`. `FieldItem`
+ * shows the whole of it.
  */
 export const RadioGroupRoot = <Msg>(h: Html.H<Msg>, radioGroup: RadioGroupParts, options: RadioGroupRootOptions = {}) =>
   radioGroup.root(styled(h.div, "radio-group", "flex flex-col gap-3", options.class))
@@ -48,7 +53,7 @@ export interface RadioOptions<Msg> {
 export const Radio = <Msg>(h: Html.H<Msg>, radioGroup: RadioGroupParts, options: RadioOptions<Msg>) =>
   radioGroup
     .radio({
-      element: styled(options.element ?? h.button, "radio", radio, options.class),
+      element: styled(options.element ?? h.button, "radio", button, radio, options.class),
       value: options.value
     })
     .children(

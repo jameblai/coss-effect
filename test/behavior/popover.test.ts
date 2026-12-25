@@ -52,6 +52,33 @@ const Notifications = Html.component({
     })
 })
 
+// A bar laid over the page, which hides and lets presses through. Only its button is there.
+const Overlay = Html.component({
+  name: "Overlay",
+  model: Schema.Struct({ open: Schema.Boolean }),
+  message: Message
+}).make({
+  init: () => ({ open: false }),
+  update: {
+    RequestedOpenNotifications: ($) => $.evolve({ open: true }),
+    RequestedCloseNotifications: ($) => $.evolve({ open: false })
+  },
+  view: (h, model) =>
+    Popover(h, {
+      props: { open: model.open, ...popoverDefaults },
+      onEmit: {
+        RequestedOpen: () => Message.RequestedOpenNotifications(),
+        RequestedClose: () => Message.RequestedCloseNotifications(),
+        Settled: () => undefined
+      },
+      view: (popover) =>
+        h.div.class("pointer-events-none invisible flex h-[30rem] items-center justify-center").children(
+          PopoverTrigger(h, popover, { class: "pointer-events-auto visible" }).children("Open Popover"),
+          PopoverPopup(h, popover)?.children(PopoverClose(h, popover).children("Close"))
+        )
+    })
+})
+
 const panels = [
   { id: "notifications", label: "Notifications", text: "You have no new notifications." },
   { id: "profile", label: "Profile", text: "Mark Andersson, Product Designer, on the design systems team." },
@@ -223,6 +250,16 @@ describe("popover", () => {
     await userEvent.click(trigger())
     await until(() => expect(popup()).not.toBeNull())
     await userEvent.click(document.body, { position: { x: 5, y: 5 } })
+    await until(() => expect(popup()).toBeNull())
+  })
+
+  it("shows and takes presses in a bar that hides and lets them through", async () => {
+    mounted = await mount(Overlay)
+    await userEvent.click(trigger())
+    await until(() => expect(popup()?.checkVisibility({ visibilityProperty: true })).toBe(true))
+    const { left, top } = popup()!.getBoundingClientRect()
+    expect(popup()!.contains(document.elementFromPoint(left + 5, top + 5))).toBe(true)
+    await userEvent.click(document.querySelector<HTMLElement>("[data-slot=popover-close]")!)
     await until(() => expect(popup()).toBeNull())
   })
 
@@ -414,6 +451,12 @@ describe("popover", () => {
       const small = element.getBoundingClientRect()
       const grown = await moveTo(1)
       const large = element.getBoundingClientRect()
+      // At rest after a move, it follows its trigger with no transition, as the page scrolls or its content changes.
+      await until(() => {
+        const positioner = document.querySelector("[data-slot=popover-positioner]")!
+        expect(positioner.getAttribute("data-instant")).toBe("trigger-change")
+        expect(getComputedStyle(positioner).transitionProperty).toBe("none")
+      })
       const shrunk = await moveTo(0)
       expect(large.width).toBeGreaterThan(small.width + 50)
       expect(large.height).toBeGreaterThan(small.height + 20)

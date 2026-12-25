@@ -863,4 +863,50 @@ describe("checkbox", () => {
       ]
     `)
   })
+
+  it("in an invalid field, enabled and disabled, dark", async () => {
+    const result = await dark(() =>
+      parity({
+        reference: (
+          <div className="flex gap-4 bg-background p-4">
+            {[false, true].map((disabled) => (
+              <CossField invalid key={String(disabled)}>
+                <CossFieldLabel><CossCheckbox disabled={disabled} /> Terms</CossFieldLabel>
+              </CossField>
+            ))}
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("flex gap-4 bg-background p-4").children(
+            [false, true].map((disabled) =>
+              Field(h, {
+                key: String(disabled),
+                props: { invalid: true },
+                view: (field) =>
+                  FieldRoot(h, field).children(
+                    FieldLabel(h, field).children(
+                      Checkbox(h, { props: { disabled }, element: field.control(h.button) }),
+                      " Terms"
+                    )
+                  )
+              })
+            )
+          )
+      })
+    )
+    expect(result.pixels).toEqual([])
+    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
+    // the span's is on a line of text. The disabled box keeps the colour of an invalid ring, and can't show one.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > field[1] > field-label > checkbox: appearance "none" is "button"",
+        "div > field[1] > field-label > checkbox: text-align "start" is "center"",
+        "div > field[1] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        "div > field[2] > field-label > checkbox: appearance "none" is "button"",
+        "div > field[2] > field-label > checkbox: text-align "start" is "center"",
+        "div > field[2] > field-label > checkbox: vertical-align "baseline" is "1px"",
+        "div > field[2] > field-label > checkbox: --tw-ring-color "oklch(55.6% 0 none)" is "color-mix(in oklab, color-mix(\\n    in srgb,\\n    oklch(63.7% 0.237 25.331) 90%,\\n    #fff\\n  ) 24%, transparent)"",
+      ]
+    `)
+  })
 })

@@ -357,6 +357,14 @@ describe("composer", () => {
       expect(result.rendered).toEqual([])
     })
 
+    it("focused, in dark mode", async () => {
+      document.documentElement.classList.add("dark")
+      for (const layout of ["stacked", "adaptive"] as const) {
+        const result = await check({ interact: typing("Hello"), props: { layout } })
+        expect(result.rendered).toEqual([])
+      }
+    })
+
     it("scrolls a draft of more rows than it shows", async () => {
       const result = await check({ props: { defaultValue: textDraft("line\n".repeat(12)) } })
       expect(result.effectHtml).toContain("data-has-overflow-y")
@@ -795,6 +803,34 @@ describe("composer", () => {
           "div[2] > composer-positioner: perspective-origin, transform-origin "288px 17px" is "288px 19px"",
           "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 346)" is "none"",
           "div[2] > composer-positioner: box 5,346 576×34 is 5,346 576×38",
+        ]
+      `)
+    })
+
+    it("with the last one hovered", async () => {
+      const result = await check({
+        ...withPopup(mentionTriggers, iconItems),
+        interact: async (body) => {
+          await highlight("@", "Alex Morgan")(body)
+          await userEvent.hover(body.querySelector("[data-slot=composer-submit]")!, { force: true })
+          await userEvent.hover(body.querySelectorAll("[data-slot=composer-item]")[2]!)
+        }
+      })
+      for (const html of [result.referenceHtml, result.effectHtml]) {
+        const page = new DOMParser().parseFromString(html, "text/html")
+        expect(page.querySelector("[data-slot=composer-item][data-highlighted]")?.textContent).toBe("Design team")
+      }
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "div[2] > composer-positioner: block-size, height "122px" is "126px"",
+          "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-384px"",
+          "div[2] > composer-positioner: inset-block-start, top "0px" is "258px"",
+          "div[2] > composer-positioner: inset-inline-end, right "704px" is "-581px"",
+          "div[2] > composer-positioner: inset-inline-start, left "0px" is "5px"",
+          "div[2] > composer-positioner: padding-block-end, padding-bottom "0px" is "4px"",
+          "div[2] > composer-positioner: perspective-origin, transform-origin "288px 61px" is "288px 63px"",
+          "div[2] > composer-positioner: transform "matrix(1, 0, 0, 1, 5, 258)" is "none"",
+          "div[2] > composer-positioner: box 5,258 576×122 is 5,258 576×126",
         ]
       `)
     })

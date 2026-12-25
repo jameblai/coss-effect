@@ -2,7 +2,7 @@ import { Field as CossField, FieldDescription as CossFieldDescription, FieldLabe
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Field, Fieldset } from "effect/ui/kit"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
 import { FieldsetLegend, FieldsetRoot } from "#ui/fieldset"
 import { Input } from "#ui/input"
@@ -32,7 +32,10 @@ const reference = (disabled: boolean) => (
 )
 
 describe("fieldset", () => {
-  it("billing details", async () => {
+  afterEach(() => document.documentElement.classList.remove("dark"))
+
+  it.each(["light", "dark"])("billing details, %s", async (theme) => {
+    document.documentElement.classList.toggle("dark", theme === "dark")
     const result = await parity({
       reference: reference(false),
       effect: (h) =>

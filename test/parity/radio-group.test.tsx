@@ -14,12 +14,11 @@ import {
   TooltipProvider as CossTooltipProvider,
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
-import { Field, Fieldset, RadioGroup, Tooltip, TooltipProvider } from "effect/ui/kit"
+import { Field, RadioGroup, Tooltip, TooltipProvider } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Radio, RadioGroupItem, RadioGroupRoot } from "#ui/radio-group"
-import { FieldItem, FieldLabel, FieldRoot } from "#ui/field"
-import { FieldsetLegend } from "#ui/fieldset"
+import { FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
 import { Label } from "#ui/label"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
@@ -534,7 +533,7 @@ describe("radio-group", () => {
               view: (radioGroup) =>
                 field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Frameworks").children(
                   frameworks.map((item) =>
-                    FieldItem(h, field).children(
+                    FieldItem(h).children(
                       FieldLabel(h, field, { for: null }).children(
                         Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
                         " ",
@@ -832,7 +831,7 @@ describe("radio-group", () => {
     `)
   })
 
-  it("a field drawn as a fieldset with a legend", async () => {
+  it("in a field, under a legend", async () => {
     const result = await parity({
       reference: (
         <CossField className="gap-2" name="choice" render={(props) => <CossFieldset {...props} />}>
@@ -852,36 +851,35 @@ describe("radio-group", () => {
         Field(h, {
           props: { filled: true },
           view: (field) =>
-            Fieldset(h, {
-              props: {},
-              view: (fieldset) =>
-                FieldRoot(h, field, { class: "gap-2", element: fieldset.root(h.fieldset) }).children(
-                  FieldsetLegend(h, fieldset, { class: "font-medium text-sm" }).children("Frameworks"),
-                  RadioGroup(h, {
-                    props: { value: "next", name: "choice", items: frameworks.map(({ value }) => ({ value })) },
-                    onEmit: ignore,
-                    view: (radioGroup) =>
-                      field.focusWithin(RadioGroupRoot(h, radioGroup)).children(
-                        frameworks.map((item) =>
-                          FieldItem(h, field).children(
-                            FieldLabel(h, field, { for: null }).children(
-                              Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
-                              " ",
-                              item.label
-                            )
-                          )
+            FieldRoot(h, field, { class: "gap-2" }).children(
+              FieldLegend(h, field, { class: "text-sm sm:text-sm" }).children("Frameworks"),
+              RadioGroup(h, {
+                props: { value: "next", name: "choice", items: frameworks.map(({ value }) => ({ value })) },
+                onEmit: ignore,
+                view: (radioGroup) =>
+                  field.group(RadioGroupRoot(h, radioGroup)).children(
+                    frameworks.map((item) =>
+                      FieldItem(h).children(
+                        FieldLabel(h, field, { for: null }).children(
+                          Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
+                          " ",
+                          item.label
                         )
                       )
-                  })
-                )
-            })
+                    )
+                  )
+              })
+            )
         })
     })
     expect(result.pixels).toEqual([])
-    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
-    // the span's is on a line of text.
+    // coss draws a <fieldset>, which has a smallest width and an isolated direction of its own. For the rest, the
+    // kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where the
+    // span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "field: min-inline-size, min-width "min-content" is "0px"",
+        "field: unicode-bidi "normal" is "isolate"",
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[1] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[1] > field-label > radio: vertical-align "baseline" is "1px"",
@@ -895,7 +893,7 @@ describe("radio-group", () => {
     `)
   })
 
-  it("a fieldset of previews in a row", async () => {
+  it("in a field, previews in a row under a legend", async () => {
     const result = await parity({
       reference: (
         <CossField className="gap-4" name="choice" render={(props) => <CossFieldset {...props} />}>
@@ -921,52 +919,51 @@ describe("radio-group", () => {
         Field(h, {
           props: { filled: true },
           view: (field) =>
-            Fieldset(h, {
-              props: {},
-              view: (fieldset) =>
-                FieldRoot(h, field, { class: "gap-4", element: fieldset.root(h.fieldset) }).children(
-                  FieldsetLegend(h, fieldset, { class: "font-medium text-sm" }).children("Choose a theme"),
-                  RadioGroup(h, {
-                    props: { value: "system", name: "choice", items: themes.map(({ value }) => ({ value })) },
-                    onEmit: ignore,
-                    view: (radioGroup) =>
-                      field.focusWithin(RadioGroupRoot(h, radioGroup, { class: "flex-row gap-4" })).children(
-                        themes.map((item) =>
-                          FieldItem(h, field).children(
-                            FieldLabel(h, field, { for: null, class: "cursor-pointer flex-col" }).children(
-                              Radio(h, radioGroup, {
-                                value: item.value,
-                                class: "peer sr-only absolute",
-                                element: field.member(h.button)
-                              }),
-                              h.span
-                                .class("relative block h-[70px] w-[88px] overflow-hidden rounded-lg not-peer-data-checked:opacity-80 shadow-xs transition-shadow peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-64 peer-data-checked:ring-2 peer-data-checked:ring-primary/48 peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background")
-                                .children(
-                                  h.svg
-                                    .attrs({
-                                      "aria-hidden": "true",
-                                      class: "size-full",
-                                      fill: "none",
-                                      viewBox: "0 0 88 70",
-                                      xmlns: "http://www.w3.org/2000/svg"
-                                    })
-                                    .children(h.path.attrs({ class: item.fill, d: "M0 0h88v70H0z" }))
-                                ),
-                              h.span.class("not-peer-data-checked:text-muted-foreground/72").children(item.label)
-                            )
-                          )
+            FieldRoot(h, field, { class: "gap-4" }).children(
+              FieldLegend(h, field, { class: "text-sm sm:text-sm" }).children("Choose a theme"),
+              RadioGroup(h, {
+                props: { value: "system", name: "choice", items: themes.map(({ value }) => ({ value })) },
+                onEmit: ignore,
+                view: (radioGroup) =>
+                  field.group(RadioGroupRoot(h, radioGroup, { class: "flex-row gap-4" })).children(
+                    themes.map((item) =>
+                      FieldItem(h).children(
+                        FieldLabel(h, field, { for: null, class: "cursor-pointer flex-col" }).children(
+                          Radio(h, radioGroup, {
+                            value: item.value,
+                            class: "peer sr-only absolute",
+                            element: field.member(h.button)
+                          }),
+                          h.span
+                            .class("relative block h-[70px] w-[88px] overflow-hidden rounded-lg not-peer-data-checked:opacity-80 shadow-xs transition-shadow peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-64 peer-data-checked:ring-2 peer-data-checked:ring-primary/48 peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background")
+                            .children(
+                              h.svg
+                                .attrs({
+                                  "aria-hidden": "true",
+                                  class: "size-full",
+                                  fill: "none",
+                                  viewBox: "0 0 88 70",
+                                  xmlns: "http://www.w3.org/2000/svg"
+                                })
+                                .children(h.path.attrs({ class: item.fill, d: "M0 0h88v70H0z" }))
+                            ),
+                          h.span.class("not-peer-data-checked:text-muted-foreground/72").children(item.label)
                         )
                       )
-                  })
-                )
-            })
+                    )
+                  )
+              })
+            )
         })
     })
     expect(result.pixels).toEqual([])
-    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
-    // the span's is on a line of text.
+    // coss draws a <fieldset>, which has a smallest width and an isolated direction of its own. For the rest, the
+    // kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where the
+    // span's is on a line of text.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
+        "field: min-inline-size, min-width "min-content" is "0px"",
+        "field: unicode-bidi "normal" is "isolate"",
         "field > radio-group > field-item[1] > field-label > radio: appearance "none" is "button"",
         "field > radio-group > field-item[1] > field-label > radio: text-align "start" is "center"",
         "field > radio-group > field-item[1] > field-label > radio: vertical-align "baseline" is "1px"",
@@ -1055,8 +1052,8 @@ describe("radio-group", () => {
         )
     })
     expect(result.pixels).toEqual([])
-    // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
-    // the span's is on a line of text.
+    // The kit's <button> for a <span>: the browser's defaults for a button, its arrow cursor included. The span's
+    // "auto" is the arrow too, as there is no text in it.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "fieldset > radio-group > tooltip-trigger[1]: appearance "none" is "button"",
@@ -1121,7 +1118,7 @@ describe("radio-group", () => {
                         Radio(h, radioGroup, { value: "baseline" }),
                         h.label.children("On the baseline")
                       ),
-                      FieldItem(h, field).children(
+                      FieldItem(h).children(
                         FieldLabel(h, field, { for: null, class: size }).children(
                           Radio(h, radioGroup, { value: "field", element: field.member(h.button) }),
                           "In a field"

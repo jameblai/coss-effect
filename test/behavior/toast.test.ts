@@ -80,7 +80,7 @@ const Page = Html.component({
     ClickedPin: ($) =>
       $.send(anchoredToastManager, {
         _tag: "RequestedAdd",
-        toast: { id: "pinned", title: "Pinned", positionerProps: { anchor: "archive", side: "bottom" } }
+        toast: { id: "pinned", title: "Pinned", positionerProps: { anchor: "archive", positionMethod: "fixed", side: "bottom", sideOffset: undefined } }
       }),
     ClickedOpenDialog: ($) => $.evolve({ dialog: true })
   },
@@ -365,6 +365,23 @@ describe("toast", () => {
     window.scrollTo(0, button("copy").getBoundingClientRect().top + window.scrollY - 10)
     await waitFor(() => {
       expect(popup()!.getBoundingClientRect().top).toBeCloseTo(button("copy").getBoundingClientRect().bottom + 6, 0)
+    })
+  })
+
+  it("an anchored toast with a fixed position follows its element too", async () => {
+    await show()
+    const check = () => {
+      const box = popup()!.getBoundingClientRect()
+      const anchor = button("archive").getBoundingClientRect()
+      expect(box.top).toBeCloseTo(anchor.bottom + 4, 0)
+      expect(Math.abs(box.left + box.width / 2 - (anchor.left + anchor.width / 2))).toBeLessThanOrEqual(1)
+    }
+    await press("pin")
+    await waitFor(check)
+    window.scrollTo(0, 100)
+    await waitFor(() => {
+      expect(button("archive").getBoundingClientRect().top).toBe(188)
+      check()
     })
   })
 

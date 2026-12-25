@@ -216,6 +216,35 @@ describe("context-menu", () => {
     await picks("delete")
   })
 
+  it("the area is a tab stop with the browser's focus ring, unless the caller gives it a `tabindex`", async () => {
+    const Areas = Html.component({ name: "Areas", model: Schema.Struct({}), message: Schema.Never }).make({
+      init: () => ({}),
+      update: ($) => $.model,
+      view: (h) =>
+        h.div.children(
+          ["skipped", "reached"].map((id) =>
+            ContextMenu(h, {
+              key: id,
+              props: { ...contextMenuDefaults, open: false, items: [] },
+              onEmit: {
+                Highlighted: () => undefined,
+                Picked: () => undefined,
+                RequestedClose: () => undefined,
+                RequestedOpen: () => undefined,
+                Settled: () => undefined
+              },
+              view: (contextMenu) =>
+                ContextMenuTrigger(h, contextMenu).id(id).attr("tabindex", id === "skipped" ? "-1" : undefined).children(id)
+            })
+          )
+        )
+    })
+    mounted = await mount(Areas, {})
+    await userEvent.tab()
+    expect(document.activeElement!.id).toBe("reached")
+    expect(getComputedStyle(document.activeElement!).outlineStyle).toBe("auto")
+  })
+
   it("toggles checkbox and switch items and chooses radio items, staying open", async () => {
     mounted = await mount(FileArea, {})
     await open()

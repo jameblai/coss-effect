@@ -368,13 +368,13 @@ const anchoredToasts = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManage
         if (positionerProps?.anchor === undefined) return null
         const tooltipStyle = data?.tooltipStyle ?? false
         const placement = Positioning.trackArgs(
-          { sideOffset: 4, ...positionerProps },
+          { ...positionerProps, sideOffset: positionerProps.sideOffset ?? 4 },
           { side: "top", anchorSelector: ":not(*)" }
         )
         return h.div
           .key(toast.id)
-          .class("absolute z-60 max-w-[min(--spacing(64),var(--available-width))]")
-          .attr("data-slot", "toast-positioner")
+          .class("z-60 max-w-[min(--spacing(64),var(--available-width))]")
+          .attrs({ "data-slot": "toast-positioner", style: Positioning.positionerStyle(placement.positionMethod) })
           // Writes the place on the element. Nothing drawn here depends on the side it ends up on.
           .onMount(Positioning.TrackPosition(placement).pipe(Mount.map(() => Component.noop)))
           .children(

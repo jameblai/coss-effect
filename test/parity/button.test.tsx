@@ -370,6 +370,38 @@ describe("button", () => {
     )
   })
 
+  it("loading, the spinner over an avatar and a badge", async () => {
+    expectSame(
+      await parity({
+        reference: (
+          <div className="flex gap-2">
+            <CossButton aria-label="Account" loading size="icon" variant="ghost">
+              <CossAvatar className="[--avatar-size:--spacing(6)]">
+                <CossAvatarFallback>LT</CossAvatarFallback>
+              </CossAvatar>
+            </CossButton>
+            <CossButton loading variant="outline">
+              <CossBadge>New</CossBadge>
+            </CossButton>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("flex gap-2").children(
+            Button(h, { loading: true, size: "icon", variant: "ghost" }).attr("aria-label", "Account").children(
+              Avatar(h, {
+                props: {},
+                view: (avatar) =>
+                  AvatarRoot(h, avatar, { class: "[--avatar-size:--spacing(6)]" }).children(
+                    AvatarFallback(h, avatar)?.children("LT")
+                  )
+              })
+            ),
+            Button(h, { loading: true, variant: "outline" }).children(Badge(h).children("New"))
+          )
+      })
+    )
+  })
+
   it("p-button-37: pressed, the icon turned", async () => {
     const icon =
       "in-[[aria-pressed=true]]:rotate-[135deg] transition-transform duration-500 ease-[cubic-bezier(0.68,-0.6,0.32,1.6)]"

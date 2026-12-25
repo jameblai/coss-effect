@@ -271,7 +271,7 @@ describe("select", () => {
     await opened()
     // The selected item's text covers the trigger's.
     await until(() => {
-      const text = center(item("Vite").querySelector("[data-select-item-text]")!)
+      const text = center(item("Vite").lastElementChild!)
       const shown = center(slot("select-value")!)
       expect(text.left).toBeCloseTo(shown.left, 0)
       expect(text.y).toBeCloseTo(shown.y, 0)
@@ -446,7 +446,7 @@ describe("select", () => {
     await opened()
     await until(() => {
       expect(popup().getAttribute("data-side")).toBe("none")
-      const text = item("Vite").querySelector("[data-select-item-text]")!.getBoundingClientRect()
+      const text = item("Vite").lastElementChild!.getBoundingClientRect()
       const shown = slot("select-value")!.getBoundingClientRect()
       expect(text.right).toBeCloseTo(shown.right, 0)
       expect(text.top + text.height / 2).toBeCloseTo(shown.top + shown.height / 2, 0)

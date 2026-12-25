@@ -37,6 +37,7 @@ import {
   EllipsisIcon as CossEllipsisIcon,
   PencilIcon as CossPencilIcon
 } from "lucide-react"
+import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { EllipsisIcon, Icon } from "#lib/icons"
@@ -362,6 +363,56 @@ const nestedCase = (
         ), { position })
     }
   })
+}
+
+type Section = "header" | "panel" | "footer"
+
+/** Drawers drawn one in the other, each with some of the sections, all on the left edge. */
+const stacked = (
+  levels: ReadonlyArray<{
+    readonly sections: ReadonlyArray<Section>
+    readonly footer?: "default" | "bare"
+    readonly variant?: "default" | "straight" | "inset"
+  }>,
+  options: { readonly beside?: boolean } = {}
+) => {
+  const referenceAt = (index: number): ReactNode => {
+    const level = levels[index]
+    return level !== undefined && (
+      <CossDrawer open position="left">
+        <CossDrawerPopup variant={level.variant ?? "default"}>
+          {level.sections.includes("header") && (
+            <CossDrawerHeader>
+              <CossDrawerTitle>{`Level ${index + 1}`}</CossDrawerTitle>
+            </CossDrawerHeader>
+          )}
+          {level.sections.includes("panel") && <CossDrawerPanel>Body</CossDrawerPanel>}
+          {level.sections.includes("footer") && (
+            <CossDrawerFooter variant={level.footer ?? "bare"}>
+              <CossButton>Save</CossButton>
+            </CossDrawerFooter>
+          )}
+          {referenceAt(index + 1)}
+        </CossDrawerPopup>
+      </CossDrawer>
+    )
+  }
+  const effectAt = (h: H, index: number): unknown => {
+    const level = levels[index]
+    return level !== undefined && drawer(h, (parts) =>
+      h.div.children(
+        DrawerPopup(h, parts, { variant: level.variant })?.children(
+          level.sections.includes("header") &&
+            DrawerHeader(h, parts).children(DrawerTitle(h, parts).children(`Level ${index + 1}`)),
+          level.sections.includes("panel") && DrawerPanel(h, parts, { children: ["Body"] }),
+          level.sections.includes("footer") &&
+            DrawerFooter(h, parts, { variant: level.footer ?? "bare" }).children(Button(h).children("Save")),
+          options.beside !== true && effectAt(h, index + 1) as never
+        ),
+        options.beside === true && effectAt(h, index + 1) as never
+      ), { key: `level-${index}`, position: "left" })
+  }
+  return parity({ reference: referenceAt(0), effect: (h) => effectAt(h, 0) })
 }
 
 /** coss's menu in a drawer, with an item of every kind in every state (p-drawer-13). */
@@ -1501,6 +1552,165 @@ describe("drawer", () => {
     `)
   })
 
+  // Each spaces its sections by its own, not by those of the ones around it or in it.
+  for (
+    const [name, levels] of [
+      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], ["header", "panel", "footer"]]],
+      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], ["header", "footer"]]],
+      ["a panel alone over the others", [["header", "footer"], ["header", "footer"], ["panel"]]],
+      ["four alike", Array.from({ length: 4 }, () => ["header", "panel", "footer"] as const)]
+    ] as const
+  ) {
+    it(`drawers one in the other: ${name}`, async () => {
+      const result = await stacked(levels.map((sections) => ({ sections })))
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  // Drawn in each other, they are told apart three deep only.
+  it("four drawers of different sections, each beside the popup it is nested in", async () => {
+    const result = await stacked([
+      { sections: ["header", "panel", "footer"] },
+      { sections: ["header", "footer"] },
+      { sections: ["header", "panel", "footer"] },
+      { sections: ["header", "footer"] }
+    ], { beside: true })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("drawers one in the other round their own footers alone", async () => {
+    for (
+      const variants of [
+        ["inset", "straight", "default"],
+        ["default", "inset", "straight"],
+        ["straight", "default", "inset"]
+      ] as const
+    ) {
+      const result = await stacked(variants.map((variant) => ({
+        sections: ["header", "footer"],
+        footer: "default",
+        variant
+      })))
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    }
+  })
+
+  for (const state of ["hovered", "focused with the keyboard"] as const) {
+    it(`the corner's close button, ${state}`, async () => {
+      const result = await parity({
+        reference: (
+          <CossDrawer open position="right">
+            <CossDrawerPopup showCloseButton>
+              <CossDrawerHeader>
+                <CossDrawerTitle>Title</CossDrawerTitle>
+              </CossDrawerHeader>
+            </CossDrawerPopup>
+          </CossDrawer>
+        ),
+        effect: (h) =>
+          drawer(h, (drawer) =>
+            h.div.children(
+              DrawerPopup(h, drawer, { showCloseButton: true })?.children(
+                DrawerHeader(h, drawer).children(DrawerTitle(h, drawer).children("Title"))
+              )
+            ), { position: "right" }),
+        interact: async (body) => {
+          const close = body.querySelector<HTMLElement>("[aria-label=Close]")!
+          if (state === "hovered") {
+            await userEvent.hover(body.querySelector("[data-slot=drawer-title]")!)
+            await userEvent.hover(close)
+            expect(close.matches(":hover")).toBe(true)
+          } else {
+            await userEvent.keyboard("{Tab}")
+            await expect.poll(() => document.activeElement).toBe(close)
+            expect(close.matches(":focus-visible")).toBe(true)
+          }
+        }
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
+  it("a drawer opened from another one's menu (p-drawer-13)", async () => {
+    const result = await parity({
+      reference: (
+        <CossDrawer open>
+          <CossDrawerPopup aria-label="Actions" showBar>
+            <CossDrawerPanel>
+              <CossDrawerMenu>
+                <CossDrawer open>
+                  <CossDrawerMenuTrigger>Add to Playlist</CossDrawerMenuTrigger>
+                  <CossDrawerPopup aria-label="Add to Playlist" showBar>
+                    <CossDrawerPanel>
+                      <CossDrawerMenu>
+                        <CossDrawerMenuGroup>
+                          <CossDrawerMenuGroupLabel>Add to Playlist</CossDrawerMenuGroupLabel>
+                          <CossDrawerClose render={<CossDrawerMenuItem />}>Jazz</CossDrawerClose>
+                        </CossDrawerMenuGroup>
+                      </CossDrawerMenu>
+                    </CossDrawerPanel>
+                  </CossDrawerPopup>
+                </CossDrawer>
+                <CossDrawerMenuItem variant="destructive">Delete</CossDrawerMenuItem>
+              </CossDrawerMenu>
+            </CossDrawerPanel>
+          </CossDrawerPopup>
+        </CossDrawer>
+      ),
+      effect: (h) =>
+        drawer(h, (actions) =>
+          h.div.children(
+            DrawerPopup(h, actions, { showBar: true })?.attr("aria-label", "Actions").children(
+              DrawerPanel(h, actions, {
+                children: [
+                  DrawerMenu(h).children(
+                    drawer(h, (playlists) =>
+                      h.div.children(
+                        DrawerMenuTrigger(h, playlists).children("Add to Playlist"),
+                        DrawerPopup(h, playlists, { showBar: true })?.attr("aria-label", "Add to Playlist").children(
+                          DrawerPanel(h, playlists, {
+                            children: [
+                              DrawerMenu(h).children(
+                                DrawerMenuGroup(h).children(
+                                  DrawerMenuGroupLabel(h).children("Add to Playlist"),
+                                  DrawerMenuItem(h, { element: DrawerClose(h, playlists) }).children("Jazz")
+                                )
+                              )
+                            ]
+                          })
+                        )
+                      )),
+                    DrawerMenuItem(h, { variant: "destructive" }).children("Delete")
+                  )
+                ]
+              })
+            )
+          )),
+      // The menu below is cut to the nested drawer's height, so it scrolls. Its scrollbar stays hidden.
+      interact: async (body) => {
+        const title = Array.from(body.querySelectorAll("[data-slot=drawer-menu-group-label]")).at(-1)!
+        await userEvent.hover(title)
+        expect(title.matches(":hover")).toBe(true)
+      }
+    })
+    expect(result.pixels).toEqual([])
+    // The trigger is in the `<div>` that the nested drawer's view returns, not in the menu's column itself.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > drawer-viewport > drawer-popup: --drawer-height "105px" is "101px"",
+        "div[2] > drawer-viewport > drawer-popup > div > scroll-area-viewport > scroll-area-content > drawer-panel > drawer-menu > drawer-menu-trigger: min-inline-size, min-width "auto" is "0px"",
+        "div[2] > div > drawer-viewport: interpolate-size "numeric-only" is "allow-keywords"",
+        "div[2] > div > drawer-viewport: --drawer-keyboard-inset "0px" is undefined",
+      ]
+    `)
+  })
+
   it("a menu opened by a swipe area, not modal (p-drawer-14)", async () => {
     const links = ["Home", "Profile", "Settings", "Sign out"]
     const result = await parity({
@@ -1540,7 +1750,8 @@ describe("drawer", () => {
           ), { position: "left", props: { modal: false } })
     })
     expect(result.pixels).toEqual([])
-    // The browser's outline of the focused element, which `outline-none` hides: without a backdrop the kit leaves the focus.
+    // The browser's outline of the focused element, which `outline-none` hides. `initialFocus: false` leaves
+    // the focus where it was in a drawer that is not modal.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > drawer-viewport > drawer-popup: outline-width "1px" is "3px"",
@@ -1642,8 +1853,19 @@ describe("drawer", () => {
     `)
   })
 
-  it("a menu item under the pointer", async () => {
-    const result = await menuCase((body) => userEvent.hover(body.querySelector("[data-slot=drawer-menu-checkbox-item]")!))
+  it.each([
+    "[data-slot=drawer-close]",
+    "[data-slot=drawer-menu-item][data-variant=destructive]",
+    "[data-slot=drawer-menu-checkbox-item]",
+    "[data-slot=drawer-menu-radio-item]:not([data-checked])",
+    "[data-slot=drawer-menu-trigger]"
+  ])("a menu with %s under the pointer", async (selector) => {
+    const result = await menuCase(async (body) => {
+      const item = body.querySelector(selector)!
+      await userEvent.hover(body.querySelector("[data-slot=drawer-menu-group-label]")!)
+      await userEvent.hover(item)
+      expect(item.matches(":hover")).toBe(true)
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [

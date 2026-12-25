@@ -63,6 +63,9 @@ export interface AlertDialogPopupOptions extends ClassOption {
  * while the alert dialog is closed, so chain with `?.`:
  * `AlertDialogPopup(h, alertDialog)?.children(AlertDialogHeader(h).children(...))`.
  * The kit `AlertDialog`'s `keepMounted` prop keeps it in the document, hidden.
+ *
+ * Its first Tab stop takes the focus as it opens. A `ScrollArea` in it that
+ * overflows is one: put `alertDialog.initialFocus` on an answer to focus that instead.
  */
 export const AlertDialogPopup = <Msg>(
   h: Html.H<Msg>,

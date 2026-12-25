@@ -117,6 +117,8 @@ export const SelectTrigger = <Msg>(h: Html.H<Msg>, select: SelectParts, options:
       styled(
         options.element ?? h.button,
         "select-trigger",
+        // The popup over the trigger measures it: see `SelectPopup`.
+        "data-popup-open:[anchor-name:--select-trigger]",
         selectTriggerVariants({ size: options.size }),
         options.class
       )
@@ -180,9 +182,11 @@ export const SelectPopup = <Msg>(h: Html.H<Msg>, select: SelectParts, options: S
             "z-50 select-none",
             // Over the trigger, the vertical margin is the gap the kit keeps to the viewport's edges.
             "overflow-visible bg-transparent data-[side=none]:my-2.5",
-            // The kit lines the popup up before it writes `--anchor-width`, and a popup that widens after that is off
-            // its place right to left. This is that width already: the kit's, and the popup's border and padding.
-            "rtl:data-[side=none]:min-w-[calc(var(--item-aligned-width)+5px)]"
+            // The kit lines the popup up before it writes `--anchor-width`, and the options then widen it to 20px more
+            // than the trigger. This is that width from the start, the popup's border and padding included, so the
+            // popup keeps its place right to left and at the page's edges. It stops at the 5px the kit keeps on each
+            // side of the page, or a popup as wide as a small screen would run off it.
+            "data-[side=none]:min-w-[min(100vw-10px,anchor-size(--select-trigger_width)+1.75rem+2px)]"
           ))
         )
         .children(

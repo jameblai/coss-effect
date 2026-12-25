@@ -13,7 +13,8 @@ interface ClassOption {
 /**
  * The `<fieldset>` around several fields under one legend. It has no look of
  * its own: lay it out with `class`, `FieldsetRoot(h, fieldset, { class: "flex flex-col gap-6" })`.
- * One field drawn as a fieldset is `FieldRoot(h, field, { element: fieldset.root(h.fieldset) })`.
+ * One group of checkboxes or radios is a single `Field` with a `FieldLegend`
+ * instead: see `FieldItem`.
  */
 export const FieldsetRoot = <Msg>(h: Html.H<Msg>, fieldset: FieldsetParts, options: ClassOption = {}) =>
   fieldset.root(styled(h.fieldset, "fieldset", options.class))

@@ -28,15 +28,16 @@ export interface OTPFieldRootOptions<Msg> extends ClassOption {
  * Name it with an `aria-label`, or with a label whose `for` is the `id` in
  * the kit's props.
  *
- * In a field, a `FieldLegend` names it:
+ * In a field, a `FieldLegend` names it. A `<label>` in the legend, `for` the
+ * `id` of the kit's props, moves to the first slot when it is pressed:
  *
  * ```ts
  * Field(h, {
  *   view: (field) =>
  *     FieldRoot(h, field).children(
- *       FieldLegend(h, field).children("Verification code"),
+ *       FieldLegend(h, field).children(h.label.attr("for", "code").children("Verification code")),
  *       OTPField(h, {
- *         props: { length: 6, value: model.code, disabled: field.disabled },
+ *         props: { id: "code", length: 6, value: model.code, disabled: field.disabled },
  *         onEmit,
  *         view: (otpField) =>
  *           OTPFieldRoot(h, otpField, { element: field.group(h.div) }).children(

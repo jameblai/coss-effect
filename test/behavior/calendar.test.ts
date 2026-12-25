@@ -24,12 +24,15 @@ interface DueDateProps {
   readonly max?: DateTime.Utc
   readonly unavailable?: ReadonlyArray<DateTime.Utc>
   readonly locale?: string
+  readonly disabled?: boolean
 }
+
+type GoTo = (payload: { readonly month: DateTime.Utc }) => typeof DueDateMessage.Type
 
 /** A calendar whose date and month live in a Model, with the date written next to it. */
 const dueDate = (
   props: DueDateProps = {},
-  options: CalendarOptions<never> = {},
+  look: CalendarOptions<never> | ((goTo: GoTo) => CalendarOptions<typeof DueDateMessage.Type>) = {},
   initial: DateTime.Utc | null = null
 ) =>
   Html.component({
@@ -42,16 +45,19 @@ const dueDate = (
       PickedDueDate: ($, { date }) => $.evolve({ date }),
       RequestedDueMonth: ($, { month }) => $.evolve({ month })
     },
-    view: (h, model) =>
-      Calendar(h, {
+    view: (h, model) => {
+      const goTo: GoTo = ({ month }) => DueDateMessage.RequestedDueMonth({ month })
+      const options: CalendarOptions<typeof DueDateMessage.Type> = typeof look === "function" ? look(goTo) : look
+      return Calendar(h, {
         props: { value: model.date, month: model.month, today, locale: "en-US", ...props },
         onEmit: {
           Picked: ({ date }) => DueDateMessage.PickedDueDate({ date }),
-          RequestedMonth: ({ month }) => DueDateMessage.RequestedDueMonth({ month })
+          RequestedMonth: goTo
         },
         view: (calendar) =>
           h.div.children(h.output.children(iso(model.date)), CalendarRoot(h, calendar, options))
       })
+    }
   })
 
 const StayRange = Schema.Struct({ start: Schema.DateTimeUtc, end: Schema.DateTimeUtc })
@@ -208,6 +214,88 @@ describe("calendar", () => {
     // Two letters are the same for every day in Arabic.
     mounted = await mount(dueDate({ locale: "ar-EG" }))
     expect(new Set(letters().split(" ")).size).toBe(7)
+  })
+
+  it("goes to the month and the year picked in the dropdowns, and no further than they reach", async () => {
+    const dropdowns = {
+      captionLayout: "dropdown",
+      startMonth: utc("2026-02-10"),
+      endMonth: utc("2030-10-31"),
+      labels: { monthDropdown: "Month", yearDropdown: "Year" }
+    } as const
+    mounted = await mount(dueDate({ months: 2 }, (onMonthChange) => ({ ...dropdowns, onMonthChange })))
+    const selects = () => Array.from(document.querySelectorAll("select"))
+    expect(selects().map((select) => select.getAttribute("aria-label"))).toEqual(["Month", "Year", "Month", "Year"])
+    await userEvent.selectOptions(selects()[0]!, "Sep")
+    await shows("September 2026", "October 2026")
+    // In the second month's caption: the calendar goes to the month before.
+    await userEvent.selectOptions(selects()[2]!, "Dec")
+    await shows("November 2026", "December 2026")
+    expect(selects().map(({ value }) => value)).toEqual(["11", "2026", "12", "2026"])
+    await userEvent.selectOptions(selects()[1]!, "2030")
+    await shows("October 2030", "November 2030")
+    await userEvent.selectOptions(selects()[1]!, "2026")
+    await userEvent.selectOptions(selects()[0]!, "Feb")
+    await shows("February 2026", "March 2026")
+    await mounted.unmount()
+
+    mounted = await mount(dueDate({ disabled: true }, (onMonthChange) => ({ ...dropdowns, onMonthChange })))
+    expect(selects().map(({ disabled }) => disabled)).toEqual([true, true])
+  })
+
+  it("puts the year first and writes the digits as the language does", async () => {
+    const dropdowns = (locale: string) => (onMonthChange: GoTo) =>
+      ({ captionLayout: "dropdown", startMonth: utc("2026-01-01"), endMonth: utc("2027-12-01"), locale, onMonthChange }) as const
+    const shown = () => Array.from(document.querySelectorAll("select"), (select) => select.selectedOptions[0]!.text)
+    mounted = await mount(dueDate({ locale: "ja-JP" }, dropdowns("ja-JP")))
+    expect(shown()).toEqual(["2026", "7月"])
+    await mounted.unmount()
+    mounted = await mount(dueDate({ locale: "fa-IR" }, dropdowns("fa-IR")))
+    // Of the Gregorian calendar, as the days are.
+    expect(shown().join(" ")).toContain("۲۰۲۶")
+  })
+
+  it("names each week by its number, and picks past it with the keys", async () => {
+    mounted = await mount(dueDate({}, { showWeekNumber: true, labels: { weekNumber: (week) => `KW ${week}` } }))
+    const weeks = Array.from(document.querySelectorAll<HTMLElement>("tbody [role=rowheader]"))
+    expect(weeks.map((week) => week.textContent)).toEqual(["27", "28", "29", "30", "31", "32"])
+    expect(weeks[0]!.ariaLabel).toBe("KW 27")
+    expect(document.querySelector("thead th")!.ariaLabel).toBe("Week number")
+    day("July 18").focus()
+    await userEvent.keyboard("{ArrowRight}{Home}{Enter}")
+    await picks("2026-07-19")
+  })
+
+  it("turns all its months at once when the Model moves by as many (pagedNavigation)", async () => {
+    const PageMessage = UiSchema.TaggedEnum({ RequestedPage: { month: Schema.DateTimeUtc } })
+    const Pages = Html.component({
+      name: "Pages",
+      model: Schema.Struct({ month: Schema.DateTimeUtc }),
+      message: PageMessage
+    }).make({
+      init: () => ({ month: utc("2026-07-01") }),
+      update: {
+        RequestedPage: ($, { month }) => {
+          const months = DateTime.isGreaterThan(month, $.model.month) ? 1 : -1
+          return $.evolve({ month: DateTime.add(month, { months }) })
+        }
+      },
+      view: (h, model) =>
+        Calendar(h, {
+          props: { value: null, month: model.month, months: 2, today, locale: "en-US" },
+          onEmit: { Picked: () => undefined, RequestedMonth: ({ month }) => PageMessage.RequestedPage({ month }) },
+          view: (calendar) => CalendarRoot(h, calendar)
+        })
+    })
+    mounted = await mount(Pages)
+    await userEvent.click(named("Next month"))
+    await shows("September 2026", "October 2026")
+    await userEvent.click(named("Previous month"))
+    await shows("July 2026", "August 2026")
+    day("August 31").focus()
+    await userEvent.keyboard("{ArrowRight}")
+    await shows("September 2026", "October 2026")
+    await focuses("September 1")
   })
 
   it("moves between months from a caption of its own, whose title still names the grid", async () => {

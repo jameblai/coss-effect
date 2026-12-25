@@ -14,7 +14,10 @@ export interface SwitchOptions<Msg> {
   /** The message a click sends, from the value the user asked for. */
   readonly onToggle?: ((event: { readonly checked: boolean }) => NoInfer<Msg> | undefined) | undefined
   readonly class?: string | undefined
-  /** The caller's `h.button`, to draw the switch on a field's control: `field.control(h.button)`. */
+  /**
+   * The caller's `h.button`, to draw the switch on a field's control:
+   * `Switch(h, { element: field.control(h.button), props: { checked, disabled: field.disabled } })`.
+   */
   readonly element?: SwitchButton<Msg> | undefined
 }
 

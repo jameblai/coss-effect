@@ -546,6 +546,21 @@ describe("toast: stacked", () => {
     `)
   })
 
+  it("in the dark theme: three toasts stacked, then expanded", async () => {
+    document.documentElement.classList.add("dark")
+    for (const then of [undefined, hoverFront]) {
+      const result = await stacked({ posts: three, ...(then && { then }) })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toMatchInlineSnapshot(`
+        [
+          "toast-portal > toast-viewport: background-color "rgba(0, 0, 0, 0)" is "rgb(255, 255, 255)"",
+          "toast-portal > toast-viewport: caret-color, color, column-rule-color, row-rule-color, text-decoration-color, text-emphasis-color, -webkit-text-fill-color, -webkit-text-stroke-color "oklch(0.97 0 none)" is "rgb(0, 0, 0)"",
+          "toast-portal > toast-viewport: overlay "none" is "auto"",
+        ]
+      `)
+    }
+  })
+
   it("on a small screen, and in the dark theme", async () => {
     await page.viewport(375, 700)
     const small = await stacked({ posts: [event, { ...event, id: "again", type: "warning" }] })
@@ -654,7 +669,8 @@ describe("toast: anchored", () => {
     }])
     expect(result.referenceHtml).not.toContain("Not shown")
     expect(result.pixels).toEqual([])
-    // A centred toast of a fractional width: the kit rounds its place to the next pixel, not to the one before.
+    // The `box` lines: the kit centres a toast by its width in whole pixels (59 of 59.38), so one of a fractional width
+    // can land on the next pixel. No class or prop of the kit's changes how it measures.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "toast-portal-anchored > toast-viewport-anchored: background-color "rgba(0, 0, 0, 0)" is "rgb(255, 255, 255)"",

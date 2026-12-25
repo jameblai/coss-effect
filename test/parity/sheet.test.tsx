@@ -21,7 +21,7 @@ import {
 } from "@coss/ui/components/sheet"
 import type { Html } from "effect/ui/html"
 import { Dialog, DialogTrigger, Field, Form } from "effect/ui/kit"
-import type { CSSProperties } from "react"
+import type { CSSProperties, ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { XIcon } from "#lib/icons"
@@ -54,12 +54,6 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // Text styles around a trigger, which a popup drawn beside it would inherit.
 const styledAncestor =
   "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-
-/** The fonts of the page, as an application sets them. */
-const setFonts = () => {
-  document.documentElement.style.setProperty("--font-sans", "Arial, sans-serif")
-  document.documentElement.style.setProperty("--font-mono", "Courier, monospace")
-}
 
 const lorem =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur."
@@ -148,10 +142,65 @@ const profile = (variant: SheetVariant | undefined, isOpen: boolean) => ({
     })
 })
 
+type Section = "header" | "panel" | "footer"
+
+/** Sheets drawn one in the other, each with some of the sections, on an edge of its own. */
+const stacked = (
+  levels: ReadonlyArray<{
+    readonly sections: ReadonlyArray<Section>
+    readonly footer?: "default" | "bare"
+    readonly side: SheetSide
+    readonly variant?: SheetVariant
+  }>,
+  options: { readonly beside?: boolean } = {}
+) => {
+  const referenceAt = (index: number): ReactNode => {
+    const level = levels[index]
+    return level !== undefined && (
+      <CossSheet open>
+        <CossSheetPopup showCloseButton={false} side={level.side} variant={level.variant ?? "default"}>
+          {level.sections.includes("header") && (
+            <CossSheetHeader>
+              <CossSheetTitle>{`Level ${index + 1}`}</CossSheetTitle>
+            </CossSheetHeader>
+          )}
+          {level.sections.includes("panel") && <CossSheetPanel>Body</CossSheetPanel>}
+          {level.sections.includes("footer") && (
+            <CossSheetFooter variant={level.footer ?? "bare"}>
+              <CossButton>Save</CossButton>
+            </CossSheetFooter>
+          )}
+          {referenceAt(index + 1)}
+        </CossSheetPopup>
+      </CossSheet>
+    )
+  }
+  const effectAt = (h: Html.H<never>, index: number): unknown => {
+    const level = levels[index]
+    return level !== undefined && Dialog(h, {
+      key: `level-${index}`,
+      props: { open: true },
+      onEmit: ignore,
+      view: (parts) =>
+        h.div.children(
+          SheetPopup(h, parts, { showCloseButton: false, side: level.side, variant: level.variant })?.children(
+            level.sections.includes("header") &&
+              SheetHeader(h).children(SheetTitle(h, parts).children(`Level ${index + 1}`)),
+            level.sections.includes("panel") && SheetPanel(h, { children: ["Body"] }),
+            level.sections.includes("footer") &&
+              SheetFooter(h, { variant: level.footer ?? "bare" }).children(Button(h).children("Save")),
+            options.beside !== true && effectAt(h, index + 1) as never
+          ),
+          options.beside === true && effectAt(h, index + 1) as never
+        )
+    })
+  }
+  return parity({ reference: referenceAt(0), effect: (h) => effectAt(h, 0) })
+}
+
 describe("sheet", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
-    document.documentElement.removeAttribute("style")
     await page.viewport(1280, 800)
   })
 
@@ -171,12 +220,14 @@ describe("sheet", () => {
     })
   }
 
-  it("edit profile, inset, in the dark theme", async () => {
-    document.documentElement.classList.add("dark")
-    const result = await parity(profile("inset", true))
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+  for (const variant of variants) {
+    it(`edit profile, ${variant}, in the dark theme`, async () => {
+      document.documentElement.classList.add("dark")
+      const result = await parity(profile(variant, true))
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
 
   // p-sheet-3, on every side, with either variant, on a wide and a narrow screen.
   for (const [screen, width, height] of screens) {
@@ -359,6 +410,31 @@ describe("sheet", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("the corner's close button, focused with the keyboard", async () => {
+    const result = await parity({
+      reference: (
+        <CossSheet open>
+          <CossSheetPopup>
+            <CossSheetHeader>
+              <CossSheetTitle>Title</CossSheetTitle>
+            </CossSheetHeader>
+          </CossSheetPopup>
+        </CossSheet>
+      ),
+      effect: (h) =>
+        open(h, (sheet) =>
+          SheetPopup(h, sheet)?.children(SheetHeader(h).children(SheetTitle(h, sheet).children("Title")))),
+      interact: async (body) => {
+        const close = body.querySelector<HTMLElement>("[aria-label=Close]")!
+        await userEvent.keyboard("{Tab}")
+        await expect.poll(() => document.activeElement).toBe(close)
+        expect(close.matches(":focus-visible")).toBe(true)
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   // How the sidebar draws itself on a small screen: its own attributes win over the popup's.
   it("the popup's data-slot, attributes and style from the caller", async () => {
     const result = await parity({
@@ -401,7 +477,6 @@ describe("sheet", () => {
   })
 
   it("in text styled another way", async () => {
-    setFonts()
     const result = await parity({
       reference: (
         <CossSheet open>
@@ -540,8 +615,7 @@ describe("sheet", () => {
           ))
     })
     expect(result.pixels).toEqual([])
-    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
   })
 
   it("a default sheet nested in an inset one keeps its footer's corners square", async () => {
@@ -582,8 +656,7 @@ describe("sheet", () => {
           ))
     })
     expect(result.pixels).toEqual([])
-    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
   })
 
   it("an inset sheet nested in an inset one rounds its own footer", async () => {
@@ -624,8 +697,7 @@ describe("sheet", () => {
           ))
     })
     expect(result.pixels).toEqual([])
-    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
   })
 
   const nestedWithoutPanel = (beside: boolean) =>
@@ -685,14 +757,109 @@ describe("sheet", () => {
   it("a nested sheet without a panel, under one that has one", async () => {
     const result = await nestedWithoutPanel(false)
     expect(result.pixels).toEqual([])
-    // Drawn in the outer popup, the nested viewport takes its text colour. It holds no text: its popup sets one.
-    expect(result.rendered).toMatchInlineSnapshot(`[]`)
+    expect(result.rendered).toEqual([])
   })
 
   it("a nested sheet without a panel, drawn beside the outer popup", async () => {
     const result = await nestedWithoutPanel(true)
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
+  })
+
+  // Each spaces its sections by its own, not by those of the ones around it or in it.
+  for (
+    const [name, levels] of [
+      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], ["header", "panel", "footer"]]],
+      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], ["header", "footer"]]],
+      ["a panel alone over the others", [["header", "footer"], ["header", "footer"], ["panel"]]],
+      ["four alike", Array.from({ length: 4 }, () => ["header", "panel", "footer"] as const)]
+    ] as const
+  ) {
+    for (const [screen, width, height] of screens) {
+      it(`sheets one in the other: ${name}, ${screen}`, async () => {
+        await page.viewport(width, height)
+        const result = await stacked(levels.map((sections, index) => ({ sections, side: sides[index]! })))
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+  }
+
+  // Drawn in each other, they are told apart three deep only.
+  it("four sheets of different sections, each beside the popup it is nested in", async () => {
+    const result = await stacked([
+      { sections: ["header", "panel", "footer"], side: "right" },
+      { sections: ["header", "footer"], side: "left" },
+      { sections: ["header", "panel", "footer"], side: "top" },
+      { sections: ["header", "footer"], side: "bottom" }
+    ], { beside: true })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a sheet opened from a panel that scrolls, under the pointer", async () => {
+    const result = await parity({
+      reference: (
+        <CossSheet open>
+          <CossSheetPopup>
+            <CossSheetPanel>
+              <CossSheet open>
+                <CossSheetTrigger>Details</CossSheetTrigger>
+                <CossSheetPopup side="left">
+                  <CossSheetTitle>Inner</CossSheetTitle>
+                </CossSheetPopup>
+              </CossSheet>
+              <div className="h-[1200px]">Tall</div>
+            </CossSheetPanel>
+          </CossSheetPopup>
+        </CossSheet>
+      ),
+      effect: (h) =>
+        open(h, (outer) =>
+          SheetPopup(h, outer)?.children(
+            SheetPanel(h, {
+              children: [
+                Dialog(h, {
+                  key: "inner",
+                  props: { open: true },
+                  onEmit: ignore,
+                  view: (inner) =>
+                    h.div.children(
+                      SheetTrigger(h, inner).children("Details"),
+                      SheetPopup(h, inner, { side: "left" })?.children(SheetTitle(h, inner).children("Inner"))
+                    )
+                }),
+                h.div.class("h-[1200px]").children("Tall")
+              ]
+            })
+          )),
+      interact: async (body) => {
+        const title = body.querySelector("[data-slot=sheet-title]")!
+        await userEvent.hover(title)
+        expect(title.matches(":hover")).toBe(true)
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("sheets one in the other round their own footers alone", async () => {
+    for (
+      const variants of [
+        ["inset", "default", "inset"],
+        ["default", "inset", "default"],
+        ["inset", "inset", "default"]
+      ] as const
+    ) {
+      const result = await stacked(variants.map((variant, index) => ({
+        sections: ["header", "footer"],
+        footer: "default",
+        side: (["right", "left", "bottom"] as const)[index]!,
+        variant
+      })))
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    }
   })
 
   it("the overlay alias is the backdrop", () => {

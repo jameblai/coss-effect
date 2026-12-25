@@ -83,7 +83,8 @@ export interface DialogPopupOptions extends ClassOption {
  *
  * Another dialog drawn in this one, as a child of the popup or of the `view`,
  * is nested: it has no backdrop of its own, and this one steps back while it
- * is open.
+ * is open. Draw dialogs nested more than three deep as children of the `view`, or
+ * their sections are spaced by each other's.
  */
 export const DialogPopup = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: DialogPopupOptions = {}) => {
   const portal = DialogPortal(h, dialog)
@@ -129,7 +130,7 @@ export const DialogHeader = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   styled(
     (options.element ?? h.div) as E,
     "dialog-header",
-    "flex flex-col gap-2 p-6 not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-nested]_*))]:pb-3 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4",
+    "flex flex-col gap-2 p-6 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pb-3 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pb-3 in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pb-3 max-sm:pb-4",
     options.class
   )
 
@@ -150,7 +151,7 @@ export const DialogFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
     "dialog-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
     variant === "default" && "border-t bg-muted/72 py-4",
-    variant === "bare" && "not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-nested]_*))]:pt-3 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
+    variant === "bare" && "not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-3 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-3 in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
     options.class
   )
 }
@@ -198,7 +199,7 @@ export const DialogPanel = <Msg, C extends View.Children<Msg> = [], E extends St
       styled(
         (options.element ?? h.div) as Html.H<Msg>["div"],
         "dialog-panel",
-        "p-6 not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-header]:not([data-nested]_*))]:pt-1 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-header])]:pt-1 not-in-data-nested:in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t):not([data-nested]_*))]:pb-1 in-[[data-slot=dialog-popup][data-nested]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
+        "p-6 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]:has([data-slot=dialog-header]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-1 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-header]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-1 in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-header])]:pt-1 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t):not([data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pb-1 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t):not([data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pb-1 in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-footer]:not(.border-t))]:pb-1",
         options.class
       ).children(options.children ?? [])
     ]

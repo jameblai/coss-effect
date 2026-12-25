@@ -1,6 +1,6 @@
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { Menu } from "effect/ui/kit"
+import type { Menu, MenuTriggerOptions as KitMenuTriggerOptions } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronRightIcon } from "#lib/icons"
@@ -50,23 +50,20 @@ interface ElementOption<Msg> {
   readonly element?: DivElement<Msg> | undefined
 }
 
-/** The options of `MenuTrigger`. */
-export interface MenuTriggerOptions<Msg> extends ClassOption {
+/**
+ * The options of `MenuTrigger`: the kit's own (`disabled`, `openOnHover`,
+ * `delay` and `closeDelay` in milliseconds, 100 and 0 by default), an
+ * `element` and a `class`.
+ */
+export interface MenuTriggerOptions<Msg> extends KitMenuTriggerOptions, ClassOption {
   /** The caller's `h.button`, with an `id` when the menu has several triggers. `h.button` when left out. */
   readonly element?: ReturnType<Html.H<Msg>["button"]["attr"]> | undefined
-  /** Opens the menu once the mouse has rested on the trigger for `delay` milliseconds. */
-  readonly openOnHover?: boolean | undefined
-  /** Milliseconds the mouse rests on the trigger before a hover opens the menu, 100 by default. */
-  readonly delay?: number | undefined
-  /** Milliseconds after the pointer leaves before a menu opened by hover closes, 0 by default. */
-  readonly closeDelay?: number | undefined
-  /** Takes no press and no hover. Inside `Button`, pass `disabled` to `Button` too, which writes its own. */
-  readonly disabled?: boolean | undefined
 }
 
 /**
  * The button that opens the menu. To give it a look, pass it to `Button`:
  * `Button(h, { element: MenuTrigger(h, menu), variant: "outline" }).children("Open menu")`.
+ * A `disabled` one takes `disabled` on the `Button` too, which writes its own.
  *
  * In a container that styles its direct children, such as a `CardFooter`, call
  * the kit's `Menu` around the container and return the container from its
@@ -79,14 +76,10 @@ export const MenuTrigger = <Msg>(
   h: Html.H<Msg>,
   menu: Pick<MenuParts, "trigger">,
   options: MenuTriggerOptions<Msg> = {}
-) =>
-  menu.trigger({
-    element: styled(options.element ?? h.button, "menu-trigger", options.class),
-    openOnHover: options.openOnHover,
-    delay: options.delay,
-    closeDelay: options.closeDelay,
-    disabled: options.disabled
-  })
+) => {
+  const { class: className, element, ...trigger } = options
+  return menu.trigger({ ...trigger, element: styled(element ?? h.button, "menu-trigger", className) })
+}
 
 /** The options of `MenuPopup` and `MenuSubPopup`. */
 export interface MenuPopupOptions<Msg> extends ClassOption {

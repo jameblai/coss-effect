@@ -11,8 +11,9 @@ interface ClassOption {
   readonly class?: string | undefined
 }
 
+// A popup drawn in the addon stands inside it, as a `[popover]`: its icons are not the addon's.
 const addonBase =
-  "flex h-auto cursor-text select-none items-center justify-center gap-2 [&>kbd]:rounded-[calc(var(--radius)-5px)] in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4 [&_svg]:-mx-0.5 not-has-[button]:**:[svg:not([class*='opacity-'])]:opacity-80"
+  "flex h-auto cursor-text select-none items-center justify-center gap-2 [&>kbd]:rounded-[calc(var(--radius)-5px)] in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-']):not(:where(&_[popover]_*))]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-']):not(:where(&_[popover]_*))]:size-4 [&_svg:not(:where(&_[popover]_*))]:-mx-0.5 not-has-[button]:**:[svg:not([class*='opacity-'])]:opacity-80"
 
 const addonAligns = {
   "block-end":
@@ -107,7 +108,10 @@ const FocusInputOnAddonPress = Mount.makeStream(
  * })
  * ```
  *
- * A popup with no trigger in the addon goes outside the `InputGroup`.
+ * A popup that holds an input, and one with no trigger in the addon, go
+ * outside the `InputGroup`, whose frame would show that input's focus and
+ * errors as its own:
+ * `view: (popover) => h.div.children(InputGroup(h).children(...), PopoverPopup(h, popover)?.children(...))`.
  */
 export const InputGroupAddon = <Msg>(
   h: Html.H<Msg>,

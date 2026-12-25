@@ -32,7 +32,10 @@ export type TextareaOptions<Msg, R = never> = {
   | {
     /** `value` and `disabled`. Leave `props` out for a textarea that keeps what the user types. */
     readonly props: TextareaProps
-    /** The message an edit sends, from the value the user left in the field. */
+    /**
+     * The message an edit sends, from the value the user left in the field.
+     * An `input` handler of your own chained beside it takes its place.
+     */
     readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<Msg> | undefined) | undefined
   }
   | { readonly props?: undefined; readonly onUpdate?: undefined }

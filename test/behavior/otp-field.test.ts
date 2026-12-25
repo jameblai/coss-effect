@@ -38,9 +38,9 @@ const Example = Html.component({
         props: { invalid },
         view: (field) =>
           FieldRoot(h, field).children(
-            FieldLegend(h, field).children("Verification code"),
+            FieldLegend(h, field).children(h.label.attr("for", "code").children("Verification code")),
             OTPField(h, {
-              props: { value: model.code, length: 6, name: "code", disabled: field.disabled },
+              props: { id: "code", value: model.code, length: 6, name: "code", disabled: field.disabled },
               onEmit: {
                 Updated: ({ value }) => Message.UpdatedCode({ value }),
                 Completed: ({ value }) => Message.CompletedCode({ value }),
@@ -219,10 +219,12 @@ describe("otp-field", () => {
     await expect.poll(focusedSlot).toBe(3)
   })
 
-  it("a press on a later slot goes to the first empty one", async () => {
+  it("a press on a later slot goes to the first empty one, and one on the legend's label to the first", async () => {
     await typed("12")
     await userEvent.click(slots()[5]!)
     await expect.poll(focusedSlot).toBe(2)
+    await userEvent.click(document.querySelector("[data-slot=field-legend] label")!)
+    await expect.poll(focusedSlot).toBe(0)
   })
 
   it("rings the focused slot above its neighbours", async () => {

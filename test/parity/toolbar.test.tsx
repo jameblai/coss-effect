@@ -515,7 +515,12 @@ describe("toolbar", () => {
       }
     })
     expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
+    // The name the select's popup measures its trigger by, which draws nothing.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div > toolbar > toolbar-group[2] > tooltip-trigger: anchor-name "none" is "--select-trigger"",
+      ]
+    `)
   })
 
   it("a hovered item", async () => {

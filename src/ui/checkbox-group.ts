@@ -16,9 +16,10 @@ export interface CheckboxGroupRootOptions {
  * `props.value` in it for each member:
  * `CheckboxGroupRoot(h, checkboxGroup).attr("aria-label", "Frameworks").children(...)`.
  *
- * In a field, put `field.focusWithin` on it and draw each checkbox on
- * `field.member`, so the field knows when its group is focused and left:
- * `field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(...)`.
+ * In a field, put it on `field.group`, which a `FieldLegend` names, and draw
+ * each checkbox on `field.member`:
+ * `field.group(CheckboxGroupRoot(h, checkboxGroup)).children(...)`. `FieldItem`
+ * shows the whole of it.
  */
 export const CheckboxGroupRoot = <Msg>(
   h: Html.H<Msg>,

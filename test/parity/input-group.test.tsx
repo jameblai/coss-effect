@@ -1,6 +1,7 @@
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Field as CossField, FieldError as CossFieldError, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import { Input as CossInput } from "@coss/ui/components/input"
 import {
   InputGroup as CossInputGroup,
   InputGroupAddon as CossInputGroupAddon,
@@ -10,7 +11,26 @@ import {
 } from "@coss/ui/components/input-group"
 import { Kbd as CossKbd } from "@coss/ui/components/kbd"
 import { Label as CossLabel } from "@coss/ui/components/label"
+import {
+  Menu as CossMenu,
+  MenuCheckboxItem as CossMenuCheckboxItem,
+  MenuItem as CossMenuItem,
+  MenuPopup as CossMenuPopup,
+  MenuTrigger as CossMenuTrigger
+} from "@coss/ui/components/menu"
 import { NumberField as CossNumberField, NumberFieldInput as CossNumberFieldInput } from "@coss/ui/components/number-field"
+import {
+  Popover as CossPopover,
+  PopoverPopup as CossPopoverPopup,
+  PopoverTrigger as CossPopoverTrigger
+} from "@coss/ui/components/popover"
+import {
+  Select as CossSelect,
+  SelectItem as CossSelectItem,
+  SelectPopup as CossSelectPopup,
+  SelectTrigger as CossSelectTrigger,
+  SelectValue as CossSelectValue
+} from "@coss/ui/components/select"
 import { Spinner as CossSpinner } from "@coss/ui/components/spinner"
 import {
   Tooltip as CossTooltip,
@@ -18,7 +38,7 @@ import {
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
-import { Field, NumberField, Tooltip } from "effect/ui/kit"
+import { Field, Menu, NumberField, Popover, Select, Tooltip } from "effect/ui/kit"
 import {
   ArrowRightIcon as LucideArrowRightIcon,
   InfoIcon as LucideInfoIcon,
@@ -28,11 +48,12 @@ import {
   XIcon as LucideXIcon
 } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
-import { page } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { Icon, InfoIcon, PlusIcon, SearchIcon, XIcon } from "#lib/icons"
 import { Badge } from "#ui/badge"
 import { Button } from "#ui/button"
 import { FieldError, FieldLabel, FieldRoot } from "#ui/field"
+import { Input } from "#ui/input"
 import {
   InputGroup,
   InputGroupAddon,
@@ -42,7 +63,10 @@ import {
 } from "#ui/input-group"
 import { Kbd } from "#ui/kbd"
 import { Label } from "#ui/label"
+import { MenuCheckboxItem, menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
 import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { Spinner } from "#ui/spinner"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
@@ -573,6 +597,37 @@ describe("input-group", () => {
     expect(result.rendered).toEqual([])
   })
 
+  for (const invalid of [false, true]) {
+    it(`focused${invalid ? " and invalid" : ""}, dark`, async () => {
+      const result = await parity({
+        reference: (
+          <div className="dark">
+            <CossInputGroup>
+              <CossInputGroupInput aria-invalid={invalid || undefined} aria-label="Search" placeholder="Search" />
+              <CossInputGroupAddon>
+                <LucideSearchIcon aria-hidden="true" />
+              </CossInputGroupAddon>
+            </CossInputGroup>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("dark").children(
+            InputGroup(h).children(
+              InputGroupInput(h).attrs({
+                "aria-invalid": invalid ? "true" : undefined,
+                "aria-label": "Search",
+                placeholder: "Search"
+              }),
+              InputGroupAddon(h).children(SearchIcon(h))
+            )
+          ),
+        interact: focusControl
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
   it("in an invalid field", async () => {
     const result = await parity({
       reference: (
@@ -752,6 +807,171 @@ describe("input-group", () => {
       expect(result.rendered).toEqual([])
     })
   }
+
+  const ignored = {
+    Highlighted: () => undefined,
+    Picked: () => undefined,
+    RequestedClose: () => undefined,
+    RequestedOpen: () => undefined,
+    RequestedQuery: () => undefined,
+    Settled: () => undefined
+  }
+
+  it("a menu in an addon, open: its tick and its icon are the menu's", async () => {
+    const items = [{ value: "wrap", label: "Wrap lines", checked: true }, { value: "about", label: "About" }]
+    const result = await parity({
+      reference: (
+        <div className="flex h-96 w-80 items-center">
+          <CossInputGroup>
+            <CossInputGroupInput aria-label="Email" type="email" />
+            <CossInputGroupAddon align="inline-end">
+              <CossBadge variant="info">Primary</CossBadge>
+              <CossMenu open>
+                <CossMenuTrigger render={<CossButton aria-label="Open menu" size="icon-xs" variant="ghost" />}>
+                  <LucidePlusIcon />
+                </CossMenuTrigger>
+                <CossMenuPopup align="end">
+                  <CossMenuCheckboxItem defaultChecked>Wrap lines</CossMenuCheckboxItem>
+                  <CossMenuItem>
+                    <LucideInfoIcon />
+                    About
+                  </CossMenuItem>
+                </CossMenuPopup>
+              </CossMenu>
+            </CossInputGroupAddon>
+          </CossInputGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex h-96 w-80 items-center").children(
+          InputGroup(h).children(
+            InputGroupInput(h).attrs({ "aria-label": "Email", type: "email" }),
+            Menu(h, {
+              props: { ...menuDefaults, align: "end", items, open: true },
+              onEmit: ignored,
+              view: (menu) =>
+                InputGroupAddon(h, { align: "inline-end" }).children(
+                  Badge(h, { variant: "info" }).children("Primary"),
+                  Button(h, { element: MenuTrigger(h, menu), size: "icon-xs", variant: "ghost" })
+                    .attr("aria-label", "Open menu")
+                    .children(PlusIcon(h)),
+                  MenuPopup(h, menu).children(
+                    MenuCheckboxItem(h, menu, { value: "wrap" }).children("Wrap lines"),
+                    MenuItem(h, menu, { value: "about" }).children(InfoIcon(h), "About")
+                  )
+                )
+            })
+          )
+        ),
+      // The positioner's own styles are the menu's test's.
+      scope: "[data-slot=menu-popup]"
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a select in an addon, open: its tick is the select's", async () => {
+    const languages = [{ label: "JavaScript", value: "javascript" }, { label: "Go", value: "go" }]
+    const result = await parity({
+      reference: (
+        <div className="flex h-96 w-80 items-center">
+          <CossInputGroup>
+            <CossInputGroupTextarea aria-label="Code" />
+            <CossInputGroupAddon align="block-start" className="border-b bg-muted/72 p-2!">
+              <CossSelect defaultOpen defaultValue="javascript" items={languages}>
+                <CossSelectTrigger aria-label="Code language" className="w-fit" size="sm">
+                  <CossSelectValue />
+                </CossSelectTrigger>
+                <CossSelectPopup>
+                  {languages.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
+                </CossSelectPopup>
+              </CossSelect>
+            </CossInputGroupAddon>
+          </CossInputGroup>
+        </div>
+      ),
+      effect: (h) =>
+        h.div.class("flex h-96 w-80 items-center").children(
+          InputGroup(h).children(
+            InputGroupTextarea(h).attr("aria-label", "Code"),
+            Select(h, {
+              props: { ...selectDefaults, items: languages, open: true, value: "javascript" },
+              onEmit: ignored,
+              view: (select) =>
+                InputGroupAddon(h, { align: "block-start", class: "border-b bg-muted/72 p-2!" }).children(
+                  SelectTrigger(h, select, { class: "w-fit", size: "sm" })
+                    .attr("aria-label", "Code language")
+                    .children(SelectValue(h, select)),
+                  SelectPopup(h, select).children(
+                    languages.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
+                  )
+                )
+            })
+          )
+        ),
+      // The same item highlighted on both sides, however each was opened.
+      interact: async (body) => {
+        const items = body.querySelectorAll("[data-slot=select-item]")
+        await userEvent.hover(items[0]!)
+        await userEvent.hover(items[1]!)
+        await expect.poll(() => items[1]!.hasAttribute("data-highlighted")).toBe(true)
+      },
+      // The trigger's and the popup's own styles are pinned in the select's test.
+      scope: "[data-slot=select-list]"
+    })
+    expect(result.pixels).toEqual([])
+    // The two sides focus different elements of the open select. Neither draws an outline.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > select-positioner > select-popup > div > select-list > select-item[2]: outline-width "1px" is "3px"",
+      ]
+    `)
+  })
+
+  it("a popover with an invalid input of its own, drawn beside the group", async () => {
+    const result = await parity({
+      reference: (
+        <div className="flex h-96 w-80 items-center">
+          <CossInputGroup>
+            <CossInputGroupInput aria-label="Url" />
+            <CossInputGroupAddon align="inline-end">
+              <CossPopover open>
+                <CossPopoverTrigger render={<CossButton aria-label="Rename" size="icon-xs" variant="ghost" />}>
+                  <LucideInfoIcon />
+                </CossPopoverTrigger>
+                <CossPopoverPopup align="end">
+                  <CossInput aria-invalid aria-label="Name" placeholder="Name" />
+                </CossPopoverPopup>
+              </CossPopover>
+            </CossInputGroupAddon>
+          </CossInputGroup>
+        </div>
+      ),
+      effect: (h) =>
+        Popover(h, {
+          props: { ...popoverDefaults, align: "end", open: true },
+          onEmit: ignored,
+          view: (popover) =>
+            h.div.class("flex h-96 w-80 items-center").children(
+              InputGroup(h).children(
+                InputGroupInput(h).attr("aria-label", "Url"),
+                InputGroupAddon(h, { align: "inline-end" }).children(
+                  Button(h, { element: PopoverTrigger(h, popover), size: "icon-xs", variant: "ghost" })
+                    .attr("aria-label", "Rename")
+                    .children(InfoIcon(h))
+                )
+              ),
+              PopoverPopup(h, popover)?.children(
+                Input(h).attrs({ "aria-invalid": "true", "aria-label": "Name", placeholder: "Name" })
+              )
+            )
+        }),
+      // The positioner's own lines are pinned in the popover's test.
+      scope: ["[data-slot=input-group]", "[data-slot=popover-viewport]"]
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
 
   for (const width of [1280, 480]) {
     it(`a number field between two texts, ${width}px wide`, async () => {

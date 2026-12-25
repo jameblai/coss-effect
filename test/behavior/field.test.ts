@@ -1,20 +1,21 @@
 import { Schema } from "effect"
 import { UiSchema, type View } from "effect/ui"
 import { Html } from "effect/ui/html"
-import { CheckboxGroup, Field, Fieldset, RadioGroup } from "effect/ui/kit"
+import { CheckboxGroup, Combobox, Field, RadioGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import { Checkbox } from "#ui/checkbox"
 import { CheckboxGroupRoot } from "#ui/checkbox-group"
+import { comboboxDefaults, ComboboxInput, ComboboxItem, ComboboxList, ComboboxPopup } from "#ui/combobox"
 import {
   FieldDescription,
   FieldError,
   FieldItem,
   FieldLabel,
+  FieldLegend,
   type FieldParts,
   FieldRoot
 } from "#ui/field"
-import { FieldsetLegend } from "#ui/fieldset"
 import { Input } from "#ui/input"
 import { InputGroup, InputGroupInput, InputGroupTextarea } from "#ui/input-group"
 import { Radio, RadioGroupRoot } from "#ui/radio-group"
@@ -73,44 +74,41 @@ const Groups = Html.component({
   view: (h, model) =>
     h.div.children(
       h.output.children(`${model.frameworks.join(",")} ${model.plan}`),
-      Fieldset(h, {
+      Field(h, {
         key: "frameworks",
-        props: {},
-        view: (fieldset) =>
-          Field(h, {
-            view: (field) =>
-              FieldRoot(h, field, { element: fieldset.root(h.fieldset) }).children(
-                FieldsetLegend(h, fieldset).children("Frameworks"),
-                CheckboxGroup(h, {
-                  props: { value: model.frameworks },
-                  onEmit: { Updated: ({ value }) => GroupMessage.UpdatedFrameworks({ value }) },
-                  view: (checkboxGroup) =>
-                    field.focusWithin(CheckboxGroupRoot(h, checkboxGroup)).children(
-                      ["react", "vue", "svelte"].map((value) => {
-                        const disabled = value === "svelte"
-                        return FieldItem(h, field, { disabled }).children(
-                          FieldLabel(h, field, { for: null }).children(
-                            Checkbox(h, { key: value, element: field.member(h.button), props: { value, disabled } }),
-                            h.span.attr("id", `${value}-text`).children(value)
-                          )
-                        )
-                      })
+        view: (field) =>
+          FieldRoot(h, field).children(
+            FieldLegend(h, field).children("Frameworks"),
+            CheckboxGroup(h, {
+              props: { value: model.frameworks },
+              onEmit: { Updated: ({ value }) => GroupMessage.UpdatedFrameworks({ value }) },
+              view: (checkboxGroup) =>
+                field.group(CheckboxGroupRoot(h, checkboxGroup)).children(
+                  ["react", "vue", "svelte"].map((value) => {
+                    const disabled = value === "svelte"
+                    return FieldItem(h, { disabled }).children(
+                      FieldLabel(h, field, { for: null }).children(
+                        Checkbox(h, { key: value, element: field.member(h.button), props: { value, disabled } }),
+                        h.span.attr("id", `${value}-text`).children(value)
+                      )
                     )
-                })
-              )
-          })
+                  })
+                )
+            })
+          )
       }),
       Field(h, {
         key: "plan",
         view: (field) =>
           FieldRoot(h, field).children(
+            FieldLegend(h, field).children("Plan"),
             RadioGroup(h, {
               props: { value: model.plan, items: [{ value: "free" }, { value: "pro" }] },
               onEmit: { Picked: ({ value }) => GroupMessage.UpdatedPlan({ value }) },
               view: (radioGroup) =>
-                field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Plan").children(
+                field.group(RadioGroupRoot(h, radioGroup)).children(
                   ["free", "pro"].map((value) =>
-                    FieldItem(h, field).children(
+                    FieldItem(h).children(
                       FieldLabel(h, field, { for: null }).children(
                         Radio(h, radioGroup, { element: field.member(h.button), value }),
                         h.span.attr("id", `${value}-text`).children(value)
@@ -121,6 +119,66 @@ const Groups = Html.component({
             })
           )
       })
+    )
+})
+
+const FruitMessage = UiSchema.TaggedEnum({
+  RequestedOpenFruits: {},
+  RequestedCloseFruits: {},
+  PickedFruit: { fruit: Schema.NullOr(Schema.String) },
+  UpdatedFruitInput: { text: Schema.String }
+})
+
+/** A combobox in a field: its text input is the field's control. */
+const FruitField = Html.component({
+  name: "FruitField",
+  model: Schema.Struct({ open: Schema.Boolean, fruit: Schema.NullOr(Schema.String), text: Schema.String }),
+  message: FruitMessage
+}).make({
+  init: () => ({ open: false, fruit: null, text: "" }),
+  update: {
+    RequestedOpenFruits: ($) => $.evolve({ open: true }),
+    RequestedCloseFruits: ($) => $.evolve({ open: false }),
+    PickedFruit: ($, { fruit }) => $.evolve({ fruit }),
+    UpdatedFruitInput: ($, { text }) => $.evolve({ text })
+  },
+  view: (h, model) =>
+    h.div.children(
+      Field(h, {
+        props: { described: true },
+        view: (field) =>
+          Combobox(h, {
+            props: {
+              ...comboboxDefaults,
+              inputValue: model.text,
+              items: [{ value: "apple", label: "Apple" }, { value: "kiwi", label: "Kiwi" }],
+              open: model.open,
+              value: model.fruit
+            },
+            onEmit: {
+              Highlighted: () => undefined,
+              Picked: ({ value }) => FruitMessage.PickedFruit({ fruit: typeof value === "string" ? value : null }),
+              RequestedClose: () => FruitMessage.RequestedCloseFruits(),
+              RequestedInputValue: ({ inputValue }) => FruitMessage.UpdatedFruitInput({ text: inputValue }),
+              RequestedOpen: () => FruitMessage.RequestedOpenFruits(),
+              Settled: () => undefined
+            },
+            view: (combobox) =>
+              FieldRoot(h, field).children(
+                FieldLabel(h, field).children("Fruit"),
+                ComboboxInput(h, combobox, { element: field.control(h.input) }),
+                ComboboxPopup(h, combobox).children(
+                  ComboboxList(h, combobox, {
+                    children: combobox.items.map((item) =>
+                      ComboboxItem(h, combobox, { value: item.value }).children(item.label)
+                    )
+                  })
+                ),
+                FieldDescription(h, field).children("One you like.")
+              )
+          })
+      }),
+      h.button.attr("id", "after").children("Next")
     )
 })
 
@@ -200,8 +258,8 @@ describe("field", () => {
   it("ticks an item's checkbox from its label's text, and leaves a disabled item alone", async () => {
     mounted = await mount(Groups)
     const picked = () => document.querySelector("output")!.textContent
-    const legend = document.querySelector("[data-slot=fieldset-legend]")!
-    expect(document.querySelector("fieldset")!.getAttribute("aria-labelledby")).toBe(legend.id)
+    await expect.element(page.getByRole("group", { name: "Frameworks" })).toBeVisible()
+    await expect.element(page.getByRole("checkbox", { name: "vue" })).toBeVisible()
     for (const label of document.querySelectorAll<HTMLLabelElement>("[data-slot=field-label]")) {
       expect(label.control).toBe(label.querySelector("button"))
     }
@@ -220,11 +278,12 @@ describe("field", () => {
 
   it("picks an item's radio from its label's text", async () => {
     mounted = await mount(Groups)
+    await expect.element(page.getByRole("radiogroup", { name: "Plan" })).toBeVisible()
     await userEvent.click(document.querySelector("#pro-text")!)
     await expect.poll(() => document.querySelector("output")!.textContent).toBe("react pro")
   })
 
-  it("a group's root on focusWithin reports the focus, and that the group was left", async () => {
+  it("a group reports the focus, and that the group was left", async () => {
     mounted = await mount(Groups)
     await userEvent.tab()
     await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
@@ -235,6 +294,26 @@ describe("field", () => {
     await expect.poll(() => root().hasAttribute("data-touched")).toBe(true)
     expect(root().hasAttribute("data-focused")).toBe(false)
     await expect.poll(() => plan.hasAttribute("data-focused")).toBe(true)
+  })
+
+  it("names a combobox with its label, which focuses it, and is touched once it is left", async () => {
+    mounted = await mount(FruitField)
+    const input = document.querySelector<HTMLInputElement>("[data-slot=combobox-input]")!
+    await expect.element(page.getByRole("combobox", { name: "Fruit" })).toBe(input)
+    expect(input.getAttribute("aria-describedby")).toBe(document.querySelector("[data-slot=field-description]")!.id)
+
+    await userEvent.click(document.querySelector("[data-slot=field-label]")!)
+    await expect.poll(() => root().hasAttribute("data-focused")).toBe(true)
+    expect(document.activeElement).toBe(input)
+
+    await userEvent.keyboard("ki")
+    await userEvent.click(page.getByRole("option", { name: "Kiwi" }))
+    await expect.poll(() => input.value).toBe("Kiwi")
+    expect(root().hasAttribute("data-touched")).toBe(false)
+
+    await userEvent.click(document.querySelector("#after")!)
+    await expect.poll(() => root().hasAttribute("data-touched")).toBe(true)
+    expect(root().hasAttribute("data-focused")).toBe(false)
   })
 
   it("disables whichever control is drawn on it", async () => {

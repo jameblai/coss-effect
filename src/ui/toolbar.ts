@@ -27,6 +27,7 @@ export const ToolbarRoot = <Msg>(h: Html.H<Msg>, toolbar: Pick<ToolbarParts, "ro
  * a toggle group's item as its `element`:
  * `Button(h, { element: ToolbarButton(h, toolbar, { value: "save" }) }).children("Save")`,
  * `ToolbarButton(h, toolbar, { value: "left", element: ToggleGroupItem(h, toggleGroup, { value: "left" }) })`.
+ * A menu or a select whose trigger it is takes `disabled: toolbar.isDisabled("font")` in its own props.
  */
 export const ToolbarButton = <Msg, R = never>(
   h: Html.H<Msg>,

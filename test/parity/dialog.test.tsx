@@ -22,6 +22,7 @@ import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/
 import { Input as CossInput } from "@coss/ui/components/input"
 import type { Html } from "effect/ui/html"
 import { Dialog, DialogTrigger as KitDialogTrigger, Field, Form } from "effect/ui/kit"
+import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { XIcon } from "#lib/icons"
@@ -53,12 +54,6 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // Text styles around a trigger, which a popup drawn beside it would inherit.
 const styledAncestor =
   "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
-
-/** The fonts of the page, as an application sets them. */
-const setFonts = () => {
-  document.documentElement.style.setProperty("--font-sans", "Arial, sans-serif")
-  document.documentElement.style.setProperty("--font-mono", "Courier, monospace")
-}
 
 const open = (h: Html.H<never>, view: (dialog: DialogParts) => unknown) =>
   Dialog(h, { props: { open: true }, onEmit: ignore, view: (dialog) => h.div.children(view(dialog) as never) })
@@ -351,10 +346,63 @@ const nested = (
   })
 }
 
+type Section = "header" | "panel" | "footer"
+
+/** Dialogs drawn one in the other, each with some of the sections. */
+const stacked = (
+  levels: ReadonlyArray<{
+    readonly sections: ReadonlyArray<Section>
+    readonly footer?: "default" | "bare"
+  }>,
+  options: { readonly beside?: boolean } = {}
+) => {
+  const referenceAt = (index: number): ReactNode => {
+    const level = levels[index]
+    return level !== undefined && (
+      <CossDialog open>
+        <CossDialogPopup showCloseButton={false}>
+          {level.sections.includes("header") && (
+            <CossDialogHeader>
+              <CossDialogTitle>{`Level ${index + 1}`}</CossDialogTitle>
+            </CossDialogHeader>
+          )}
+          {level.sections.includes("panel") && <CossDialogPanel>Body</CossDialogPanel>}
+          {level.sections.includes("footer") && (
+            <CossDialogFooter variant={level.footer ?? "bare"}>
+              <CossButton>Save</CossButton>
+            </CossDialogFooter>
+          )}
+          {referenceAt(index + 1)}
+        </CossDialogPopup>
+      </CossDialog>
+    )
+  }
+  const effectAt = (h: Html.H<never>, index: number): unknown => {
+    const level = levels[index]
+    return level !== undefined && Dialog(h, {
+      key: `level-${index}`,
+      props: { open: true },
+      onEmit: ignore,
+      view: (parts) =>
+        h.div.children(
+          DialogPopup(h, parts, { showCloseButton: false })?.children(
+            level.sections.includes("header") &&
+              DialogHeader(h).children(DialogTitle(h, parts).children(`Level ${index + 1}`)),
+            level.sections.includes("panel") && DialogPanel(h, { children: ["Body"] }),
+            level.sections.includes("footer") &&
+              DialogFooter(h, { variant: level.footer ?? "bare" }).children(Button(h).children("Save")),
+            options.beside !== true && effectAt(h, index + 1) as never
+          ),
+          options.beside === true && effectAt(h, index + 1) as never
+        )
+    })
+  }
+  return parity({ reference: referenceAt(0), effect: (h) => effectAt(h, 0) })
+}
+
 describe("dialog", () => {
   afterEach(async () => {
     document.documentElement.classList.remove("dark")
-    document.documentElement.removeAttribute("style")
     await page.viewport(1280, 800)
   })
 
@@ -492,6 +540,37 @@ describe("dialog", () => {
     }
   }
 
+  // Each spaces its sections by its own, not by those of the ones around it or in it.
+  for (
+    const [name, levels] of [
+      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], ["header", "panel", "footer"]]],
+      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], ["header", "footer"]]],
+      ["a panel alone over the others", [["header", "footer"], ["header", "footer"], ["panel"]]],
+      ["four alike", Array.from({ length: 4 }, () => ["header", "panel", "footer"] as const)]
+    ] as const
+  ) {
+    for (const [screen, width, height] of screens) {
+      it(`dialogs one in the other: ${name}, ${screen}`, async () => {
+        await page.viewport(width, height)
+        const result = await stacked(levels.map((sections) => ({ sections })))
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toEqual([])
+      })
+    }
+  }
+
+  // Drawn in each other, they are told apart three deep only.
+  it("four dialogs of different sections, each beside the popup it is nested in", async () => {
+    const result = await stacked([
+      { sections: ["header", "panel", "footer"] },
+      { sections: ["header", "footer"] },
+      { sections: ["header", "panel", "footer"] },
+      { sections: ["header", "footer"] }
+    ], { beside: true })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("edit profile, in the dark theme", async () => {
     document.documentElement.classList.add("dark")
     const result = await profile({})
@@ -613,8 +692,32 @@ describe("dialog", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("the corner's close button, focused with the keyboard", async () => {
+    const result = await parity({
+      reference: (
+        <CossDialog open>
+          <CossDialogPopup>
+            <CossDialogHeader>
+              <CossDialogTitle>Title</CossDialogTitle>
+            </CossDialogHeader>
+          </CossDialogPopup>
+        </CossDialog>
+      ),
+      effect: (h) =>
+        open(h, (dialog) =>
+          DialogPopup(h, dialog)?.children(DialogHeader(h).children(DialogTitle(h, dialog).children("Title")))),
+      interact: async (body) => {
+        const close = body.querySelector<HTMLElement>("[aria-label=Close]")!
+        await userEvent.keyboard("{Tab}")
+        await expect.poll(() => document.activeElement).toBe(close)
+        expect(close.matches(":focus-visible")).toBe(true)
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("in text styled another way", async () => {
-    setFonts()
     const result = await parity({
       reference: (
         <CossDialog open>
@@ -706,6 +809,12 @@ describe("dialog", () => {
 
   it("in a Group that the kit's view returns, open", async () => {
     const result = await inGroup(true)
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("a header and a footer alone (p-dialog-2)", async () => {
+    const result = await stacked([{ sections: ["header", "footer"], footer: "default" }])
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

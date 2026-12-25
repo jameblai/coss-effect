@@ -205,6 +205,23 @@ describe("otp-field", () => {
     expect(result.rendered).toEqual([])
   })
 
+  for (const state of ["focused", "disabled"] as const) {
+    it(`dark, ${state}`, async () => {
+      const disabled = state === "disabled"
+      const result = await parity({
+        reference: (
+          <div className="dark">
+            <CossCode aria-label="Code" defaultValue="12" disabled={disabled} length={4} size="lg" />
+          </div>
+        ),
+        effect: (h) => h.div.class("dark").children(Code(h, { disabled, length: 4, value: "12" }, { size: "lg" })),
+        interact: disabled ? undefined : focusSlot(1)
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
   it("a placeholder, and classes of its own", async () => {
     const slotClass = "placeholder:text-muted-foreground focus-visible:placeholder:text-transparent"
     const result = await parity({
@@ -282,8 +299,9 @@ describe("otp-field", () => {
           props: { described: true },
           view: (field) =>
             FieldRoot(h, field, { class: "items-center" }).children(
-              FieldLegend(h, field).children("Verification code"),
-              Code(h, { length: 4 }, { field }),
+              // The label moves to the first slot when it is pressed. It is drawn as the legend's own text is.
+              FieldLegend(h, field).children(h.label.attr("for", "code").children("Verification code")),
+              Code(h, { id: "code", length: 4 }, { field }),
               FieldDescription(h, field).children("Enter the 4-digit code sent to your email.")
             )
         })

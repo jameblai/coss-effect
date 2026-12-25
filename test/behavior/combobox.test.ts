@@ -5,7 +5,6 @@ import { Combobox } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { SearchIcon } from "#lib/icons"
-import { Button } from "#ui/button"
 import {
   ComboboxChip,
   ComboboxChips,
@@ -54,7 +53,7 @@ const popup = <Msg>(h: Html.H<Msg>, combobox: ComboboxParts) =>
 const FruitPicker = Html.component({
   name: "FruitPicker",
   props: Schema.Struct({
-    look: Schema.Literals(["input", "chips", "select", "button"]),
+    look: Schema.Literals(["input", "chips", "select"]),
     multiple: Schema.optional(Schema.Boolean),
     fruit: Schema.optional(Schema.Union([Schema.String, Schema.Array(Schema.String)])),
     autoHighlight: Schema.optional(Schema.Boolean),
@@ -94,7 +93,7 @@ const FruitPicker = Html.component({
         placeholder: "Select a fruit",
         required: true,
         multiple: h.props.look === "chips" || h.props.multiple === true,
-        inputInPopup: h.props.look === "select" || h.props.look === "button",
+        inputInPopup: h.props.look === "select",
         autoHighlight: h.props.autoHighlight ?? false,
         disabled: h.props.disabled ?? false,
         readOnly: h.props.readOnly ?? false
@@ -118,14 +117,10 @@ const FruitPicker = Html.component({
               ),
               ComboboxChipsInput(h, combobox).attr("aria-label", "Fruits")
             )
-            : h.props.look === "button"
-            ? Button(h, { element: ComboboxTrigger(h, combobox), variant: "outline" })
-              .attr("aria-label", "Fruit")
-              .children(ComboboxValue(h, combobox), h.span.children("+"))
             : SelectButton(h, { element: ComboboxTrigger(h, combobox) })
               .attr("aria-label", "Fruit")
               .children(ComboboxValue(h, combobox)),
-          h.props.look === "select" || h.props.look === "button"
+          h.props.look === "select"
             ? ComboboxPopup(h, combobox).attr("aria-label", "Fruits").children(
               h.div.class("border-b p-2").children(
                 ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Search fruits")
@@ -324,6 +319,14 @@ describe("combobox with chips", () => {
     await vi.waitFor(() => expect(texts("chip")).toEqual(["Kiwi"]))
     await userEvent.keyboard("{Escape}")
     await closed()
+  })
+
+  it("a press on the frame, beside the chips, opens it and focuses the input", async () => {
+    mounted = await mount(FruitPicker, { look: "chips", fruit: ["apple"] })
+    const frame = slot("chips")!
+    await userEvent.click(frame, { position: { x: 2, y: Math.round(frame.getBoundingClientRect().height / 2) } })
+    await opened()
+    await vi.waitFor(() => expect(document.activeElement).toBe(chipsInput()))
   })
 
   it("the input sits beside the last chip", async () => {

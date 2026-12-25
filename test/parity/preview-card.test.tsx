@@ -10,7 +10,7 @@ import {
 import type { Html } from "effect/ui/html"
 import { PreviewCard, type PreviewCardProps } from "effect/ui/kit"
 import { CornerUpLeftIcon as CossCornerUpLeftIcon, StarIcon as CossStarIcon } from "lucide-react"
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { buttonVariants } from "#ui/button"
@@ -22,16 +22,8 @@ const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined
 // The trigger sits in the middle of a tall box, so the card fits below it, the only side coss places it on.
 const frame = "flex h-[30rem] items-center justify-center"
 
-// The theme names its fonts by variables an app sets on <html>. Without them, `font-mono` changes nothing.
 const root = document.documentElement
-beforeEach(() => {
-  root.style.setProperty("--font-sans", "Arial, sans-serif")
-  root.style.setProperty("--font-mono", "Courier New, monospace")
-})
-afterEach(() => {
-  root.removeAttribute("style")
-  root.classList.remove("dark")
-})
+afterEach(() => root.classList.remove("dark"))
 
 const StarIcon = <Msg,>(h: Html.H<Msg>) =>
   Icon(h, "star", [["path", {
@@ -206,6 +198,78 @@ describe("preview-card", () => {
     `)
   })
 
+  it("kept mounted while closed, which draws nothing", async () => {
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossPreviewCard>
+            <CossPreviewCardTrigger href="#typography">typography</CossPreviewCardTrigger>
+            <CossPreviewCardPopup portalProps={{ keepMounted: true }}>Typography is the art of arranging type.</CossPreviewCardPopup>
+          </CossPreviewCard>
+        </div>
+      ),
+      effect: (h) =>
+        PreviewCard(h, {
+          props: { open: false, keepMounted: true, ...previewCardDefaults },
+          onEmit: ignore,
+          view: (previewCard) =>
+            h.div.class(frame).children(
+              PreviewCardTrigger(h, previewCard, { element: h.a.attr("href", "#typography") }).children("typography"),
+              PreviewCardPopup(h, previewCard)?.children("Typography is the art of arranging type.")
+            )
+        }),
+      // The closed card is hidden by its positioner on one side and by its portal on the other.
+      scope: "[data-slot=preview-card-trigger]"
+    })
+    expect(result.effectHtml).toContain("preview-card-content")
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  it("the card's own attributes and style", async () => {
+    const result = await parity({
+      reference: (
+        <div className={frame}>
+          <CossPreviewCard open>
+            <CossPreviewCardTrigger href="#typography" id="typography">typography</CossPreviewCardTrigger>
+            <CossPreviewCardPopup aria-label="Preview" style={{ maxWidth: "10rem" }}>
+              Typography is the art of arranging type.
+            </CossPreviewCardPopup>
+          </CossPreviewCard>
+        </div>
+      ),
+      effect: (h) =>
+        PreviewCard(h, {
+          props: { open: true, triggerId: "typography", ...previewCardDefaults },
+          onEmit: ignore,
+          view: (previewCard) =>
+            h.div.class(frame).children(
+              PreviewCardTrigger(h, previewCard, { element: h.a.attrs({ href: "#typography", id: "typography" }) })
+                .children("typography"),
+              PreviewCardPopup(h, previewCard)
+                ?.attr("aria-label", "Preview")
+                .style({ maxWidth: "10rem" })
+                .children("Typography is the art of arranging type.")
+            )
+        })
+    })
+    expect(result.effectHtml).toContain('aria-label="Preview"')
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > preview-card-positioner: block-size, height "94px" is "98px"",
+        "div[2] > preview-card-positioner: bottom, inset-block-end "706px" is "-350px"",
+        "div[2] > preview-card-positioner: inset-block-start, top "0px" is "252px"",
+        "div[2] > preview-card-positioner: inset-inline-end, right "1120px" is "-720px"",
+        "div[2] > preview-card-positioner: inset-inline-start, left "0px" is "560px"",
+        "div[2] > preview-card-positioner: padding-block-start, padding-top "0px" is "4px"",
+        "div[2] > preview-card-positioner: perspective-origin, transform-origin "80px 47px" is "80px 49px"",
+        "div[2] > preview-card-positioner: transform "matrix(1, 0, 0, 1, 560, 256)" is "none"",
+        "div[2] > preview-card-positioner: box 560,256 160×94 is 560,252 160×98",
+      ]
+    `)
+  })
+
   it("a repository card on a ghost button", async () => {
     const result = await parity({
       reference: (
@@ -247,7 +311,7 @@ describe("preview-card", () => {
             h.div.class(frame).children(
               // The kit's trigger is a link: it takes the ghost button's look.
               PreviewCardTrigger(h, previewCard, {
-                element: h.a.class(buttonVariants({ variant: "ghost" })).id("repo")
+                element: h.a.class(buttonVariants({ variant: "ghost" })).attr("href", "#repo").id("repo")
               }).children("coss.com/ui"),
               PreviewCardPopup(h, previewCard)?.children(
                 h.div.class("flex flex-col gap-4").children(

@@ -8,7 +8,7 @@ import { ToggleGroupPrimitive } from "@coss/ui/components/toggle-group"
 import { HouseIcon as LucideHouseIcon } from "lucide-react"
 import { RadioGroup, ToggleGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { page, userEvent } from "vitest/browser"
 import type { Html } from "effect/ui/html"
 import { Icon } from "#lib/icons"
 import { SegmentedControl, SegmentedControlItem, type SegmentedControlSize } from "#ui/segmented-control"
@@ -30,13 +30,17 @@ const links = [
 ]
 
 // The pill takes its place from the active item by CSS anchors, where the reference measures it in script and moves it
-// with a transform: every `rendered` snapshot here lists that, and no box. Items a whole number of pixels wide: the
-// reference reads 2.00001px for a fraction of one, which draws the pill's edge a shade darker.
+// with a transform: every `rendered` snapshot here lists that, and no box. The items are a whole number of pixels wide:
+// the reference measures a fraction as 2.000007px where the item is at 2px, which draws the outermost column of the
+// pill's shadow a shade darker (234 of 255 where the port has 241).
 const whole = "min-w-24"
 
 /** Draws a case in the dark theme. */
 const inTheDark = () => document.documentElement.classList.add("dark")
-afterEach(() => document.documentElement.classList.remove("dark"))
+afterEach(async () => {
+  document.documentElement.classList.remove("dark")
+  await page.viewport(1280, 800)
+})
 
 const radios = (options: { size?: SegmentedControlSize; disabled?: string } = {}) =>
   parity({
@@ -71,16 +75,28 @@ const radios = (options: { size?: SegmentedControlSize; disabled?: string } = {}
   })
 
 const navigation = (
-  options: { size?: SegmentedControlSize; interact?: (body: HTMLElement) => Promise<void> } = {}
-) =>
-  parity({
+  options: {
+    size?: SegmentedControlSize
+    current?: string
+    class?: string
+    itemClass?: string | undefined
+    interact?: (body: HTMLElement) => void | Promise<void>
+  } = {}
+) => {
+  const { current, itemClass } = { current: "#activity", itemClass: whole, ...options }
+  return parity({
     reference: (
-      <CossSegmentedControl aria-label="Project sections" render={<nav />} size={options.size ?? "default"}>
+      <CossSegmentedControl
+        aria-label="Project sections"
+        className={options.class}
+        render={<nav />}
+        size={options.size ?? "default"}
+      >
         {links.map((link) => (
           <CossSegmentedControlItem
-            className={whole}
+            className={itemClass}
             key={link.href}
-            render={<a aria-current={link.href === "#activity" ? "page" : undefined} href={link.href} />}
+            render={<a aria-current={link.href === current ? "page" : undefined} href={link.href} />}
           >
             {link.label}
           </CossSegmentedControlItem>
@@ -88,17 +104,18 @@ const navigation = (
       </CossSegmentedControl>
     ),
     effect: (h) =>
-      SegmentedControl(h, { element: h.nav.attr("aria-label", "Project sections") }).children(
+      SegmentedControl(h, { class: options.class, element: h.nav.attr("aria-label", "Project sections") }).children(
         links.map((link) =>
           SegmentedControlItem(h, {
-            element: h.a.attr("aria-current", link.href === "#activity" ? "page" : undefined).attr("href", link.href),
+            element: h.a.attr("aria-current", link.href === current ? "page" : undefined).attr("href", link.href),
             size: options.size,
-            class: whole
+            class: itemClass
           }).children(link.label)
         )
       ),
     interact: options.interact
   })
+}
 
 const filter = (pressed: ReadonlyArray<string>) =>
   parity({
@@ -121,6 +138,24 @@ const filter = (pressed: ReadonlyArray<string>) =>
           )
       })
   })
+
+/**
+ * Styles the page as a browser without CSS anchor positioning would, by making every `@supports` rule about it ask for
+ * a property no browser has. Returns what puts the styles back.
+ */
+const withoutAnchors = () => {
+  const changed = Array.from(document.querySelectorAll("style")).flatMap((style) => {
+    const css = style.textContent!
+    const without = css.replace(/(@supports[^{]*\()anchor-name:/g, "$1no-such-property:")
+    if (without === css) return []
+    style.textContent = without
+    return [{ css, style }]
+  })
+  expect(changed).toHaveLength(1)
+  return () => changed.forEach(({ css, style }) => style.textContent = css)
+}
+
+const boxes = (rendered: ReadonlyArray<string>) => rendered.filter((line) => line.includes(": box "))
 
 describe("segmented-control", () => {
   it("buttons, none active: no pill", async () => {
@@ -515,4 +550,47 @@ describe("segmented-control", () => {
       ]
     `)
   })
+
+  // Their pixels and boxes only: what else `rendered` lists is pinned above, and holds widths of text here.
+  for (const size of ["sm", "default", "lg"] as const) {
+    it(`p-navigation-1, 2, 3: links as wide as their labels, the first one active, ${size}`, async () => {
+      const result = await navigation({ current: "#overview", itemClass: undefined, size })
+      expect(result.pixels).toEqual([])
+      expect(boxes(result.rendered)).toEqual([])
+    })
+  }
+
+  it("navigation links, on a small screen", async () => {
+    await page.viewport(400, 800)
+    const result = await navigation()
+    expect(result.pixels).toEqual([])
+    expect(boxes(result.rendered)).toEqual([])
+  })
+
+  it("navigation links in a control scrolled sideways", async () => {
+    const result = await navigation({
+      class: "w-40 justify-start overflow-x-auto",
+      interact: (body) => {
+        body.querySelector("[data-slot=segmented-control]")!.scrollLeft = 50
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(boxes(result.rendered)).toEqual([])
+  })
+
+  for (const theme of ["light", "dark"]) {
+    it(`a browser without CSS anchors: the active item draws the pill, in the ${theme} theme`, async () => {
+      if (theme === "dark") inTheDark()
+      const restore = withoutAnchors()
+      try {
+        const result = await navigation()
+        expect(result.pixels).toEqual([])
+        expect(result.rendered).toContain(
+          "segmented-control > segmented-control-indicator: display \"block\" is \"none\""
+        )
+      } finally {
+        restore()
+      }
+    })
+  }
 })

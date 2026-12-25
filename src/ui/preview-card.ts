@@ -82,6 +82,7 @@ export const PreviewCardPopup = <Msg>(
     )
 }
 
+/** Other names for `PreviewCardPopup` and `PreviewCardTrigger`. */
 export {
   PreviewCardPopup as HoverCardContent,
   PreviewCardTrigger as HoverCardTrigger

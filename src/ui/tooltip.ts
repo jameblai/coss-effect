@@ -32,7 +32,15 @@ export const TooltipTrigger = <
   tooltip: TooltipParts,
   options: ClassOption & { readonly element?: B | undefined } = {}
 ): ReturnType<B["attr"]> =>
-  tooltip.trigger(styled(options.element ?? h.button, "tooltip-trigger", options.class) as B) as ReturnType<B["attr"]>
+  tooltip.trigger(
+    styled(options.element ?? h.button.attr("type", "button"), "tooltip-trigger", options.class) as B
+  ) as ReturnType<B["attr"]>
+
+// It stays displayed for the length of the popup's exit, and slides to the next trigger. The popup takes the size of
+// its new text at once, so above and to the left of the triggers the positioner slides only along their side: the
+// edge that faces the trigger stays put.
+const positionerMotion =
+  "transition-[display,overlay] transition-discrete data-moved:transition-[top,left,display,overlay] data-moved:data-[side=top]:transition-[left,display,overlay] data-moved:data-[side=inline-end]:transition-[top,display,overlay] data-moved:data-[side=inline-start]:transition-[top,display,overlay] data-moved:data-[side=left]:transition-[top,display,overlay] has-data-instant:transition-none!"
 
 /** The options of a `TooltipPopup`. */
 export interface TooltipPopupOptions<Msg> extends ClassOption {
@@ -52,7 +60,8 @@ export interface TooltipPopupOptions<Msg> extends ClassOption {
  * (`"center"`), `anchor` and `sideOffset`, which is `4` in this design: spread
  * `tooltipDefaults` into them. One tooltip serves several triggers through
  * their ids: store the `triggerId` of `RequestedOpen`, pass it back as a prop,
- * and choose the content by `tooltip.triggerId`.
+ * and choose the content by `tooltip.triggerId`. In a toolbar of tooltips, the
+ * kit's `TooltipProvider` around them opens the next one without its delay.
  *
  * In a container that styles its direct children, such as a `Group`, call the
  * kit's `Tooltip` around the container and return the container from its view,
@@ -76,7 +85,8 @@ export const TooltipPopup = <Msg>(
           h.div
             .class(cn(
               popupInBody,
-              "z-50 max-w-(--available-width) overflow-visible bg-transparent transition-[display,overlay] transition-discrete data-moved:transition-[top,left,display,overlay] has-data-instant:transition-none!"
+              "z-50 max-w-(--available-width) overflow-visible bg-transparent",
+              positionerMotion
             ))
         )
         .children(

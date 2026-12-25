@@ -3,10 +3,8 @@
   "*:after:pointer-events-none *:after:absolute *:after:bottom-1 *:after:start-1/2 *:after:z-1 *:after:size-[3px] *:after:-translate-x-1/2 *:after:rounded-full *:after:bg-primary [&[data-selected]:not(.range-middle)>*]:after:bg-background [&[data-disabled]>*]:after:bg-foreground/30": "The same dot on the day's button, which has data-today: data-today:after:... instead of *:after:... on the cell.",
   "text-muted-foreground data-selected:bg-accent/50 data-selected:text-muted-foreground": "has-data-outside-month:text-muted-foreground and has-data-outside-month:has-data-selected:bg-accent/50 (has-data-in-range: in a range) on the cell, as the button has the state. The text colour of a selected cell is always the button's own.",
   "range-middle": "Nothing: a day of the range that is neither data-range-start nor data-range-end.",
-  "absolute bg-popover inset-0 opacity-0": "Nothing: the kit has no month and year dropdowns. The caption option takes the caller's own, such as two selects.",
-  "relative has-focus:border-ring has-focus:ring-ring/50 has-focus:ring-[3px] border border-input shadow-xs/5 rounded-lg px-[calc(--spacing(3)-1px)] h-9 sm:h-8 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-me-1": "Nothing: the box of a month or year dropdown, as above.",
   "formatters": "Nothing: the name of an option in a type. The kit formats the names of months and days from its locale prop.",
   "data-slot": "Written by styled from #lib/element.",
-  "left": "Nothing: the direction of an icon. The port draws the two chevrons where they are.",
+  "left": "Nothing: the direction of an icon. The port draws the chevrons where they are.",
   "right": "Nothing, as for left."
 }

@@ -1,6 +1,6 @@
 import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
+import { Component, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
 import { Autocomplete, Dialog, DialogProps } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
@@ -35,8 +35,11 @@ const Message = UiSchema.TaggedEnum({
   RequestedOpenPalette: {},
   RequestedClosePalette: {},
   UpdatedQuery: { query: Schema.String },
-  PickedCommand: { label: Schema.String }
+  PickedCommand: { label: Schema.String },
+  ClickedNextPage: {}
 })
+
+const Search = Html.ref("Palette.Search", "input")
 
 const Palette = Html.component({
   name: "Palette",
@@ -46,15 +49,17 @@ const Palette = Html.component({
     many: Schema.optional(Schema.Boolean),
     withoutTrigger: Schema.optional(Schema.Boolean)
   }),
-  model: Schema.Struct({ open: Schema.Boolean, query: Schema.String, ran: Schema.String }),
+  model: Schema.Struct({ open: Schema.Boolean, query: Schema.String, ran: Schema.String, page: Schema.Number }),
   message: Message
 }).make({
-  init: () => ({ open: false, query: "", ran: "" }),
+  init: () => ({ open: false, query: "", ran: "", page: 1 }),
   update: {
     RequestedOpenPalette: ($) => $.evolve({ open: true, query: "" }),
     RequestedClosePalette: ($) => $.evolve({ open: false }),
     UpdatedQuery: ($, { query }) => $.evolve({ query }),
-    PickedCommand: ($, { label }) => $.evolve({ open: false, ran: label })
+    PickedCommand: ($, { label }) => $.evolve({ open: false, ran: label }),
+    ClickedNextPage: ($) =>
+      $.evolve({ page: $.model.page + 1 }).run(HtmlCommand.focus(Search, () => Component.noop))
   },
   view: (h, model) =>
     Dialog(h, {
@@ -97,8 +102,12 @@ const Palette = Html.component({
             view: (command) =>
               h.div.children(
                 CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(
-                  h.props.buttonFirst === true && h.button.children("Before"),
-                  CommandInput(h, command).attr("placeholder", "Search for commands..."),
+                  h.props.buttonFirst === true &&
+                    h.button.id("next-page").on("click", Message.ClickedNextPage()).children("Next page"),
+                  // A new input for each page of the palette.
+                  h.div.key(String(model.page)).children(
+                    CommandInput(h, command).attr("placeholder", "Search for commands...").ref(Search)
+                  ),
                   CommandPanel(h).children(
                     CommandEmpty(h, command).children("No results found."),
                     CommandList(h, command, {
@@ -289,6 +298,17 @@ describe("command", () => {
       await mounted.unmount()
       mounted = undefined
     }
+  })
+
+  it("the input of another page of an open palette takes the focus from the update that draws it", async () => {
+    mounted = await mount(Palette, { buttonFirst: true })
+    await open()
+    const first = input()
+    await userEvent.click(document.querySelector("#next-page")!)
+    await vi.waitFor(() => expect(input()).not.toBe(first))
+    await vi.waitFor(() => expect(document.activeElement).toBe(input()))
+    await userEvent.keyboard("sni")
+    await vi.waitFor(() => expect(labels()).toEqual(["Create Snippet"]))
   })
 
   it("a long list scrolls to the highlighted command", async () => {

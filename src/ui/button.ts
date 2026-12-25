@@ -122,7 +122,9 @@ export function Button<Msg, R = never>(
         type: options.type ?? (own["type"] as ButtonOptions<Msg>["type"])
       }
     })
-  return styledButton.children(
-    loading && Spinner(h, { class: "pointer-events-none absolute" }).attr("data-slot", "button-loading-indicator")
+  if (!loading) return styledButton
+  // After the caller's label, so an avatar or a badge in it doesn't cover the spinner.
+  return styledButton.forward((node) =>
+    node.children(Spinner(h, { class: "pointer-events-none absolute" }).attr("data-slot", "button-loading-indicator"))
   )
 }

@@ -289,6 +289,28 @@ describe("number-field", () => {
     expect(result.rendered).toEqual([])
   })
 
+  const darkStates = {
+    disabled: undefined,
+    focused: focusInput,
+    "a button hovered": (body: HTMLElement) => userEvent.hover(body.querySelector("[data-slot=number-field-increment]")!)
+  }
+  for (const [state, interact] of Object.entries(darkStates)) {
+    it(`dark, ${state}`, async () => {
+      const disabled = state === "disabled"
+      const result = await parity({
+        reference: (
+          <div className="dark">
+            <CossQuantity defaultValue={5} disabled={disabled} />
+          </div>
+        ),
+        effect: (h) => h.div.class("dark").children(Quantity(h, { value: 5, disabled })),
+        interact
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    })
+  }
+
   it("with an external label", async () => {
     const result = await parity({
       reference: (

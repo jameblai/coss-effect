@@ -1,3 +1,4 @@
+import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   DropdownMenu as CossDropdownMenu,
@@ -146,12 +147,14 @@ interface Case {
 const openMenu = (c: Case) =>
   parity({
     reference: (
-      <div className={frame}>
-        <CossMenu open>
-          <CossMenuTrigger render={<CossButton variant="outline" />}>Open menu</CossMenuTrigger>
-          <CossMenuPopup {...c.popup} {...c.attrs}>{c.reference}</CossMenuPopup>
-        </CossMenu>
-      </div>
+      <CossDirectionProvider direction={document.documentElement.dir === "rtl" ? "rtl" : "ltr"}>
+        <div className={frame}>
+          <CossMenu open>
+            <CossMenuTrigger render={<CossButton variant="outline" />}>Open menu</CossMenuTrigger>
+            <CossMenuPopup {...c.popup} {...c.attrs}>{c.reference}</CossMenuPopup>
+          </CossMenu>
+        </div>
+      </CossDirectionProvider>
     ),
     effect: (h) =>
       Menu(h, {
@@ -386,6 +389,21 @@ describe("menu", () => {
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
+  })
+
+  // The kit centres the popup by its width in whole pixels, so one 130.5px wide lands on the pixel before the
+  // reference's. No class or prop knows the fraction. It is the same popup, a pixel aside, and so is all in it.
+  it("centred, as wide as a fraction of a pixel: a pixel to the left", async () => {
+    const result = await openMenu({ ...profile, popup: { className: "w-[130.5px]" }, options: { class: "w-[130.5px]" } })
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > menu-positioner > menu-popup: box 575,308 130.5×94 is 574,308 130.5×94",
+        "div[2] > menu-positioner > menu-popup > div: box 576,309 128.5×92 is 575,309 128.5×92",
+        "div[2] > menu-positioner > menu-popup > div > menu-item[1]: box 580,313 120.5×28 is 579,313 120.5×28",
+        "div[2] > menu-positioner > menu-popup > div > menu-item[2]: box 580,341 120.5×28 is 579,341 120.5×28",
+        "div[2] > menu-positioner > menu-popup > div > menu-item[3]: box 580,369 120.5×28 is 579,369 120.5×28",
+      ]
+    `)
   })
 
   const player: Case = {
@@ -736,6 +754,19 @@ describe("menu", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("the highlighted item and the destructive one, dark", async () => {
+    document.documentElement.classList.add("dark")
+    const next = await highlighted("Next")
+    expect(next.pixels).toEqual([])
+    // No item draws an outline, as above.
+    expect(next.rendered).toEqual([
+      "div[2] > menu-positioner > menu-popup > div > menu-group[1] > menu-item[4]: outline-width \"1px\" is \"3px\""
+    ])
+    const destructive = await highlighted("Delete")
+    expect(destructive.pixels).toEqual([])
+    expect(destructive.rendered).toEqual([])
+  })
+
   it("two levels of submenus", async () => {
     const result = await nestedMenu()
     expect(result.pixels).toEqual([])
@@ -795,6 +826,19 @@ describe("menu", () => {
 
   it("a submenu aligned to the end", async () => {
     const result = await submenu("end", {})
+    expect(result.pixels).toEqual([])
+    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
+    expect(result.rendered).toMatchInlineSnapshot(`
+      [
+        "div[2] > menu-positioner > menu-popup: outline-width "3px" is "1px"",
+        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
+      ]
+    `)
+  })
+
+  it("a submenu, right to left", async () => {
+    document.documentElement.dir = "rtl"
+    const result = await submenu("start", {})
     expect(result.pixels).toEqual([])
     // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
     expect(result.rendered).toMatchInlineSnapshot(`
