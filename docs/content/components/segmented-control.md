@@ -11,12 +11,12 @@ A segmented control is a visual pattern, not a standalone behavior. `SegmentedCo
 
 ## Choose the right primitive
 
-| Intent                            | Use              | Why                                                                   |
-| --------------------------------- | ---------------- | --------------------------------------------------------------------- |
-| Choose one value in a form        | Radio Group      | Represents a mutually exclusive value and participates in form state. |
-| Navigate to another URL or route  | Navigation links | Preserves link behavior, browser history, and `aria-current`.         |
-| Apply an exclusive filter or mode | Toggle Group     | Represents the pressed state of an action that may be cleared.        |
-| Switch between related panels     | Tabs             | Connects each tab to an associated content panel.                     |
+| Intent                            | Use                                           | Why                                                                   |
+| --------------------------------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| Choose one value in a form        | [Radio Group](/docs/components/radio-group)   | Represents a mutually exclusive value and participates in form state. |
+| Navigate to another URL or route  | Navigation links                              | Preserves link behavior, browser history, and `aria-current`.         |
+| Apply an exclusive filter or mode | [Toggle Group](/docs/components/toggle-group) | Represents the pressed state of an action that may be cleared.        |
+| Switch between related panels     | [Tabs](/docs/components/tabs)                 | Connects each tab to an associated content panel.                     |
 
 Choose the primitive from the interaction first, then draw it with the segmented control. Visual similarity alone is not a reason to use Tabs or Toggle Group.
 

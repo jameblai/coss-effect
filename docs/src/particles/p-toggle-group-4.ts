@@ -1,0 +1,50 @@
+import { Icon } from "#lib/icons"
+import { ToggleGroupItem, ToggleGroupRoot, ToggleGroupSeparator } from "#ui/toggle-group"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { ToggleGroup } from "effect/ui/kit"
+
+const ParticleMessage = UiSchema.TaggedEnum({ ToggledFormats: { formats: Schema.Array(Schema.String) } })
+
+export const Particle = Html.component({
+  name: "Particle",
+  model: Schema.Struct({ formats: Schema.Array(Schema.String) }),
+  message: ParticleMessage
+}).make({
+  init: () => ({ formats: ["bold"] }),
+  update: {
+    ToggledFormats: ($, { formats }) => $.evolve({ formats })
+  },
+  view: (h, model) =>
+    ToggleGroup(h, {
+      props: {
+        value: model.formats,
+        items: [{ value: "bold" }, { value: "italic" }, { value: "underline" }]
+      },
+      onEmit: { Toggled: ({ value }) => ParticleMessage.ToggledFormats({ formats: value }) },
+      view: (toggleGroup) =>
+        ToggleGroupRoot(h, toggleGroup, { variant: "outline" }).children(
+          ToggleGroupItem(h, toggleGroup, { value: "bold", variant: "outline" })
+            .attr("aria-label", "Toggle bold")
+            .children(Icon(h, "bold", [
+              ["path", { d: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" }]
+            ])),
+          ToggleGroupSeparator(h),
+          ToggleGroupItem(h, toggleGroup, { value: "italic", variant: "outline" })
+            .attr("aria-label", "Toggle italic")
+            .children(Icon(h, "italic", [
+              ["line", { x1: "19", x2: "10", y1: "4", y2: "4" }],
+              ["line", { x1: "14", x2: "5", y1: "20", y2: "20" }],
+              ["line", { x1: "15", x2: "9", y1: "4", y2: "20" }]
+            ])),
+          ToggleGroupSeparator(h),
+          ToggleGroupItem(h, toggleGroup, { value: "underline", variant: "outline" })
+            .attr("aria-label", "Toggle underline")
+            .children(Icon(h, "underline", [
+              ["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }],
+              ["line", { x1: "4", x2: "20", y1: "20", y2: "20" }]
+            ]))
+        )
+    })
+})

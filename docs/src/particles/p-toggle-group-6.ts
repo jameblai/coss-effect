@@ -1,0 +1,35 @@
+import { Icon } from "#lib/icons"
+import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
+import type { Html } from "effect/ui/html"
+import { ToggleGroup } from "effect/ui/kit"
+
+export const Particle = <Msg>(h: Html.H<Msg>) =>
+  ToggleGroup(h, {
+    props: {
+      value: ["bold"],
+      items: [{ value: "bold" }, { value: "italic" }, { value: "underline" }],
+      disabled: true
+    },
+    onEmit: { Toggled: () => undefined },
+    view: (toggleGroup) =>
+      ToggleGroupRoot(h, toggleGroup).children(
+        ToggleGroupItem(h, toggleGroup, { value: "bold" })
+          .attr("aria-label", "Toggle bold")
+          .children(Icon(h, "bold", [
+            ["path", { d: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" }]
+          ])),
+        ToggleGroupItem(h, toggleGroup, { value: "italic" })
+          .attr("aria-label", "Toggle italic")
+          .children(Icon(h, "italic", [
+            ["line", { x1: "19", x2: "10", y1: "4", y2: "4" }],
+            ["line", { x1: "14", x2: "5", y1: "20", y2: "20" }],
+            ["line", { x1: "15", x2: "9", y1: "4", y2: "20" }]
+          ])),
+        ToggleGroupItem(h, toggleGroup, { value: "underline" })
+          .attr("aria-label", "Toggle underline")
+          .children(Icon(h, "underline", [
+            ["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }],
+            ["line", { x1: "4", x2: "20", y1: "20", y2: "20" }]
+          ]))
+      )
+  })

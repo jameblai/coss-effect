@@ -1,0 +1,4 @@
+{
+  "*:pointer-coarse:after:min-w-auto": "*:data-slot:pointer-coarse:after:min-w-auto, so *:data-slot: where this has *:. An item with a tooltip stands in a wrapper without a box and without a data-slot, whose ::after would be laid out as one more item and take a gap on a touch screen.",
+  "*:pointer-coarse:after:min-h-auto": "*:data-slot:pointer-coarse:after:min-h-auto, so *:data-slot: where this has *:. An item with a tooltip stands in a wrapper without a box and without a data-slot, whose ::after would be laid out as one more item and take a gap on a touch screen."
+}

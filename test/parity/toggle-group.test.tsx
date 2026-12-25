@@ -21,7 +21,7 @@ import {
 } from "lucide-react"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { cdp, userEvent } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 const BoldIcon = (h: Html.H<never>) =>
@@ -100,7 +100,15 @@ const compare = (c: Case) => parity({ reference: referenceOf(c), effect: effectO
 
 /** Draws a case in the dark theme. */
 const inTheDark = () => document.documentElement.classList.add("dark")
-afterEach(() => document.documentElement.classList.remove("dark"))
+const touch = (enabled: boolean) => cdp().send("Emulation.setTouchEmulationEnabled", { enabled })
+const onTouchScreen = async () => {
+  await touch(true)
+  await expect.poll(() => matchMedia("(pointer: coarse)").matches).toBe(true)
+}
+afterEach(async () => {
+  document.documentElement.classList.remove("dark")
+  await touch(false)
+})
 
 describe("toggle-group", () => {
   it("default, one pressed", async () => {
@@ -348,6 +356,64 @@ describe("toggle-group", () => {
       // The popup is compared in the tooltip's own test: here its picture is enough.
       scope: "[data-slot=toggle-group]"
     })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  /** A tooltip for each item. The group styles its direct children, so a wrapped item brings two of their classes. */
+  const withTooltipEach = {
+    reference: (
+      <CossTooltipProvider>
+        <CossToggleGroup defaultValue={["italic"]}>
+          {marks.map((mark) => (
+            <CossTooltip key={mark.value} open={false}>
+              <CossTooltipTrigger render={<CossToggleGroupItem aria-label={mark.label} value={mark.value} />}>
+                {mark.cossIcon}
+              </CossTooltipTrigger>
+              <CossTooltipPopup>{mark.label}</CossTooltipPopup>
+            </CossTooltip>
+          ))}
+        </CossToggleGroup>
+      </CossTooltipProvider>
+    ),
+    effect: (h: Html.H<never>) =>
+      ToggleGroup(h, {
+        props: { value: ["italic"], items: marks.map(({ value }) => ({ value })) },
+        onEmit: () => undefined,
+        view: (toggleGroup) =>
+          ToggleGroupRoot(h, toggleGroup).children(
+            marks.map((mark) =>
+              Tooltip(h, {
+                key: mark.value,
+                props: { ...tooltipDefaults, open: false },
+                onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                view: (tooltip) =>
+                  h.div.class("contents").children(
+                    ToggleGroupItem(h, toggleGroup, {
+                      value: mark.value,
+                      class: "focus-visible:z-10 pointer-coarse:after:min-w-auto",
+                      element: TooltipTrigger(h, tooltip)
+                    })
+                      .attr("aria-label", mark.label)
+                      .children(mark.icon(h)),
+                    TooltipPopup(h, tooltip).children(mark.label)
+                  )
+              })
+            )
+          )
+      })
+  }
+
+  it("a tooltip for each item, one item focused beside a pressed one", async () => {
+    const result = await parity({ ...withTooltipEach, interact: () => userEvent.keyboard("{Tab}") })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
+  // There each item has a touch area, and the group must not give one to the wrappers: it would take a gap.
+  it("a tooltip for each item, on a touch screen", async () => {
+    await onTouchScreen()
+    const result = await parity(withTooltipEach)
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })

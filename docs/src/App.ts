@@ -1,4 +1,5 @@
 import { SidebarProvider } from "#ui/sidebar"
+import { AnchoredToastProvider, ToastProvider } from "#ui/toast"
 import { Schema } from "effect"
 import { Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
@@ -55,7 +56,7 @@ export const App = Html.component({
   view: (h, { route, settings }) => {
     const path = pagePath(route)
     const page = findPage(path)
-    return h.div.class("relative isolate flex min-h-svh flex-col overflow-clip [--header-height:4rem]").children(
+    const site = h.div.class("relative isolate flex min-h-svh flex-col overflow-clip [--header-height:4rem]").children(
       h.div
         .class(
           "container pointer-events-none absolute inset-0 z-45 before:absolute before:inset-y-0 before:-left-3 before:w-px before:bg-border/64 after:absolute after:inset-y-0 after:-right-3 after:w-px after:bg-border/64"
@@ -95,5 +96,6 @@ export const App = Html.component({
           })
       )
     )
+    return ToastProvider(h, { children: [AnchoredToastProvider(h, { children: [site] })] })
   }
 })

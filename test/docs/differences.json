@@ -1,4 +1,16 @@
 {
+  "p-accordion-1": "Its questions and answers are about Effect UI.",
+  "p-accordion-1 open": "Its questions and answers are about Effect UI.",
+  "p-accordion-2": "Its questions and answers are about Effect UI.",
+  "p-accordion-2 open": "Its questions and answers are about Effect UI.",
+  "p-accordion-3": "Its questions and answers are about Effect UI.",
+  "p-accordion-3 open": "Its questions and answers are about Effect UI.",
+  "p-accordion-4": "Its questions and answers are about Effect UI, and the browser sets its last line as one text, where coss's is two, 1/64 of a pixel apart.",
+  "p-accordion-4 open": "Its questions and answers are about Effect UI, and the browser sets its last line as one text, where coss's is two, 1/64 of a pixel apart.",
+  "p-calendar-5 open": "The arrow above the list stands on half a pixel, which the browser smooths otherwise in the top layer.",
   "p-context-menu-8 open": "The kit centres a popup whose width isn't a whole number of pixels up to a pixel aside, as test/parity/context-menu.test.tsx pins.",
-  "p-field-5": "It prints what `Validation` says about the value, as this library has no `ValidityState` of the browser to print."
+  "p-date-picker-4": "Its button says the date as `Intl` writes it, December 25, 2026, and not December 25th, 2026.",
+  "p-date-picker-4 open": "Its button says the date as `Intl` writes it, December 25, 2026, and not December 25th, 2026.",
+  "p-field-5": "It prints what `Validation` says about the value, as this library has no `ValidityState` of the browser to print.",
+  "p-toast-5": "Its button says that it runs a command, as an Effect UI example runs one and not a promise."
 }

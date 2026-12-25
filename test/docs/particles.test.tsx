@@ -8,6 +8,7 @@
  * as it is first drawn or `p-dialog-2 open`, with the reason in one sentence.
  * The pictures of any other that differs are written to `__shots__/`.
  */
+import { AnchoredToastProvider, ToastProvider } from "#ui/toast"
 import type { ComponentType, ReactNode } from "react"
 import { describe, expect, it } from "vitest"
 import { commands, userEvent } from "vitest/browser"
@@ -81,9 +82,15 @@ const compare = (name: string, coss: ComponentType, particle: Particle, interact
   return parity({
     reference: <CossPreview align={frame.align} className={frame.class} component={<Coss />} source={null} />,
     effect: (h) =>
-      ComponentPreview(h, {
-        props: { ...frame, code: { isSource: true, language: "ts", lines: [], raw: "" } },
-        slots: { example: example(h, {}) }
+      ToastProvider(h, {
+        children: [
+          AnchoredToastProvider(h, {
+            children: [ComponentPreview(h, {
+              props: { ...frame, code: { isSource: true, language: "ts", lines: [], raw: "" } },
+              slots: { example: example(h, {}) }
+            })]
+          })
+        ]
       }),
     interact: interact === undefined ? undefined : async (body) => void await interact(body)
   })

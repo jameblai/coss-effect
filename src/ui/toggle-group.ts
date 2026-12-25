@@ -26,8 +26,11 @@ const joined = {
  * The box around the items. `variant: "outline"` joins them into one bordered
  * control: `ToggleGroupRoot(h, toggleGroup, { variant: "outline" }).children(items)`.
  *
- * Every item has to be a child of the group itself. For tooltips, call one
- * `Tooltip` around the `ToggleGroup`, give each item a trigger with an `id`, and
+ * The group styles its own children only. For a tooltip on each item, wrap the
+ * item and its popup in `h.div.class("contents")`, and give the item
+ * `class: "focus-visible:z-10 pointer-coarse:after:min-w-auto"` (`min-h-auto` in
+ * a vertical group). An outline group has to keep the items as its children:
+ * call one `Tooltip` around the `ToggleGroup`, give each trigger an `id`, and
  * draw the popup beside the group.
  */
 export const ToggleGroupRoot = <Msg>(
@@ -41,8 +44,8 @@ export const ToggleGroupRoot = <Msg>(
       "toggle-group",
       "flex w-fit *:focus-visible:z-10 dark:*:[[data-slot=separator]:has(+[data-slot=toggle]:hover)]:before:bg-input/64 dark:*:[[data-slot=separator]:has(+[data-slot=toggle][data-pressed])]:before:bg-input dark:*:[[data-slot=toggle]:hover+[data-slot=separator]]:before:bg-input/64 dark:*:[[data-slot=toggle][data-pressed]+[data-slot=separator]]:before:bg-input",
       toggleGroup.orientation === "horizontal"
-        ? "*:pointer-coarse:after:min-w-auto"
-        : "*:pointer-coarse:after:min-h-auto",
+        ? "*:data-slot:pointer-coarse:after:min-w-auto"
+        : "*:data-slot:pointer-coarse:after:min-h-auto",
       options.variant === "outline" ? joined[toggleGroup.orientation] : "gap-0.5",
       options.class
     )
