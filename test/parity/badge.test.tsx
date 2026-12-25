@@ -308,9 +308,9 @@ describe("badge", () => {
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --positioner-height "50px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --positioner-width "72.0312px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --transform-origin "35.99999999999997px calc(100% + 4px)" is "36px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > svg: --positioner-height "50px" is undefined",
       ]
     `)
   })

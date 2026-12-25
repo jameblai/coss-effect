@@ -576,15 +576,7 @@ describe("sheet", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything: the kit hides the portal around the layers, and makes them inert.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > sheet-backdrop: display "none" is "block"",
-        "div[2] > sheet-backdrop: pointer-events "auto" is "none"",
-        "div[2] > sheet-viewport: display "none" is "flex"",
-        "div[2] > sheet-viewport > sheet-popup: interactivity "auto" is "inert"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a sheet nested in another one, on the other side", async () => {

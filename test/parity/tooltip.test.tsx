@@ -206,9 +206,9 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
       ]
     `)
   })
@@ -220,9 +220,9 @@ describe("tooltip", () => {
       [
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px -4px" is "39px -4px"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
       ]
     `)
   })
@@ -235,8 +235,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
       ]
     `)
   })
@@ -248,8 +248,8 @@ describe("tooltip", () => {
       [
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
       ]
     `)
   })
@@ -261,8 +261,8 @@ describe("tooltip", () => {
       [
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
       ]
     `)
   })
@@ -275,8 +275,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
       ]
     `)
   })
@@ -291,8 +291,8 @@ describe("tooltip", () => {
       [
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
       ]
     `)
   })
@@ -309,8 +309,8 @@ describe("tooltip", () => {
       [
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
       ]
     `)
   })
@@ -324,8 +324,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "2015.77px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "2015.77px" is undefined",
       ]
     `)
   })
@@ -341,8 +341,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "64px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "64px" is undefined",
       ]
     `)
   })
@@ -356,9 +356,9 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
       ]
     `)
   })
@@ -373,9 +373,9 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
       ]
     `)
   })
@@ -399,9 +399,9 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "78.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "39.00000000000003px calc(100% + 4px)" is "39px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
       ]
     `)
@@ -435,8 +435,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "95.3906px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "95.3906px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup::before: inline-size, width "93.375px" is "93.3906px"",
         "div[2] > tooltip-positioner > tooltip-popup::before: transform-origin "46.6875px 12px" is "46.6953px 12px"",
         "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: inline-size, width "93.375px" is "93.3906px"",
@@ -506,9 +506,9 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "42.0312px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "20.999999999999975px calc(100% + 4px)" is "21px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
       ]
     `)
   })
@@ -578,9 +578,9 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: position "absolute" is "relative"",
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "92.0469px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "46.00000000000003px calc(100% + 4px)" is "46px calc(100% + 4px)"",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
       ]
     `)
   })
@@ -654,8 +654,8 @@ describe("tooltip", () => {
       [
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "100.719px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "100.719px" is undefined",
       ]
     `)
   })
@@ -701,8 +701,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
       ]
     `)
   })
@@ -718,8 +718,8 @@ describe("tooltip", () => {
         "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         "div[2] > tooltip-positioner > tooltip-popup: -webkit-border-horizontal-spacing, -webkit-border-vertical-spacing "0px" is "2px"",
         "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
         "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "42px" is undefined",
+        "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "160px" is undefined",
       ]
     `)
   })

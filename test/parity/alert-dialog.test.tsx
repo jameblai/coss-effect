@@ -316,16 +316,7 @@ describe("alert-dialog", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything: the kit hides the portal around the layers, and makes them inert.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > alert-dialog-backdrop: display "none" is "block"",
-        "div[2] > alert-dialog-backdrop: pointer-events "auto" is "none"",
-        "div[2] > alert-dialog-viewport: display "none" is "grid"",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: display "none" is "flex"",
-        "div[2] > alert-dialog-viewport > alert-dialog-popup: interactivity "auto" is "inert"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   // p-dialog-4: the dialog behind shrinks and fades by `--nested-dialogs`.

@@ -234,10 +234,20 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
   with `?.`). One without (Tooltip, Menu, Select, Combobox) is always drawn
   and hidden: the helper is never `undefined`, and tests ask
   `checkVisibility()`.
-- With a `name`, a kit control wraps itself and its hidden inputs in a
-  boxless span, which hides it from a container that styles its direct
+- With a `name`, a kit Select or Combobox wraps itself and its hidden inputs
+  in a boxless span, which hides it from a container that styles its direct
   children (Group, CardFooter). There the consumer leaves `name` out and
-  draws a hidden input outside the container.
+  draws a hidden input outside the container. A NumberField keeps its input
+  inside its root and needs nothing.
+- A popup is drawn inside whatever holds its trigger, so a selector of the
+  container that looks down (`has-data-[slot=x]:`, `[&_svg]:`) sees into it.
+  Select a direct child (`has-[>[data-slot=x]]:`) or leave the popup out
+  (`[&_svg:not(:where(&_[popover]_*))]:`): the kit documents its popups as
+  manual popovers. A selector that looks up (`in-data-[variant=card]:`) needs
+  the same care for a component drawn in a popup opened from one of its own
+  kind: see `src/ui/card.ts` and `src/ui/table.ts`. A CSS variable set on the
+  container reaches the popup too: the consumer sets it back in the popup's
+  class.
 - A kit view returns one node. The consumer calls the kit component
   **around** the styled container and returns the container from its view, so
   coss's direct-child selectors (`has-[>button]`, a group's siblings) see the
@@ -333,6 +343,10 @@ expect(result.rendered).toEqual([])  // computed styles and boxes of the element
   by `interact: (body) => ...` for what only an interaction reaches (hover,
   focus, typing). Query by `data-slot`: it is the same on both sides.
 - `scope` narrows `rendered` to subtrees; `pixels` always sees the whole page.
+- `rendered` leaves out what nobody can see: an element hidden on both sides
+  (a closed popup both keep in the page), an `anchor-name`, the width of an
+  outline neither side draws. A filter of your own over `rendered` is never
+  the answer: assert it whole or pin it.
 - The Effect side's message type is `never`: pass no `onPress`, and `onEmit`
   handlers that return `undefined`.
 - `result.design` and `result.deviations` list class and attribute

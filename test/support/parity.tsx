@@ -137,10 +137,14 @@ const computed = (element: Element, pseudo: "" | "::before" | "::after"): Readon
   const style = getComputedStyle(element, pseudo === "" ? null : pseudo)
   if (pseudo !== "" && (style.content === "none" || style.content === "normal")) return undefined
   const out = new Map<string, string>()
+  // The browser lists an element's variables in an order that changes from run to run: by name, after the rest.
+  const variables: Array<string> = []
   for (let index = 0; index < style.length; index++) {
     const property = style[index]!
-    if (!unmeasured.has(property)) out.set(property, style.getPropertyValue(property))
+    if (property.startsWith("--")) variables.push(property)
+    else if (!unmeasured.has(property)) out.set(property, style.getPropertyValue(property))
   }
+  for (const property of variables.sort()) out.set(property, style.getPropertyValue(property))
   return out
 }
 
@@ -734,6 +738,8 @@ const compareRendered = (
     const expected = measures.reference[Number(reference.getAttribute(measureAttribute))]
     const actual = measures.effect[Number(effect.getAttribute(measureAttribute))]
     if (expected === undefined || actual === undefined) continue
+    // A closed popup both sides keep in the page: nobody sees it.
+    if (reference.hasAttribute(undrawnAttribute) && effect.hasAttribute(undrawnAttribute)) continue
     const path = pathOf(reference, roots.reference)
     const mine = new Set<string>()
     reported.set(reference, mine)

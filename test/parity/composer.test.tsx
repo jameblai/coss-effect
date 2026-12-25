@@ -769,17 +769,7 @@ describe("composer", () => {
         interact: undefined
       })
       expect(result.effectHtml).toContain("composer-popup")
-      // Neither is displayed: the kit hides the layer around the positioner, the reference the positioner itself.
-      expect(result.rendered).toMatchInlineSnapshot(`
-        [
-          "div[2] > composer-positioner: display "none" is "block"",
-          "div[2] > composer-positioner: inset-block-start, inset-inline-start, left, top "0px" is "auto"",
-          "div[2] > composer-positioner: opacity "0" is "1"",
-          "div[2] > composer-positioner: pointer-events "none" is "auto"",
-          "div[2] > composer-positioner: position "fixed" is "absolute"",
-          "div[2] > composer-positioner > composer-popup: interactivity "auto" is "inert"",
-        ]
-      `)
+      expect(result.rendered).toEqual([])
     })
 
     it("a status drawn as another tag", async () => {

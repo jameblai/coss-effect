@@ -181,7 +181,7 @@ const Teams = Html.component({
 
 const ProjectsMessage = UiSchema.TaggedEnum({ ClickedOpen: {}, ClickedAdd: {}, ReceivedMail: {} })
 
-// Buttons with the same tooltip and no id, in the sidebar's own view and in a collapsible's, and two whose text changes.
+// Buttons with the same tooltip, each with an id of its own, in the sidebar's own view and in a collapsible's, and two whose text changes.
 const Projects = Html.component({
   name: "Projects",
   model: Schema.Struct({ open: Schema.Boolean, projects: Schema.Array(Schema.String), unread: Schema.Number }),
@@ -199,7 +199,8 @@ const Projects = Html.component({
       children: (sidebar) => {
         const settings = (project: string) =>
           SidebarMenuItem(h).key(project).attr("data-project", project).children(
-            SidebarMenuButton(h, sidebar, { tooltip: "Settings" }).children(SearchIcon(h), h.span.children("Settings"))
+            SidebarMenuButton(h, sidebar, { element: h.button.id(`settings-${project}`), tooltip: "Settings" })
+              .children(SearchIcon(h), h.span.children("Settings"))
           )
         const unread = `Inbox, ${model.unread} new`
         return [
@@ -450,19 +451,13 @@ describe("sidebar", { timeout: 60_000 }, () => {
     const ofProject = (project: string) => document.querySelector<HTMLElement>(`[data-project=${project}] > *`)!
     const ids = () => Array.from(document.querySelectorAll("[data-sidebar=menu-button]"), ({ id }) => id)
 
-    it("shows beside the button it is for, among buttons with the same text and no id", async () => {
+    it("shows beside the button it is for, among buttons with the same text", async () => {
       mounted = await mount(Projects)
-      const before = ids()
-      expect(new Set(before).size).toBe(5)
+      expect(new Set(ids()).size).toBe(5)
       for (const project of ["nested", "b", "c"]) {
         await userEvent.hover(ofProject(project))
         await shows("Settings", ofProject(project))
       }
-      // The collapsible draws its button again by itself as it opens, and the ids stay.
-      byId("open").click()
-      await until(() => expect(slot("collapsible-panel")?.textContent).toBe("More"))
-      await mounted.settle()
-      expect(ids()).toEqual(before)
     })
 
     it("stays with its button when another with the same text is drawn before it", async () => {

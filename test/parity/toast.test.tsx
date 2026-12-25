@@ -687,7 +687,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 610, 142)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: box 610,142 59.38×26 is 611,142 59.38×26",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: box 610,142 59.38×26 is 611,142 59.38×26",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup > div: box 611,143 57.38×24 is 612,143 57.38×24",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup > div > toast-title: box 619,147 41.38×16 is 620,147 41.38×16",
@@ -719,7 +719,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "512px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 512, 80)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -750,7 +750,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 116)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -774,7 +774,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 564, 116)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --transform-origin "75.99999999999997px calc(100% + 6px)" is "76px calc(100% + 6px)"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -797,7 +797,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "508px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 508, 116)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -820,7 +820,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 218)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -844,7 +844,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 564, 218)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --transform-origin "75.99999999999997px -6px" is "76px -6px"",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -867,7 +867,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "508px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 508, 218)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -890,7 +890,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "462px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 462, 172)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -913,7 +913,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "462px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 462, 167)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -936,7 +936,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "462px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 462, 162)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -959,7 +959,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "666px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 666, 172)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -982,7 +982,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "666px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 666, 167)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -1005,7 +1005,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "666px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 666, 162)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -1031,7 +1031,7 @@ describe("toast: anchored", () => {
           "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 593, 122)" is "none"",
           "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
           "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --transform-origin "46.99999999999997px calc(100% + 4px)" is "47px calc(100% + 4px)"",
-          "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+          "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
         ]
       `)
     })
@@ -1060,7 +1060,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 142)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -1088,7 +1088,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 80)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -1117,7 +1117,7 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: transform "matrix(1, 0, 0, 1, 620, 80)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })
@@ -1151,14 +1151,14 @@ describe("toast: anchored", () => {
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[1]: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[1]: transform "matrix(1, 0, 0, 1, 620, 216)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[1]: --toast-index "0" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner[1] > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner[1] > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2]: bottom, inset-block-end "774px" is "-168px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2]: inset-block-start, top "0px" is "142px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2]: inset-inline-end, right "1195.27px" is "575.266px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2]: inset-inline-start, left "0px" is "620px"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2]: transform "matrix(1, 0, 0, 1, 620, 142)" is "none"",
         "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2]: --toast-index "1" is undefined",
-        "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2] > toast-popup: --toast-swipe-movement-y, --toast-swipe-movement-x "0px" is undefined",
+        "toast-portal-anchored > toast-viewport-anchored > toast-positioner[2] > toast-popup: --toast-swipe-movement-x, --toast-swipe-movement-y "0px" is undefined",
       ]
     `)
   })

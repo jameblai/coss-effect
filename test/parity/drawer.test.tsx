@@ -1769,16 +1769,7 @@ describe("drawer", () => {
           ), { props: { keepMounted: true, open: false } })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything: the kit hides the portal around the layers, and makes the popup inert.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-backdrop: display "none" is "block"",
-        "div[2] > drawer-viewport: display "none" is "grid"",
-        "div[2] > drawer-viewport > drawer-popup: display "none" is "flex"",
-        "div[2] > drawer-viewport > drawer-popup: interactivity "auto" is "inert"",
-        "div[2] > drawer-viewport > drawer-popup: interpolate-size "numeric-only" is "allow-keywords"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a menu (p-drawer-13)", async () => {

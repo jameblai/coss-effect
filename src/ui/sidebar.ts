@@ -182,36 +182,6 @@ const FollowMenuButton = Mount.makeStream(
   }
 )
 
-const closureNode = () => View.text("")
-
-/**
- * Numbers the menu buttons of one name in the order they are drawn, so each has
- * an id of its own. A button is known by the `view` closure that drew it and
- * its place among that closure's buttons of the name: a closure below, such as
- * a collapsible's, can draw its buttons again by itself, and they keep their
- * numbers.
- */
-const menuButtonNumbers = () => {
-  const known = new Map<string, Array<{ readonly closure: object; readonly place: number }>>()
-  const drawing = new Map<object, Map<string, number>>()
-  return <Msg>(h: Html.H<Msg>, name: string): number => {
-    // `h.lazy` gives each closure the same node at every render, so the node stands for the closure.
-    const closure = h.lazy(closureNode)
-    let places = drawing.get(closure)
-    if (places === undefined) {
-      drawing.set(closure, places = new Map())
-      // A closure is drawn in one go: the next time counts from the start.
-      queueMicrotask(() => drawing.delete(closure))
-    }
-    const place = places.get(name) ?? 0
-    places.set(name, place + 1)
-    let buttons = known.get(name)
-    if (buttons === undefined) known.set(name, buttons = [])
-    const number = buttons.findIndex((button) => button.closure === closure && button.place === place)
-    return number === -1 ? buttons.push({ closure, place }) - 1 : number
-  }
-}
-
 /**
  * The parts of the sidebar, for a component of its own below a
  * `SidebarProvider`: `useSidebar(h, { view: (sidebar) => Sidebar(h, sidebar)?.children(...) })`.
@@ -249,7 +219,6 @@ export const useSidebar = Html.component({
   parts: (p, model) => {
     const { isMobile, open, openMobile, state } = p.reads.sidebar
     const shown = model.tooltipId === null ? undefined : model.tooltips[model.tooltipId]
-    const numberOf = menuButtonNumbers()
     return p.child(Dialog, {
       props: { open: isMobile && openMobile },
       onEmit: {
@@ -291,8 +260,8 @@ export const useSidebar = Html.component({
             tooltip,
             /** The tooltip of the button it shows for, or last did. */
             shownTooltip: shown,
-            /** The `id` of a menu button that has none of its own, told apart from the others of its `name`. */
-            menuButtonId: <Msg>(h: Html.H<Msg>, name: string) => p.id("menu-button", `${numberOf(h, name)}/${name}`),
+            /** The `id` of a menu button that has none of its own, from where it goes or what its tooltip says. */
+            menuButtonId: (name: string) => p.id("menu-button", name),
             /** Tells the tooltip what it says for a menu button, once the pointer or the focus is on it. */
             describe: p.part(["button", "a"], (b, id: string, tooltip: SidebarTooltip) => {
               const reached = UseSidebarMessage.ReachedMenuButton({ id, tooltip })
@@ -717,8 +686,10 @@ export interface SidebarMenuButtonOptions extends ClassOption {
    * The name shown beside the icon while the sidebar is collapsed to its
    * icons, or a `SidebarTooltip` to place or style it as well. The button has
    * to be in a `Sidebar`, as a `<button>` or a link with an `href`. One tooltip
-   * serves all the buttons of a sidebar. Give a button an `id` of its own on
-   * `element`, not chained after this call.
+   * serves all the buttons of a sidebar and tells them apart by `id`: a button
+   * without one is named by its `href`, or by this text. Two buttons with the
+   * same text, or two links to the same place, each need an `id` of their own,
+   * given on `element`, not chained after this call.
    *
    * For a tooltip that holds more than a text, or that shows beside an expanded
    * sidebar too, leave this out and call the kit's `Tooltip` around the row, as
@@ -763,7 +734,7 @@ export function SidebarMenuButton<Msg>(
   if (options.tooltip === undefined || options.tooltip === "") return button
   const tooltip = typeof options.tooltip === "string" ? { children: options.tooltip } : options.tooltip
   // Where a link goes stays the same while its text changes.
-  const id = button.elementAttrs["id"] ?? sidebar.menuButtonId(h, button.elementAttrs["href"] ?? tooltip.children)
+  const id = button.elementAttrs["id"] ?? sidebar.menuButtonId(button.elementAttrs["href"] ?? tooltip.children)
   return sidebar.describe(sidebar.tooltip.trigger(button.attr("id", id)), id, tooltip)
 }
 

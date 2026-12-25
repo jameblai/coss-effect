@@ -177,12 +177,6 @@ describe("segmented-control", () => {
       [
         "segmented-control > segmented-control-item[1]: box-shadow "none" is "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"",
         "segmented-control > segmented-control-item[2]: box-shadow "none" is "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"",
-        "segmented-control > segmented-control-indicator: block-size, height, inline-size, inset-block-start, inset-inline-start, left, top, width "0px" is "auto"",
-        "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
-        "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
-        "segmented-control > segmented-control-indicator: translate "0px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-height, --active-item-width, --active-item-top "0px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "0px" is "0"",
       ]
     `)
   })
@@ -203,10 +197,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -227,10 +221,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "26px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -251,10 +245,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "34px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -275,10 +269,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -299,10 +293,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -324,10 +318,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -345,12 +339,12 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "100px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
+        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
         "segmented-control > segmented-control-indicator: --tw-translate-x "100px" is "0"",
-        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -368,12 +362,12 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "100px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "26px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
+        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
         "segmented-control > segmented-control-indicator: --tw-translate-x "100px" is "0"",
-        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -391,12 +385,12 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "100px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "34px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
+        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
         "segmented-control > segmented-control-indicator: --tw-translate-x "100px" is "0"",
-        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -415,12 +409,12 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "100px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
+        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
         "segmented-control > segmented-control-indicator: --tw-translate-x "100px" is "0"",
-        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -438,12 +432,12 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "100px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
+        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
         "segmented-control > segmented-control-indicator: --tw-translate-x "100px" is "0"",
-        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -456,12 +450,6 @@ describe("segmented-control", () => {
       [
         "segmented-control > segmented-control-item[1]: box-shadow "none" is "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"",
         "segmented-control > segmented-control-item[2]: box-shadow "none" is "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"",
-        "segmented-control > segmented-control-indicator: block-size, height, inline-size, inset-block-start, inset-inline-start, left, top, width "0px" is "auto"",
-        "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
-        "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
-        "segmented-control > segmented-control-indicator: translate "0px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-height, --active-item-width, --active-item-top "0px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "0px" is "0"",
       ]
     `)
   })
@@ -501,10 +489,10 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "2px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "34px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y, --tw-translate-x "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left, --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-x, --tw-translate-y "2px" is "0"",
       ]
     `)
   })
@@ -528,12 +516,12 @@ describe("segmented-control", () => {
         "segmented-control > segmented-control-indicator: position-anchor "normal" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: transition-property "width, height, translate" is "width, height, top, left"",
         "segmented-control > segmented-control-indicator: translate "100px 2px" is "none"",
-        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-height "30px" is undefined",
-        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
+        "segmented-control > segmented-control-indicator: --active-item-left "100px" is undefined",
+        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
         "segmented-control > segmented-control-indicator: --active-item-width "96px" is undefined",
         "segmented-control > segmented-control-indicator: --tw-translate-x "100px" is "0"",
-        "segmented-control > segmented-control-indicator: --active-item-top "2px" is undefined",
+        "segmented-control > segmented-control-indicator: --tw-translate-y "2px" is "0"",
       ]
     `)
   })

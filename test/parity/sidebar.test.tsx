@@ -585,8 +585,8 @@ describe("sidebar", () => {
         [
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]
       `)
@@ -601,8 +601,8 @@ describe("sidebar", () => {
         [
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]
       `)
@@ -619,8 +619,8 @@ describe("sidebar", () => {
         [
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
-          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "104.719px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]
       `)
@@ -669,9 +669,9 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner > tooltip-popup: transform-origin "10.9766px -10px" is "11px -10px"",
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "90.0469px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --transform-origin "10.976550000000003px -10px" is "11px -10px"",
-          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
         ]
       `)
@@ -730,14 +730,14 @@ describe("sidebar", () => {
           "div[2] > tooltip-positioner > tooltip-popup: list-style-type "disc" is "none"",
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "30px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-width "128px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --tw-duration "0ms" is undefined",
-          "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "30px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport: transition-property "none" is "all"",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: list-style-type "disc" is "none"",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --popup-height, --popup-width "auto" is undefined",
-          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --positioner-width "128px" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --positioner-height "30px" is undefined",
+          "div[2] > tooltip-positioner > tooltip-popup > tooltip-viewport > div > kbd: --positioner-width "128px" is undefined",
         ]
       `)
     })

@@ -864,16 +864,7 @@ describe("dialog", () => {
         })
     })
     expect(result.pixels).toEqual([])
-    // Neither side shows anything: the kit hides the portal around the layers, and makes them inert.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > dialog-backdrop: display "none" is "block"",
-        "div[2] > dialog-backdrop: pointer-events "auto" is "none"",
-        "div[2] > dialog-viewport: display "none" is "grid"",
-        "div[2] > dialog-viewport > dialog-popup: display "none" is "flex"",
-        "div[2] > dialog-viewport > dialog-popup: interactivity "auto" is "inert"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the overlay and content aliases are the backdrop and the popup", () => {
