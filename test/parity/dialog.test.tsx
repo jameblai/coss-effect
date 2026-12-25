@@ -865,6 +865,52 @@ describe("dialog", () => {
     expect(result.rendered).toEqual([])
   })
 
+  it("a dialog opened from a panel that scrolls, under the pointer", async () => {
+    const result = await parity({
+      reference: (
+        <CossDialog open>
+          <CossDialogPopup>
+            <CossDialogPanel>
+              <CossDialog open>
+                <CossDialogTrigger>Details</CossDialogTrigger>
+                <CossDialogPopup>
+                  <CossDialogTitle>Inner</CossDialogTitle>
+                </CossDialogPopup>
+              </CossDialog>
+              <div className="h-[1200px]">Tall</div>
+            </CossDialogPanel>
+          </CossDialogPopup>
+        </CossDialog>
+      ),
+      effect: (h) =>
+        open(h, (outer) =>
+          DialogPopup(h, outer)?.children(
+            DialogPanel(h, {
+              children: [
+                Dialog(h, {
+                  key: "inner",
+                  props: { open: true },
+                  onEmit: ignore,
+                  view: (inner) =>
+                    h.div.children(
+                      DialogTrigger(h, inner).children("Details"),
+                      DialogPopup(h, inner)?.children(DialogTitle(h, inner).children("Inner"))
+                    )
+                }),
+                h.div.class("h-[1200px]").children("Tall")
+              ]
+            })
+          )),
+      interact: async (body) => {
+        const title = body.querySelector("[data-slot=dialog-title]")!
+        await userEvent.hover(title)
+        expect(title.matches(":hover")).toBe(true)
+      }
+    })
+    expect(result.pixels).toEqual([])
+    expect(result.rendered).toEqual([])
+  })
+
   it("closed but kept in the document", async () => {
     const result = await parity({
       reference: (

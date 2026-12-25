@@ -348,7 +348,21 @@ object `as const` per option, named in the plural (`sizes`, `variants`). Every
 element with a `data-slot` is written with `styled`, `options.class` last. `cn`
 is for classes that can conflict: fixed ones go in `.class("...")`. A
 `<name>Variants` function joins with `Html.classNames`, as coss's does, and the
-component merges.
+component merges. Its classes go on the element before `styled`, which would
+merge them: `styled(h.button.class(buttonVariants({ size: "xs" })), "toast-action")`.
+`popupInBody` beside a class it must lose to (`select-none`) goes through `cn`.
+An option with one class per value (a sheet's `side`, a drawer's edge) is a
+lookup object too, right above the part that reads it.
+
+**Sharing.** Two ports that draw the same parts under their own slots share
+them: one owns the helpers and the other calls them and gives its slot, through
+`element` (which `styled` keeps) or `.attr("data-slot", ...)` on the result, as
+`context-menu` does with `menu`. A coss name that is another port's function is
+in the closing export: `export { DialogPortal as SheetPortal }`. A `*Parts`
+type that would only copy the kit's exported one is imported from the kit.
+`<name>Defaults` stands where coss has the root component. A `src/lib` file
+that isn't a port follows the kit's source: a module comment above the
+imports, closures inside a mount, no divider comments.
 
 **JSDoc.** On an export whose name doesn't say it all: what it is, how to call
 it, and the one thing a caller would get wrong, in at most two short

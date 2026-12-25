@@ -6,13 +6,5 @@
   "combobox-positioner": "nothing: the kit draws the positioner beside the input, where coss's selectors for sibling slots would count it",
   "flex shrink-0 items-center ps-2 opacity-80 has-[~[data-size=sm]]:has-[+[data-slot=combobox-chip]]:pe-1.5 has-[~[data-size=sm]]:ps-1.5 has-[+[data-slot=combobox-chip]]:pe-2 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-ms-0.5 [&_svg]:-me-1.5": "has-[~[data-size=sm],~*_[data-size=sm]] in place of has-[~[data-size=sm]]: with a name or required the kit puts the input in a boxless span with its hidden inputs",
   "min-w-12 flex-1 text-base text-foreground outline-none sm:text-sm [[data-slot=combobox-chip]+&]:ps-0.5": "not-data-popup-open:[[data-slot=combobox-chip]+&]:ps-0.5 in place of [[data-slot=combobox-chip]+&]:ps-0.5: while the options show, coss's input no longer follows the chip, as a hidden node for screen readers comes between them",
-  "z-50 select-none": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "flex max-h-[min(var(--available-height),23rem)] flex-1 flex-col text-foreground": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "relative flex max-h-full min-w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) rounded-lg border bg-popover not-dark:bg-clip-padding shadow-lg/5 transition-[scale,opacity] before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] before:shadow-[0_1px_--theme(--color-black/4%)] dark:before:shadow-[0_-1px_--theme(--color-white/6%)]": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "mx-2 my-1 h-px bg-border last:hidden": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "[[role=group]+&]:mt-1.5": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "px-2 py-1.5 font-medium text-muted-foreground text-xs": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "not-empty:p-2 text-center text-base text-muted-foreground sm:text-sm": "in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "not-empty:scroll-py-1 not-empty:px-1 not-empty:py-1 in-data-has-overflow-y:pe-3": "not-empty:p-1 in place of not-empty:px-1 not-empty:py-1, the same padding, in `src/ui/autocomplete.ts`, whose parts the combobox draws",
-  "px-3 py-2 font-medium text-muted-foreground text-xs empty:m-0 empty:p-0": "in `src/ui/autocomplete.ts`, whose parts the combobox draws"
+  "not-empty:scroll-py-1 not-empty:px-1 not-empty:py-1 in-data-has-overflow-y:pe-3": "not-empty:p-1 in place of not-empty:px-1 not-empty:py-1, the same padding, in `src/ui/autocomplete.ts`, whose parts the combobox draws"
 }

@@ -169,6 +169,8 @@ export const DialogPanel = <Msg, C extends View.Children<Msg> = []>(
 ) =>
   ScrollArea(h, {
     key: options.key,
+    // The pointer over a dialog opened from the panel is over the panel too, as that dialog is drawn in it.
+    class: "has-[[data-nested]:is([data-open],[data-ending-style])]:*:data-[slot=scroll-area-scrollbar]:opacity-0!",
     overscrollContain: true,
     scrollFade: options.scrollFade !== false,
     children: [

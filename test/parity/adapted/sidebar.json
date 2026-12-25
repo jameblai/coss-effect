@@ -1,4 +1,0 @@
-{
-  "keydown": "HtmlSubscription.shortcuts, which listens for it on the document.",
-  "function": "Nothing. The coss setter also takes a function of the state before, and here `ToggledSidebar` reads it in `update`."
-}

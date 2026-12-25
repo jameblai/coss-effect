@@ -22,12 +22,17 @@ const adaptedFiles = import.meta.glob<Record<string, string>>("./adapted/*.json"
 
 const slugOf = (path: string): string => path.slice(path.lastIndexOf("/") + 1).replace(/\.(tsx?|json)$/, "")
 
-/** The port of a component: its own file, and the `src/lib` files named after it. */
+/**
+ * The port of a component: its own file, the `src/lib` files named after it,
+ * and the ports whose parts it draws (`#ui/menu` for the context menu).
+ */
 const portOf = (slug: string): string | undefined => {
   const own = Object.entries(ports).find(([path]) => path.endsWith(`/src/ui/${slug}.ts`))
   if (own === undefined) return undefined
   const helpers = Object.entries(ports).filter(([path]) => path.includes(`/src/lib/${slug}-`)).map(([, text]) => text)
-  return [own[1], ...helpers].join("\n")
+  const drawn = Array.from(own[1].matchAll(/from "#ui\/([a-z-]+)"/g), (match) => match[1]!)
+  const others = Object.entries(ports).filter(([path]) => drawn.some((other) => path.endsWith(`/src/ui/${other}.ts`)))
+  return [own[1], ...helpers, ...others.map(([, text]) => text)].join("\n")
 }
 
 const literalsOf = (source: string): ReadonlyArray<string> => {
@@ -51,7 +56,11 @@ const elsewhere: Readonly<Record<string, ReadonlyArray<string>>> = {
   label: ["data-slot"],
   // Messages of errors thrown by context hooks, which have no counterpart.
   "number-field": ["NumberFieldScrubArea must be used within a NumberField component for accessibility."],
-  sidebar: ["useSidebar must be used within a SidebarProvider.", "max-md"],
+  // The same; a setter that also takes a function of the state before, which `update` reads here; and the event
+  // `HtmlSubscription.shortcuts` listens for.
+  sidebar: ["useSidebar must be used within a SidebarProvider.", "max-md", "function", "keydown"],
+  // The name of the prop that changes a part's tag: `element` here.
+  table: ["render"],
   // The thumb alignment: a prop of the design's slider that the port's classes stand for.
   slider: ["edge"]
 }
