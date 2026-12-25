@@ -40,7 +40,9 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 | `alignItemWithTrigger` | `boolean`                             | Aligns the selected item with the trigger, which the popup covers. True when left out                  |
 | `sideOffset`           | `number`                              | Distance from the trigger in pixels, when the popup stands next to it. `4` in `selectDefaults`         |
 
-Others are `side`, `align`, `name`, `required`, `readOnly` and `disabled`.
+Others are `side`, `align`, which is `"start"` in `selectDefaults`, `name`, `required`, `readOnly` and `disabled`.
+
+Its events are `RequestedOpen`, `RequestedClose`, `Picked` and `Settled`. `Picked` has the whole new selection as its `value`: an array when `multiple` is on.
 
 ### SelectTrigger
 
@@ -111,7 +113,7 @@ What you chain goes on the label inside it, so the attributes of the button go o
 
 ## Examples
 
-For accessible labelling and validation, prefer using a `Field` around the select, as in the form at the end of this page.
+For accessible labelling and validation, prefer using a `Field` around the select, as in the form at the end of this page. See the related example: [Select Field](/docs/components/field#select-field).
 
 ### Small Size
 

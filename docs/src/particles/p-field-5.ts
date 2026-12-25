@@ -7,11 +7,11 @@ import { Field, fieldValidationProps } from "effect/ui/kit"
 
 const Contact = Validation.make({
   email: { required: "Please enter your email.", rules: [Validation.Rule.email("Please enter a valid email address.")] }
-}, { mode: "onBlur" })
+})
 
 const ParticleMessage = UiSchema.TaggedEnum({
   UpdatedEmail: { email: Schema.String },
-  CommittedEmail: {}
+  PressedEnter: {}
 })
 
 export const Particle = Html.component({
@@ -22,7 +22,7 @@ export const Particle = Html.component({
   init: () => ({ form: Contact.init({ email: "" }) }),
   update: {
     UpdatedEmail: ($, { email }) => $.evolve({ form: Contact.change("email", email) }),
-    CommittedEmail: ($) => $.evolve({ form: Contact.blur("email") })
+    PressedEnter: ($) => $.evolve({ form: Contact.submit })
   },
   view: (h, model) => {
     const { email } = Contact.validate(model.form).fields
@@ -37,8 +37,7 @@ export const Particle = Html.component({
             onUpdate: ({ value }) => ParticleMessage.UpdatedEmail({ email: value })
           })
             .attrs({ placeholder: "Enter your email", required: "", type: "email" })
-            // Enter sends a `change`, and so does leaving the input.
-            .on("change", ParticleMessage.CommittedEmail()),
+            .on("keydown", ({ key }) => key === "Enter" ? ParticleMessage.PressedEnter() : undefined),
           h.div.class("flex w-full flex-col gap-2").children(
             FieldError(h, field)?.children(email._tag === "Invalid" ? email.errors[0] : null),
             h.div.class("w-full rounded-md bg-muted p-2").children(

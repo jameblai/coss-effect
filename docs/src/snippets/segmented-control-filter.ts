@@ -26,7 +26,7 @@ export const Filter = Html.component({
     // #region usage
     ToggleGroup(h, {
       props: { value: model.status, items: statuses },
-      onEmit: ({ value }) => Message.ToggledStatus({ status: value }),
+      onEmit: { Toggled: ({ value }) => Message.ToggledStatus({ status: value }) },
       view: (toggleGroup) =>
         SegmentedControl(h, { element: toggleGroup.root(h.div) }).attr("aria-label", "Status").children(
           statuses.map(({ label, value }) =>

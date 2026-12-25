@@ -35,6 +35,8 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 | `keepMounted`      | `boolean \| "css"` | `false` | Keeps the closed panel in the page, hidden. With `"css"`, your own classes hide it, below a breakpoint for example         |
 | `hiddenUntilFound` | `boolean`          | `false` | Keeps the closed panel in the page, where the browser's find-in-page searches it and asks to open it when it finds a match |
 
+Its events are `Toggled`, with the value to store as `open`, and `Settled`, once the panel has finished opening or closing.
+
 ### CollapsibleRoot
 
 Root element around the trigger and the panel. In a container that styles its children, such as a [Card](/docs/components/card), leave it out and return the container from the `view`.

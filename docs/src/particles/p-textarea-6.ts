@@ -55,7 +55,7 @@ export const Particle = Html.component({
                   props: { value: message.value },
                   onUpdate: ({ value }) => ParticleMessage.UpdatedMessage({ message: value })
                 }).attrs({ placeholder: "Type your message here", required: "" }),
-                FieldError(h, field)?.children("This field is required.")
+                FieldError(h, field)?.children(message._tag === "Invalid" ? message.errors[0] : null)
               )
           }),
           Button(h, { loading: model.loading, props: { type: "submit" } }).children("Submit")

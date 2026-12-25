@@ -93,7 +93,7 @@ import { Combobox, Dialog, Menu, NumberField, Popover, PreviewCard, Select, Tool
 import { EllipsisIcon as LucideEllipsis, PlusIcon as LucidePlus } from "lucide-react"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
+import { cdp, userEvent } from "vitest/browser"
 import { parity, type ParityOptions, type ParityResult } from "../support/parity.tsx"
 
 describe("group", () => {
@@ -1735,4 +1735,34 @@ describe("a group with a label as text", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
+})
+
+describe("a group on a touch screen", () => {
+  const touch = (enabled: boolean) => cdp().send("Emulation.setTouchEmulationEnabled", { enabled })
+  afterEach(() => touch(false))
+
+  for (const orientation of ["horizontal", "vertical"] as const) {
+    it(`${orientation}, one of its groups in a wrapper without a box`, async () => {
+      await touch(true)
+      await expect.poll(() => matchMedia("(pointer: coarse)").matches).toBe(true)
+      const result = await parity({
+        reference: (
+          <CossGroup className="border" orientation={orientation}>
+            <CossGroup>
+              <CossButton variant="outline">A</CossButton>
+            </CossGroup>
+            <CossGroup>
+              <CossButton variant="outline">B</CossButton>
+            </CossGroup>
+          </CossGroup>
+        ),
+        effect: (h) =>
+          Group(h, { class: "border", orientation }).children(
+            Group(h).children(Button(h, { variant: "outline" }).children("A")),
+            h.div.class("contents").children(Group(h).children(Button(h, { variant: "outline" }).children("B")))
+          )
+      })
+      expect(result.pixels).toEqual([])
+    })
+  }
 })

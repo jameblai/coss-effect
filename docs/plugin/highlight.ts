@@ -10,7 +10,7 @@ const highlighter = await createHighlighter({
   themes: ["github-dark", "github-light", "github-light-default"]
 })
 
-type Token = readonly [text: string, light: string, dark: string]
+type Run = readonly [text: string, color: number]
 
 /** Colours code as the pages show it. The source of a file has the theme of a file, and any other code the prose's. */
 export const highlight = (
@@ -21,21 +21,24 @@ export const highlight = (
     lang: options.language,
     themes: { dark: "github-dark", light: options.isSource ? "github-light" : "github-light-default" }
   })
+  const colors: Array<readonly [light: string, dark: string]> = []
+  const colorOf = (light: string, dark: string): number => {
+    const known = colors.findIndex((color) => color[0] === light && color[1] === dark)
+    return known === -1 ? colors.push([light, dark]) - 1 : known
+  }
   return {
     ...options,
-    raw,
+    colors,
     lines: lines.map((line) => {
-      const runs: Array<Token> = []
+      const runs: Array<Run> = []
       for (const { content, variants } of line) {
-        const light = variants["light"]?.color ?? "inherit"
-        const dark = variants["dark"]?.color ?? "inherit"
         const last = runs.at(-1)
         // Spaces show no colour, so they join the run before them.
-        if (last !== undefined && (content.trim() === "" || (last[1] === light && last[2] === dark))) {
-          runs[runs.length - 1] = [last[0] + content, last[1], last[2]]
-        } else {
-          runs.push([content, light, dark])
-        }
+        const color = last !== undefined && content.trim() === ""
+          ? last[1]
+          : colorOf(variants["light"]?.color ?? "inherit", variants["dark"]?.color ?? "inherit")
+        if (last?.[1] === color) runs[runs.length - 1] = [last[0] + content, color]
+        else runs.push([content, color])
       }
       return runs
     })

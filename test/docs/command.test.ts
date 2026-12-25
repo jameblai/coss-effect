@@ -32,6 +32,22 @@ describe("the example of the command page", () => {
     await expect.element(palette.getByText("No results found.")).toBeVisible()
   })
 
+  it("p-command-1: opens on its first command again, and its button says that it is open", async () => {
+    mounted = await mount(Palette)
+    await trigger.click()
+    const highlighted = () => document.querySelector("[data-slot=command-item][data-highlighted]")?.textContent
+    await expect.poll(highlighted).toBe("Linear⌘L")
+    await userEvent.keyboard("{ArrowDown}")
+    await expect.poll(highlighted).toBe("Figma⌘F")
+    // The palette hides the page from assistive technology, its button included.
+    const button = document.querySelector("[data-slot=command-dialog-trigger]")!
+    expect(button.getAttribute("aria-expanded")).toBe("true")
+    await userEvent.keyboard("{Escape}")
+    await expect.element(palette).not.toBeInTheDocument()
+    await trigger.click()
+    await expect.poll(highlighted).toBe("Linear⌘L")
+  })
+
   it.each(["Control", "Meta"])("p-command-1: %s+J opens the palette, and closes it from its input", async (key) => {
     mounted = await mount(Palette)
     await userEvent.keyboard(`{${key}>}j{/${key}}`)

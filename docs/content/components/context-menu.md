@@ -46,9 +46,9 @@ Its events are `RequestedOpen`, `RequestedClose`, `Picked`, `Highlighted` and `S
 
 An area that opens the menu on right click or long press. Draws a `<div>`. It is a tab stop, so the Menu key and Shift+F10 open the menu too.
 
-| Option    | Type       | Default | Description                                                               |
-| --------- | ---------- | ------- | ------------------------------------------------------------------------- |
-| `element` | an `h.div` | `h.div` | The element to draw it on. With several triggers, give each an `id` there |
+| Option    | Type       | Default | Description                                                                                                      |
+| --------- | ---------- | ------- | ---------------------------------------------------------------------------------------------------------------- |
+| `element` | an `h.div` | `h.div` | The element to draw it on. With several triggers, give each an `id` there: `RequestedOpen` has it as `triggerId` |
 
 ### ContextMenuPopup
 
@@ -159,7 +159,7 @@ These `props` of the submenu place it:
 
 ### ContextMenuSubPopup
 
-Popup for submenu content. It takes the parts of the submenu, as its items do: `ContextMenuSubPopup(h, submenu)`.
+Popup for submenu content. It takes the parts of the submenu, as its items do: `ContextMenuSubPopup(h, submenu)`. What you chain and its `element` work as in a `ContextMenuPopup`.
 
 ## Examples
 

@@ -76,6 +76,8 @@ export const Particle = Html.component({
         },
         view: (calendar) =>
           CalendarRoot(h, calendar, {
+            // Without the days before the first month and after the last.
+            classNames: { day_button: "data-disabled:hidden" },
             caption: ({ month }) =>
               Unit.literals.map((unit) => {
                 const value = String(DateTime.getPartUtc(month, unit))

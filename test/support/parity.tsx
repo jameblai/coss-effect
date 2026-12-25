@@ -61,6 +61,8 @@ export interface ParityOptions {
   readonly scope?: string | ReadonlyArray<string> | undefined
   /** Runs after both sides have mounted, on each side's `document.body`, to click or type before the comparison. */
   readonly interact?: ((body: HTMLElement) => void | Promise<void>) | undefined
+  /** Waits, on each side after `interact`, for what comes later: a popup that opens after a hover. Fails after 5 seconds. */
+  readonly until?: ((body: HTMLElement) => boolean) | undefined
   /** Elements replaced by their children before comparing. Every hit is listed in `deviations`. */
   readonly unwrap?: { readonly reference?: ReadonlyArray<string>; readonly effect?: ReadonlyArray<string> } | undefined
   /** Elements dropped before comparing. Every hit is listed in `deviations`. */
@@ -97,6 +99,16 @@ const settle = async (): Promise<void> => {
   for (let index = 0; index < 3; index++) {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     await new Promise<void>((resolve) => setTimeout(resolve, 0))
+  }
+}
+
+/** Waits for `until`, a few frames at a time, so React can draw between them. */
+const waitFor = async (until: ParityOptions["until"], frames: () => Promise<void>): Promise<void> => {
+  if (until === undefined) return
+  const deadline = performance.now() + 5000
+  while (!until(document.body)) {
+    if (performance.now() > deadline) throw new Error("What `until` waits for didn't come")
+    await frames()
   }
 }
 
@@ -305,34 +317,37 @@ const recordProperties = (): void => {
 
 const renderReference = async (
   node: ReactNode,
-  interact: ParityOptions["interact"]
+  { interact, until }: ParityOptions
 ): Promise<Rendered> => {
   const container = await freshContainer()
   const root = createRoot(container)
-  await act(async () => {
-    root.render(node)
-  })
-  await act(settle)
-  if (interact !== undefined) {
+  try {
     await act(async () => {
-      await interact(document.body)
+      root.render(node)
     })
     await act(settle)
+    if (interact !== undefined) {
+      await act(async () => {
+        await interact(document.body)
+      })
+      await act(settle)
+    }
+    await waitFor(until, () => act(settle))
+    const html = document.body.innerHTML
+    const shot = await screenshot()
+    recordProperties()
+    const measures = measure()
+    return { body: snapshot(), html, measures, shot }
+  } finally {
+    await act(async () => {
+      root.unmount()
+    })
   }
-  const html = document.body.innerHTML
-  const shot = await screenshot()
-  recordProperties()
-  const measures = measure()
-  const body = snapshot()
-  await act(async () => {
-    root.unmount()
-  })
-  return { body, html, measures, shot }
 }
 
 const renderEffect = async (
   view: ParityOptions["effect"],
-  interact: ParityOptions["interact"],
+  { interact, until }: ParityOptions,
   beforeShot: (body: HTMLElement, measures: ReadonlyArray<Measure>) => void
 ): Promise<Rendered> => {
   const container = await freshContainer()
@@ -357,6 +372,7 @@ const renderEffect = async (
       await interact(document.body)
       await settle()
     }
+    await waitFor(until, settle)
     const html = document.body.innerHTML
     recordProperties()
     const measures = measure()
@@ -794,7 +810,7 @@ const compareRendered = (
  * what lands in `design` and what in `deviations`.
  */
 export const parity = async (options: ParityOptions): Promise<ParityResult> => {
-  const reference = await renderReference(options.reference, options.interact)
+  const reference = await renderReference(options.reference, options)
   const design: Array<string> = []
   const deviations: Array<string> = []
   prepare(reference.body, "reference", options, deviations)
@@ -805,7 +821,7 @@ export const parity = async (options: ParityOptions): Promise<ParityResult> => {
     : options.scope
   const pairs: Pairs = new Map()
   const found: Array<readonly [Element, Element]> = []
-  const effect = await renderEffect(options.effect, options.interact, (body, measures) => {
+  const effect = await renderEffect(options.effect, options, (body, measures) => {
     prepare(body, "effect", options, deviations)
     if (scopes === undefined) {
       // The Effect view returns one node: compare what is inside the mount point on each side.

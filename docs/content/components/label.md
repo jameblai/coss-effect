@@ -23,10 +23,10 @@ The kit has no component for a label: this one draws a native `<label>`.
 
 A label for a control: around it, or pointing at its `id` with `for`. It returns the `<label>`, so chain `for` and its children on it.
 
-| Option    | Type       | Default   | Description                           |
-| --------- | ---------- | --------- | ------------------------------------- |
-| `element` | an element | `h.label` | The element to draw it on             |
-| `class`   | `string`   | -         | Classes that win over the label's own |
+| Option    | Type        | Default   | Description                           |
+| --------- | ----------- | --------- | ------------------------------------- |
+| `element` | any element | `h.label` | The element to draw it on             |
+| `class`   | `string`    | -         | Classes that win over the label's own |
 
 On another element, such as an `h.span`, it is a text in the look of a label, and names nothing.
 

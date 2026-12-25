@@ -93,7 +93,7 @@ describe("the examples of the menu page", () => {
     mounted = await mount(Links)
     await trigger.click()
     await expect.element(item("Docs")).toHaveAttribute("href", "/docs")
-    await expect.element(item("Particles")).toHaveAttribute("href", "/particles")
+    await expect.element(item("Particles")).toHaveAttribute("href", "/docs#primitives-and-particles")
   })
 
   it("p-menu-6: names each group by its label", async () => {

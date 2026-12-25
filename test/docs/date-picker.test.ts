@@ -91,7 +91,17 @@ describe("the examples of the date picker page", () => {
     await expect.element(month("March 2027")).toBeVisible()
     await day("March 25, 2027").click()
     await expect.element(input).toHaveValue("2027-03-25")
+    // Typed one part at a time: the date is empty until all of it is there.
+    // The 4th of April reads the same in the order of any language.
     await input.fill("")
+    await input.click({ position: { x: 14, y: 14 } })
+    await userEvent.keyboard("04042028")
+    await expect.element(input).toHaveValue("2028-04-04")
+    await button("Select date").click()
+    await expect.element(month("April 2028")).toBeVisible()
+    await userEvent.keyboard("{Escape}")
+    await input.fill("")
+    await button("Select date").click()
     await expect.poll(() => document.querySelector("td[aria-selected=true]")).toBeNull()
   })
 

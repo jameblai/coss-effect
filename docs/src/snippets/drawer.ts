@@ -157,12 +157,13 @@ export const menuRadio = (h: Html.H<typeof MenuMessage.Type>, model: MenuModel) 
   DrawerMenuGroup(h).children(
     DrawerMenuGroupLabel(h).children("Sort by"),
     RadioGroup(h, {
-      props: { items: [{ value: "artist" }, { value: "album" }], value: model.sort },
+      props: { items: [{ value: "artist" }, { value: "album" }, { value: "title" }], value: model.sort },
       onEmit: { Picked: ({ value }) => MenuMessage.PickedSort({ sort: value }) },
       view: (radioGroup) =>
         DrawerMenuRadioGroup(h, radioGroup).children(
           DrawerMenuRadioItem(h, radioGroup, { value: "artist", children: ["Artist"] }),
-          DrawerMenuRadioItem(h, radioGroup, { value: "album", children: ["Album"] })
+          DrawerMenuRadioItem(h, radioGroup, { value: "album", children: ["Album"] }),
+          DrawerMenuRadioItem(h, radioGroup, { value: "title", children: ["Title"] })
         )
     })
   )

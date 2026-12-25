@@ -287,7 +287,11 @@ const HISTORY_GROUP_MS = 1000
 
 // Keeps the tokens of a copied draft, beside its plain text.
 const CLIPBOARD_TYPE = "application/x-coss-composer"
-const decodeClipboard = Schema.decodeUnknownOption(Schema.fromJsonString(ComposerValue))
+const decodeCopied = Schema.decodeUnknownOption(Schema.fromJsonString(ComposerValue))
+
+/** The tokens of a copied draft. One too large to draw at once is pasted as plain text. */
+const readClipboard = (copied: string): Option.Option<ComposerValue> =>
+  copied.length > 100_000 ? Option.none() : Option.filter(decodeCopied(copied), ({ length }) => length <= 1000)
 
 // What a press in the frame is meant for, so it doesn't focus the input.
 const interactive =
@@ -591,7 +595,7 @@ const openEditor = (
     const range = selectedRange(input)
     if (isBusy() || range === null) return
     pending = { type: "paste", selection: readSelection(input) }
-    const copied = decodeClipboard(event.clipboardData?.getData(CLIPBOARD_TYPE))
+    const copied = readClipboard(event.clipboardData?.getData(CLIPBOARD_TYPE) ?? "")
     if (Option.isSome(copied)) {
       range.deleteContents()
       range.insertNode(createNodes(document, copied.value))

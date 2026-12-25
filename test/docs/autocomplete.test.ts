@@ -137,7 +137,12 @@ describe("the examples of the autocomplete page", () => {
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument()
     await option("Peach").click()
     await button("Submit").click()
-    await expect.poll(() => alert.mock.calls).toEqual([["Favorite item: Peach"]])
+    await expect.poll(() => alert.mock.calls).toEqual([["Favorite item: peach"]])
     await expect.element(button("Submit")).toBeEnabled()
+    // Any other text is submitted as it is.
+    await input("Favorite item").fill("Plum")
+    await userEvent.keyboard("{Escape}")
+    await button("Submit").click()
+    await expect.poll(() => alert.mock.calls.at(-1)).toEqual(["Favorite item: Plum"])
   })
 })

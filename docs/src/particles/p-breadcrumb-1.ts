@@ -21,7 +21,7 @@ const ParticleMessage = UiSchema.TaggedEnum({
 
 const pages = [
   { value: "docs", label: "Docs", href: "/docs" },
-  { value: "particles", label: "Particles", href: "/particles" }
+  { value: "particles", label: "Particles", href: "/docs#primitives-and-particles" }
 ]
 
 export const Particle = Html.component({

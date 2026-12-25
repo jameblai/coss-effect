@@ -5,7 +5,7 @@ import { Schema } from "effect"
 import { Head, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { LinkSquare02Icon } from "../lib/icons.ts"
-import type { Page } from "../lib/page.ts"
+import { markdownOf, type Page } from "../lib/page.ts"
 import { Installation, PackageManager, Settings } from "../lib/settings.ts"
 import { CopyPage } from "./CopyPage.ts"
 import { PageContent } from "./PageContent.ts"
@@ -26,8 +26,9 @@ const DocsPageEvents = UiSchema.TaggedEnum({
 export const makeDocsPage = (
   page: Page,
   neighbours: { readonly previous: string | undefined; readonly next: string | undefined }
-) =>
-  Html.component({
+) => {
+  const markdown = markdownOf(page)
+  return Html.component({
     name: "DocsPage",
     props: Schema.Struct({ settings: Settings }),
     model: Schema.Struct({}),
@@ -69,7 +70,7 @@ export const makeDocsPage = (
                             size: "xs",
                             variant: "outline"
                           }).children(LinkSquare02Icon(h, { strokeWidth: 2.5 }), "API Reference"),
-                        CopyPage(h, { props: { markdown: page.markdown } })
+                        CopyPage(h, { props: { markdown } })
                       )
                     ),
                     h.div.class("w-full flex-1 *:data-[slot=alert]:first:mt-0").children(
@@ -109,3 +110,4 @@ export const makeDocsPage = (
       )
     }
   })
+}

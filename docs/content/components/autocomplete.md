@@ -32,12 +32,14 @@ The text is the value. Any text is allowed, and picking an item puts its label i
 
 The kit's component. It draws nothing itself: `view` returns one element, with the input and the popup in it. Spread `autocompleteDefaults` into its `props` for the placement of this design.
 
-| Prop    | Type                                     | Description                                                                       |
-| ------- | ---------------------------------------- | --------------------------------------------------------------------------------- |
-| `items` | an array of `{ label, value }`           | Every item. One can also have a `group`, and be `disabled`                        |
-| `open`  | `boolean`                                | Whether the popup is open                                                         |
-| `value` | `string`                                 | The text in the input                                                             |
-| `mode`  | `"list" \| "both" \| "inline" \| "none"` | Whether the text filters the items, and the arrow keys show the item in the input |
+| Prop    | Type                                     | Description                                                |
+| ------- | ---------------------------------------- | ---------------------------------------------------------- |
+| `items` | an array of `{ label, value }`           | Every item. One can also have a `group`, and be `disabled` |
+| `open`  | `boolean`                                | Whether the popup is open                                  |
+| `value` | `string`                                 | The text in the input                                      |
+| `mode`  | `"list" \| "both" \| "inline" \| "none"` | How the text and the items relate. `"list"` unless set     |
+
+With the `mode` `"list"`, the text filters the items. `"both"` also shows the highlighted item in the input, `"inline"` only shows it, and `"none"` does neither.
 
 Others are `autoHighlight`, `limit`, `filter`, `openOnInputClick`, `name`, `required` and `disabled`.
 
@@ -56,6 +58,8 @@ The input field component with extended features for size variants and addon sup
 | `element`      | an `h.input`                          | `h.input`   | The element to draw it on. In a field, `field.control(h.input)`                                                       |
 
 A `class` in `triggerProps` replaces the button's own classes. One in `clearProps` is added to those of the clear button.
+
+To place a button yourself, draw an `AutocompleteTrigger` or an `AutocompleteClear`. The trigger has no look of its own: pass it to a button as its `element`. The clear button is `undefined` while there is no text, unless `keepMounted`. `AutocompleteValue` is the text of the input in a `<span>`.
 
 ### AutocompletePopup
 
@@ -82,9 +86,15 @@ An individual selectable autocomplete item.
 
 Displays a message when no results are found. Draw it at all times: it takes no room while there are results.
 
+### AutocompleteStatus
+
+A line in the popup for a message such as a result count, which screen readers announce when it changes. It takes no room while it is empty.
+
 ### AutocompleteGroup
 
-Groups related autocomplete items together. Give each item its `group`, and draw an `AutocompleteGroup` for each of `autocomplete.groups`, which leaves out a group without a match. An `AutocompleteSeparator` between two draws a line.
+Groups related autocomplete items together. Give each item its `group`, and draw an `AutocompleteGroup` for each of `autocomplete.groups`, which leaves out a group without a match. The group has the `items` to draw in it. An `AutocompleteSeparator` between two draws a line.
+
+With the prop `grid`, the arrow keys also move sideways: give each item its `row`, and draw an `AutocompleteRow` for each of a group's `rows`, with its `items` in it.
 
 | Option  | Type     | Description                              |
 | ------- | -------- | ---------------------------------------- |

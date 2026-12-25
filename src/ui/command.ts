@@ -64,6 +64,10 @@ export const CommandDialogViewport = <Msg>(h: Html.H<Msg>, dialog: CommandDialog
  * The palette's box, with the layers that place it. It has no title, so name
  * it. `undefined` while the dialog is closed:
  * `CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(...)`.
+ *
+ * Call the `Autocomplete` in it, not around it, so each opening starts on the
+ * first command, and return its parts in a wrapper without a box,
+ * `h.div.class("contents")`.
  */
 export const CommandDialogPopup = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts, options: ClassOption = {}) => {
   const portal = DialogPortal(h, dialog)

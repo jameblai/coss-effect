@@ -71,6 +71,8 @@ The input field component for single selection mode with extended features for s
 
 A `class` in `triggerProps` or `clearProps` replaces the button's own classes.
 
+To place the clear button yourself, draw a `ComboboxClear`. It has no look of its own and no icon: chain one on it. It is `undefined` while there is nothing to clear, unless `keepMounted`.
+
 ### ComboboxPopup
 
 The popup container that displays the combobox options, with the layers around it. Draw it whether the combobox is open or not.
@@ -97,9 +99,15 @@ An individual selectable combobox item, with a tick while it is selected. What y
 
 Displays a message when no results are found. Draw it at all times: it takes no room while there are results.
 
+### ComboboxStatus
+
+A line in the popup for a message such as a result count, which screen readers announce when it changes. It takes no room while it is empty.
+
 ### ComboboxGroup
 
-Groups related combobox items together. Give each item its `group`, and draw a `ComboboxGroup` for each of `combobox.groups`, which leaves out a group without a match. A `ComboboxSeparator` between two draws a line.
+Groups related combobox items together. Give each item its `group`, and draw a `ComboboxGroup` for each of `combobox.groups`, which leaves out a group without a match. The group has the `items` to draw in it. A `ComboboxSeparator` between two draws a line.
+
+With the prop `grid`, the arrow keys also move sideways: give each item its `row`, and draw a `ComboboxRow` for each of a group's `rows`, with its `items` in it.
 
 | Option  | Type     | Description                              |
 | ------- | -------- | ---------------------------------------- |
@@ -132,7 +140,7 @@ The input field component for use inside `ComboboxChips` in multiple selection m
 
 ### ComboboxChip
 
-An individual chip representing a selected item in multiple selection mode, with a button that removes it. A `class` replaces its own classes.
+An individual chip representing a selected item in multiple selection mode, with a `ComboboxChipRemove`, the button that removes it. A `class` replaces its own classes.
 
 | Option        | Type                 | Description                                                                                       |
 | ------------- | -------------------- | ------------------------------------------------------------------------------------------------- |

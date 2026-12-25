@@ -16,7 +16,7 @@ describe("the examples of the breadcrumb page", () => {
     await page.getByRole("button", { name: "More pages" }).click()
     await expect.element(item("Docs")).toBeVisible()
     await expect.element(item("Docs")).toHaveAttribute("href", "/docs")
-    await expect.element(item("Particles")).toHaveAttribute("href", "/particles")
+    await expect.element(item("Particles")).toHaveAttribute("href", "/docs#primitives-and-particles")
     await userEvent.keyboard("{Escape}")
     await expect.element(page.getByRole("menu")).not.toBeInTheDocument()
     await expect.element(page.getByRole("button", { name: "More pages" })).toHaveFocus()

@@ -45,8 +45,8 @@ export const Particle = Html.component({
         }
       })
   },
-  view: (h, { submitting }) =>
-    Button(h, { onPress: ParticleMessage.ClickedSubmit(), props: { disabled: submitting }, variant: "outline" })
+  view: (h, model) =>
+    Button(h, { onPress: ParticleMessage.ClickedSubmit(), props: { disabled: model.submitting }, variant: "outline" })
       .id("p-toast-8-submit")
-      .children(submitting && Spinner(h), submitting ? "Submitting…" : "Submit")
+      .children(model.submitting && Spinner(h), model.submitting ? "Submitting…" : "Submit")
 })

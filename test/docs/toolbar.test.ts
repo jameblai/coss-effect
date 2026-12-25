@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
 import { Particle as Formatting } from "../../docs/src/particles/p-toolbar-1.ts"
 import { mount, type Mounted } from "../support/mount.ts"
@@ -45,5 +45,17 @@ describe("the example of the toolbar page", () => {
     await expect.poll(popups).toEqual(["Select a different font"])
     await userEvent.hover(button("Format as percent"))
     await expect.poll(popups).toEqual(["Format as percent"])
+  })
+
+  it("p-toolbar-1: the tooltip of the font goes as its list opens over it", async () => {
+    mounted = await mount(Formatting)
+    await font.hover()
+    await expect.poll(popups).toEqual(["Select a different font"])
+    await font.click()
+    await expect.element(page.getByRole("option", { name: "Arial" })).toBeVisible()
+    expect(popups()).toEqual([])
+    // The pointer comes to rest again, longer than a tooltip waits.
+    await userEvent.hover(page.getByRole("option", { name: "Helvetica" }))
+    await expect(vi.waitUntil(() => popups().length > 0, { timeout: 1000 })).rejects.toThrow()
   })
 })

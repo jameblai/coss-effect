@@ -62,7 +62,7 @@ To disable an input without `props`, chain `.disabled(true)`.
 
 A specialized textarea component for use within `InputGroup`. It's a `Textarea` without a frame of its own, as the `InputGroup` draws it, and it grows with its content.
 
-It returns the `<textarea>`, and takes the options of `InputGroupInput`, with an `h.textarea` as its `element`.
+It returns the `<textarea>`, and takes the options of a [Textarea](/docs/components/textarea).
 
 ## Examples
 

@@ -57,7 +57,7 @@ export const Particle = Html.component({
                   props: { value: email.value },
                   onUpdate: ({ value }) => ParticleMessage.UpdatedEmail({ email: value })
                 }).attrs({ placeholder: "you@example.com", required: "", type: "email" }),
-                FieldError(h, field)?.children("Please enter a valid email.")
+                FieldError(h, field)?.children(email._tag === "Invalid" ? email.errors[0] : null)
               )
           }),
           Button(h, { loading: model.loading, props: { type: "submit" } }).children("Submit")

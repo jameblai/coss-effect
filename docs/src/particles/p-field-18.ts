@@ -86,8 +86,8 @@ export const Particle = Html.component({
                   element: field.control(h.input),
                   props: { value: fullName.value },
                   onUpdate: ({ value }) => ParticleMessage.UpdatedFullName({ fullName: value })
-                }).attrs({ placeholder: "John Doe", required: "", type: "text" }),
-                FieldError(h, field)?.children("Please enter a valid name.")
+                }).attrs({ placeholder: "John Doe", required: "" }),
+                FieldError(h, field)?.children(fullName._tag === "Invalid" ? fullName.errors[0] : null)
               )
           }),
           Field(h, {
@@ -101,7 +101,7 @@ export const Particle = Html.component({
                   props: { value: email.value },
                   onUpdate: ({ value }) => ParticleMessage.UpdatedEmail({ email: value })
                 }).attrs({ placeholder: "john@example.com", required: "", type: "email" }),
-                FieldError(h, field)?.children("Please enter a valid email.")
+                FieldError(h, field)?.children(email._tag === "Invalid" ? email.errors[0] : null)
               )
           }),
           Field(h, {

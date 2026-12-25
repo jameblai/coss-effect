@@ -48,7 +48,7 @@ Others are `inputMode`, `autoComplete`, `disabled`, `readOnly`, `required` and `
 
 ### OTPFieldRoot
 
-The row of slots. Name it with an `aria-label`, or in a `Field` with a `FieldLegend`: pass `field.group(h.div)` as the `element` here, and `field.member(h.input)` as the `element` of each slot.
+The row of slots. Name it with an `aria-label`, or in a `Field` with a `FieldLegend`: pass `field.group(h.div)` as the `element` here, and `field.member(h.input)` as the `element` of each slot. A field that can be disabled also passes `disabled: field.disabled` in the `props`.
 
 | Option    | Type                    | Default     | Description                            |
 | --------- | ----------------------- | ----------- | -------------------------------------- |

@@ -14,7 +14,7 @@ import {
   ThirdBracketIcon,
   Typescript02Icon
 } from "../lib/icons.ts"
-import { Code } from "../lib/page.ts"
+import { Code, textOf } from "../lib/page.ts"
 import { PackageManager } from "../lib/settings.ts"
 import { CopyButton } from "./CopyButton.ts"
 
@@ -36,7 +36,10 @@ const lines = <Msg>(h: Html.H<Msg>, code: Code) =>
     h.span.attr("data-line", "").children(
       // Keeps the height of an empty line.
       line.length === 0 && " ",
-      line.map(([text, light, dark]) => h.span.style({ "--shiki-light": light, "--shiki-dark": dark }).children(text))
+      line.map(([text, color]) => {
+        const [light, dark] = code.colors[color]!
+        return h.span.style({ "--shiki-light": light, "--shiki-dark": dark }).children(text)
+      })
     )
   ])
 
@@ -46,7 +49,7 @@ export const CodeBlock = <Msg>(
   options: { readonly code: Code; readonly key?: string | undefined }
 ) => {
   const { code, key } = options
-  const copyButton = CopyButton(h, { key, props: { value: code.raw } })
+  const copyButton = CopyButton(h, { key, props: { value: textOf(code) } })
   return h.figure.attr("data-rehype-pretty-code-figure", "").children(
     code.title !== undefined &&
       h.figcaption

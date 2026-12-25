@@ -37,7 +37,7 @@ const ParticleMessage = UiSchema.TaggedEnum({
 // Your request goes here.
 const FindPeople = Command.make(
   "FindPeople",
-  { args: { text: Schema.String } },
+  { args: { text: Schema.String }, mode: "switch" },
   ({ text }) =>
     Effect.sync(() =>
       ParticleMessage.FoundPeople({
@@ -51,24 +51,24 @@ export const Particle = Html.component({
   name: "Particle",
   model: Schema.Struct({
     draft: ComposerValue,
-    query: Schema.NullOr(Schema.String),
     items: Schema.Array(ComposerItemValue),
-    itemsFor: Schema.String
+    itemsFor: Schema.NullOr(Schema.String),
+    loading: Schema.Boolean
   }),
   message: ParticleMessage
 }).make({
-  init: () => ({ draft: [], query: null, items: [], itemsFor: "" }),
+  init: () => ({ draft: [], items: [], itemsFor: null, loading: false }),
   update: {
     EditedDraft: ($, { draft }) => $.evolve({ draft }),
     SubmittedDraft: ($) => $.evolve({ draft: [] }),
     ChangedQuery: ($, { text }) =>
-      text === null ? $.evolve({ query: null }) : $.evolve({ query: text }).run(FindPeople.make({ text })),
-    // An answer to an earlier query is left out.
-    FoundPeople: ($, { items, text }) => text === $.model.query ? $.evolve({ items, itemsFor: text }) : $.model
+      text === null
+        ? $.evolve({ loading: false }).run(Command.interrupt(FindPeople))
+        : $.evolve({ loading: true }).run(FindPeople.make({ text })),
+    FoundPeople: ($, { items, text }) => $.evolve({ items, itemsFor: text, loading: false })
   },
-  view: (h, model) => {
-    const loading = model.query !== null && model.query !== model.itemsFor
-    return h.div.class("flex w-full max-w-xl flex-col gap-3").children(
+  view: (h, model) =>
+    h.div.class("flex w-full max-w-xl flex-col gap-3").children(
       Composer(h, {
         value: model.draft,
         onValueChange: (draft) => ParticleMessage.EditedDraft({ draft }),
@@ -77,16 +77,16 @@ export const Particle = Html.component({
         triggers: [{
           character: "@",
           items: model.items,
-          itemsFor: model.itemsFor,
+          itemsFor: model.itemsFor ?? undefined,
           filter: null,
-          status: loading ? "loading" : "ready"
+          status: model.loading ? "loading" : "ready"
         }],
         children: (composer) => [
           ComposerInput(h, composer, { element: h.div.attr("aria-label", "Message"), placeholder: "Mention someone…" }),
           ComposerPopup(h, composer, {
-            element: h.div.attr("aria-busy", loading ? "true" : undefined),
+            element: h.div.attr("aria-busy", model.loading ? "true" : undefined),
             children: [
-              loading &&
+              model.loading &&
               ComposerStatus(h).children(
                 h.span.class("flex items-center justify-between gap-2 text-muted-foreground").children(
                   "Searching...",
@@ -115,5 +115,4 @@ export const Particle = Html.component({
       }),
       h.p.class("text-muted-foreground text-sm").children("Search by name or team. Try @design, or @zz for no menu.")
     )
-  }
 })

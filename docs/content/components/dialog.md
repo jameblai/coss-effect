@@ -22,7 +22,7 @@ Whether the dialog is open is a field of your Model. The dialog asks to open and
 
 ## API Reference
 
-`Dialog` comes from the kit. The other parts come from `#ui/dialog`: each takes `h`, most take the `dialog` your `view` is given, and each returns an element to chain attributes and children on. All but `DialogPortal` take a `class`.
+`Dialog` comes from the kit. The other parts come from `#ui/dialog`: each takes `h`, most take the `dialog` your `view` is given, and all but `DialogPanel` return an element to chain attributes and children on. All but `DialogPortal` take a `class`.
 
 ### Dialog
 
@@ -30,9 +30,9 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 
 ### DialogTrigger
 
-Trigger button that opens the dialog. It has no look of its own: pass it to a button, `Button(h, { element: DialogTrigger(h, dialog) })`.
+Trigger button that opens the dialog. It has no look of its own: pass it to a button, `Button(h, { element: DialogTrigger(h, dialog) })`. With several, give each an `id` through its own `element`: `RequestedOpen` reports it as the `triggerId`.
 
-A trigger in another part of the page is the kit's `DialogTrigger`. Give the dialog an `id` in its `props`, and the trigger the same `popupId`.
+A trigger in another part of the page is the kit's `DialogTrigger`. Give the dialog an `id` in its `props`, and the trigger the same `popupId`. Its `props` take `open` too, and its `onPress` the message that opens the dialog.
 
 ### DialogPopup
 

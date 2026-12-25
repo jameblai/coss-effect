@@ -60,7 +60,7 @@ The frame around the image and the fallback, round by default and sized from `--
 
 It renders a `<span>`. To make an avatar interactive, use `element` rather than wrapping it:
 
-::Snippet{name="avatar#link"}
+::Snippet{name="avatar#interactive"}
 
 An interactive avatar needs an accessible name. `AvatarImage`'s `alt` supplies one, but only once the image has loaded, and the initials say little, so add `aria-label`.
 

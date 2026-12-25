@@ -79,7 +79,7 @@ The calendar's box, with the buttons, the captions and the days of each month in
 | `classNames`            | `object`                                                         | -         | Classes added to the calendar's parts, such as `day_button`, `nav` or `month_caption`           |
 | `class`                 | `string`                                                         | -         | Classes added to the calendar's box                                                             |
 
-The dropdowns go from `startMonth` to `endMonth`. The buttons and the keys stop at the `min` and `max` of the `Calendar`: give it the same dates.
+The dropdowns go from `startMonth` to `endMonth`. The buttons and the keys stop at the `min` and `max` of the `Calendar`: give it the same dates. The days beyond them stay in view, disabled: `classNames: { day_button: "data-disabled:hidden" }` leaves them out, as the example below does.
 
 ### Customizing Cell Size
 

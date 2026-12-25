@@ -13,7 +13,7 @@ For a date that is typed as well, the kit has a `DatePicker`: an input with a ca
 
 ## Installation
 
-The Date Picker is a composition pattern, not a standalone component. Install the required components:
+The Date Picker is a composition pattern, not a standalone component. Install the [Calendar](/docs/components/calendar), the [Popover](/docs/components/popover) and the [Button](/docs/components/button):
 
 ::Installation{name="calendar popover button"}
 

@@ -14,7 +14,7 @@ export const Particle = <Msg>(h: Html.H<Msg>) =>
       ])
     ),
     GroupSeparator(h, { props: { orientation: "horizontal" } }),
-    Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Zoom out").children(
+    Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Zoom Out").children(
       Icon(h, "zoom-out", [
         ["circle", { cx: "11", cy: "11", r: "8" }],
         ["line", { x1: "21", x2: "16.65", y1: "21", y2: "16.65" }],

@@ -9,7 +9,9 @@ const authoredAndDrawn = {
     align: Schema.optional(Schema.Literals(["start", "center", "end"])),
     /** Classes for the frame, such as the width of the example in it. */
     class: Schema.optional(Schema.String)
-  })
+  }),
+  /** Tables whose cells wrap, for descriptions too long to scroll to. */
+  WrappedTables: Schema.Struct({})
 }
 
 /** The elements the page is drawn with, each by a view in `components/PageContent.ts`. */

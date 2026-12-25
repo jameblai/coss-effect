@@ -49,9 +49,9 @@ export const Particle = Html.component({
       props: { described: true },
       view: (field) =>
         FieldRoot(h, field, { class: "items-center" }).children(
-          FieldLegend(h, field).children("Tier code"),
+          FieldLegend(h, field).children(h.label.attr("for", "p-otp-field-6").children("Tier code")),
           OTPField(h, {
-            props: { value: model.code, length: 6, inputMode: "numeric", validationType: "none" },
+            props: { id: "p-otp-field-6", value: model.code, length: 6, inputMode: "numeric", validationType: "none" },
             onEmit: {
               Updated: ({ value }) => ParticleMessage.UpdatedCode({ code: value }),
               Completed: () => undefined,

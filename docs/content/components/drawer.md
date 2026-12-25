@@ -22,7 +22,7 @@ Whether the drawer is open is a field of your Model. The drawer asks to open and
 
 ## API Reference
 
-`Drawer` comes from the kit. The other parts come from `#ui/drawer`: each takes `h`, most take the `drawer` your `view` is given, and each returns an element to chain attributes on. All but `DrawerPortal` and `DrawerContent` take a `class`.
+`Drawer` comes from the kit. The other parts come from `#ui/drawer`: each takes `h`, most take the `drawer` your `view` is given, and all but `DrawerPanel` and `DrawerMenuCheckboxItem` return an element to chain attributes on. All but `DrawerPortal` and `DrawerContent` take a `class`.
 
 ### Drawer
 
@@ -43,9 +43,9 @@ With `snapPoints`, keep the `snapPoint` in your Model and store the one that `Sn
 
 ### DrawerTrigger
 
-Trigger button that opens the drawer. It has no look of its own: pass it to a button, `Button(h, { element: DrawerTrigger(h, drawer) })`.
+Trigger button that opens the drawer. It has no look of its own: pass it to a button, `Button(h, { element: DrawerTrigger(h, drawer) })`. With several, give each an `id` through its own `element`: `RequestedOpen` reports it as the `triggerId`.
 
-A trigger in another part of the page is the kit's `DialogTrigger`, as a drawer is a dialog. Give the drawer an `id` in its `props`, and the trigger the same `popupId`.
+A trigger in another part of the page is the kit's `DialogTrigger`, as a drawer is a dialog. Give the drawer an `id` in its `props`, and the trigger the same `popupId`. Its `props` take `open` too, and its `onPress` the message that opens the drawer.
 
 ### DrawerPopup
 
@@ -159,7 +159,7 @@ Checkbox menu item for independent toggles. For selection groups, use `DrawerMen
 
 ### DrawerMenuRadioGroup
 
-Container for radio menu items. Draw it in the `view` of the kit's `RadioGroup`, which holds the options and the picked one, and fill it with `DrawerMenuRadioItem` for mutually exclusive options (e.g. "Sort by" with Artist and Album).
+Container for radio menu items. Draw it in the `view` of the kit's `RadioGroup`, which holds the options and the picked one, and fill it with `DrawerMenuRadioItem` for mutually exclusive options (e.g. "Sort by" with Artist, Album, Title).
 
 **Example:**
 
@@ -198,6 +198,16 @@ Drag handle indicator shown when `showBar` is true on `DrawerPopup`. Typically n
 ### DrawerContent
 
 A box in the popup where dragging the mouse selects text instead of swiping the drawer. `allowSelection` makes one of the header, the footer or the panel.
+
+### DrawerSwipeArea
+
+A strip along the drawer's edge of the screen that a swipe opens the drawer from. Draw it in the `view`, beside the trigger and outside the popup.
+
+| Option           | Type                                     | Default          | Description                                                                 |
+| ---------------- | ---------------------------------------- | ---------------- | --------------------------------------------------------------------------- |
+| `position`       | `"right" \| "left" \| "top" \| "bottom"` | the drawer's own | The edge the strip is on                                                    |
+| `swipeDirection` | `"up" \| "down" \| "left" \| "right"`    | derived          | The direction that opens the drawer, away from the drawer's edge unless set |
+| `disabled`       | `boolean`                                | `false`          | When true, a swipe on the strip opens nothing                               |
 
 ## Examples
 

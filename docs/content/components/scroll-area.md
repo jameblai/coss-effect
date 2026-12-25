@@ -20,20 +20,20 @@ kit: ScrollArea
 
 ### ScrollArea
 
-The whole scroll area, drawn with custom scrollbar styling: they show on hover and while scrolling. Its content goes in the `children` option. Size it with `class`: it fills the place it is in unless you do.
+The whole scroll area, drawn with custom scrollbars, which show on hover and while scrolling. Its content goes in the `children` option. Size it with `class`: it fills the place it is in unless you do.
 
-| Option                 | Type                 | Default | Description                                                                                                                                         |
-| ---------------------- | -------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `children`             | an array of children | `[]`    | What scrolls                                                                                                                                        |
-| `scrollFade`           | `boolean`            | `false` | Masks viewport edges so content fades in/out as you scroll                                                                                          |
-| `scrollbarGutter`      | `boolean`            | `false` | Reserves space for the scrollbar while the content overflows, so that it doesn't cover the content                                                  |
-| `fill`                 | `boolean`            | `false` | Applies `size-full` to the scroll area content wrapper so flex layouts (e.g. `mt-auto` footers) can fill the viewport height                        |
-| `clampContentMinWidth` | `boolean`            | `true`  | Sets `min-width: 0` on the content wrapper to avoid spurious horizontal scrollbars in vertical layouts                                              |
-| `overscrollContain`    | `boolean`            | `false` | Prevents scroll chaining into parent scrollers when the viewport overflows                                                                          |
-| `class`                | `string`             | -       | Classes for the box, that win over its own                                                                                                          |
-| `element`              | an `h.div`           | `h.div` | The element to draw the box on, with attributes of yours                                                                                            |
-| `key`                  | `string`             | -       | Tells the scroll areas apart when one view has more than one                                                                                        |
-| `props`                | `ScrollAreaProps`    | -       | The props of the kit's scroll area: `overflowEdgeThreshold`, how many pixels are scrolled past before an edge counts as overflowing, `0` unless set |
+| Option                 | Type                 | Default | Description                                                                                                                                                                                                             |
+| ---------------------- | -------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `children`             | an array of children | `[]`    | What scrolls                                                                                                                                                                                                            |
+| `scrollFade`           | `boolean`            | `false` | Masks viewport edges so content fades in/out as you scroll                                                                                                                                                              |
+| `scrollbarGutter`      | `boolean`            | `false` | Reserves space for the scrollbar while the content overflows, so that it doesn't cover the content                                                                                                                      |
+| `fill`                 | `boolean`            | `false` | Applies `size-full` to the scroll area content wrapper so flex layouts (e.g. `mt-auto` footers) can fill the viewport height                                                                                            |
+| `clampContentMinWidth` | `boolean`            | `true`  | Sets `min-width: 0` on the content wrapper to avoid spurious horizontal scrollbars in vertical layouts                                                                                                                  |
+| `overscrollContain`    | `boolean`            | `false` | Prevents scroll chaining into parent scrollers when the viewport overflows                                                                                                                                              |
+| `class`                | `string`             | -       | Classes for the box, that win over its own                                                                                                                                                                              |
+| `element`              | an `h.div`           | `h.div` | The element to draw the box on, with attributes of yours                                                                                                                                                                |
+| `key`                  | `string`             | -       | Tells the scroll areas apart when one view has more than one                                                                                                                                                            |
+| `props`                | `ScrollAreaProps`    | -       | The props of the kit's scroll area: `overflowEdgeThreshold`, how many pixels are scrolled past before an edge counts as overflowing, `0` unless set. A number, or one for each of `xStart`, `xEnd`, `yStart` and `yEnd` |
 
 ### ScrollBar
 

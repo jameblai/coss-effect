@@ -39,11 +39,11 @@ Every color is a CSS variable. The ones under `:root` are the light theme, and t
 }
 ```
 
-`--radius` sets the rounding of every component.
+`--radius` sets the rounding of the small and middle-sized parts, such as buttons, inputs, menus and popovers: the classes from `rounded-sm` to `rounded-xl` are derived from it. A card, a dialog and the other large surfaces are `rounded-2xl`, which it leaves alone.
 
 ### Dark theme
 
-The dark theme applies to everything inside an element with the class `dark`. Put it on `<html>`, so it reaches the popups and the page's background too:
+The dark theme applies to everything inside an element with the class `dark`. Put it on `<html>`, so it reaches the page's background too:
 
 ```html title="index.html"
 <html lang="en" class="dark" style="color-scheme: dark">

@@ -18,13 +18,17 @@ export const ComponentPreview = Html.component({
     class: drawnElements.ComponentPreview.fields.class,
     code: Code
   }),
-  model: Schema.Struct({ tab: Schema.String }),
+  model: Schema.Struct({
+    tab: Schema.String,
+    /** Whether the code was shown. It is most of the page, so it isn't drawn before, and then it stays. */
+    codeDrawn: Schema.Boolean
+  }),
   message: ComponentPreviewMessage,
   slots: ["example"]
 }).make({
-  init: () => ({ tab: "preview" }),
-  update: { SelectedTab: ($, { value }) => $.evolve({ tab: value }) },
-  view: (h, { tab }) =>
+  init: () => ({ codeDrawn: false, tab: "preview" }),
+  update: { SelectedTab: ($, { value }) => $.evolve({ codeDrawn: $.model.codeDrawn || value === "code", tab: value }) },
+  view: (h, { codeDrawn, tab }) =>
     h.div.class(cn("group relative mt-4 mb-12 flex flex-col gap-2", h.props.class)).children(
       Tabs(h, {
         props: { tabs: [{ value: "preview" }, { value: "code" }], value: tab },
@@ -55,7 +59,7 @@ export const ComponentPreview = Html.component({
             "absolute inset-0 hidden overflow-hidden data-[active=true]:block **:[figure]:m-0! **:[pre]:h-[450px]"
           )
           .attrs({ "data-active": String(tab === "code"), "data-slot": "code" })
-          .children(h.div.class("relative").children(CodeBlock(h, { code: h.props.code })))
+          .children(h.div.class("relative").children(codeDrawn && CodeBlock(h, { code: h.props.code })))
       )
     )
 })

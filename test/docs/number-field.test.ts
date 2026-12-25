@@ -120,6 +120,7 @@ describe("the examples of the number field page", () => {
     await expect.element(page.getByRole("alert")).not.toBeInTheDocument()
     await button("Submit").click()
     await expect.element(input("Quantity")).toHaveValue("100")
+    await expect.poll(() => document.querySelector<HTMLButtonElement>("[type=submit]")!.disabled).toBe(true)
     await expect.poll(() => alert.mock.calls).toEqual([["Quantity: 100"]])
     await expect.element(button("Submit")).toBeEnabled()
   })

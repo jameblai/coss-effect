@@ -73,7 +73,7 @@ export const Particle = Html.component({
   update: {
     RequestedOpenPalette: ($) => $.evolve({ open: true, query: "" }),
     RequestedClosePalette: ($) => $.evolve({ open: false }),
-    PressedPaletteShortcut: ($) => $.evolve({ open: !$.model.open, query: "" }),
+    PressedPaletteShortcut: ($) => $.evolve($.model.open ? { open: false } : { open: true, query: "" }),
     UpdatedQuery: ($, { query }) => $.evolve({ query }),
     PickedCommand: ($) => $.evolve({ open: false })
   },
@@ -98,64 +98,67 @@ export const Particle = Html.component({
         Settled: () => undefined
       },
       view: (dialog) =>
-        Autocomplete(h, {
-          props: { ...commandDefaults, items, value: model.query },
-          onEmit: {
-            RequestedOpen: () => undefined,
-            RequestedClose: () => undefined,
-            Updated: ({ reason, value }) =>
-              reason === "item-press"
-                ? ParticleMessage.PickedCommand()
-                : ParticleMessage.UpdatedQuery({ query: value }),
-            Highlighted: () => undefined,
-            Settled: () => undefined
-          },
-          view: (command) =>
-            h.div.children(
-              Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children(
-                "Open Command Palette",
-                KbdGroup(h).children(Kbd(h).children("⌘"), Kbd(h).children("J"))
-              ),
-              CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(
-                CommandInput(h, command).attr("placeholder", "Search for apps and commands..."),
-                CommandPanel(h).children(
-                  CommandEmpty(h, command).children("No results found."),
-                  CommandList(h, command, {
-                    children: command.groups.flatMap(({ items, key = "" }) => [
-                      CommandGroup(h, command, { group: key }).children(
-                        CommandGroupLabel(h, command, { group: key }).children(key),
-                        items.map(({ label, value }) =>
-                          CommandItem(h, command, { value }).children(
-                            h.span.class("flex-1").children(label),
-                            CommandShortcut(h).children(shortcuts.get(value))
+        h.div.children(
+          Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children(
+            "Open Command Palette",
+            KbdGroup(h).children(Kbd(h).children("⌘"), Kbd(h).children("J"))
+          ),
+          CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(
+            Autocomplete(h, {
+              props: { ...commandDefaults, items, value: model.query },
+              onEmit: {
+                RequestedOpen: () => undefined,
+                RequestedClose: () => undefined,
+                Updated: ({ reason, value }) =>
+                  reason === "item-press"
+                    ? ParticleMessage.PickedCommand()
+                    : ParticleMessage.UpdatedQuery({ query: value }),
+                Highlighted: () => undefined,
+                Settled: () => undefined
+              },
+              view: (command) =>
+                // Without a box, so the input, the panel and the footer are laid out by the popup.
+                h.div.class("contents").children(
+                  CommandInput(h, command).attr("placeholder", "Search for apps and commands..."),
+                  CommandPanel(h).children(
+                    CommandEmpty(h, command).children("No results found."),
+                    CommandList(h, command, {
+                      children: command.groups.flatMap(({ items, key = "" }) => [
+                        CommandGroup(h, command, { group: key }).children(
+                          CommandGroupLabel(h, command, { group: key }).children(key),
+                          items.map(({ label, value }) =>
+                            CommandItem(h, command, { value }).children(
+                              h.span.class("flex-1").children(label),
+                              CommandShortcut(h).children(shortcuts.get(value))
+                            )
                           )
-                        )
+                        ),
+                        CommandSeparator(h, command)
+                      ])
+                    })
+                  ),
+                  CommandFooter(h).children(
+                    h.div.class("flex items-center gap-4").children(
+                      h.div.class("flex items-center gap-2").children(
+                        KbdGroup(h).children(
+                          Kbd(h).children(ArrowUpIcon(h)),
+                          Kbd(h).children(ArrowDownIcon(h))
+                        ),
+                        h.span.children("Navigate")
                       ),
-                      CommandSeparator(h, command)
-                    ])
-                  })
-                ),
-                CommandFooter(h).children(
-                  h.div.class("flex items-center gap-4").children(
-                    h.div.class("flex items-center gap-2").children(
-                      KbdGroup(h).children(
-                        Kbd(h).children(ArrowUpIcon(h)),
-                        Kbd(h).children(ArrowDownIcon(h))
-                      ),
-                      h.span.children("Navigate")
+                      h.div.class("flex items-center gap-2").children(
+                        Kbd(h).children(CornerDownLeftIcon(h)),
+                        h.span.children("Open")
+                      )
                     ),
                     h.div.class("flex items-center gap-2").children(
-                      Kbd(h).children(CornerDownLeftIcon(h)),
-                      h.span.children("Open")
+                      Kbd(h).children("Esc"),
+                      h.span.children("Close")
                     )
-                  ),
-                  h.div.class("flex items-center gap-2").children(
-                    Kbd(h).children("Esc"),
-                    h.span.children("Close")
                   )
                 )
-              )
-            )
-        })
+            })
+          )
+        )
     })
 })

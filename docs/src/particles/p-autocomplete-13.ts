@@ -38,7 +38,9 @@ const ParticleMessage = UiSchema.TaggedEnum({
 // Your request goes here.
 const Submit = Command.make("Submit", { args: { query: Schema.String } }, ({ query }) =>
   Effect.sync(() => {
-    alert(`Favorite item: ${query}`)
+    // Any text can be submitted: only a fruit's label has a value.
+    const value = fruits.find(({ label }) => label === query)?.value ?? query
+    alert(`Favorite item: ${value}`)
     return ParticleMessage.CompletedSubmit()
   }).pipe(Effect.delay("800 millis")))
 

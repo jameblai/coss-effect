@@ -13,16 +13,14 @@ afterEach(async () => {
 })
 
 describe("the examples of the popover page", () => {
-  it("p-popover-1: keeps a draft when it closes, and closes when the feedback is sent", async () => {
+  it("p-popover-1: takes the feedback, closes when it is sent, and opens empty again", async () => {
     mounted = await mount(Feedback)
     const trigger = page.getByRole("button", { name: "Open Popover" })
     const popover = page.getByRole("dialog", { name: "Send us feedback" })
     const feedback = popover.getByRole("textbox", { name: "Send feedback" })
     await trigger.click()
-    await feedback.fill("More examples")
-    await userEvent.keyboard("{Escape}")
-    await expect.element(popover).not.toBeInTheDocument()
-    await trigger.click()
+    await expect.element(feedback).toHaveFocus()
+    await userEvent.keyboard("More examples")
     await expect.element(feedback).toHaveValue("More examples")
     await popover.getByRole("button", { name: "Send feedback" }).click()
     await expect.element(popover).not.toBeInTheDocument()

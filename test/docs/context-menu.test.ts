@@ -36,7 +36,7 @@ describe("the examples of the context menu page", () => {
     mounted = await mount(Links)
     await rightClick()
     await expect.element(item("Docs")).toHaveAttribute("href", "/docs")
-    await expect.element(item("Particles")).toHaveAttribute("href", "/particles")
+    await expect.element(item("Particles")).toHaveAttribute("href", "/docs#primitives-and-particles")
   })
 
   it("p-context-menu-3: opens the submenu, and an item in it closes both", async () => {

@@ -36,7 +36,7 @@ A badge component with variant and size options.
 | `element` | any element                                                                                             | `h.span`    | The element to draw it on, for example a link or an `h.button` |
 | `class`   | `string`                                                                                                | -           | Classes that win over the badge's own                          |
 
-`badgeVariants` returns the badge's classes as a string, for an element that `Badge` can't draw. It takes `variant`, `size` and `class`.
+`badgeVariants` returns the badge's classes as a string, to give the look to an element you draw yourself. It takes `variant`, `size` and `class`.
 
 ## Examples
 

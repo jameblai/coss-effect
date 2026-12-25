@@ -15,7 +15,7 @@ export const Particle = <Msg>(h: Html.H<Msg>) =>
           view: (field) =>
             FieldRoot(h, field).children(
               FieldLabel(h, field).children("Company"),
-              Input(h, { element: field.control(h.input) }).attrs({ placeholder: "Enter company name", type: "text" }),
+              Input(h, { element: field.control(h.input) }).attr("placeholder", "Enter company name"),
               FieldDescription(h, field).children("The name that will appear on invoices.")
             )
         }),
@@ -25,10 +25,7 @@ export const Particle = <Msg>(h: Html.H<Msg>) =>
           view: (field) =>
             FieldRoot(h, field).children(
               FieldLabel(h, field).children("Tax ID"),
-              Input(h, { element: field.control(h.input) }).attrs({
-                placeholder: "Enter tax identification number",
-                type: "text"
-              }),
+              Input(h, { element: field.control(h.input) }).attr("placeholder", "Enter tax identification number"),
               FieldDescription(h, field).children("Your business tax identification number.")
             )
         })

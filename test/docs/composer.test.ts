@@ -95,7 +95,16 @@ describe("the examples of the composer page", () => {
     await type("10:30 :t")
     expect(options()).toEqual([])
     await userEvent.keyboard("h")
-    await expect.poll(options).toEqual(["👍:thumbsup:", "👎:thumbsdown:", "🤔:thinking:", "🙏:pray:", "😮:open_mouth:"])
+    await expect.poll(options).toEqual([
+      "👍:thumbsup:",
+      "👎:thumbsdown:",
+      "🤔:thinking:",
+      "😔:pensive:",
+      "👆:point_up_2:",
+      "🙏:pray:",
+      "🧠:brain:",
+      "🫶:heart_hands:"
+    ])
     await userEvent.keyboard("{Enter}")
     await expect.poll(draft).toBe("10:30 👍")
     await userEvent.keyboard("{Enter}")
@@ -113,6 +122,13 @@ describe("the examples of the composer page", () => {
     await expect.element(page.getByText("Searching...")).toBeVisible()
     await expect.element(page.getByText("Searching...")).not.toBeInTheDocument()
     expect(options()).toEqual([])
+    // The same search again is a new one, which shows no earlier answer.
+    await userEvent.keyboard("{Backspace}{Backspace}{Backspace}@design")
+    await expect.poll(options).toEqual(["Alex MorganDesign"])
+    await userEvent.keyboard("{Escape}{Backspace}n")
+    await expect.element(page.getByText("Searching...")).toBeVisible()
+    expect(options()).toEqual([])
+    await expect.poll(options).toEqual(["Alex MorganDesign"])
   })
 
   it("p-composer-13: Shift mentions several on one search, and Escape removes the search", async () => {

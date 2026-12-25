@@ -37,10 +37,11 @@ export const Particle = Html.component({
   init: () => ({ alignment: ["left"], fontsOpen: false, font: "helvetica", hint: null }),
   update: {
     ToggledAlignment: ($, { alignment }) => $.evolve({ alignment }),
-    RequestedOpenFonts: ($) => $.evolve({ fontsOpen: true }),
+    RequestedOpenFonts: ($) => $.evolve({ fontsOpen: true, hint: null }),
     RequestedCloseFonts: ($) => $.evolve({ fontsOpen: false }),
     PickedFont: ($, { font }) => $.evolve({ font }),
-    RequestedOpenHint: ($, { hint }) => $.evolve({ hint }),
+    // The list of fonts covers its button, which has no tooltip meanwhile.
+    RequestedOpenHint: ($, { hint }) => ($.model.fontsOpen ? $.model : $.evolve({ hint })),
     RequestedCloseHint: ($, { hint }) => ($.model.hint === hint ? $.evolve({ hint: null }) : $.model)
   },
   view: (h, model) => {
@@ -128,7 +129,12 @@ export const Particle = Html.component({
                       withHint(value, label, (tooltip) =>
                         ToolbarButton(h, toolbar, {
                           value,
-                          element: ToggleGroupItem(h, toggleGroup, { value, element: TooltipTrigger(h, tooltip) })
+                          element: ToggleGroupItem(h, toggleGroup, {
+                            value,
+                            // The group styles its own children, and this item is one level down.
+                            class: "focus-visible:z-10 pointer-coarse:after:min-w-auto",
+                            element: TooltipTrigger(h, tooltip)
+                          })
                         }).attr("aria-label", label).children(icon))
                     )
                   )

@@ -61,7 +61,7 @@ export const Particle = Html.component({
                 Committed: () => undefined
               },
               view: (numberField) =>
-                NumberFieldRoot(h, numberField, { group: true }).children(
+                NumberFieldRoot(h, numberField, { class: "gap-0", group: true }).children(
                   NumberFieldInput(h, numberField, { class: "text-left" }).attr("aria-label", "Enter the amount")
                 )
             })

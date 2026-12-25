@@ -54,6 +54,21 @@ describe("the search", () => {
     await expect.poll(() => document.querySelector("[data-slot=command-dialog-popup]")).toBeNull()
   })
 
+  it("starts each opening from its first page, and its button says it is open", async () => {
+    const highlighted = () => document.querySelector("[data-slot=command-item][data-highlighted]")?.textContent
+    await visit("/docs")
+    const trigger = find("header [data-slot=command-dialog-trigger]")
+    await userEvent.click(trigger)
+    await expect.poll(highlighted).toBe("Docs")
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}")
+    await expect.poll(highlighted).not.toBe("Docs")
+    expect(trigger.getAttribute("aria-expanded")).toBe("true")
+    await userEvent.keyboard("{Escape}")
+    await expect.poll(() => document.querySelector("[data-slot=command-dialog-popup]")).toBeNull()
+    await userEvent.click(trigger)
+    await expect.poll(highlighted).toBe("Docs")
+  })
+
   it("opens from its button, and goes to the page that is clicked", async () => {
     await visit("/docs")
     await userEvent.click(find("header [data-slot=command-dialog-trigger]"))

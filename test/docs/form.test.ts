@@ -50,6 +50,8 @@ describe("the examples of the form page", () => {
     await userEvent.fill(field("Age"), "36")
     await expect.poll(errors).toEqual([])
     await submit.click()
+    await expect.element(page.getByRole("button")).toBeDisabled()
     await expect.poll(() => alert.mock.calls).toEqual([["Name: Ada\nAge: 36"]])
+    await expect.element(submit).toBeEnabled()
   })
 })

@@ -28,10 +28,13 @@ export const sizing = <Msg>(h: Html.H<Msg>, avatar: AvatarParts) => [
   // #endregion
 ]
 
-export const link = <Msg>(h: Html.H<Msg>, avatar: AvatarParts) =>
-  // #region link
+export const interactive = <Msg>(h: Html.H<Msg>, avatar: AvatarParts) => [
+  // #region interactive
+  AvatarRoot(h, avatar, { element: h.button.attrs({ "aria-label": "Ada Lovelace", type: "button" }) }).children("..."),
+
   AvatarRoot(h, avatar, { element: h.a.attrs({ "aria-label": "Ada Lovelace", href: "/people/ada" }) }).children("...")
-// #endregion
+  // #endregion
+]
 
 export const fallback = <Msg>(h: Html.H<Msg>, avatar: AvatarParts) =>
   // #region fallback

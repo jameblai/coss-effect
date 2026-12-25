@@ -23,21 +23,15 @@ Multiple keys (key combination):
 
 ## API Reference
 
+Neither part keeps state. Each takes `h` and returns a `<kbd>` to chain children on. Each takes a `class`.
+
 ### Kbd
 
-Displays a single keyboard key. It returns a `<kbd>`, so chain the key's label with `.children`.
-
-| Option  | Type     | Default |
-| ------- | -------- | ------- |
-| `class` | `string` |         |
+Displays a single keyboard key. Chain the key's label with `.children`.
 
 ### KbdGroup
 
-Groups multiple keyboard keys for key combinations. It returns a `<kbd>` too.
-
-| Option  | Type     | Default |
-| ------- | -------- | ------- |
-| `class` | `string` |         |
+Groups multiple keyboard keys for key combinations.
 
 ## Examples
 

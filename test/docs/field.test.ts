@@ -34,12 +34,17 @@ const radio = (name: string) => page.getByRole("radio", { name })
 const text = (name: string) => page.getByText(name, { exact: true })
 
 describe("the examples of the field page", () => {
-  it("p-field-2: asks for the password once it is cleared", async () => {
+  it("p-field-2: Enter asks for the password while there is none", async () => {
     mounted = await mount(Password)
     const password = page.getByLabelText("Password *")
     await userEvent.fill(password, "secret")
-    await expect.element(alert).not.toBeInTheDocument()
+    await userEvent.keyboard("{Enter}")
     await userEvent.clear(password)
+    await userEvent.tab()
+    await expect.element(password).not.toHaveFocus()
+    await expect.element(alert).not.toBeInTheDocument()
+    await password.click()
+    await userEvent.keyboard("{Enter}")
     await expect.element(alert).toHaveTextContent("Please fill out this field.")
     await expect.element(password).toHaveAccessibleDescription("Please fill out this field.")
     await userEvent.fill(password, "s")
@@ -62,12 +67,17 @@ describe("the examples of the field page", () => {
     }
   )
 
-  it("p-field-4: leaving the input shows the error too", async () => {
+  it("p-field-4: leaving the input shows no error, and neither does Enter without an address", async () => {
     mounted = await mount(WithError)
     await field("Email").click()
     await userEvent.keyboard("ada")
     await userEvent.tab()
-    await expect.element(alert).toBeVisible()
+    await expect.element(field("Email")).not.toHaveFocus()
+    await expect.element(alert).not.toBeInTheDocument()
+    await userEvent.clear(field("Email"))
+    await userEvent.keyboard("{Enter}")
+    await mounted.settle()
+    await expect.element(alert).not.toBeInTheDocument()
   })
 
   it("p-field-5: prints the state of the value, and its error once Enter is pressed", async () => {
@@ -190,6 +200,7 @@ describe("the examples of the field page", () => {
     await text("Subscribe to newsletter").click()
     await expect.element(checkbox("Subscribe to newsletter")).toBeChecked()
     await button("Submit").click()
+    await expect.poll(() => document.querySelector<HTMLButtonElement>("[type=submit]")!.disabled).toBe(true)
     await expect.poll(() => shown.mock.calls)
       .toEqual([["Full name: Ada Lovelace\nEmail: ada@coss.com\nRole: manager\nNewsletter: true"]])
     await expect.element(button("Submit")).toBeEnabled()

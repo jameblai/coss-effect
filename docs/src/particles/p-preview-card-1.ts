@@ -32,7 +32,7 @@ export const Particle = Html.component({
       view: (previewCard) =>
         h.div.children(
           Button(h, {
-            element: PreviewCardTrigger(h, previewCard, { element: h.a.attr("href", "https://coss.com/ui") }),
+            element: PreviewCardTrigger(h, previewCard, { element: h.a.attr("href", "#") }),
             variant: "ghost"
           }).children("coss.com/ui"),
           PreviewCardPopup(h, previewCard)?.children(

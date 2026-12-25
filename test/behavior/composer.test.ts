@@ -787,6 +787,26 @@ describe("composer", { timeout: 60_000 }, () => {
     await until(() => expect(draft()).toBe("> aone\ntwob"))
   })
 
+  it("pastes a copied draft with its tokens, and one too large as plain text", async () => {
+    await start()
+    const paste = (value: ComposerValue) => {
+      const data = new DataTransfer()
+      data.setData("text/plain", "plain")
+      data.setData("application/x-coss-composer", JSON.stringify(value))
+      window.getSelection()!.selectAllChildren(input())
+      input().dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: data }))
+    }
+    input().focus()
+    paste([{ type: "mention", id: "alex", label: "Alex", trigger: "@" }])
+    await until(() => expect(draft()).toBe("@Alex"))
+    paste([{ type: "text", text: "a".repeat(100_000) }])
+    await until(() => expect(draft()!.slice(0, 9)).toBe("plain"))
+    paste([{ type: "mention", id: "alex", label: "Alex", trigger: "@" }])
+    await until(() => expect(draft()).toBe("@Alex"))
+    paste(Array.from({ length: 1001 }, () => ({ type: "text", text: "a" })))
+    await until(() => expect(draft()).toBe("plain"))
+  })
+
   it("drops text after a token, and not into it", async () => {
     await start({ draft: [{ type: "mention", id: "sam", label: "Sam Rivera", trigger: "@" }] })
     await until(() => expect($("[data-slot=composer-token]")).not.toBeNull())

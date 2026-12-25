@@ -89,7 +89,7 @@ To extend the anatomy above, pass `triggers` to `Composer` and draw these parts 
 
 ::Snippet{name="composer-suggestions#triggers"}
 
-Configure only the triggers you need. Queries can contain spaces: `@sam r` finds Sam Rivera. A space keeps the suggestions open only while a name continues past the word just typed, so `@sam` still shows Sam Rivera, while `@sa` and `@sam rivera` close them. A space right after the trigger closes them too. By default, picking an item puts a token in the draft. It does not send the message or run an action. Set `onAction` to handle items with `type: "action"` as commands: the composer takes the query out of the draft and sends your message, without a token and without submitting. Your application runs the command.
+Configure only the triggers you need. Queries can contain spaces: `@sam r` finds Sam Rivera. A space keeps the suggestions open only while a name continues past the word just typed, so `@sam` and a space still shows Sam Rivera, while `@sa` or `@sam rivera` and a space closes them. A space right after the trigger closes them too. By default, picking an item puts a token in the draft. It does not send the message or run an action. Set `onAction` to handle items with `type: "action"` as commands: the composer takes the query out of the draft and sends your message, without a token and without submitting. Your application runs the command.
 
 To open a trigger from a button inside `ComposerActions`, make it with `composer.insertTrigger`. The trigger is typed at the caret, and opens the same suggestions:
 
@@ -111,7 +111,7 @@ The default filter ignores case and accents. Set a trigger's `filter` to match i
 
 ### People and tags
 
-List people and tags apart: team members first, then contacts, then tags. Each contact shows their tags next to their name, and a tag row mentions the tag. Typing a tag name also lists its people, and once two or more letters start a tag's name, the tag moves to the top so it is highlighted first.
+List people and tags apart: team members first, then contacts, then tags. Each contact shows their tags next to their name, and a tag row mentions everyone who has that tag. Typing a tag name also lists its people, and once two or more letters start a tag's name, the tag moves to the top so it is highlighted first.
 
 To mention several people in a row, the list can stay open. Enter or a click mentions the highlighted row and closes the list. Holding Shift while pressing Enter or clicking mentions it and keeps the list open on the same search. Escape then closes the list and removes the leftover query.
 
@@ -119,11 +119,11 @@ To mention several people in a row, the list can stay open. Enter or a click men
 
 ### Emoji
 
-Give an item `type: "text"` to replace the query with its `text` as ordinary characters, instead of a token. This demo uses it for emoji: typing `:thu` suggests 👍, and picking it replaces `:thu` with the emoji and a space. The emoji is plain draft text, so backspace, copy, undo and `getComposerText` treat it like any typed character.
+Give an item `type: "text"` to replace the query with its `text` as ordinary characters, instead of a token. This demo uses it for Slack-style emoji: typing `:thu` suggests 👍, and picking it replaces `:thu` with the emoji and a space. The emoji is plain draft text, so backspace, copy, undo and `getComposerText` treat it like any typed character.
 
 ::ComponentPreview{name="p-composer-12" class="**:data-[slot=preview]:w-full **:data-[slot=preview]:max-w-xl"}
 
-The composer doesn't ship emoji data. The demo has a short list, each with a name and keywords, and ranks the matches for the query `onQueryChange` reports: names that start with it first, then keywords that do, then names that contain it, up to eight. Queries shorter than two characters return no items, so the popup stays closed. Because `:` opens only after a space or at the start of the draft, times such as `10:30` and URLs such as `https://` never open it.
+The composer doesn't ship emoji data. The demo has a curated list of about 140 common emoji, each with a name and keywords, and ranks the matches for the query `onQueryChange` reports: names that start with it first, then keywords that do, then names and keywords that contain it, up to eight. Queries shorter than two characters return no items, so the popup stays closed. Because `:` opens only after a space or at the start of the draft, times such as `10:30` and URLs such as `https://` never open it.
 
 ::Snippet{name="composer-suggestions#emoji"}
 
@@ -150,6 +150,8 @@ A bottom drawer made with `drawerDefaults()` keeps the input above the software 
 ::ComponentPreview{name="p-composer-3"}
 
 ## API Reference
+
+:::WrappedTables
 
 Every part comes from `#ui/composer`. `Composer` hands its `children` the `composer` that the input, the popup, the list, the items and the submit button take after `h`. All take a `class`.
 
@@ -271,6 +273,8 @@ A button for a suggestion. Chain what it shows with `.children(...)`. A chained 
 ### ComposerStatus
 
 A line of text in the popup, such as "Searching...", that is also read out. Takes an `element` to draw it on another tag.
+
+:::
 
 ## Drafts and triggers
 

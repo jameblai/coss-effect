@@ -8,12 +8,12 @@ import { Html } from "effect/ui/html"
 import { Field, fieldValidationProps } from "effect/ui/kit"
 
 const Contact = Validation.make({
-  email: { rules: [Validation.Rule.email()] }
-}, { mode: "onBlur" })
+  email: { rules: [Validation.Rule.email("Please enter a valid email address.")] }
+})
 
 const ParticleMessage = UiSchema.TaggedEnum({
   UpdatedEmail: { email: Schema.String },
-  CommittedEmail: {}
+  PressedEnter: {}
 })
 
 export const Particle = Html.component({
@@ -24,7 +24,7 @@ export const Particle = Html.component({
   init: () => ({ form: Contact.init({ email: "" }) }),
   update: {
     UpdatedEmail: ($, { email }) => $.evolve({ form: Contact.change("email", email) }),
-    CommittedEmail: ($) => $.evolve({ form: Contact.blur("email") })
+    PressedEnter: ($) => $.evolve({ form: Contact.submit })
   },
   view: (h, model) => {
     const { email } = Contact.validate(model.form).fields
@@ -40,15 +40,14 @@ export const Particle = Html.component({
               onUpdate: ({ value }) => ParticleMessage.UpdatedEmail({ email: value })
             })
               .attrs({ placeholder: "Your best email", type: "email" })
-              // Enter sends a `change`, and so does leaving the input.
-              .on("change", ParticleMessage.CommittedEmail()),
+              .on("keydown", ({ key }) => key === "Enter" ? ParticleMessage.PressedEnter() : undefined),
             InputGroupAddon(h, { align: "inline-end" }).children(
               Button(h, { size: "icon-xs", variant: "ghost" })
                 .attr("aria-label", "Subscribe")
                 .children(Icon(h, "arrow-right", [["path", { d: "M5 12h14" }], ["path", { d: "m12 5 7 7-7 7" }]]))
             )
           ),
-          FieldError(h, field)?.children("Please enter a valid email address.")
+          FieldError(h, field)?.children(email._tag === "Invalid" ? email.errors[0] : null)
         )
     })
   }

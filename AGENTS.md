@@ -479,7 +479,8 @@ only when `getAnimations()` is empty. Don't sample frames.
 - Never wait a fixed time. Wait for a condition (`expect.poll`, a
   `MutationObserver`).
 - In `interact` the reference runs inside React's `act`: its effects and
-  state flush only when `interact` returns.
+  state flush only when `interact` returns. What shows up later is waited for
+  with `until: (body) => ...`, which both sides must meet before the picture.
 - `toMatchInlineSnapshot` in a loop or `it.each` works only when every
   iteration gives the same text. Otherwise one `it` per case around a helper.
 - `userEvent.click` waits on `aria-disabled="true"`: pass `{ force: true }`.

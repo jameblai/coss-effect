@@ -22,9 +22,9 @@ The value is a field of your Model. The slider asks for each value on the way, a
 
 ## API Reference
 
-`Slider` draws the kit's slider whole: the track, the filled part of it, and a thumb for each value.
-
 ### Slider
+
+Draws the kit's slider whole: the track, the filled part of it, and a thumb for each value.
 
 | Option         | Type                                    | Default | Description                                                                                             |
 | -------------- | --------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ Use `getAriaLabel` when there is no associated label. Name each range endpoint s
 
 ::Snippet{name="slider#range"}
 
-An associated `FieldLabel` works without this option. Setting `aria-label` on the root alone does not name its thumbs.
+A `FieldLabel` names the thumb without this option, when the thumb's input is the field's: `input: () => field.control(h.input)`. Setting `aria-label` on the root alone does not name its thumbs.
 
 ### With Label and Value
 

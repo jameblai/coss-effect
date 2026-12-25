@@ -77,61 +77,64 @@ export const CommandMenu = Html.component({
         Settled: () => undefined
       },
       view: (dialog) =>
-        Autocomplete(h, {
-          props: { ...commandDefaults, items, value: model.query },
-          onEmit: {
-            Highlighted: () => undefined,
-            RequestedClose: () => undefined,
-            RequestedOpen: () => undefined,
-            Settled: () => undefined,
-            Updated: ({ reason, value }) =>
-              reason === "item-press"
-                ? CommandMenuMessage.PickedPage({ title: value })
-                : CommandMenuMessage.UpdatedQuery({ query: value })
-          },
-          view: (command) =>
-            h.div.class("contents").children(
-              // The button is hidden on a narrow screen, and the palette is not.
-              h.div.class("mx-2 hidden w-full flex-1 md:flex md:w-auto md:flex-none").children(
-                Button(h, {
-                  element: CommandDialogTrigger(h, dialog).attr("aria-label", "Search documentation"),
-                  variant: "outline"
-                }).children(
-                  Search01Icon(h),
-                  KbdGroup(h, { class: "gap-1" }).children(
-                    Kbd(h).children(model.isMac ? "⌘" : "Ctrl"),
-                    Kbd(h, { class: "aspect-square" }).children("K")
-                  )
-                )
-              ),
-              CommandDialogPopup(h, dialog)?.attr("aria-label", "Search documentation").children(
-                CommandInput(h, command).attr("placeholder", "Search documentation…"),
-                CommandPanel(h).children(
-                  CommandEmpty(h, command).children("No results found."),
-                  CommandList(h, command, {
-                    children: command.groups.map((group) =>
-                      CommandGroup(h, command, { group: group.key! }).children(
-                        CommandGroupLabel(h, command, { group: group.key! }).children(group.key),
-                        group.items.map((item) =>
-                          CommandItem(h, command, { class: "flex w-full items-center", value: item.value }).children(
-                            (item.value.includes("/components/") ? Atom01Icon : BookOpen02Icon)(h, {
-                              class: "mr-2 h-4 w-4 opacity-80"
-                            }),
-                            h.span.class("flex-1").children(item.label)
+        h.div.class("contents").children(
+          // The button is hidden on a narrow screen, and the palette is not.
+          h.div.class("mx-2 hidden w-full flex-1 md:flex md:w-auto md:flex-none").children(
+            Button(h, {
+              element: CommandDialogTrigger(h, dialog).attr("aria-label", "Search documentation"),
+              variant: "outline"
+            }).children(
+              Search01Icon(h),
+              KbdGroup(h, { class: "gap-1" }).children(
+                Kbd(h).children(model.isMac ? "⌘" : "Ctrl"),
+                Kbd(h, { class: "aspect-square" }).children("K")
+              )
+            )
+          ),
+          // The list lives in the popup, so each opening starts from its first page.
+          CommandDialogPopup(h, dialog)?.attr("aria-label", "Search documentation").children(
+            Autocomplete(h, {
+              props: { ...commandDefaults, items, value: model.query },
+              onEmit: {
+                Highlighted: () => undefined,
+                RequestedClose: () => undefined,
+                RequestedOpen: () => undefined,
+                Settled: () => undefined,
+                Updated: ({ reason, value }) =>
+                  reason === "item-press"
+                    ? CommandMenuMessage.PickedPage({ title: value })
+                    : CommandMenuMessage.UpdatedQuery({ query: value })
+              },
+              view: (command) =>
+                h.div.class("contents").children(
+                  CommandInput(h, command).attr("placeholder", "Search documentation…"),
+                  CommandPanel(h).children(
+                    CommandEmpty(h, command).children("No results found."),
+                    CommandList(h, command, {
+                      children: command.groups.map((group) =>
+                        CommandGroup(h, command, { group: group.key! }).children(
+                          CommandGroupLabel(h, command, { group: group.key! }).children(group.key),
+                          group.items.map((item) =>
+                            CommandItem(h, command, { class: "flex w-full items-center", value: item.value }).children(
+                              (item.value.includes("/components/") ? Atom01Icon : BookOpen02Icon)(h, {
+                                class: "mr-2 h-4 w-4 opacity-80"
+                              }),
+                              h.span.class("flex-1").children(item.label)
+                            )
                           )
                         )
                       )
+                    })
+                  ),
+                  CommandFooter(h).children(
+                    h.div.class("flex items-center gap-2").children(
+                      h.span.class("whitespace-nowrap").children("Go to Page"),
+                      Kbd(h).children(ArrowTurnBackwardIcon(h))
                     )
-                  })
-                ),
-                CommandFooter(h).children(
-                  h.div.class("flex items-center gap-2").children(
-                    h.span.class("whitespace-nowrap").children("Go to Page"),
-                    Kbd(h).children(ArrowTurnBackwardIcon(h))
                   )
                 )
-              )
-            )
-        })
+            })
+          )
+        )
     })
 })

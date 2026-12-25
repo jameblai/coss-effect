@@ -39,7 +39,7 @@ The folder has two more files, `composer-document.ts` and `composer-editor.ts`, 
 
 ### Add the import aliases
 
-The files import each other as `#ui/<name>` and `#lib/<name>`. Name the two folders in your `package.json`. Vite and TypeScript both read them there:
+The files import each other as `#ui/<name>` and `#lib/<name>`. Name the two folders in your `package.json`: add these lines to what is already there. Vite and TypeScript both read them:
 
 ```json title="package.json"
 {
@@ -73,7 +73,7 @@ The files import each other as `#ui/<name>` and `#lib/<name>`. Name the two fold
 
 ::Snippet{name="get-started/vite.config" title="vite.config.ts"}
 
-Your stylesheet imports Tailwind CSS, then the theme. The theme leaves the fonts to you: `--font-sans` and `--font-mono` are yours to set.
+Your stylesheet imports Tailwind CSS, then the theme. The theme leaves the fonts to you: `--font-sans` and `--font-mono` are yours to set, as is the font of the titles: see [Font Variables](/docs/styling#font-variables).
 
 ```css title="src/app.css"
 @import "tailwindcss";
@@ -112,7 +112,7 @@ Give `<body>` the theme's background and text colour. For the dark theme, put th
 
 ## Adding Components
 
-Each component page has an **Installation** section with two tabs. **Command** copies the component and every file it imports, and keeps the files you already have. **Manual** lists the same files, for you to copy by hand.
+Find a component in the list beside this page, which the [Introduction](/docs) begins. Its page has an **Installation** section with two tabs. **Command** copies the component and every file it imports, and keeps the files you already have. **Manual** lists the same files, for you to copy by hand.
 
 This copies the button and the spinner it draws while it loads:
 

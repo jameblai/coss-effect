@@ -52,6 +52,8 @@ export const Particle = Html.component({
         },
         view: (calendar) =>
           CalendarRoot(h, calendar, {
+            // Without the days before the first month and after the last.
+            classNames: { day_button: "data-disabled:hidden" },
             captionLayout: "dropdown",
             startMonth: firstDay,
             endMonth: lastDay,

@@ -19,8 +19,9 @@ const group =
  * to the kit's `props`.
  *
  * For an input without buttons, such as one in a `Group`, `group` draws the
- * root and its group as one element:
- * `NumberFieldRoot(h, numberField, { group: true }).children(NumberFieldInput(h, numberField))`.
+ * root and its group as one element. It has nothing to space, and `gap-0` keeps
+ * its height on a touch screen:
+ * `NumberFieldRoot(h, numberField, { group: true, class: "gap-0" }).children(NumberFieldInput(h, numberField))`.
  */
 export const NumberFieldRoot = <Msg>(
   h: Html.H<Msg>,

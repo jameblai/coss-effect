@@ -1,66 +1,13 @@
 /**
- * Draws every example of the docs beside coss's of the same name, each in the
- * preview frame of its own docs, and expects the same picture. An example with
- * a trigger is compared twice: as it is first drawn, and once its first
- * trigger is pressed.
- *
- * `differences.json` names each picture that can't be the same, `p-dialog-2`
- * as it is first drawn or `p-dialog-2 open`, with the reason in one sentence.
- * The pictures of any other that differs are written to `__shots__/`.
+ * Every example of the docs beside coss's, as `compare.tsx` compares them: as
+ * it is first drawn, and after each thing a reader can do to it that
+ * `interactions` names.
  */
-import { AnchoredToastProvider, ToastProvider } from "#ui/toast"
-import type { ComponentType, ReactNode } from "react"
 import { describe, expect, it } from "vitest"
-import { commands, userEvent } from "vitest/browser"
-import { ComponentPreview } from "../../docs/src/components/ComponentPreview.ts"
-import { makeExample, type Particle } from "../../docs/src/lib/example.ts"
-import { parity, type ParityResult } from "../support/parity.tsx"
-import differences from "./differences.json"
+import { userEvent } from "vitest/browser"
+import { alignOf, check, compare, differing, frameOf, type Interaction, names } from "./compare.tsx"
 
-interface Frame {
-  readonly align?: "start" | "center" | "end" | undefined
-  readonly class?: string | undefined
-}
-
-const particles = import.meta.glob<{ readonly Particle: Particle }>("../../docs/src/particles/*.ts")
 const pages = import.meta.glob<string>("../../docs/content/**/*.md", { eager: true, import: "default", query: "?raw" })
-
-const cossParticles = import.meta.glob<{ readonly default: ComponentType }>(
-  "../../reference/apps/ui/registry/default/particles/*.tsx"
-)
-const cossPages = import.meta.glob<string>("../../reference/apps/ui/content/docs/components/*.mdx", {
-  eager: true,
-  import: "default",
-  query: "?raw"
-})
-const cossRegistry = import.meta.glob<ReadonlyArray<{ readonly name: string; readonly meta?: { className?: string } }>>(
-  "../../reference/apps/ui/registry/registry-particles.ts",
-  { eager: true, import: "particles" }
-)
-const cossFrame = import.meta.glob<
-  ComponentType<{ readonly align: Frame["align"]; className: Frame["class"]; component: ReactNode; source: ReactNode }>
->("../../reference/apps/ui/components/component-preview-tabs.tsx", { eager: true, import: "ComponentPreviewTabs" })
-
-const [registry] = Object.values(cossRegistry)
-const [CossPreview] = Object.values(cossFrame)
-if (registry === undefined || CossPreview === undefined) {
-  throw new Error("coss's docs aren't in reference/: run pnpm reference")
-}
-
-const differing: Readonly<Record<string, string>> = differences
-const names = Object.keys(particles).map((path) => path.replace(/^.*\/|\.ts$/g, ""))
-
-const alignOf = (text: string): Frame["align"] => /\balign="(start|end)"/.exec(text)?.[1] as Frame["align"]
-
-/** How coss's docs draw the frame of an example. */
-const frameOf = (name: string): Frame => ({
-  align: Object.values(cossPages)
-    .flatMap((page) => page.match(/<ComponentPreview[^>]*>/g) ?? [])
-    .filter((element) => element.includes(`"${name}"`))
-    .map(alignOf)
-    .find((align) => align !== undefined),
-  class: registry.find((item) => item.name === name)?.meta?.className
-})
 
 /** Every `ComponentPreview` of our pages. */
 const previews = Object.values(pages).flatMap((page) =>
@@ -71,65 +18,45 @@ const previews = Object.values(pages).flatMap((page) =>
   }))
 )
 
-// What a click opens. A tooltip and a preview card open on a hover, after a delay.
-const opener = "[data-slot=preview] :is([aria-haspopup], [role=combobox], [data-slot$=-trigger])" +
-  ":not(:disabled, [data-disabled], [data-slot=tooltip-trigger], [data-slot=preview-card-trigger])"
-
-const compare = (name: string, coss: ComponentType, particle: Particle, interact?: (body: HTMLElement) => unknown) => {
-  const frame = frameOf(name)
-  const Coss = coss
-  const example = makeExample(particle)
-  return parity({
-    reference: <CossPreview align={frame.align} className={frame.class} component={<Coss />} source={null} />,
-    effect: (h) =>
-      ToastProvider(h, {
-        children: [
-          AnchoredToastProvider(h, {
-            children: [ComponentPreview(h, {
-              props: { ...frame, code: { isSource: true, language: "ts", lines: [], raw: "" } },
-              slots: { example: example(h, {}) }
-            })]
-          })
-        ]
-      }),
-    interact: interact === undefined ? undefined : async (body) => void await interact(body)
-  })
-}
-
-const check = async (picture: string, { pixels, saveShots }: ParityResult) => {
-  if (picture in differing) {
-    expect(pixels, `${picture} is the same picture: take it out of differences.json`).not.toEqual([])
-    return
+/** What a reader does to an example, by the word that follows its name in `differences.json`. */
+const interactions: Readonly<Record<string, Interaction>> = {
+  open: {
+    target: ":is([aria-haspopup], [role=combobox], [data-slot$=-trigger])" +
+      ":not(:disabled, [data-disabled], [data-slot=preview-card-trigger])" +
+      // A tooltip opens on a hover. What has one can open something of its own.
+      ":not([data-slot=tooltip-trigger]:not([aria-haspopup]))",
+    act: (target) =>
+      userEvent.click(target, {
+        button: target.getAttribute("data-slot") === "context-menu-trigger" ? "right" : "left"
+      })
+  },
+  hovered: {
+    target: ":is([data-slot=tooltip-trigger], [data-slot=preview-card-trigger]):not(:disabled, [data-disabled])",
+    act: (target) => userEvent.hover(target),
+    shows: ":is([data-slot=tooltip-popup], [data-slot=preview-card-content])"
+  },
+  typed: {
+    target:
+      ":is([data-slot=autocomplete-input], [data-slot=combobox-input], [data-slot=combobox-chips-input], [data-slot=composer-input]):not(:disabled)",
+    act: (target) => userEvent.type(target, target.matches("[data-slot=composer-input]") ? "@" : "a")
+  },
+  submitted: {
+    target: "form [type=submit]:not(:disabled)",
+    act: (target) => userEvent.click(target)
   }
-  const file = picture.replaceAll(" ", "-")
-  if (pixels.length > 0) await saveShots(file)
-  expect(pixels, `${picture}: look at __shots__/${file}-{reference,effect,diff}.png`).toEqual([])
 }
-
-await commands.drawPhotos()
 
 describe("an example is the same picture as coss's", () => {
   it.each(names)("%s", async (name) => {
-    const { Particle } = await particles[`../../docs/src/particles/${name}.ts`]!()
-    const { default: Coss } = await cossParticles[
-      `../../reference/apps/ui/registry/default/particles/${name}.tsx`
-    ]!()
-    const drawn = await compare(name, Coss, Particle)
+    const drawn = await compare(name)
     await check(name, drawn)
-
-    const page = new DOMParser().parseFromString(drawn.referenceHtml, "text/html")
-    const slot = page.querySelector(opener)?.getAttribute("data-slot")
-    if (slot === undefined) {
-      expect(differing, `${name} has nothing to open`).not.toHaveProperty([`${name} open`])
-      return
+    const drawnPage = new DOMParser().parseFromString(drawn.referenceHtml, "text/html")
+    for (const [word, interaction] of Object.entries(interactions)) {
+      const picture = `${name} ${word}`
+      if (drawnPage.querySelector(`[data-slot=preview] ${interaction.target}`) === null) {
+        expect(differing, `${name} has nothing for "${word}"`).not.toHaveProperty([picture])
+      } else await check(picture, await compare(name, interaction))
     }
-    await check(
-      `${name} open`,
-      await compare(name, Coss, Particle, (body) =>
-        userEvent.click(body.querySelector(opener)!, {
-          button: slot === "context-menu-trigger" ? "right" : "left"
-        }))
-    )
   })
 })
 

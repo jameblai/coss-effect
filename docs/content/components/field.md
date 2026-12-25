@@ -37,13 +37,14 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 | `filled`    | `boolean` | Whether there is a value                                       |
 | `id`        | `string`  | The id of the control. Generated when left out                 |
 
-A control joins the field through its `element` option. The one to pass depends on the control:
+A control joins the field through its element. What to pass depends on the control:
 
-- A single control, such as an `Input`, a `Textarea`, a `Checkbox`, a `Switch`, a `ComboboxInput` or one of your own, takes `field.control(h.input)`, with `h.textarea` or `h.button` when that is its element.
-- A group of checkboxes or radios goes in `field.group(...)`, and each of them takes `field.member(h.button)`. A `FieldLegend` names the group.
+- A single control, such as an `Input`, a `Textarea`, a `Checkbox`, a `Switch`, a `ComboboxInput` or a `NumberFieldInput`, takes `field.control(h.input)` as its `element`, with `h.textarea` or `h.button` when that is its tag. One of your own is `field.control(h.input)` itself.
+- A `Slider` takes it for its thumb, as `input: () => field.control(h.input)`.
+- A group of checkboxes or radios goes in `field.group(...)`, and each of them takes `field.member(h.button)`. A `FieldLegend` names the group. The slots of an `OTPField` are such a group too, each on `field.member(h.input)`.
 - A select goes in `field.focusWithin(FieldRoot(h, field))`, and its trigger takes `field.member(h.button)`. Its own `SelectLabel` names it.
 
-The field disables the element it is given. A control with parts around that element, such as a `Slider` or a `NumberField`, also needs `disabled: field.disabled` in its `props`.
+The field disables the element it is given. A control with parts around that element, such as a `Slider`, a `NumberField` or an `OTPField`, also needs `disabled: field.disabled` in its `props`.
 
 The field doesn't validate. Check the value yourself, or with `Validation` from `effect/ui`, whose result `fieldValidationProps` from the kit turns into `props`, as in [With Error](#with-error). For markup that depends on the state, read `field.invalid`, `field.valid`, `field.touched`, `field.focused`, `field.dirty`, `field.filled` and `field.disabled`.
 

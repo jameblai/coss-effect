@@ -36,6 +36,8 @@ The kit's component. It draws nothing itself: `view` returns an `AccordionRoot`,
 | `keepMounted`      | `boolean`  | `false` | Keeps the closed panels in the page, hidden                                                                           |
 | `hiddenUntilFound` | `boolean`  | `false` | Keeps the closed panels in the page, where the browser's find-in-page searches them and asks to open the one it finds |
 
+Its event is `Toggled`, with the new `value`: the open items after the press.
+
 ### AccordionRoot
 
 Root element around the items.

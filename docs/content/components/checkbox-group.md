@@ -30,12 +30,12 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 
 | Prop        | Type       | Description                                                        |
 | ----------- | ---------- | ------------------------------------------------------------------ |
-| `value`     | `string[]` | The values of the checked boxes                                    |
+| `value`     | `string[]` | The values of the checked boxes. Required                          |
 | `allValues` | `string[]` | The values of every checkbox, in order. A parent checkbox needs it |
 | `disabled`  | `boolean`  | Disables every checkbox in the group                               |
 | `name`      | `string`   | The form name each checked box submits its value under             |
 
-Each `Checkbox` in it takes a `key` and a `props.value`. It needs neither `checked` nor `onToggle`: the group checks it and reports the change. One with `parent: true` checks and unchecks all the others.
+Each `Checkbox` in it takes a `key` and a `props.value`. It needs neither `checked` nor `onToggle`: the group checks it and reports the change. One with `parent: true` checks all the others. The next press clears them, and the one after brings back the last mix.
 
 ### CheckboxGroupRoot
 

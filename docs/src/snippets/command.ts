@@ -58,32 +58,34 @@ export const Usage = Html.component({
         Settled: () => undefined
       },
       view: (dialog) =>
-        Autocomplete(h, {
-          props: { ...commandDefaults, items, value: model.query },
-          onEmit: {
-            Updated: ({ reason, value }) =>
-              reason === "item-press"
-                ? Message.PickedCommand({ label: value })
-                : Message.UpdatedQuery({ query: value }),
-            RequestedOpen: () => undefined,
-            RequestedClose: () => undefined,
-            Highlighted: () => undefined,
-            Settled: () => undefined
-          },
-          view: (command) =>
-            h.div.children(
-              Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children(
-                "Open Command Palette"
-              ),
-              CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(
-                CommandInput(h, command).attr("placeholder", "Search..."),
-                CommandEmpty(h, command).children("No results found."),
-                CommandList(h, command, {
-                  children: command.items.map(({ label, value }) => CommandItem(h, command, { value }).children(label))
-                })
-              )
-            )
-        })
+        h.div.children(
+          Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children("Open Command Palette"),
+          CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(
+            Autocomplete(h, {
+              props: { ...commandDefaults, items, value: model.query },
+              onEmit: {
+                Updated: ({ reason, value }) =>
+                  reason === "item-press"
+                    ? Message.PickedCommand({ label: value })
+                    : Message.UpdatedQuery({ query: value }),
+                RequestedOpen: () => undefined,
+                RequestedClose: () => undefined,
+                Highlighted: () => undefined,
+                Settled: () => undefined
+              },
+              view: (command) =>
+                h.div.class("contents").children(
+                  CommandInput(h, command).attr("placeholder", "Search..."),
+                  CommandEmpty(h, command).children("No results found."),
+                  CommandList(h, command, {
+                    children: command.items.map(({ label, value }) =>
+                      CommandItem(h, command, { value }).children(label)
+                    )
+                  })
+                )
+            })
+          )
+        )
     })
   // #endregion
 })
@@ -98,7 +100,7 @@ export const Shortcut = Html.component({
   init: () => ({ open: false, query: "" }),
   update: {
     // #region shortcut-update
-    PressedPaletteShortcut: ($) => $.evolve({ open: !$.model.open, query: "" })
+    PressedPaletteShortcut: ($) => $.evolve($.model.open ? { open: false } : { open: true, query: "" })
     // #endregion
   },
   // #region shortcut

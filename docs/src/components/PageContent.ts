@@ -6,7 +6,7 @@ import { Option, Schema } from "effect"
 import { type Html, Markdown } from "effect/ui/html"
 import { Tabs } from "effect/ui/kit"
 import { drawnElements } from "../lib/elements.ts"
-import type { Page } from "../lib/page.ts"
+import { type Page, textOf } from "../lib/page.ts"
 import { Installation, type PackageManager, type Settings } from "../lib/settings.ts"
 import { CodeBlock, CollapsibleCode, PackageCommand, plainTabsList } from "./CodeBlock.ts"
 import { ComponentPreview } from "./ComponentPreview.ts"
@@ -39,9 +39,10 @@ export const PageContent = <Msg>(
       CodeBlock: (h, _codeBlock, index) => {
         const code = page.code[index]!
         const key = `code-${index}`
-        if (code.raw.startsWith("npm install")) {
+        const command = textOf(code)
+        if (command.startsWith("npm install")) {
           return PackageCommand(h, {
-            command: code.raw,
+            command,
             key,
             packageManager: settings.packageManager,
             onSelect: options.onSelectPackageManager
@@ -153,7 +154,8 @@ export const PageContent = <Msg>(
       TabsPanel: (h: Html.H<Msg>, _attributes, content) =>
         h.div
           .class("relative [&>.steps]:mt-6 [&_h3]:font-medium [&_h3]:text-base *:[figure]:first:mt-0")
-          .children(content)
+          .children(content),
+      WrappedTables: (h: Html.H<Msg>, _attributes, content) => h.div.class("[&_td]:whitespace-normal").children(content)
     })
   })
 }

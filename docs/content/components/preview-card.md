@@ -36,7 +36,7 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 
 ### PreviewCardTrigger
 
-The link that shows the card when the mouse or the keyboard focus rests on it. A touch opens nothing. It is an `<a>` without a look of its own: pass one with its `href` as `element`. To make it look like a button, pass the trigger to one, `Button(h, { element: PreviewCardTrigger(h, previewCard) })`. Also exported as `HoverCardTrigger`.
+The link that shows the card when the mouse or the keyboard focus rests on it. A touch opens nothing. It is an `<a>` without a look of its own: pass one with its `href` as `element`. To make it look like a button, pass the trigger to one, `Button(h, { element: PreviewCardTrigger(h, previewCard) })`. With several links, give each an `id`, store the `triggerId` of `RequestedOpen` and pass it back in the `props`. Also exported as `HoverCardTrigger`.
 
 | Option       | Type     | Default | Description                                                                              |
 | ------------ | -------- | ------- | ---------------------------------------------------------------------------------------- |

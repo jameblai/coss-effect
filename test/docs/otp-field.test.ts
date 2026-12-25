@@ -60,6 +60,19 @@ describe("the examples of the OTP field page", () => {
     )
   })
 
+  it.each([
+    ["p-otp-field-6", Normalized, "Tier code"],
+    ["p-otp-field-7", Validated, "Verification code"],
+    ["p-otp-field-8", Alphanumeric, "Recovery code"],
+    ["p-otp-field-9", Hinted, "Verification code"],
+    ["p-otp-field-10", Masked, "Access code"]
+  ])("%s: a press on its label focuses the first slot", async (_name, Particle, name) => {
+    mounted = await mount(Particle)
+    await expect.element(page.getByRole("group", { name })).toBeVisible()
+    await text(name).click()
+    await expect.poll(focused).toBe(0)
+  })
+
   it("p-otp-field-6: refuses a digit over 3, marks its slot for a moment and says so", async () => {
     mounted = await mount(Normalized)
     const status = document.querySelector("[aria-live=polite]")!

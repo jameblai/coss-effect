@@ -3,8 +3,8 @@
  * pixels wide: `pnpm docs:look button`. It prints each heading and each
  * example's frame that differs, and writes the two pages side by side, ours on
  * the right, to `__shots__/pages/<slug>-<theme>-<width>-<section>.png`. The
- * examples themselves are left out: `test/docs/particles.test.tsx` compares
- * them pixel by pixel.
+ * examples are in them at rest: `test/docs/particles.test.tsx` compares each
+ * pixel by pixel.
  */
 import { mkdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -87,7 +87,7 @@ try {
         for (const line of coss[kind].filter((line) => !ours[kind].includes(line))) console.log(`  only coss: ${line}`)
         for (const line of ours[kind].filter((line) => !coss[kind].includes(line))) console.log(`  only ours: ${line}`)
       }
-      for (const { name } of coss.sections.filter(({ name }) => name !== "Examples")) {
+      for (const { name } of coss.sections) {
         const pictures = []
         for (const { page, sections } of pages) {
           const section = sections.find((section) => section.name === name)

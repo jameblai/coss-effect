@@ -165,7 +165,7 @@ These `props` of the submenu differ from the ones of a menu:
 
 ### MenuSubPopup
 
-Popup for submenu content. It takes the parts of the submenu, as its items do: `MenuSubPopup(h, submenu)`. Also exported as `DropdownMenuSubContent`.
+Popup for submenu content. It takes the parts of the submenu, as its items do: `MenuSubPopup(h, submenu)`. What you chain and its `element` work as in a `MenuPopup`. Also exported as `DropdownMenuSubContent`.
 
 ## Examples
 

@@ -24,17 +24,18 @@ Whether the dialog is open and the text in the input are fields of your Model. P
 
 ## API Reference
 
-A palette is two components of the kit: a `Dialog`, and an `Autocomplete` in it. The other parts come from `#ui/command`. The ones that start with `CommandDialog` take `h` and the `dialog` the view of the `Dialog` is given. Of the rest, `CommandPanel`, `CommandShortcut` and `CommandFooter` take `h`, and the others `h` and the `command` the view of the `Autocomplete` is given. Each returns an element to chain attributes and children on, and takes a `class`.
+A palette is two components of the kit: a `Dialog`, and an `Autocomplete` in its `CommandDialogPopup`. The other parts come from `#ui/command`. The ones that start with `CommandDialog` take `h` and the `dialog` the view of the `Dialog` is given. Of the rest, `CommandPanel`, `CommandShortcut` and `CommandFooter` take `h`, and the others `h` and the `command` the view of the `Autocomplete` is given. Each returns an element to chain attributes and children on, and takes a `class`.
 
 ### Autocomplete
 
-The kit's component, which filters the commands as the user types. It draws nothing itself: `view` returns one element. Spread `commandDefaults` into its `props`: they make it a palette, whose list always shows.
+The kit's component, which filters the commands as the user types. It draws nothing itself: `view` returns one element. In a dialog, call it inside the `CommandDialogPopup`, so that each opening starts on the first command again, and return its parts in `h.div.class("contents")`: that wrapper has no box, and the popup lays them out. Spread `commandDefaults` into its `props`: they make it a palette, whose list always shows.
 
 | Prop            | Type                           | Default    | Description                                                                                            |
 | --------------- | ------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------ |
 | `items`         | an array of `{ label, value }` | -          | The array of items to display in the command. One can also have a `group`, and be `disabled`. Required |
 | `value`         | `string`                       | -          | The text in the input. Required                                                                        |
 | `autoHighlight` | `boolean \| "always"`          | `"always"` | Controls automatic highlighting of items                                                               |
+| `inline`        | `boolean`                      | `true`     | Draws the list in place, without a popup of its own                                                    |
 | `keepHighlight` | `boolean`                      | `true`     | Whether the highlight stays when the pointer leaves the list                                           |
 | `open`          | `boolean`                      | `false`    | It is for a popup, which a palette has none of. Leave it, so that Escape closes the dialog             |
 

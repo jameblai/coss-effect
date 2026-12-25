@@ -1,9 +1,21 @@
+import { Option } from "effect"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
 import { groups, pages } from "../../docs/src/lib/pages.ts"
+import { AppRoute, pagePath } from "../../docs/src/routes.ts"
 import { leave, visit } from "./visit.ts"
 
 const markdownFiles = Object.keys(import.meta.glob("../../docs/content/**/*.md"))
+const cossFiles = import.meta.glob<string>("../../reference/apps/ui/content/docs/**/*.mdx", {
+  eager: true,
+  import: "default",
+  query: "?raw"
+})
+const particles = import.meta.glob<string>("../../docs/src/particles/*.ts", {
+  eager: true,
+  import: "default",
+  query: "?raw"
+})
 
 const watchConsole = () => {
   const written: Array<string> = []
@@ -12,6 +24,24 @@ const watchConsole = () => {
   }
   return written
 }
+
+/** Whether an address of the site has a page, and the heading that is named after its `#`. */
+const leadsSomewhere = async (href: string): Promise<boolean> => {
+  const [target = "", id] = href.split("#")
+  const route = AppRoute.parse(target)
+  const link = Option.isSome(route) ? pages.find((page) => page.path === pagePath(route.value)) : undefined
+  return link !== undefined && (id === undefined || (await link.load()).page.headings.some((found) => found.id === id))
+}
+
+/** The pages that the text of coss's page of the same address links to, by our addresses. */
+const cossLinksOf = (path: string): ReadonlyArray<string> =>
+  Object.entries(cossFiles)
+    .filter(([file]) =>
+      file.replace(/^.*\/content\/docs|\/\(root\)|(\/index)?\.mdx$/g, "") === path.replace("/docs", "")
+    )
+    .flatMap(([, text]) =>
+      Array.from(text.replace(/^```.*?^```/gms, "").matchAll(/\]\(\/ui(\/docs[^)]*)\)/g), ([, href]) => href!)
+    )
 
 const linksOf = (root: ParentNode) =>
   Array.from(root.querySelectorAll<HTMLAnchorElement>("a[href]"), (link) => link.getAttribute("href")!)
@@ -49,24 +79,41 @@ describe.each(pages)("$path", ({ load, path, title }) => {
 
   it("links only to pages and headings that exist", async () => {
     await visit(path)
-    // The links of an example lead nowhere, as in the design's own.
+    // An example that isn't open doesn't draw its links: they have a test of their own.
     for (const example of document.querySelectorAll("[data-slot=preview]")) example.remove()
     const targets = linksOf(document.querySelector("[data-slot=docs]")!).filter((href) => /^[/#]/.test(href))
     const broken: Array<string> = []
     for (const href of new Set(targets)) {
-      const [targetPath, id] = href.split("#")
-      const target = targetPath === "" ? path : targetPath
-      const link = pages.find((page) => page.path === target)
-      const headings = link === undefined ? [] : (await link.load()).page.headings
-      if (link === undefined || (id !== undefined && !headings.some((heading) => heading.id === id))) broken.push(href)
+      if (!await leadsSomewhere(href.startsWith("#") ? path + href : href)) broken.push(href)
     }
     expect(broken).toEqual([])
+  })
+
+  it("links to each page that coss's links to", async () => {
+    const { page } = await load()
+    const missing: Array<string> = []
+    for (const href of new Set(cossLinksOf(path))) {
+      if (!page.markdown.includes(`](${href})`) && await leadsSomewhere(href)) missing.push(href)
+    }
+    expect(missing).toEqual([])
   })
 
   it("has one element for each id", async () => {
     await visit(path)
     const ids = Array.from(document.querySelectorAll("[id]"), ({ id }) => id)
     expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([])
+  })
+})
+
+describe("the examples", () => {
+  it("link only to pages that exist, or nowhere with a #", async () => {
+    const broken: Array<string> = []
+    for (const [file, source] of Object.entries(particles)) {
+      for (const [, href] of source.matchAll(/\bhref"?[:,] "(\/[^"]*)"/g)) {
+        if (!await leadsSomewhere(href!)) broken.push(`${file.replace(/^.*\//, "")}: ${href}`)
+      }
+    }
+    expect(broken).toEqual([])
   })
 })
 

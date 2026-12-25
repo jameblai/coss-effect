@@ -46,7 +46,7 @@ Trigger button that opens the popover. It has no look of its own: pass it to a b
 | `closeDelay`  | `number`  | `0`     | How long a popover opened by hover stays after the pointer has left, in milliseconds              |
 | `disabled`    | `boolean` | `false` | When true, the trigger takes no press and no hover. Pass `disabled` to the `Button` around it too |
 
-A trigger in another part of the page is the kit's `PopoverTrigger`. Give the popover an `id` in its `props`, and the trigger the same `popupId`.
+A trigger in another part of the page is the kit's `PopoverTrigger`. Give the popover an `id` in its `props`, and the trigger the same `popupId` and whether the popover is `open`. The trigger's own `id` is the popover's `triggerId`, which places the popup beside it.
 
 ### PopoverPopup
 

@@ -34,6 +34,8 @@ The kit's component. It draws nothing itself: `view` returns the bar, a `Toolbar
 | `orientation` | `"horizontal" \| "vertical"`             | `"horizontal"` | Which arrow keys move between the items. The bar stays a row: for a column, give it the class `flex-col`                                                |
 | `loopFocus`   | `boolean`                                | `true`         | Whether the arrow keys go from the last item to the first                                                                                               |
 
+A disabled item still takes the focus, unless its entry has `focusableWhenDisabled: false`. A link is never disabled.
+
 ### ToolbarGroup
 
 Groups related toolbar items, which can be disabled together.

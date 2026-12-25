@@ -9,7 +9,7 @@ export const Particle = <Msg>(h: Html.H<Msg>) =>
     view: (field) =>
       FieldRoot(h, field).children(
         FieldLabel(h, field).children("Name"),
-        Input(h, { element: field.control(h.input) }).attrs({ placeholder: "Enter your name", type: "text" }),
+        Input(h, { element: field.control(h.input) }).attr("placeholder", "Enter your name"),
         FieldDescription(h, field).children("Visible on your profile")
       )
   })

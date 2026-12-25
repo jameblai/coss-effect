@@ -37,6 +37,8 @@ The kit's component. It draws nothing itself: `view` returns a `TabsRoot`, with 
 | `loopFocus`       | `boolean`                                      | `true`         | Whether the arrow keys go from the last tab to the first                                                                        |
 | `keepMounted`     | `boolean`                                      | `false`        | Keeps every panel in the page, hidden while its tab isn't active                                                                |
 
+Its event is `Selected`, with the `value` of the tab to show.
+
 ### TabsRoot
 
 Root element around the list and the panels, which stand beside each other when the tabs are vertical.

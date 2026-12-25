@@ -31,7 +31,7 @@ export const Usage = Html.component({
             element: field.control(h.input),
             props: { value: model.name },
             onUpdate: ({ value }) => Message.UpdatedName({ name: value })
-          }).attrs({ placeholder: "Enter your name", type: "text" }),
+          }).attr("placeholder", "Enter your name"),
           FieldDescription(h, field).children("Visible on your profile"),
           FieldError(h, field)?.children("Please enter a valid name")
         )

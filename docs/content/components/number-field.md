@@ -47,10 +47,10 @@ Others are `disabled`, `readOnly`, `required`, `name`, `form`, `snapOnStep`, `al
 
 Root element, a column around the scrub area and the group.
 
-| Option  | Type                        | Default     | Description                                                                                         |
-| ------- | --------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `size`  | `"sm" \| "default" \| "lg"` | `"default"` | Controls the size of the parts inside                                                               |
-| `group` | `boolean`                   | `false`     | Draws the root and its group as one element, for an input without buttons, such as one in a `Group` |
+| Option  | Type                        | Default     | Description                                                                                                                        |
+| ------- | --------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `size`  | `"sm" \| "default" \| "lg"` | `"default"` | Controls the size of the parts inside                                                                                              |
+| `group` | `boolean`                   | `false`     | Draws the root and its group as one element, for an input without buttons, such as one in a `Group`. Pass `class: "gap-0"` with it |
 
 ### NumberFieldGroup
 
@@ -78,7 +78,7 @@ Button to decrement the value, with a minus icon. Its name is "Decrease" unless 
 
 ### NumberFieldScrubArea
 
-Draggable area for scrubbing the value, which holds the input's label.
+Draggable area for scrubbing the value, which holds the input's label. While it is dragged, a `CursorGrowIcon`, a two-headed arrow, stands in for the pointer.
 
 | Option             | Type                         | Default        | Description                                                                           |
 | ------------------ | ---------------------------- | -------------- | ------------------------------------------------------------------------------------- |

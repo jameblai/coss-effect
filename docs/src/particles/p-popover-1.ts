@@ -11,21 +11,19 @@ import { Field, Form, Popover } from "effect/ui/kit"
 const ParticleMessage = UiSchema.TaggedEnum({
   RequestedOpenFeedback: {},
   RequestedCloseFeedback: {},
-  UpdatedFeedback: { feedback: Schema.String },
   SubmittedFeedback: {}
 })
 
 export const Particle = Html.component({
   name: "Particle",
-  model: Schema.Struct({ open: Schema.Boolean, feedback: Schema.String }),
+  model: Schema.Struct({ open: Schema.Boolean }),
   message: ParticleMessage
 }).make({
-  init: () => ({ open: false, feedback: "" }),
+  init: () => ({ open: false }),
   update: {
     RequestedOpenFeedback: ($) => $.evolve({ open: true }),
     RequestedCloseFeedback: ($) => $.evolve({ open: false }),
-    UpdatedFeedback: ($, { feedback }) => $.evolve({ feedback }),
-    SubmittedFeedback: ($) => $.evolve({ open: false, feedback: "" })
+    SubmittedFeedback: ($) => $.evolve({ open: false })
   },
   view: (h, model) =>
     Popover(h, {
@@ -50,11 +48,7 @@ export const Particle = Html.component({
                   Field(h, {
                     view: (field) =>
                       FieldRoot(h, field).children(
-                        Textarea(h, {
-                          element: field.control(h.textarea),
-                          props: { value: model.feedback },
-                          onUpdate: ({ value }) => ParticleMessage.UpdatedFeedback({ feedback: value })
-                        }).attrs({
+                        Textarea(h, { element: field.control(h.textarea) }).attrs({
                           "aria-label": "Send feedback",
                           placeholder: "How can we improve?"
                         })

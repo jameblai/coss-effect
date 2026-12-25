@@ -30,9 +30,9 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 
 ### AlertDialogTrigger
 
-Trigger button that opens the alert dialog. It has no look of its own: pass it to a button, `Button(h, { element: AlertDialogTrigger(h, alertDialog) })`.
+Trigger button that opens the alert dialog. It has no look of its own: pass it to a button, `Button(h, { element: AlertDialogTrigger(h, alertDialog) })`. With several, give each an `id` through its own `element`: `RequestedOpen` reports it as the `triggerId`.
 
-A trigger in another part of the page is the kit's `DialogTrigger`. Give the alert dialog an `id` in its `props`, and the trigger the same `popupId`.
+A trigger in another part of the page is the kit's `DialogTrigger`. Give the alert dialog an `id` in its `props`, and the trigger the same `popupId`. Its `props` take `open` too, and its `onPress` the message that opens the alert dialog.
 
 ### AlertDialogPopup
 

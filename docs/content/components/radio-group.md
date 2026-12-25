@@ -32,13 +32,14 @@ The kit's component. It draws nothing itself: `view` returns one element, with t
 
 | Prop       | Type                                | Description                                                                                                  |
 | ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `value`    | `string \| null`                    | The value of the checked radio, `null` for none                                                              |
-| `items`    | `{ value, disabled?, readOnly? }[]` | An entry for each radio, in the order the arrow keys go                                                      |
+| `value`    | `string \| null`                    | The value of the checked radio, `null` for none. Required                                                    |
+| `items`    | `{ value, disabled?, readOnly? }[]` | An entry for each radio, in the order the arrow keys go. Required                                            |
 | `disabled` | `boolean`                           | Disables every radio                                                                                         |
 | `readOnly` | `boolean`                           | The radios take the focus, and the value stays                                                               |
 | `required` | `boolean`                           | Marks the group as required for screen readers, and for the browser's own validation, which `Form` turns off |
 | `invalid`  | `boolean`                           | Shows the group as invalid. In a `Field`, pass `field.invalid`                                               |
 | `name`     | `string`                            | The form name the value is submitted under                                                                   |
+| `form`     | `string`                            | The `id` of the form it is submitted with, when the group stands outside it                                  |
 
 ### RadioGroupRoot
 

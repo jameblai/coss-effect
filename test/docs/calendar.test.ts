@@ -48,6 +48,17 @@ describe("the examples of the calendar page", () => {
     await expect.poll(selected).toEqual(["7", "8", "9"])
   })
 
+  it.each([["p-calendar-4", Dropdowns], ["p-calendar-5", Selects], ["p-calendar-6", Comboboxes]])(
+    "%s: leaves out the days before the first month and after the last",
+    async (_name, Particle) => {
+      vi.setSystemTime(new Date(2030, 11, 15, 12))
+      mounted = await mount(Particle)
+      await expect.element(day("December 31, 2030")).toBeVisible()
+      await expect.element(day("November 30, 2030")).not.toBeInTheDocument()
+      await expect.element(day("January 1, 2031")).not.toBeInTheDocument()
+    }
+  )
+
   it("p-calendar-4: goes to the month and the year of the dropdowns, and no further than the last one", async () => {
     mounted = await mount(Dropdowns)
     await combobox("Choose the year").selectOptions("2030")

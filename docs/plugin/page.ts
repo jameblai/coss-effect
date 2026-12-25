@@ -4,12 +4,12 @@
  * Markdown first, so one text gives both the page that is drawn and the one
  * the "Copy Markdown" button copies.
  */
-import { Option, Result, Schema } from "effect"
+import { Option, Predicate, Result, Schema } from "effect"
 import { Markdown, MarkdownParser } from "effect/ui/html"
 import { existsSync, readFileSync } from "node:fs"
 import { basename, dirname, extname, join, relative } from "node:path"
 import { drawnElements, pageElements } from "../src/lib/elements.ts"
-import type { Code, Page, PageHeading } from "../src/lib/page.ts"
+import { type Code, type Page, type PageHeading, textOf } from "../src/lib/page.ts"
 import { importsOf, particles, pathOf, readRegion, repository, snippets } from "./files.ts"
 import { highlight, type Language, languages } from "./highlight.ts"
 
@@ -236,7 +236,7 @@ ${components.map(source).join("\n\n")}
   visit(document.blocks, false)
 
   const markdown = drawn
-    .replace(directive, (_, _element, rest) => fence("ts", examples[attributesOf(rest)["name"]!]!.raw))
+    .replace(directive, (_, _element, rest) => fence("ts", textOf(examples[attributesOf(rest)["name"]!]!)))
     .replace(
       /^:+TabsPanel\{value="(\w)(\w*)"\}$/gm,
       (_, first: string, rest: string) => `**${first.toUpperCase()}${rest}**`
@@ -246,15 +246,23 @@ ${components.map(source).join("\n\n")}
     .replace(/\n{3,}/g, "\n\n")
     .trim()
 
+  // The page holds the text of its code once, in the lines it draws: here the code is only named.
+  const named = [...code.entries(), ...Object.entries(examples)].reduce(
+    (text, [name, value]) => text.replaceAll(`\n${textOf(value)}\n`, `\n\0${name}\0\n`),
+    `# ${title}\n\n${description}\n\n${markdown}\n`
+  )
+  const withoutCode = (_key: string, node: unknown) =>
+    Predicate.isTagged(node, "CodeBlock") ? { ...node, value: "" } : node
+
   return {
     examples,
     files: [...files],
     page: {
       code,
       description,
-      document: Markdown.encodeDocument(document),
+      document: JSON.parse(JSON.stringify(Markdown.encodeDocument(document), withoutCode)),
       headings,
-      markdown: `# ${title}\n\n${description}\n\n${markdown}\n`,
+      markdown: named,
       path: pathOf(file),
       title,
       ...(kit === undefined ? {} : { kitUrl: `${kitSource}/${kit}.ts` })

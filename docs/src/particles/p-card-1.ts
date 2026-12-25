@@ -57,7 +57,6 @@ export const Particle = Html.component({
                     Input(h, { element: field.control(h.input) }).attrs({
                       name: "name",
                       placeholder: "Name of your project",
-                      type: "text",
                       value: model.name
                     })
                   )

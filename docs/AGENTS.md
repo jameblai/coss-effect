@@ -19,16 +19,18 @@ src/lib/elements.ts             the elements a page can use, with their attribut
 src/lib/example.ts              what a particle exports, and the component each is drawn in
 src/styles.css                  the fonts, and coss's CSS for the code blocks and the steps
 plugin/                         compiles the pages, highlights the code, writes the static HTML
-../test/docs/particles.test.tsx each particle beside coss's, as pictures
+../test/docs/particles.test.tsx each particle beside coss's, as pictures: at rest, then opened, hovered, typed in, submitted
+../test/docs/particles-phone.test.tsx the same at rest, on a touch screen 390 wide
+../test/docs/compare.tsx        what the two share: the frame, the fixed day, the comparison
 ../test/docs/differences.json   the pictures that can't be the same, and why
 ../test/docs/<slug>.test.ts     the examples with state, driven with clicks and keys
-../test/docs/pages.test.ts      every page: it draws, its links lead somewhere, its ids are its own
+../test/docs/pages.test.ts      every page: it draws, its links lead somewhere, it links to what coss's links to, its ids are its own
 ../scripts/look.mjs             a page beside coss's live one
 ```
 
 The sidebar, the search and the previous and next links come from the content
 folder. `meta.json` lists every page of coss's, and one whose file doesn't exist
-yet is left out: leave it as it is. A file it doesn't list fails the build.
+is left out: leave it as it is. A file it doesn't list fails the build.
 
 ## Porting a page
 
@@ -43,8 +45,8 @@ models. The steps, in order:
    the example already. _You have the list of the page's examples, and which of
    them have state._
 2. **Write the particles.** _`pnpm typecheck` names none of your files._
-3. **Compare them with coss's.** _This passes:_
-   `caffeinate -i pnpm exec vitest run test/docs/particles.test.tsx -t "p-<slug>-\d"`
+3. **Compare them with coss's.** _This passes, with a mouse and on a phone:_
+   `caffeinate -i pnpm exec vitest run test/docs/particles -t "p-<slug>-\d"`
 4. **Write the page and its snippets.** _These pass, the first for your page's
    frames:_
    `caffeinate -i pnpm exec vitest run test/docs/particles.test.tsx -t "in the frame"` and
@@ -55,20 +57,21 @@ models. The steps, in order:
    `caffeinate -i pnpm exec vitest run test/docs/<slug>.test.ts`
 6. **Look at it beside coss's:** `pnpm docs:look <slug>`. It prints the headings
    and frames that differ, and writes the pages side by side, coss's on the
-   left. Look at the sections at 1440 light and 390 dark at least. Open what
-   opens inside a popup, or on a hover, yourself: no picture covers it.
+   left, the Examples included. Look at the sections at 1440 light and 390 dark
+   at least.
    _Every difference is text that had to change, or in your report._
 7. **Finish:** format your own files only (`pnpm exec oxlint --fix <files>`, then
    `pnpm exec dprint fmt <files>`: `pnpm lint-fix` rewrites the files other
-   porters have open), then `pnpm typecheck && pnpm lint` and `pnpm docs:build`.
-   _Neither names a file of yours._
+   people have open), then `pnpm typecheck && pnpm lint` and `pnpm docs:build`.
+   _Neither names a file of yours._ The build fails when an example fails while
+   its page is written as static HTML, and names both.
 
-Other pages are being ported at the same time, three at once. Run the tests for
-your page only, and leave the whole suite to whoever coordinates. An error in a
-file that isn't yours is another porter's work in progress: run again later.
+Others may be at work on other pages. Run the tests for your page only, and leave
+the whole suite to whoever coordinates. An error in a file that isn't yours is
+someone's work in progress: run again later.
 You share one file, `differences.json`: add your lines, touch no other.
 A particle belongs to the page its name says. When your page shows another
-page's and it isn't there yet, write it as you would your own.
+page's, it is that page's to change.
 
 **A defect in a component.** On the page of that component, fix it in
 `src/ui/<slug>.ts` as the root `AGENTS.md` says, with a case in its parity or
@@ -76,17 +79,17 @@ behaviour test, and run both. In any other component, in `src/lib`, or in the
 site itself, leave the file alone and report what is wrong, where, and what
 shows it.
 
-**What the comparison doesn't open.** It presses the first thing that opens on a
-click. What opens on a hover, on typing or from a second trigger, and what a
-form shows after an invalid submit, is yours to open and look at beside coss's
-live page: a short Playwright script in the scratch folder does it.
+**What the comparison doesn't open.** It uses the first trigger, the first input
+and the first form of an example. What a second trigger opens, a submenu, and
+what is inside a popup once it is open, are yours to open and look at beside
+coss's live page: a short Playwright script in the scratch folder does it.
 
 **What it costs.** A static example is one expression: the eighteen of `button`
 took less than one dialog. One with state is 30 to 150 lines, and most of the
 work of a page is there and in the text of its API reference. The behaviour cases
 take about as long as one more example. Every check above
-takes under ten seconds, or half a second for each example. Only the whole
-suite (over three minutes) is slow.
+takes under ten seconds, or a second for each example. Only the whole suite is
+slow (several minutes).
 
 ## A particle
 
@@ -113,6 +116,12 @@ name it after the particle (`p-field-1-email`).
 The pages are also drawn on the server, so `init` and `view` never read
 `window`, the clock or a random number.
 
+An example may rely on what an app draws once around everything: the toast
+providers, which `App.ts` and the comparison both draw. Its behaviour test
+mounts it under one: `test/docs/toast.test.ts`.
+
+A link in an example leads to a page of this site, or nowhere with a `#`.
+
 | coss's example has                                | ours has                                                                                      |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `defaultOpen`, `defaultValue={["3"]}`, `useState` | a field of the Model, with that value in `init`                                               |
@@ -135,16 +144,29 @@ The pages are also drawn on the server, so `init` and `view` never read
 
 ### The comparison
 
-The check draws coss's particle and ours in the preview frame, at 1280 wide in
-the light theme. When something in the frame opens on a click, it presses the
-first one and compares again. When the pictures differ it writes
+The check draws coss's particle and ours in the preview frame, in the light
+theme, on March 18, 2026. Each picture has a name:
+
+| Picture               | What it shows                                                               |
+| --------------------- | --------------------------------------------------------------------------- |
+| `p-menu-3`            | as first drawn, at 1280 wide with a mouse                                   |
+| `p-menu-3 open`       | after a click on the first thing that opens                                 |
+| `p-menu-3 hovered`    | with the mouse on the first trigger of a tooltip or a preview card          |
+| `p-menu-3 typed`      | with "a" in the first autocomplete or combobox input, or "@" in a composer  |
+| `p-menu-3 submitted`  | after a submit of the first form, as it stands                              |
+| `p-menu-3 on a phone` | as first drawn, on a touch screen 390 wide. A line for `p-menu-3` covers it |
+
+Only a phone shows the `pointer-coarse:` classes. A child in a `contents` wrapper,
+or without a box, misses the ones its group gives it (`p-toolbar-1`).
+
+When the pictures differ it writes
 `__shots__/<name>-{reference,effect,diff}.png`: look at the diff, in red, with
 the Read tool. Then, in this order: fix the particle; fix or report the component
-(above); or, when it can't be the same, name the picture in `differences.json`,
-`"p-menu-3"` as first drawn or `"p-menu-3 open"`, with the reason in a sentence.
-Two reasons are good: text that had to change, and a difference that
-`test/parity/<slug>.test.tsx` already pins. A picture listed there that
-is the same after all fails.
+(above); or, when it can't be the same, name the picture in `differences.json`
+with the reason in a sentence. Three reasons are good: text that had to change, a
+difference that `test/parity/<slug>.test.tsx` already pins, and behaviour that is
+the kit's or Effect UI's own (where the focus goes after a submit). A picture
+listed there that is the same after all fails.
 
 ### The behaviour test
 
@@ -154,7 +176,8 @@ with `mount()` from `test/support/mount.ts`, use it as a reader would, with
 example with state, for what that example is there to show (the nested dialog
 closes first), named after it: `p-dialog-3: Escape closes the nested dialog first`.
 Names in `getByRole` match whole, and so does the text in `toHaveTextContent`. Don't repeat what `test/behavior/<slug>.test.ts`
-covers.
+covers. A test of an example with photos calls `commands.drawPhotos()` first, which
+answers them without the network.
 
 ## A page
 
@@ -179,7 +202,7 @@ and keep each that is:
 | "Comparing with shadcn", "Migrating from Radix" | nothing: leave the section out                                                           |
 | a React hook                                    | nothing, or the kit's or Effect UI's own way in a sentence                               |
 | a changelog                                     | nothing: it is coss's                                                                    |
-| a link to a page that isn't here yet            | its name without a link, and a line in your report                                       |
+| a link to one of its pages                      | the same link, once in the page at least. One we don't have (skills, hooks): no link     |
 
 The words are plain and in the present tense, as in `button.md` and `dialog.md`.
 
@@ -207,6 +230,8 @@ Each stands on a line of its own.
 - `::ComponentSource{file="src/lib/cn.ts"}`: a file of the library, collapsed.
 - `::CopyCommand{name="kbd"}`: the command that copies a component, on its own.
 - `:::Alert` ... `:::`: a note with an info icon.
+- `:::WrappedTables` ... `:::`: tables whose cells wrap, where coss's page has
+  `[&_td]:whitespace-normal`. A cell is on one line otherwise, and the table scrolls.
 
 ### Snippets
 
