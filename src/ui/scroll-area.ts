@@ -1,18 +1,14 @@
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type ClassOption, type ElementOf, type ElementOption, styled } from "#lib/element"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { ScrollArea as KitScrollArea, type ScrollAreaOrientation, type ScrollAreaProps } from "effect/ui/kit"
 
-/** What a kit `ScrollArea`'s `view` closure receives. */
+/** What the `view` closure of the kit's `ScrollArea` receives. */
 export type ScrollAreaParts = Component.Headless.Parts<typeof KitScrollArea>
 
-interface ClassOption {
-  readonly class?: string | undefined
-}
-
 /**
- * A scrollbar with its thumb, for a kit `ScrollArea` drawn by hand.
+ * A scrollbar with its thumb, for a kit `ScrollArea` composed by hand.
  * `undefined` while its axis doesn't overflow, unless `keepMounted`.
  */
 export const ScrollBar = <Msg>(
@@ -24,7 +20,7 @@ export const ScrollBar = <Msg>(
   } = {}
 ) =>
   scrollArea.scrollbar({
-    orientation: options.orientation ?? "vertical",
+    orientation: options.orientation,
     keepMounted: options.keepMounted,
     element: styled(
       h.div,
@@ -35,37 +31,29 @@ export const ScrollBar = <Msg>(
     thumb: styled(h.div, "scroll-area-thumb", "relative flex-1 rounded-full bg-foreground/20")
   })
 
-export interface ScrollAreaOptions<Msg, C extends View.Children<Msg>> extends ClassOption {
-  /** Tells two scroll areas drawn by one view apart. */
-  readonly key?: string | undefined
-  readonly props?: ScrollAreaProps | undefined
-  /** Fades the edges the content overflows. */
-  readonly scrollFade?: boolean | undefined
-  /** Keeps room for the scrollbars beside the content. */
-  readonly scrollbarGutter?: boolean | undefined
-  /** Makes the content fill the viewport. */
-  readonly fill?: boolean | undefined
-  /** Lets the content shrink below its own width, so it wraps instead of scrolling sideways. On unless `false`. */
-  readonly clampContentMinWidth?: boolean | undefined
-  /** Stops a scroll at an edge from scrolling the page behind. */
-  readonly overscrollContain?: boolean | undefined
-  /**
-   * The `h.div` to draw the root on, for attributes of its own:
-   * `ScrollArea(h, { element: h.div.attr("data-slot", "message-list") })`.
-   */
-  readonly element?: ReturnType<Html.H<Msg>["div"]["attr"]> | undefined
-  /** What scrolls. */
-  readonly children?: C | undefined
-}
-
 /**
- * A scroll container with thin scrollbars that show on hover and while
+ * A box that scrolls, with thin scrollbars that show on hover and while
  * scrolling. Size it with `class`, and pass what scrolls as `children`:
  * `ScrollArea(h, { class: "h-64", children: [h.p("Long text")] })`.
  */
 export const ScrollArea = <Msg, C extends View.Children<Msg> = []>(
   h: Html.H<Msg>,
-  options: ScrollAreaOptions<Msg, C> = {}
+  options: ClassOption & ElementOption<ElementOf<Msg, "div">> & {
+    /** Tells two scroll areas of one view apart. */
+    readonly key?: string | undefined
+    readonly props?: ScrollAreaProps | undefined
+    /** Fades the edges the content overflows. */
+    readonly scrollFade?: boolean | undefined
+    /** Keeps room for the scrollbars beside the content. */
+    readonly scrollbarGutter?: boolean | undefined
+    /** Makes the content fill the box. */
+    readonly fill?: boolean | undefined
+    /** Lets the content wrap instead of scrolling sideways. On unless `false`. */
+    readonly clampContentMinWidth?: boolean | undefined
+    /** Keeps a scroll that reaches an edge from scrolling the page. */
+    readonly overscrollContain?: boolean | undefined
+    readonly children?: C | undefined
+  } = {}
 ) =>
   KitScrollArea(h, {
     key: options.key,
@@ -97,8 +85,8 @@ export const ScrollArea = <Msg, C extends View.Children<Msg> = []>(
               )
               .children(options.children ?? [])
           ),
-        ScrollBar(h, scrollArea, { orientation: "vertical" }),
+        ScrollBar(h, scrollArea),
         ScrollBar(h, scrollArea, { orientation: "horizontal" }),
-        scrollArea.corner(h.div.attr("data-slot", "scroll-area-corner"))
+        scrollArea.corner(styled(h.div, "scroll-area-corner"))
       )
   })

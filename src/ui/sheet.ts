@@ -1,9 +1,8 @@
 import { cn } from "#lib/cn"
-import { type Styleable, styled } from "#lib/element"
+import { type ElementOption, elementOr, type HeadingTag, type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
-import type { DialogTitleElement } from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
@@ -180,13 +179,18 @@ export const SheetFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
 }
 
 /** The heading that names the sheet. An `<h2>` unless `element` is another heading, such as `h.h3`. */
-export const SheetTitle = <Msg>(
+export const SheetTitle = <Msg, E extends Styleable<HeadingTag> = Html.H<Msg>["h2"]>(
   h: Html.H<Msg>,
   sheet: SheetParts,
-  options: ClassOption & { readonly element?: DialogTitleElement<Msg> | undefined } = {}
-) =>
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
   sheet.title(
-    styled(options.element ?? h.h2, "sheet-title", "font-bold font-heading text-xl leading-none", options.class)
+    styled(
+      elementOr(options.element, h.h2),
+      "sheet-title",
+      "font-bold font-heading text-xl leading-none",
+      options.class
+    )
   )
 
 /** The line under the title. Screen readers read it with the title as the sheet opens. */

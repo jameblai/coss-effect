@@ -1,3 +1,4 @@
+import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
@@ -104,7 +105,7 @@ export const Slider = <Msg, C extends View.Children<Msg> = []>(
     view: (slider) => {
       const place = placed[slider.orientation]
       return slider
-        .root(styled(options.element ?? h.div, undefined, "data-[orientation=horizontal]:w-full", options.class))
+        .root((options.element ?? h.div).class(cn("data-[orientation=horizontal]:w-full", options.class)))
         .children(
           (typeof options.children === "function" ? options.children(slider) : options.children) ?? [],
           slider.control(styled(h.div, "slider-control", control, place.control)).children(

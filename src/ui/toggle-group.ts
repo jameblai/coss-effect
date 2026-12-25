@@ -4,7 +4,7 @@ import { Separator } from "#ui/separator"
 import { type ToggleSize, type ToggleVariant, toggleVariants } from "#ui/toggle"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { SeparatorElement, ToggleElement, ToggleGroup } from "effect/ui/kit"
+import type { ToggleElement, ToggleGroup } from "effect/ui/kit"
 
 /** What a kit `ToggleGroup`'s `view` closure receives. */
 export type ToggleGroupParts = Component.Headless.Parts<typeof ToggleGroup>
@@ -116,9 +116,9 @@ export interface ToggleGroupSeparatorOptions {
 
 /** A rule between two items of an outline group: `ToggleGroupSeparator(h)`. */
 export const ToggleGroupSeparator = <Msg>(
-  h: { readonly div: SeparatorElement<Msg> },
+  h: Html.H<Msg>,
   options: ToggleGroupSeparatorOptions = {}
-): SeparatorElement<Msg> =>
+) =>
   Separator<Msg>(h, {
     class: cn(
       "pointer-events-none relative bg-input before:absolute before:inset-0 dark:before:bg-input/32",

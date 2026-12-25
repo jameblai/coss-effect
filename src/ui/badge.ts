@@ -1,5 +1,5 @@
-import { type Styleable, styled } from "#lib/element"
-import type { Html } from "effect/ui/html"
+import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
+import { Html } from "effect/ui/html"
 
 // A popup drawn in the badge stands inside it, as a `[popover]`: its icons are not the badge's.
 const base =
@@ -26,37 +26,20 @@ const variants = {
 export type BadgeVariant = keyof typeof variants
 export type BadgeSize = keyof typeof sizes
 
-export interface BadgeVariantOptions {
+interface VariantOptions extends ClassOption {
   readonly variant?: BadgeVariant | undefined
   readonly size?: BadgeSize | undefined
-  readonly class?: string | undefined
 }
 
-/**
- * The badge's classes, for an element that should look like one. They are
- * joined as written: pass the result through `cn` to let a later class
- * replace an earlier one, as `Badge` does.
- */
-export const badgeVariants = (options: BadgeVariantOptions = {}): string =>
-  [base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class]
-    .filter((part) => part !== undefined && part !== "")
-    .join(" ")
-
-export type BadgeOptions = BadgeVariantOptions
+/** The badge's classes, for an element that should look like one. A `class` is added to them and replaces none. */
+export const badgeVariants = (options: VariantOptions = {}): string =>
+  Html.classNames(base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class)
 
 /**
- * A small label. Chain its content: `Badge(h, { variant: "outline" }).children("New")`.
- * Pass `element` to draw it as another tag: `Badge(h, { element: h.a.attr("href", "/") })`.
- * That element keeps its own attributes and `data-slot`, and its classes come first.
+ * A small label: `Badge(h, { variant: "outline" }).children("New")`. For one
+ * that is a link or a button, pass `element: h.a.attr("href", "/new")`.
  */
-export function Badge<Msg>(h: Html.H<Msg>, options?: BadgeOptions): ReturnType<Html.H<Msg>["span"]["attr"]>
-export function Badge<Msg, E extends Styleable>(
+export const Badge = <Msg, E extends Styleable = Html.H<Msg>["span"]>(
   h: Html.H<Msg>,
-  options: BadgeOptions & { readonly element: E }
-): ReturnType<E["attr"]>
-export function Badge<Msg>(
-  h: Html.H<Msg>,
-  options: BadgeOptions & { readonly element?: Styleable | undefined } = {}
-): unknown {
-  return styled(options.element ?? h.span, "badge", badgeVariants(options))
-}
+  options: VariantOptions & ElementOption<E> = {}
+): ReturnType<E["attr"]> => styled(elementOr(options.element, h.span), "badge", badgeVariants(options))

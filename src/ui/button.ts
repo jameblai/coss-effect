@@ -1,7 +1,8 @@
 import { cn } from "#lib/cn"
+import { type ClassOption, type ElementOption, elementOr, type Styleable } from "#lib/element"
 import { Spinner } from "#ui/spinner"
-import type { Html } from "effect/ui/html"
-import { Button as KitButton, type ButtonElement } from "effect/ui/kit"
+import { Html } from "effect/ui/html"
+import { Button as KitButton, type ButtonElement, type ButtonProps } from "effect/ui/kit"
 
 const base =
   "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border font-medium text-base outline-none transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] pointer-coarse:after:absolute pointer-coarse:after:size-full pointer-coarse:after:min-h-11 pointer-coarse:after:min-w-11 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-64 data-loading:select-none data-loading:text-transparent sm:text-sm [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5 [&_svg]:shrink-0"
@@ -42,90 +43,59 @@ const variants = {
 export type ButtonVariant = keyof typeof variants
 export type ButtonSize = keyof typeof sizes
 
-export interface ButtonVariantOptions {
+interface VariantOptions extends ClassOption {
   readonly variant?: ButtonVariant | undefined
   readonly size?: ButtonSize | undefined
-  readonly class?: string | undefined
 }
 
 /**
  * The button's classes, for an element that should look like one: a link, a
- * kit trigger. They are joined as written: pass the result through `cn` to
- * let a later class replace an earlier one, as `Button` does.
+ * kit trigger. A `class` is added to them and replaces none.
  */
-export const buttonVariants = (options: ButtonVariantOptions = {}): string =>
-  [base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class]
-    .filter((part) => part !== undefined && part !== "")
-    .join(" ")
+export const buttonVariants = (options: VariantOptions = {}): string =>
+  Html.classNames(base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class)
 
-/** An `<a>` builder: what `Button` accepts as `element` to draw a link that looks like a button. */
-export type ButtonLinkElement<Msg, R = never> = Html.Element<Msg, R, Html.EventsOf<"a">, HTMLAnchorElement, "a">
-
-interface ButtonBaseOptions<Msg> extends ButtonVariantOptions {
+/** What `Button` takes beside its `element`. */
+export interface ButtonOptions<Msg> extends VariantOptions {
   /** Shows a spinner over the label and disables the button. */
   readonly loading?: boolean | undefined
   readonly disabled?: boolean | undefined
-  /** `"button"` unless set here or on the element, so the button only submits or resets a form when it says so. */
-  readonly type?: "button" | "submit" | "reset" | undefined
-  /** The message a press sends. A disabled or loading button sends none. */
+  /** `"button"` unless set here or on the `element`. */
+  readonly type?: ButtonProps["type"]
+  /** The message a press sends. */
   readonly onPress?: NoInfer<Msg> | undefined
-}
-
-export interface ButtonOptions<Msg, R = never> extends ButtonBaseOptions<Msg> {
-  /**
-   * The caller's `h.button`, to stack a kit part on it:
-   * `Button(h, { element: dialog.close(h.button), variant: "ghost" })`.
-   * `h.button` when left out. Classes already on it are merged after the
-   * button's own: a later class wins a conflict. A disabled element stays
-   * disabled.
-   */
-  readonly element?: ButtonElement<Msg, R> | undefined
-}
-
-export interface ButtonLinkOptions<Msg, R = never> extends ButtonBaseOptions<Msg> {
-  /**
-   * An `<a>` to draw as a button: `Button(h, { element: h.a.attr("href", "/docs") }).children("Docs")`.
-   * Classes already on it are merged after the button's own: a later class
-   * wins a conflict. `disabled` and `loading` don't stop a link from being
-   * followed: leave its `href` out for that.
-   */
-  readonly element: ButtonLinkElement<Msg, R>
 }
 
 /**
  * A button. Pass the message for a press as `onPress` and chain the label:
- * `Button(h, { variant: "outline", onPress }).children("Save")`. Its classes
- * go in `class` and its form action in `type`, not on the result.
+ * `Button(h, { variant: "outline", onPress }).children("Save")`.
+ *
+ * Pass a kit part as `element` to give it the look,
+ * `Button(h, { element: dialog.close(h.button) })`, or an `h.a` for a link. A
+ * link is followed while it is `disabled` or `loading`: leave its `href` out.
  */
-export function Button<Msg, R = never>(h: Html.H<Msg>, options?: ButtonOptions<Msg, R>): ButtonElement<Msg, R>
-export function Button<Msg, R = never>(h: Html.H<Msg>, options: ButtonLinkOptions<Msg, R>): ButtonLinkElement<Msg, R>
-export function Button<Msg, R = never>(
+export const Button = <Msg, E extends Styleable<"button" | "a"> = Html.H<Msg>["button"]>(
   h: Html.H<Msg>,
-  options: ButtonOptions<Msg, R> | ButtonLinkOptions<Msg, R> = {}
-): ButtonElement<Msg, R> | ButtonLinkElement<Msg, R> {
-  const loading = options.loading === true
-  const disabled = loading || options.disabled === true
-  const link = options.element?.tag === "a"
-  const element = (options.element ?? h.button) as ButtonElement<Msg, R>
+  options: ButtonOptions<Msg> & ElementOption<E> = {}
+): ReturnType<E["attr"]> => {
+  const element = elementOr(options.element, h.button)
   const own = element.elementAttrs
-  const styledElement = element.attrs({
+  const loading = options.loading === true
+  const disabled = loading || options.disabled === true || own["disabled"] !== undefined
+  const styledElement = element.attr("data-slot", own["data-slot"] ?? "button").attrs({
     class: cn(buttonVariants(options), own["class"]),
-    "data-loading": loading ? "" : undefined,
-    "data-slot": own["data-slot"] ?? "button"
+    "data-loading": loading ? "" : undefined
   })
-  const styledButton = link
+  const button = element.tag === "a"
     ? disabled || options.onPress === undefined ? styledElement : styledElement.on("click", options.onPress)
-    : KitButton<Msg, R>(h, {
+    : KitButton(h, {
       element: styledElement,
       onPress: options.onPress,
-      props: {
-        disabled: disabled || own["disabled"] !== undefined,
-        type: options.type ?? (own["type"] as ButtonOptions<Msg>["type"])
-      }
+      props: { disabled, type: options.type ?? (own["type"] as ButtonProps["type"]) }
     })
-  if (!loading) return styledButton
+  if (!loading) return button
   // After the caller's label, so an avatar or a badge in it doesn't cover the spinner.
-  return styledButton.forward((node) =>
+  return button.forward((node: ButtonElement<Msg>) =>
     node.children(Spinner(h, { class: "pointer-events-none absolute" }).attr("data-slot", "button-loading-indicator"))
   )
 }

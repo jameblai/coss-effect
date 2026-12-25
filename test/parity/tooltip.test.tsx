@@ -2,7 +2,7 @@ import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { Group, GroupSeparator, groupVariants } from "#ui/group"
 import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
-import { TooltipContent, tooltipDefaults, TooltipPopup, type TooltipPopupOptions, TooltipTrigger } from "#ui/tooltip"
+import { TooltipContent, tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import {
@@ -38,14 +38,16 @@ const frame = "flex h-96 items-center justify-center"
 const root = document.documentElement
 afterEach(() => root.classList.remove("dark"))
 
+type PopupOptions = NonNullable<Parameters<typeof TooltipPopup<never>>[2]>
+
 interface Case {
   readonly frame?: string
   /** coss's `TooltipPopup` props. */
   readonly popup?: Record<string, unknown>
   /** The kit's placement props, beside `open` and `sideOffset`. */
   readonly props?: Partial<TooltipProps>
-  readonly options?: TooltipPopupOptions<never>
-  readonly element?: ((h: Html.H<never>) => NonNullable<TooltipPopupOptions<never>["element"]>) | undefined
+  readonly options?: PopupOptions
+  readonly element?: ((h: Html.H<never>) => NonNullable<PopupOptions["element"]>) | undefined
   readonly text?: string
   readonly interact?: (body: HTMLElement) => Promise<void>
 }

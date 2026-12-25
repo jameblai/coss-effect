@@ -123,12 +123,10 @@ export const InputGroupAddon = <Msg>(
 
 /** Muted text in an addon, such as a protocol, a domain or a unit. */
 export const InputGroupText = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
-  styled(
-    h.span,
-    undefined,
+  h.span.class(cn(
     "flex items-center gap-2 truncate text-muted-foreground in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4.5 sm:in-[[data-slot=input-group]:has([data-slot=input-control],[data-slot=textarea-control])]:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:-mx-0.5",
     options.class
-  )
+  ))
 
 /** The input of an `InputGroup`: an `Input` without its own frame. Takes `Input`'s options. */
 export const InputGroupInput = <Msg, R = never>(

@@ -1,26 +1,23 @@
-import { styled } from "#lib/element"
+import { type ClassOption, type ElementOption, styled } from "#lib/element"
+import type { Html } from "effect/ui/html"
 import { Separator as KitSeparator, type SeparatorElement, type SeparatorProps } from "effect/ui/kit"
 
 const base =
   "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:not-[[class^='h-']]:not-[[class*='_h-']]:self-stretch"
 
-export interface SeparatorOptions<Msg, R = never> {
-  readonly class?: string | undefined
-  /** `orientation`: `"horizontal"` unless set. A vertical one stretches to the height of its row. */
+export interface SeparatorOptions<Msg, R = never> extends ClassOption, ElementOption<SeparatorElement<Msg, R>> {
   readonly props?: SeparatorProps | undefined
-  /** The caller's `h.div`, to stack a part on it. */
-  readonly element?: SeparatorElement<Msg, R> | undefined
 }
 
 /**
- * A thin rule between sections. Horizontal unless
- * `Separator(h, { props: { orientation: "vertical" } })`.
+ * A thin rule between sections: `Separator(h)`. A vertical one,
+ * `Separator(h, { props: { orientation: "vertical" } })`, takes the height of
+ * the row it sits in.
  */
-export const Separator = <Msg, R = never>(
-  h: { readonly div: SeparatorElement<Msg> },
-  options: SeparatorOptions<Msg, R> = {}
-): SeparatorElement<Msg, R> =>
-  KitSeparator<Msg, R>(h, {
-    element: styled(options.element ?? (h.div as SeparatorElement<Msg, R>), "separator", base, options.class),
-    props: options.props
-  })
+export const Separator = <Msg, R = never>(h: Html.H<Msg>, options: SeparatorOptions<Msg, R> = {}) =>
+  styled(
+    KitSeparator<Msg, R>(h, { element: options.element, props: options.props }),
+    "separator",
+    base,
+    options.class
+  )

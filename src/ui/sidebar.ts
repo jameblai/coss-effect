@@ -447,7 +447,7 @@ export const Sidebar = <Msg>(
 }
 
 /** The options of a `SidebarTrigger`. */
-export interface SidebarTriggerOptions<Msg> extends Omit<ButtonOptions<Msg>, "element"> {
+export interface SidebarTriggerOptions<Msg> extends ButtonOptions<Msg> {
   /** The caller's `h.button`, to give it attributes or stack a part on it. */
   readonly element?: ButtonBuilder<Msg> | undefined
 }

@@ -1,4 +1,4 @@
-import { ScrollArea, type ScrollAreaOptions, ScrollBar } from "#ui/scroll-area"
+import { ScrollArea, ScrollBar } from "#ui/scroll-area"
 import {
   ScrollArea as CossScrollArea,
   ScrollAreaPrimitive as CossScrollAreaPrimitive,
@@ -218,7 +218,12 @@ describe("scroll-area", () => {
       const result = await parity({
         reference: <CossScrollArea className="h-64 max-w-80" {...props}>{coss}</CossScrollArea>,
         effect: (h) =>
-          ScrollArea(h, { class: "h-64 max-w-80", ...props, children: [children(h)] } as ScrollAreaOptions<never, any>)
+          ScrollArea(
+            h,
+            { class: "h-64 max-w-80", ...props, children: [children(h)] } as Parameters<
+              typeof ScrollArea<never, any>
+            >[1]
+          )
       })
       expectSame(result)
     })

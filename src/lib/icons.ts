@@ -1,12 +1,7 @@
+import type { ClassOption } from "#lib/element"
 import type { Html } from "effect/ui/html"
 
-/**
- * The icons the components draw, as inline SVG with the markup of
- * lucide-react 0.555 (ISC License, Copyright (c) Lucide Contributors):
- * a 24px stroked `<svg class="lucide lucide-<name>" aria-hidden="true">`.
- * Size and colour come from classes: `XIcon(h, { class: "size-4" })`.
- */
-
+/** The shapes of an icon: `[["path", { d: "M20 6 9 17l-5-5" }]]`. */
 export type IconNode = ReadonlyArray<
   readonly [
     tag: "path" | "circle" | "rect" | "line" | "polyline" | "polygon" | "ellipse",
@@ -14,12 +9,11 @@ export type IconNode = ReadonlyArray<
   ]
 >
 
-export interface IconOptions {
-  readonly class?: string | undefined
-}
-
-/** One icon from its lucide name and nodes. The exported icons below are this, applied. */
-export const Icon = <Msg>(h: Html.H<Msg>, name: string, nodes: IconNode, options: IconOptions = {}) =>
+/**
+ * An icon in lucide's style, from its name and shapes: a 24px stroked `<svg>`,
+ * hidden from screen readers. Size and colour it with `class`.
+ */
+export const Icon = <Msg>(h: Html.H<Msg>, name: string, nodes: IconNode, options: ClassOption = {}) =>
   h.svg
     .attrs({
       xmlns: "http://www.w3.org/2000/svg",
@@ -36,165 +30,99 @@ export const Icon = <Msg>(h: Html.H<Msg>, name: string, nodes: IconNode, options
     .attr("aria-hidden", "true")
     .children(nodes.map(([tag, attributes]) => h[tag].attrs(attributes)))
 
-const arrowDownNodes: IconNode = [
+const icon = (name: string, nodes: IconNode) => <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
+  Icon(h, name, nodes, options)
+
+// The shapes below are from lucide 0.555 (ISC License, Copyright (c) Lucide Contributors).
+
+export const ArrowDownIcon = icon("arrow-down", [
   ["path", { d: "M12 5v14" }],
   ["path", { d: "m19 12-7 7-7-7" }]
-]
+])
 
-export const ArrowDownIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "arrow-down", arrowDownNodes, options)
-
-const checkNodes: IconNode = [
+export const CheckIcon = icon("check", [
   ["path", { d: "M20 6 9 17l-5-5" }]
-]
+])
 
-export const CheckIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "check", checkNodes, options)
-
-const chevronDownNodes: IconNode = [
+export const ChevronDownIcon = icon("chevron-down", [
   ["path", { d: "m6 9 6 6 6-6" }]
-]
+])
 
-export const ChevronDownIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "chevron-down", chevronDownNodes, options)
-
-const chevronLeftNodes: IconNode = [
+export const ChevronLeftIcon = icon("chevron-left", [
   ["path", { d: "m15 18-6-6 6-6" }]
-]
+])
 
-export const ChevronLeftIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "chevron-left", chevronLeftNodes, options)
-
-const chevronRightNodes: IconNode = [
+export const ChevronRightIcon = icon("chevron-right", [
   ["path", { d: "m9 18 6-6-6-6" }]
-]
+])
 
-export const ChevronRightIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "chevron-right", chevronRightNodes, options)
-
-const chevronUpNodes: IconNode = [
+export const ChevronUpIcon = icon("chevron-up", [
   ["path", { d: "m18 15-6-6-6 6" }]
-]
+])
 
-export const ChevronUpIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "chevron-up", chevronUpNodes, options)
-
-const chevronsUpDownNodes: IconNode = [
+export const ChevronsUpDownIcon = icon("chevrons-up-down", [
   ["path", { d: "m7 15 5 5 5-5" }],
   ["path", { d: "m7 9 5-5 5 5" }]
-]
+])
 
-export const ChevronsUpDownIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "chevrons-up-down", chevronsUpDownNodes, options)
-
-const circleAlertNodes: IconNode = [
+export const CircleAlertIcon = icon("circle-alert", [
   ["circle", { cx: "12", cy: "12", r: "10" }],
   ["line", { "x1": "12", "x2": "12", "y1": "8", "y2": "12" }],
   ["line", { "x1": "12", "x2": "12.01", "y1": "16", "y2": "16" }]
-]
+])
 
-export const CircleAlertIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "circle-alert", circleAlertNodes, options)
-
-const circleCheckNodes: IconNode = [
+export const CircleCheckIcon = icon("circle-check", [
   ["circle", { cx: "12", cy: "12", r: "10" }],
   ["path", { d: "m9 12 2 2 4-4" }]
-]
+])
 
-export const CircleCheckIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "circle-check", circleCheckNodes, options)
-
-const cornerDownLeftNodes: IconNode = [
+export const CornerDownLeftIcon = icon("corner-down-left", [
   ["path", { d: "M20 4v7a4 4 0 0 1-4 4H4" }],
   ["path", { d: "m9 10-5 5 5 5" }]
-]
+])
 
-export const CornerDownLeftIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "corner-down-left", cornerDownLeftNodes, options)
-
-const cornerDownRightNodes: IconNode = [
-  ["path", { d: "m15 10 5 5-5 5" }],
-  ["path", { d: "M4 4v7a4 4 0 0 0 4 4h12" }]
-]
-
-export const CornerDownRightIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "corner-down-right", cornerDownRightNodes, options)
-
-const ellipsisNodes: IconNode = [
+export const EllipsisIcon = icon("ellipsis", [
   ["circle", { cx: "12", cy: "12", r: "1" }],
   ["circle", { cx: "19", cy: "12", r: "1" }],
   ["circle", { cx: "5", cy: "12", r: "1" }]
-]
+])
 
-export const EllipsisIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "ellipsis", ellipsisNodes, options)
-
-const infoNodes: IconNode = [
+export const InfoIcon = icon("info", [
   ["circle", { cx: "12", cy: "12", r: "10" }],
   ["path", { d: "M12 16v-4" }],
   ["path", { d: "M12 8h.01" }]
-]
+])
 
-export const InfoIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "info", infoNodes, options)
-
-const loaderCircleNodes: IconNode = [
+export const LoaderCircleIcon = icon("loader-circle", [
   ["path", { d: "M21 12a9 9 0 1 1-6.219-8.56" }]
-]
+])
 
-export const LoaderCircleIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "loader-circle", loaderCircleNodes, options)
-
-const minusNodes: IconNode = [
+export const MinusIcon = icon("minus", [
   ["path", { d: "M5 12h14" }]
-]
+])
 
-export const MinusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "minus", minusNodes, options)
-
-const panelLeftNodes: IconNode = [
+export const PanelLeftIcon = icon("panel-left", [
   ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }],
   ["path", { d: "M9 3v18" }]
-]
+])
 
-export const PanelLeftIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "panel-left", panelLeftNodes, options)
-
-const plusNodes: IconNode = [
+export const PlusIcon = icon("plus", [
   ["path", { d: "M5 12h14" }],
   ["path", { d: "M12 5v14" }]
-]
+])
 
-export const PlusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "plus", plusNodes, options)
-
-const searchNodes: IconNode = [
+export const SearchIcon = icon("search", [
   ["path", { d: "m21 21-4.34-4.34" }],
   ["circle", { cx: "11", cy: "11", r: "8" }]
-]
+])
 
-export const SearchIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "search", searchNodes, options)
-
-const smilePlusNodes: IconNode = [
-  ["path", { d: "M22 11v1a10 10 0 1 1-9-10" }],
-  ["path", { d: "M8 14s1.5 2 4 2 4-2 4-2" }],
-  ["line", { "x1": "9", "x2": "9.01", "y1": "9", "y2": "9" }],
-  ["line", { "x1": "15", "x2": "15.01", "y1": "9", "y2": "9" }],
-  ["path", { d: "M16 5h6" }],
-  ["path", { d: "M19 2v6" }]
-]
-
-export const SmilePlusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "smile-plus", smilePlusNodes, options)
-
-const triangleAlertNodes: IconNode = [
+export const TriangleAlertIcon = icon("triangle-alert", [
   ["path", { d: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" }],
   ["path", { d: "M12 9v4" }],
   ["path", { d: "M12 17h.01" }]
-]
+])
 
-export const TriangleAlertIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "triangle-alert", triangleAlertNodes, options)
-
-const xNodes: IconNode = [
+export const XIcon = icon("x", [
   ["path", { d: "M18 6 6 18" }],
   ["path", { d: "m6 6 12 12" }]
-]
-
-export const XIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "x", xNodes, options)
+])

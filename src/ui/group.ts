@@ -2,7 +2,6 @@ import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { Separator, type SeparatorOptions } from "#ui/separator"
 import type { Html } from "effect/ui/html"
-import type { SeparatorElement } from "effect/ui/kit"
 
 const base =
   "flex w-fit *:focus-visible:z-1 has-[>[data-slot=group]]:gap-2 *:has-focus-visible:z-1 dark:*:[[data-slot=separator]:has(~button:hover):not(:has(~[data-slot=separator]~[data-slot]:hover)),[data-slot=separator]:has(~[data-slot][data-pressed]):not(:has(~[data-slot=separator]~[data-slot][data-pressed]))]:before:bg-input/64 dark:*:[button:hover~[data-slot=separator]:not([data-slot]:hover~[data-slot=separator]~[data-slot=separator]),[data-slot][data-pressed]~[data-slot=separator]:not([data-slot][data-pressed]~[data-slot=separator]~[data-slot=separator])]:before:bg-input/64"
@@ -99,9 +98,9 @@ const besideControl =
  * `GroupSeparator(h, { props: { orientation: "horizontal" } })`.
  */
 export const GroupSeparator = <Msg, R = never>(
-  h: { readonly div: SeparatorElement<Msg> },
+  h: Html.H<Msg>,
   options: SeparatorOptions<Msg, R> = {}
-): SeparatorElement<Msg, R> =>
+) =>
   Separator<Msg, R>(h, {
     element: options.element,
     class: cn(groupSeparatorClasses, besideControl, options.class),

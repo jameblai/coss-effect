@@ -1,7 +1,6 @@
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
+import { type ElementOption, elementOr, type HeadingTag, type Styleable, styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
-import type { DialogTitleElement } from "#ui/dialog"
 import type { Html } from "effect/ui/html"
 import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
 
@@ -123,13 +122,18 @@ export const AlertDialogFooter = <Msg>(h: Html.H<Msg>, options: AlertDialogFoote
 }
 
 /** The heading that asks the question. An `<h2>` unless `element` is another heading, such as `h.h3`. */
-export const AlertDialogTitle = <Msg>(
+export const AlertDialogTitle = <Msg, E extends Styleable<HeadingTag> = Html.H<Msg>["h2"]>(
   h: Html.H<Msg>,
   alertDialog: AlertDialogParts,
-  options: ClassOption & { readonly element?: DialogTitleElement<Msg> | undefined } = {}
-) =>
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
   alertDialog.title(
-    styled(options.element ?? h.h2, "alert-dialog-title", "font-bold font-heading text-xl leading-none", options.class)
+    styled(
+      elementOr(options.element, h.h2),
+      "alert-dialog-title",
+      "font-bold font-heading text-xl leading-none",
+      options.class
+    )
   )
 
 /** What the answer leads to, under the title. Screen readers read it with the title as the alert dialog opens. */

@@ -39,7 +39,7 @@ Only the component library is in scope: no docs site, no CLI, no registry.
 ```text
 src/ui/<slug>.ts             THE PRODUCT: one file per coss ui component, same slug
 src/lib/cn.ts                cn(): joins classes, tailwind-merge resolves conflicts
-src/lib/element.ts           styled(): data-slot + merged classes on a builder
+src/lib/element.ts           styled(): data-slot + merged classes; the types of `class` and `element`
 src/lib/icons.ts             the lucide icons the components draw, as inline SVG
 src/lib/popup.ts             what every popup shown in the top layer needs
 src/lib/composer-*.ts        the composer's document model and editor
@@ -258,22 +258,22 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
 ### Typing notes
 
 - `h: Html.H<Msg>` from `effect/ui/html`. Builders are immutable: every
-  method returns a copy. `.class("a b")` appends, `.attr(name, value | undefined)`,
+  method returns a copy. `.class("a b")` appends and leaves the attribute out
+  when there is nothing to write, `.attr(name, value | undefined)`,
   `.attrs({...})`, `.style({...})` replaces the whole inline style,
   `.on("click", message)`, `.children(...)` appends, `.forward(fn)`.
 - `styled(element, slot, ...classes)` puts classes already on `element`
-  first, unmerged, then the component's joined with `cn`; `slot` may be
-  `undefined`. Type an `element` option as `E extends Styleable` (from
-  `#lib/element`) and return `ReturnType<E["attr"]>`. A bare `h.div` is a
-  callable shorthand: never declare `Html.H<Msg>["div"]` as a return type,
-  write `ReturnType<Html.H<Msg>["div"]["attr"]>`.
+  first, unmerged, then the component's joined with `cn`. A `data-slot`
+  already on `element` stays. An element coss gives no slot takes
+  `.class(cn(...))` instead.
+- What a helper with a type parameter `E` chains on the caller's element is
+  typed `any` inside its body: the written return type gives the caller the
+  type back (see Code style, The `element` option).
 - Three React compositions, three Effect spellings:
   coss `<Badge render={<a className="x" />}>` is `Badge(h, { element: h.a.class("x") })`;
   coss `<Primitive className="x" render={<Button />}>` is
   `Button(h, { element: part, class: "x" })`; coss `<GroupText render={<Label />}>`
   is the inner helper with the outer classes as its `class`.
-- `.class(cn(undefined))` writes `class=""`: use `.attr("class", value)` when
-  the class may be absent, or `styled`.
 - A `forward` set on a builder before it goes into a part runs after the
   part's own writes; one chained after the part runs before them. The last
   `.forward` set is the outermost markup. To put a child after the caller's
@@ -284,9 +284,86 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
 - Two instances of one headless kit component in one view each need a `key`.
 - `buttonVariants(...)` returns the classes joined as written. `Button`
   merges through `cn`, the classes on its `element` last.
-- JSDoc on every export a user would wonder about: one or two plain
-  sentences on what it is and how to call it. Never mention React, Base UI or
-  "the reference" in `src/`. No narrating comments.
+
+## Code style
+
+The bar is effectcn: a file someone drops into their repository and reads
+once. `badge`, `card`, `button`, `separator`, `dialog`, `tooltip` and
+`scroll-area` are the models, one of each shape above.
+
+**Order of a file.** Imports, as `pnpm lint-fix` sorts them; the `*Parts`
+types; class constants and the types read off them; exports in coss's order;
+coss's second names in one `export { DialogPopup as DialogContent }` at the
+end, without JSDoc. A constant or a private helper that one export uses stands
+right above it.
+
+**Functions.** Every export is a `const` arrow, never an overloaded
+`function`. `h: Html.H<Msg>` comes first, then the kit's parts, named after the
+component in full (`dialog`), then `options`. Type parameters are `Msg`, then
+`R`, `C` (children) or `E` (element). The return type is inferred, and written
+only with `E` and as `string` on a `<name>Variants`. No `as` in a port, but for `as const` and a string read off
+`elementAttrs`.
+
+**Options.** Inline in the signature, on top of `ClassOption` from
+`#lib/element`, and `= {}` unless one is required:
+
+```ts
+options: ClassOption & { readonly variant?: "default" | "bare" | undefined } = {}
+```
+
+An `interface` is for options that two functions take, exported only when
+another file imports it. Exported types are the `*Parts` and the keys of the
+lookup objects (`export type BadgeSize = keyof typeof sizes`). Read an option
+where it is used: `options.size ?? "default"`, `options.loading === true`, and
+`options.scrollFade !== false` for one that is on by default. A `const` is for
+one read twice.
+
+**The `element` option.** `ElementOption<...>` from `#lib/element`, in one of
+three spellings:
+
+```ts
+// The helper returns the caller's element: E, and the return type written out.
+export const Badge = <Msg, E extends Styleable = Html.H<Msg>["span"]>(
+  h: Html.H<Msg>,
+  options: VariantOptions & ElementOption<E> = {}
+): ReturnType<E["attr"]> => styled(elementOr(options.element, h.span), "badge", badgeVariants(options))
+
+// It draws the element inside what it returns: ElementOf, and `??`.
+options: ClassOption & ElementOption<ElementOf<Msg, "div">> = {}
+styled(options.element ?? h.div, "tooltip-popup", "...", options.class)
+
+// It wraps a kit view function with one tag: the kit's own type and `R`, passed on as it is.
+options: ClassOption & ElementOption<SeparatorElement<Msg, R>> = {}
+styled(KitSeparator<Msg, R>(h, { element: options.element, props: options.props }), "separator", base, options.class)
+```
+
+The default of `E` and the second argument of `elementOr` are the same tag. A
+part that takes only some tags says which: `E extends Styleable<"button" | "a">`,
+`Styleable<HeadingTag>`. `ElementOf<Msg, Html.ContainerTag>` is any tag that
+holds children.
+
+**Classes.** Coss's string stands in the call that uses it. It is a constant
+when it is used twice, needs a comment, or a variant function takes it: `base`, then one lookup
+object `as const` per option, named in the plural (`sizes`, `variants`). Every
+element with a `data-slot` is written with `styled`, `options.class` last. `cn`
+is for classes that can conflict: fixed ones go in `.class("...")`. A
+`<name>Variants` function joins with `Html.classNames`, as coss's does, and the
+component merges.
+
+**JSDoc.** On an export whose name doesn't say it all: what it is, how to call
+it, and the one thing a caller would get wrong, in at most two short
+paragraphs. Plain present tense, one example in backticks where the call isn't
+obvious. A title, a description or a second name needs none. An option gets a
+line when its name and type leave a question (its default, its unit). Never
+React, Base UI, coss, the tests, "the design's source" or what the code was.
+A `//` comment says why a line is there, never what it does.
+
+**Fat.** Take out: an option no test or component uses; an interface, alias
+or helper used once; an option set to what the kit defaults to; a check for
+what the types exclude; a copy of a type or function the kit, `Html` or
+`#lib` exports; the same advice in the JSDoc of two parts. When parts differ
+only in slot and classes, five or more come from one private arrow, as
+`cardPart` in `src/ui/card.ts`; fewer are written out.
 
 ## The parity test: `test/parity/<slug>.test.tsx`
 
@@ -399,6 +476,8 @@ only when `getAnimations()` is empty. Don't sample frames.
 - `classes.test.ts` counts every quoted string of coss's source, attribute
   names included: an attribute the port doesn't write is recorded in
   `adapted/<slug>.json` like a class.
+  It finds a string in a comment of the port too, so a shorter JSDoc can
+  uncover one: record it, and don't word a comment to hold it.
 - Console output of a passing browser test: `--silent=false --reporter=verbose`.
 
 ## Checking

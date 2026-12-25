@@ -1,4 +1,4 @@
-import { styled } from "#lib/element"
+import { cn } from "#lib/cn"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { CheckboxGroup } from "effect/ui/kit"
@@ -25,4 +25,4 @@ export const CheckboxGroupRoot = <Msg>(
   h: Html.H<Msg>,
   checkboxGroup: CheckboxGroupParts,
   options: CheckboxGroupRootOptions = {}
-) => checkboxGroup.root(styled(h.div, undefined, "flex flex-col items-start gap-3", options.class))
+) => checkboxGroup.root(h.div.class(cn("flex flex-col items-start gap-3", options.class)))

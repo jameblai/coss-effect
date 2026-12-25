@@ -1,6 +1,5 @@
 import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
-import type { ButtonLinkElement } from "#ui/button"
+import { type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import {
   segmentedControlIndicatorSurfaceClassName,
   segmentedControlItemLayoutClassName,
@@ -9,7 +8,7 @@ import {
 } from "#ui/segmented-control"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { ButtonElement, Tabs } from "effect/ui/kit"
+import type { Tabs } from "effect/ui/kit"
 
 /** What a kit `Tabs`'s `view` closure receives. */
 export type TabsParts = Component.Headless.Parts<typeof Tabs>
@@ -89,24 +88,14 @@ export interface TabsTabOptions extends ClassOption {
  * another part to stack the tab on: `element: TooltipTrigger(h, tooltip)`, as
  * `TabsList` shows.
  */
-export function TabsTab<Msg, R = never>(
+export const TabsTab = <Msg, E extends Styleable<"button" | "a"> = Html.H<Msg>["button"]>(
   h: Html.H<Msg>,
   tabs: TabsParts,
-  options: TabsTabOptions & { readonly element?: ButtonElement<Msg, R> | undefined }
-): ButtonElement<Msg, R>
-export function TabsTab<Msg, R = never>(
-  h: Html.H<Msg>,
-  tabs: TabsParts,
-  options: TabsTabOptions & { readonly element: ButtonLinkElement<Msg, R> }
-): ButtonLinkElement<Msg, R>
-export function TabsTab<Msg, R = never>(
-  h: Html.H<Msg>,
-  tabs: TabsParts,
-  options: TabsTabOptions & { readonly element?: ButtonElement<Msg, R> | ButtonLinkElement<Msg, R> | undefined }
-): ButtonElement<Msg, R> | ButtonLinkElement<Msg, R> {
-  return tabs.tab({
+  options: TabsTabOptions & ElementOption<E>
+): ReturnType<E["attr"]> =>
+  tabs.tab({
     element: styled(
-      (options.element ?? h.button) as ButtonElement<Msg, R>,
+      elementOr(options.element, h.button),
       "tabs-tab",
       "relative flex shrink-0 grow cursor-pointer items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium text-base outline-none transition-[color,background-color,box-shadow] hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-[orientation=vertical]:w-full data-[orientation=vertical]:justify-start data-active:text-foreground data-disabled:opacity-64 sm:text-sm",
       segmentedControlItemLayoutClassName,
@@ -115,7 +104,6 @@ export function TabsTab<Msg, R = never>(
     ),
     value: options.value
   })
-}
 
 /**
  * The content of one tab. `undefined` while its tab isn't active, unless it is

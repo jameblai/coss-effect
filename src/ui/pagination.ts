@@ -1,5 +1,5 @@
 import { cn } from "#lib/cn"
-import { type Styleable, styled } from "#lib/element"
+import type { Styleable } from "#lib/element"
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from "#lib/icons"
 import { type ButtonSize, buttonVariants } from "#ui/button"
 import type { Html } from "effect/ui/html"
@@ -38,13 +38,11 @@ const paginationLink = <Msg>(h: Html.H<Msg>, options: CustomLinkOptions): Return
   // Whatever its tag, the caller's element only takes attributes and children. It keeps its own look,
   // so the button classes are for the link drawn here.
   const link = options.element === undefined
-    ? styled(
-      h.a,
-      undefined,
+    ? h.a.class(cn(
       buttonVariants({ size: options.size ?? "icon", variant: options.isActive === true ? "outline" : "ghost" }),
       options.class
-    )
-    : styled(options.element as Html.H<Msg>["a"], undefined, options.class)
+    ))
+    : (options.element as Html.H<Msg>["a"]).class(cn(options.class))
   return link.attrs({
     "aria-current": options.isActive === true ? "page" : undefined,
     "data-active": options.isActive === undefined ? undefined : String(options.isActive),
