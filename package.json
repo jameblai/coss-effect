@@ -12,6 +12,8 @@
     "docs:build": "vite build docs",
     "docs:preview": "vite preview docs",
     "docs:look": "node scripts/look.mjs",
+    "docs:plan": "alchemy plan --stage production",
+    "docs:deploy": "alchemy deploy --stage production",
     "reference": "node scripts/reference.mjs"
   },
   "dependencies": {
@@ -19,9 +21,11 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@alchemy.run/cloudflare": "2.0.0-beta.88",
     "@base-ui/react": "1.9.0",
     "@coss/ui": "github:cosscom/ui#30e2d2bc4fdfa71087dd9d14cb309323023e7fd2&path:/packages/ui",
     "@daypicker/react": "^10.0.3",
+    "@effect/platform-node": "4.2.2",
     "@effect/tsgo": "^0.79.0",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/react-table": "9.3.1",
@@ -29,6 +33,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitest/browser-playwright": "^5.1.2",
+    "alchemy": "2.0.0-beta.88",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",

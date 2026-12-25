@@ -3,3 +3,5 @@ dist
 reference
 .DS_Store
 __shots__
+.alchemy
+.env*

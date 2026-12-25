@@ -3,3 +3,4 @@ minimumReleaseAgeExclude:
 
 allowBuilds:
   dprint: false
+  workerd: true
