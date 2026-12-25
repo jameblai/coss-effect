@@ -1,1 +1,4 @@
-{}
+{
+  "p-context-menu-8 open": "The kit centres a popup whose width isn't a whole number of pixels up to a pixel aside, as test/parity/context-menu.test.tsx pins.",
+  "p-field-5": "It prints what `Validation` says about the value, as this library has no `ValidityState` of the browser to print."
+}

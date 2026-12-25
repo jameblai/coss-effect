@@ -46,7 +46,9 @@ export const ComponentPreview = Html.component({
               "flex h-[450px] w-full justify-center overflow-y-auto p-10 data-[align=start]:items-start data-[align=end]:items-end data-[align=center]:items-center max-sm:px-6"
             )
             .attr("data-align", h.props.align ?? "center")
-            .children(h.div.attr("data-slot", "preview").children(h.slots.example))
+            .children( // An example's placeholder link (`#settings`) leaves the page where it is.
+              h.div.attrs({ "data-slot": "preview", "data-scroll": "false" }).children(h.slots.example)
+            )
         ),
         h.div
           .class(

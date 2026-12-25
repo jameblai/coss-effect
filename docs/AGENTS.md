@@ -13,7 +13,7 @@ coss's docs are in `reference/apps/ui`, which `pnpm reference` fetches once.
 content/<group>/<slug>.md       a page, at coss's address: components/kbd.md is /docs/components/kbd
 content/<group>/meta.json       the group's title and the order of its pages
 src/particles/p-<slug>-<n>.ts   an example, under coss's name for it
-src/snippets/<slug>.ts          the TypeScript a page shows outside an example
+src/snippets/<slug>.ts          the TypeScript a page shows outside an example (a second file is <slug>-<part>.ts)
 src/components/                 the chrome; PageContent.ts draws each Markdown element
 src/lib/elements.ts             the elements a page can use, with their attributes
 src/lib/example.ts              what a particle exports, and the component each is drawn in
@@ -58,7 +58,10 @@ models. The steps, in order:
    left. Look at the sections at 1440 light and 390 dark at least. Open what
    opens inside a popup, or on a hover, yourself: no picture covers it.
    _Every difference is text that had to change, or in your report._
-7. **Finish:** `pnpm lint-fix`, `pnpm typecheck && pnpm lint`, `pnpm docs:build`.
+7. **Finish:** format your own files only (`pnpm exec oxlint --fix <files>`, then
+   `pnpm exec dprint fmt <files>`: `pnpm lint-fix` rewrites the files other
+   porters have open), then `pnpm typecheck && pnpm lint` and `pnpm docs:build`.
+   _Neither names a file of yours._
 
 Other pages are being ported at the same time, three at once. Run the tests for
 your page only, and leave the whole suite to whoever coordinates. An error in a
@@ -72,6 +75,11 @@ page's and it isn't there yet, write it as you would your own.
 behaviour test, and run both. In any other component, in `src/lib`, or in the
 site itself, leave the file alone and report what is wrong, where, and what
 shows it.
+
+**What the comparison doesn't open.** It presses the first thing that opens on a
+click. What opens on a hover, on typing or from a second trigger, and what a
+form shows after an invalid submit, is yours to open and look at beside coss's
+live page: a short Playwright script in the scratch folder does it.
 
 **What it costs.** A static example is one expression: the eighteen of `button`
 took less than one dialog. One with state is 30 to 150 lines, and most of the
@@ -109,6 +117,7 @@ The pages are also drawn on the server, so `init` and `view` never read
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | `defaultOpen`, `defaultValue={["3"]}`, `useState` | a field of the Model, with that value in `init`                                               |
 | `defaultValue` on a text field                    | the `value` attribute, and no message for each key: `p-dialog-1`                              |
+| `defaultValue` on a textarea                      | `props: { value }` and `onUpdate`: a `value` attribute leaves a textarea empty                |
 | `value` and `onChange`                            | `props: { value }` and `onUpdate`: `p-dialog-4`                                               |
 | a form that does nothing                          | `Form`, whose `Submitted` stores the values and closes or answers                             |
 | a button without a handler                        | a button without `onPress`. In a popup, the part that closes it, as `element`: `p-dialog-5`   |
@@ -144,7 +153,7 @@ with `mount()` from `test/support/mount.ts`, use it as a reader would, with
 `userEvent` and `page.getByRole`, and assert what they see. One case for each
 example with state, for what that example is there to show (the nested dialog
 closes first), named after it: `p-dialog-3: Escape closes the nested dialog first`.
-Names in `getByRole` match whole. Don't repeat what `test/behavior/<slug>.test.ts`
+Names in `getByRole` match whole, and so does the text in `toHaveTextContent`. Don't repeat what `test/behavior/<slug>.test.ts`
 covers.
 
 ## A page
@@ -190,6 +199,7 @@ Each stands on a line of its own.
   `meta.className` in `reference/apps/ui/registry/registry-particles.ts`, and
   `align` the `align` of coss's page (`start`, `end`, or none). A `className` on
   coss's page is left out: it matches nothing there.
+  The `class` goes with the particle: a page that shows another page's repeats it.
 - `::Installation{name="kbd"}`: the installation tabs. For a page about several
   components, `name="calendar popover button"`.
 - `::Snippet{name="kbd#single-key"}`: a region of `src/snippets/kbd.ts`, or the
