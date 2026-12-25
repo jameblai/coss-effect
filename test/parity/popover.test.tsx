@@ -355,7 +355,7 @@ describe("popover", () => {
                             })
                           )
                       }),
-                      Button(h, { type: "submit" }).children("Send feedback")
+                      Button(h, { props: { type: "submit" } }).children("Send feedback")
                     )
                 })
               )
@@ -684,7 +684,12 @@ describe("popover", () => {
                         )
                   }),
                   h.div.class("mt-3 flex justify-end gap-2").children(
-                    Button(h, { disabled: true, element: PopoverClose(h, popover), size: "xs", variant: "ghost" })
+                    Button(h, {
+                      props: { disabled: true },
+                      element: PopoverClose(h, popover),
+                      size: "xs",
+                      variant: "ghost"
+                    })
                       .children("Reject selected"),
                     Button(h, { element: PopoverClose(h, popover), size: "xs" }).children("Confirm selected")
                   )
@@ -736,7 +741,7 @@ describe("popover", () => {
               // `Button` writes its own `disabled`, so it is told too.
               Button(h, {
                 element: PopoverTrigger(h, popover, { class: "font-bold", disabled: true }),
-                disabled: true,
+                props: { disabled: true },
                 variant: "outline"
               }).children("Open Popover"),
               PopoverPopup(h, popover)?.children("Content")

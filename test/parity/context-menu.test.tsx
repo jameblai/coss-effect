@@ -658,7 +658,7 @@ describe("context-menu", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("inset={false}, which indents as `inset` does", async () => {
+  it("inset: false, which is no inset at all", async () => {
     const result = await openMenu({
       items: [
         { value: "profile", label: "Profile" },
@@ -667,11 +667,11 @@ describe("context-menu", () => {
       ],
       reference: (
         <CossContextMenuGroup>
-          <CossContextMenuGroupLabel inset={false}>Account</CossContextMenuGroupLabel>
-          <CossContextMenuItem inset={false}>Profile</CossContextMenuItem>
-          <CossContextMenuLinkItem href="#docs" inset={false}>Docs</CossContextMenuLinkItem>
+          <CossContextMenuGroupLabel>Account</CossContextMenuGroupLabel>
+          <CossContextMenuItem>Profile</CossContextMenuItem>
+          <CossContextMenuLinkItem href="#docs">Docs</CossContextMenuLinkItem>
           <CossContextMenuSub open={false}>
-            <CossContextMenuSubTrigger inset={false}>More</CossContextMenuSubTrigger>
+            <CossContextMenuSubTrigger>More</CossContextMenuSubTrigger>
           </CossContextMenuSub>
         </CossContextMenuGroup>
       ),

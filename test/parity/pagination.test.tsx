@@ -161,7 +161,9 @@ describe("pagination", () => {
       effect: (h) =>
         Pagination(h).children(
           PaginationContent(h, { class: "w-full justify-between gap-2" }).children(
-            PaginationItem(h).children(Button(h, { disabled: true, variant: "outline" }).children("Previous")),
+            PaginationItem(h).children(
+              Button(h, { props: { disabled: true }, variant: "outline" }).children("Previous")
+            ),
             PaginationItem(h).children(
               Button(h, { element: h.a.attr("href", "#/page/2"), variant: "outline" }).children("Next")
             )
@@ -195,7 +197,7 @@ describe("pagination", () => {
             PaginationItem(h).children(
               PaginationPrevious(h, {
                 class: "sm:*:[svg]:hidden",
-                element: Button(h, { disabled: true, size: "sm", variant: "outline" })
+                element: Button(h, { props: { disabled: true }, size: "sm", variant: "outline" })
               })
             ),
             PaginationItem(h).children(

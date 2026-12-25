@@ -1269,7 +1269,7 @@ describe("composer", () => {
           ComposerActions(h).children(
             ComposerActionGroup(h, { class: "gap-2" }).children(
               Button(h, {
-                disabled: composer.disabled,
+                props: { disabled: composer.disabled },
                 element: composer.insertTrigger(h.button, "@"),
                 size: "icon",
                 variant: "ghost"

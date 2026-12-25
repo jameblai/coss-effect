@@ -1,6 +1,6 @@
 import { cn } from "#lib/cn"
 import { type ClassOption, type ElementOf, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
-import { ChevronsUpDownIcon, XIcon } from "#lib/icons"
+import { ChevronsUpDownIcon, TickIcon, XIcon } from "#lib/icons"
 import {
   AutocompleteEmpty,
   AutocompleteGroup,
@@ -194,20 +194,7 @@ export const ComboboxItem = <Msg>(
         combobox
           .itemIndicator({ element: h.span.class("col-start-1"), value: options.value })
           ?.children(
-            h.svg
-              .attrs({
-                "aria-hidden": "true",
-                fill: "none",
-                height: "24",
-                stroke: "currentColor",
-                "stroke-linecap": "round",
-                "stroke-linejoin": "round",
-                "stroke-width": "2",
-                viewBox: "0 0 24 24",
-                width: "24",
-                xmlns: "http://www.w3.org/2000/svg"
-              })
-              .children(h.path.attr("d", "M5.252 12.7 10.2 18.63 18.748 5.37"))
+            TickIcon(h)
           ),
         label
       )

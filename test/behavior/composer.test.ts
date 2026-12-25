@@ -194,7 +194,7 @@ const Chat = Html.component({
           ComposerActionGroup(h).children(
             Button(h, { element: composer.insertTrigger(h.button, "@"), variant: "ghost" })
               .attr("aria-label", "Mention someone").children("@"),
-            Button(h, { element: composer.reset(h.button), variant: "ghost", disabled: composer.isEmpty })
+            Button(h, { element: composer.reset(h.button), variant: "ghost", props: { disabled: composer.isEmpty } })
               .children("Reset")
           ),
           ComposerActionGroup(h, { align: "end" }).children(

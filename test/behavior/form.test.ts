@@ -69,7 +69,7 @@ const Example = Html.component({
                   FieldError(h, field)?.children("Please enter a valid email.")
                 )
             }),
-            Button(h, { type: "submit" }).children("Submit")
+            Button(h, { props: { type: "submit" } }).children("Submit")
           )
       }),
       h.output.children(model.sent ?? "")

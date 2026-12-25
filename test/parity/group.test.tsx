@@ -516,7 +516,7 @@ describe("a group with a menu at its end", () => {
                 Group(h).attr("aria-label", "File actions").children(
                   Button(h, { size: c.button, variant: c.variant }).children(PlusIcon(h), "Files"),
                   GroupSeparator(h, { class: separator }),
-                  Button(h, { disabled, size: c.button, variant: c.variant }).children(PlusIcon(h), "Media"),
+                  Button(h, { props: { disabled }, size: c.button, variant: c.variant }).children(PlusIcon(h), "Media"),
                   GroupSeparator(h, { class: separator }),
                   Button(h, { element: MenuTrigger(h, menu), size: c.icon, variant: c.variant })
                     .attr("aria-label", "Menu")

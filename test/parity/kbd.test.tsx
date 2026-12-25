@@ -1,9 +1,13 @@
-import { CornerDownLeftIcon } from "#lib/icons"
+import { Icon } from "#lib/icons"
 import { Kbd, KbdGroup } from "#ui/kbd"
 import { Kbd as CossKbd, KbdGroup as CossKbdGroup } from "@coss/ui/components/kbd"
+import type { Html } from "effect/ui/html"
 import { CornerDownLeftIcon as LucideCornerDownLeftIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { parity } from "../support/parity.tsx"
+
+const CornerDownLeftIcon = (h: Html.H<never>) =>
+  Icon(h, "corner-down-left", [["path", { d: "M20 4v7a4 4 0 0 1-4 4H4" }], ["path", { d: "m9 10-5 5 5 5" }]])
 
 describe("kbd", () => {
   afterEach(() => document.documentElement.classList.remove("dark"))

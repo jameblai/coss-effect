@@ -122,7 +122,7 @@ const Header = Html.component({
                 delay: 50,
                 disabled
               }),
-              disabled,
+              props: { disabled },
               variant: "outline"
             }).children(label)
           }),

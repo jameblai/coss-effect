@@ -137,7 +137,7 @@ const profile = ({ bottomStickOnMobile, footer }: ProfileOptions) =>
                     DialogPanel(h, { class: "grid gap-4", children: Fields(h, profileFields) }),
                     DialogFooter(h, { variant: footer }).children(
                       Button(h, { element: DialogClose(h, dialog), variant: "ghost" }).children("Cancel"),
-                      Button(h, { type: "submit" }).children("Save")
+                      Button(h, { props: { type: "submit" } }).children("Save")
                     )
                   )
               })
@@ -225,7 +225,7 @@ const terms = (options: { readonly scrollFade?: boolean }) =>
           DialogFooter(h).children(
             // An overflowing panel is a Tab stop and would take the focus, being the first.
             Button(h, { element: dialog.initialFocus(DialogClose(h, dialog)), variant: "ghost" }).children("Cancel"),
-            Button(h, { type: "button" }).children("I agree")
+            Button(h, { props: { type: "button" } }).children("I agree")
           )
         )),
     interact: (body) => {
@@ -255,7 +255,7 @@ const nested = (
       innerPanel && DialogPanel(h, { class: "grid gap-4", children: Fields(h, memberFields) }),
       DialogFooter(h, { variant: innerPanel ? "default" : "bare" }).children(
         Button(h, { element: DialogClose(h, inner), variant: "ghost" }).children("Cancel"),
-        Button(h, { type: "submit" }).children("Save changes")
+        Button(h, { props: { type: "submit" } }).children("Save changes")
       )
     )
   const inside = (h: Html.H<never>) =>

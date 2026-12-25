@@ -133,7 +133,7 @@ const profile = (variant: SheetVariant | undefined, isOpen: boolean) => ({
                   }),
                   SheetFooter(h).children(
                     Button(h, { element: SheetClose(h, sheet), variant: "ghost" }).children("Cancel"),
-                    Button(h, { type: "submit" }).children("Save")
+                    Button(h, { props: { type: "submit" } }).children("Save")
                   )
                 )
             })

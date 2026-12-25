@@ -91,7 +91,7 @@ const HintForm = Html.component({
         props: { open: false, ...tooltipDefaults },
         onEmit: requested,
         view: (tooltip) =>
-          Button(h, { element: TooltipTrigger(h, tooltip), type: "submit" }).id("save").children("Save")
+          Button(h, { element: TooltipTrigger(h, tooltip), props: { type: "submit" } }).id("save").children("Save")
       }),
       h.output.id("submits").children(String(model.submits))
     )

@@ -40,7 +40,7 @@ Only the component library is in scope: no docs site, no CLI, no registry.
 src/ui/<slug>.ts             THE PRODUCT: one file per coss ui component, same slug
 src/lib/cn.ts                cn(): joins classes, tailwind-merge resolves conflicts
 src/lib/element.ts           styled(): data-slot + merged classes; the types of `class` and `element`
-src/lib/icons.ts             the lucide icons the components draw, as inline SVG
+src/lib/icons.ts             the icons the components draw, as inline SVG
 src/lib/popup.ts             what every popup shown in the top layer needs
 src/lib/composer-*.ts        the composer's document model and editor
 src/styles/globals.css       coss ui's theme tokens (light and dark), nothing else
@@ -253,7 +253,9 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
   coss's direct-child selectors (`has-[>button]`, a group's siblings) see the
   trigger. A popup with no trigger goes outside such containers.
 - Several triggers for one popup: an `id` on each trigger and the kit's
-  `triggerId` prop.
+  `triggerId` prop. The `id` goes through the trigger's `element`
+  (`DialogTrigger(h, dialog, { element: h.button.id("edit") })`): the kit
+  reads it before anything chained on the result.
 
 ### Typing notes
 
@@ -345,7 +347,9 @@ holds children.
 **Classes.** Coss's string stands in the call that uses it. It is a constant
 when it is used twice, needs a comment, or a variant function takes it: `base`, then one lookup
 object `as const` per option, named in the plural (`sizes`, `variants`). Every
-element with a `data-slot` is written with `styled`, `options.class` last. `cn`
+element with a `data-slot` is written with `styled`, `options.class` last. An
+element with no classes of its own (Breadcrumb, PaginationItem) writes the
+caller's `class` as given, with `.attrs`. `cn`
 is for classes that can conflict: fixed ones go in `.class("...")`. A
 `<name>Variants` function joins with `Html.classNames`, as coss's does, and the
 component merges. Its classes go on the element before `styled`, which would

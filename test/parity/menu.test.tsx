@@ -335,7 +335,7 @@ describe("menu", () => {
             h.div.class(frame).children(
               Button(h, {
                 element: MenuTrigger(h, menu, { disabled: true, openOnHover: true }),
-                disabled: true,
+                props: { disabled: true },
                 variant: "outline"
               }).children("Hover me")
             )
@@ -671,7 +671,7 @@ describe("menu", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it("inset={false}, which indents as `inset` does", async () => {
+  it("inset: false, which is no inset at all", async () => {
     const result = await openMenu({
       items: [
         { value: "profile", label: "Profile" },
@@ -680,11 +680,11 @@ describe("menu", () => {
       ],
       reference: (
         <CossMenuGroup>
-          <CossMenuGroupLabel inset={false}>Account</CossMenuGroupLabel>
-          <CossMenuItem inset={false}>Profile</CossMenuItem>
-          <CossMenuLinkItem href="#docs" inset={false}>Docs</CossMenuLinkItem>
+          <CossMenuGroupLabel>Account</CossMenuGroupLabel>
+          <CossMenuItem>Profile</CossMenuItem>
+          <CossMenuLinkItem href="#docs">Docs</CossMenuLinkItem>
           <CossMenuSub open={false}>
-            <CossMenuSubTrigger inset={false}>More</CossMenuSubTrigger>
+            <CossMenuSubTrigger>More</CossMenuSubTrigger>
           </CossMenuSub>
         </CossMenuGroup>
       ),

@@ -798,7 +798,7 @@ describe("table", () => {
                   PaginationItem(h).children(
                     PaginationPrevious(h, {
                       class: "sm:*:[svg]:hidden",
-                      element: Button(h, { disabled: true, size: "sm", variant: "outline" })
+                      element: Button(h, { props: { disabled: true }, size: "sm", variant: "outline" })
                     })
                   ),
                   PaginationItem(h).children(

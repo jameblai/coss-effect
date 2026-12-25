@@ -39,7 +39,7 @@ const Pager = Html.component({
         PaginationItem(h).children(
           PaginationPrevious(h, {
             element: Button(h, {
-              disabled: model.page === 1,
+              props: { disabled: model.page === 1 },
               onPress: Message.RequestedPreviousPage(),
               size: "sm",
               variant: "outline"
@@ -58,7 +58,7 @@ const Pager = Html.component({
         PaginationItem(h).children(
           PaginationNext(h, {
             element: Button(h, {
-              disabled: model.page === totalPages,
+              props: { disabled: model.page === totalPages },
               onPress: Message.RequestedNextPage(),
               size: "sm",
               variant: "outline"

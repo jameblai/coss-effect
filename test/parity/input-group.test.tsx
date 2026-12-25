@@ -382,9 +382,10 @@ describe("input-group", () => {
             type: "email"
           }),
           InputGroupAddon(h, { align: "inline-end" }).children(
-            Button(h, { disabled: true, size: "icon-xs", variant: "ghost" }).attr("aria-label", "Subscribe").children(
-              ArrowRightIcon(h)
-            )
+            Button(h, { props: { disabled: true }, size: "icon-xs", variant: "ghost" }).attr("aria-label", "Subscribe")
+              .children(
+                ArrowRightIcon(h)
+              )
           )
         )
     })
@@ -563,9 +564,10 @@ describe("input-group", () => {
             class: "justify-between rounded-t-lg border-b bg-muted/72 p-2!"
           }).children(
             InputGroupText(h).children("JavaScript"),
-            Button(h, { disabled: true, size: "icon-sm", variant: "ghost" }).attr("aria-label", "Copy code").children(
-              PlusIcon(h)
-            )
+            Button(h, { props: { disabled: true }, size: "icon-sm", variant: "ghost" }).attr("aria-label", "Copy code")
+              .children(
+                PlusIcon(h)
+              )
           )
         )
     })

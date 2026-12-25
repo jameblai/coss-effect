@@ -376,14 +376,18 @@ export const Sidebar = <Msg>(
 }
 
 /** The button that toggles the sidebar, with the options of `Button`. Its `onPress` is sent as well. */
-export const SidebarTrigger = <Msg>(h: Html.H<Msg>, sidebar: SidebarParts, options: ButtonOptions<Msg> = {}) =>
-  Button(h, {
+export const SidebarTrigger = <Msg>(h: Html.H<Msg>, sidebar: SidebarParts, options: ButtonOptions<Msg> = {}) => {
+  const trigger = styled(h.button, "sidebar-trigger").attr("data-sidebar", "trigger")
+  // A disabled button that stays focusable still receives clicks.
+  const disabled = options.loading === true || options.props?.disabled === true
+  return Button(h, {
     ...options,
     class: cn("size-7", options.class),
-    element: sidebar.toggleSidebar(styled(h.button, "sidebar-trigger").attr("data-sidebar", "trigger")),
+    element: disabled ? trigger : sidebar.toggleSidebar(trigger),
     size: options.size ?? "icon",
     variant: options.variant ?? "ghost"
   }).children(PanelLeftIcon(h), h.span.class("sr-only").children("Toggle Sidebar"))
+}
 
 /** A thin strip along the sidebar's edge that toggles it. Draw it as the `Sidebar`'s last child. */
 export const SidebarRail = <Msg>(h: Html.H<Msg>, sidebar: SidebarParts, options: ClassOption = {}) =>

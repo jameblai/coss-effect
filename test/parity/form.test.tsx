@@ -67,7 +67,7 @@ describe("form", () => {
                     FieldError(h, field)?.children("Please enter a valid email.")
                   )
               }),
-              Button(h, { type: "submit" }).children("Submit")
+              Button(h, { props: { type: "submit" } }).children("Submit")
             )
         })
     })
@@ -118,7 +118,7 @@ describe("form", () => {
                     FieldError(h, field)?.children("Age is required")
                   )
               }),
-              Button(h, { loading: true, type: "submit" }).children("Submit")
+              Button(h, { loading: true, props: { type: "submit" } }).children("Submit")
             )
         })
     })
@@ -200,7 +200,7 @@ describe("form", () => {
                     )
                   )
               }),
-              Button(h, { type: "submit" }).children("Submit")
+              Button(h, { props: { type: "submit" } }).children("Submit")
             )
         })
     })

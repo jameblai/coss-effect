@@ -858,7 +858,7 @@ describe("sidebar", () => {
             ),
             SidebarInset(h, { class: "p-4" }).children(
               SidebarTrigger(h, sidebar, { class: "size-10", size: "icon-lg", variant: "outline" }),
-              SidebarTrigger(h, sidebar, { disabled: true })
+              SidebarTrigger(h, sidebar, { props: { disabled: true } })
             )
           ]
         })

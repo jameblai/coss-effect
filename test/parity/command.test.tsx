@@ -1,4 +1,4 @@
-import { ArrowDownIcon, CornerDownLeftIcon, Icon, SearchIcon } from "#lib/icons"
+import { Icon, SearchIcon } from "#lib/icons"
 import type { AutocompleteInputOptions } from "#ui/autocomplete"
 import { Button } from "#ui/button"
 import {
@@ -114,10 +114,14 @@ const kitItems = groupedItems.flatMap((group) =>
   group.items.map(({ label, value }) => ({ group: group.value, label, value }))
 )
 
+const ArrowDownIcon = (h: Html.H<never>) =>
+  Icon(h, "arrow-down", [["path", { d: "M12 5v14" }], ["path", { d: "m19 12-7 7-7-7" }]])
 const ArrowUpIcon = (h: Html.H<never>) =>
   Icon(h, "arrow-up", [["path", { d: "m5 12 7-7 7 7" }], ["path", { d: "M12 19V5" }]])
 const ArrowLeftIcon = (h: Html.H<never>) =>
   Icon(h, "arrow-left", [["path", { d: "m12 19-7-7 7-7" }], ["path", { d: "M19 12H5" }]])
+const CornerDownLeftIcon = (h: Html.H<never>) =>
+  Icon(h, "corner-down-left", [["path", { d: "M20 4v7a4 4 0 0 1-4 4H4" }], ["path", { d: "m9 10-5 5 5 5" }]])
 const SparklesIcon = (h: Html.H<never>) =>
   Icon(h, "sparkles", [
     ["path", {

@@ -136,9 +136,9 @@ describe("button", () => {
               h.div.class("flex gap-2").children(
                 Button(h, { variant }).children("Save"),
                 Button(h, { variant }).attr("data-pressed", "").children("Save"),
-                Button(h, { disabled: true, variant }).children("Save"),
+                Button(h, { props: { disabled: true }, variant }).children("Save"),
                 Button(h, { loading: true, variant }).children("Save"),
-                Button(h, { disabled: true, loading: true, size: "icon", variant })
+                Button(h, { props: { disabled: true }, loading: true, size: "icon", variant })
                   .attr("aria-label", "Add")
                   .children(PlusIcon(h))
               )
@@ -222,7 +222,7 @@ describe("button", () => {
         ),
         effect: (h) =>
           h.div.children(
-            Button(h, { disabled: true, element: h.a.attr("href", "#home") }).children("Home"),
+            Button(h, { props: { disabled: true }, element: h.a.attr("href", "#home") }).children("Home"),
             Button(h, { element: h.a.attr("href", "#home"), loading: true, variant: "outline" }).children("Home")
           )
       })
@@ -243,7 +243,7 @@ describe("button", () => {
       ),
       effect: (h) =>
         h.div.children(
-          Button(h, { type: "submit" }).children("A"),
+          Button(h, { props: { type: "submit" } }).children("A"),
           Button(h, { element: h.button.attr("type", "reset") }).children("C"),
           Button(h).attrs({ "aria-label": "Label", "data-slot": "other" }).children("D"),
           Button(h, { element: h.button.disabled(true), variant: "outline" }).children("E"),
@@ -277,7 +277,7 @@ describe("button", () => {
         ),
         effect: (h) =>
           h.div.children(
-            Button(h, { disabled: true }).children(Spinner(h), "Loading..."),
+            Button(h, { props: { disabled: true } }).children(Spinner(h), "Loading..."),
             Button(h, { class: "gap-1", variant: "ghost" }).children(
               "Show more",
               ChevronDownIcon(h, { class: "-me-1" })

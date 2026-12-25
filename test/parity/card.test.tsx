@@ -90,7 +90,7 @@ const CossForm = (props: { button: string }) => (
 const form = (h: Html.H<never>, button: string) =>
   h.form.class(formClass).children(
     h.input.attrs({ placeholder: "Name of your project", type: "text" }).class(inputClass),
-    Button(h, { class: "w-full", type: "submit" }).children(button)
+    Button(h, { class: "w-full", props: { type: "submit" } }).children(button)
   )
 
 const CossNote = () => (

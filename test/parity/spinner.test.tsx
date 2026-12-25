@@ -35,7 +35,7 @@ describe("spinner", () => {
           Loading...
         </CossButton>
       ),
-      effect: (h) => Button(h, { disabled: true, size: "lg" }).children(Spinner(h), "Loading...")
+      effect: (h) => Button(h, { props: { disabled: true }, size: "lg" }).children(Spinner(h), "Loading...")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

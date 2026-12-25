@@ -731,4 +731,29 @@ describe("sidebar", { timeout: 60_000 }, () => {
     await userEvent.click(slot("sidebar-trigger")!)
     await until(() => expect(boxes()).toEqual([[-256, 0], [1280, 1536]]))
   })
+
+  it("doesn't toggle from a disabled trigger that keeps the focus", async () => {
+    const Triggers = Html.component({ name: "Triggers", model: Schema.Null, message: Schema.Never }).make({
+      init: () => null,
+      update: ($) => $.model,
+      view: (h) =>
+        SidebarProvider(h, {
+          children: (sidebar) => [
+            SidebarTrigger(h, sidebar, { props: { disabled: true, focusableWhenDisabled: true } }),
+            SidebarTrigger(h, sidebar),
+            h.output.children(sidebar.state)
+          ]
+        })
+    })
+    mounted = await mount(Triggers)
+    const [disabled, enabled] = document.querySelectorAll<HTMLElement>("[data-slot=sidebar-trigger]")
+    const state = () => document.querySelector("output")!.textContent
+    disabled!.focus()
+    expect(document.activeElement).toBe(disabled)
+    await userEvent.keyboard("{Enter}")
+    await mounted.settle()
+    expect(state()).toBe("expanded")
+    await userEvent.click(enabled!)
+    await expect.poll(state).toBe("collapsed")
+  })
 })

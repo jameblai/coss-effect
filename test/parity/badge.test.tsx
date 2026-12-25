@@ -1,4 +1,4 @@
-import { CheckIcon, XIcon } from "#lib/icons"
+import { Icon, XIcon } from "#lib/icons"
 import { Badge, badgeVariants } from "#ui/badge"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Badge as CossBadge, badgeVariants as CossBadgeVariants } from "@coss/ui/components/badge"
@@ -7,6 +7,7 @@ import {
   TooltipPopup as CossTooltipPopup,
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
+import type { Html } from "effect/ui/html"
 import { Tooltip } from "effect/ui/kit"
 import { CheckIcon as LucideCheckIcon, XIcon as LucideXIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
@@ -15,6 +16,8 @@ import { parity } from "../support/parity.tsx"
 
 const variants = ["default", "destructive", "error", "info", "outline", "secondary", "success", "warning"] as const
 const sizes = ["default", "lg", "sm"] as const
+
+const CheckIcon = (h: Html.H<never>) => Icon(h, "check", [["path", { d: "M20 6 9 17l-5-5" }]])
 
 describe("badge", () => {
   afterEach(async () => {

@@ -7,7 +7,7 @@ import {
   type Styleable,
   styled
 } from "#lib/element"
-import { ChevronRightIcon, XIcon } from "#lib/icons"
+import { ChevronRightIcon, TickIcon, XIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
 import { ScrollArea } from "#ui/scroll-area"
@@ -459,21 +459,6 @@ const choice =
 // The kit draws the indicator whether there is a tick to show or not.
 const tickColumn = "col-start-1 data-unchecked:hidden"
 
-const tick = <Msg>(h: Html.H<Msg>) =>
-  h.svg
-    .attrs({
-      fill: "none",
-      height: "24",
-      stroke: "currentColor",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "stroke-width": "2",
-      viewBox: "0 0 24 24",
-      width: "24",
-      xmlns: "http://www.w3.org/2000/svg"
-    })
-    .children(h.path.attr("d", "M5.252 12.7 10.2 18.63 18.748 5.37"))
-
 /**
  * An item that is on or off. Pass the value as `props.checked` and store what
  * `onToggle` reports:
@@ -529,7 +514,7 @@ export const DrawerMenuCheckboxItem = <Msg, C extends View.Children<Msg> = []>(
             )
         )
         : item.children(
-          checkbox.indicator(h.span.class(tickColumn)).children(tick(h)),
+          checkbox.indicator(h.span.class(tickColumn)).children(TickIcon(h)),
           h.span.class("wrap-anywhere col-start-2 min-w-0").children(options.children ?? [])
         )
     }
@@ -568,6 +553,6 @@ export const DrawerMenuRadioItem = <Msg, C extends View.Children<Msg> = []>(
       value: options.value
     })
     .children(
-      radioGroup.indicator({ element: h.span.class(tickColumn), value: options.value })?.children(tick(h)),
+      radioGroup.indicator({ element: h.span.class(tickColumn), value: options.value })?.children(TickIcon(h)),
       h.span.class("wrap-anywhere col-start-2 min-w-0").children(options.children ?? [])
     )

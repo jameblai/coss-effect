@@ -59,9 +59,13 @@ export const buttonVariants = (options: VariantOptions = {}): string =>
 export interface ButtonOptions<Msg> extends VariantOptions {
   /** Shows a spinner over the label and disables the button. */
   readonly loading?: boolean | undefined
-  readonly disabled?: boolean | undefined
-  /** `"button"` unless set here or on the `element`. */
-  readonly type?: ButtonProps["type"]
+  /**
+   * The `type` is `"button"` unless set here or on the `element`. A button that
+   * is disabled while it has the focus keeps it with `focusableWhenDisabled`.
+   * It isn't faded then, and a press still reaches a kit part passed as
+   * `element`: disable the part too.
+   */
+  readonly props?: ButtonProps | undefined
   /** The message a press sends. */
   readonly onPress?: NoInfer<Msg> | undefined
 }
@@ -81,7 +85,7 @@ export const Button = <Msg, E extends Styleable<"button" | "a"> = Html.H<Msg>["b
   const element = elementOr(options.element, h.button)
   const own = element.elementAttrs
   const loading = options.loading === true
-  const disabled = loading || options.disabled === true || own["disabled"] !== undefined
+  const disabled = loading || options.props?.disabled === true || own["disabled"] !== undefined
   const styledElement = element.attr("data-slot", own["data-slot"] ?? "button").attrs({
     class: cn(buttonVariants(options), own["class"]),
     "data-loading": loading ? "" : undefined
@@ -91,7 +95,7 @@ export const Button = <Msg, E extends Styleable<"button" | "a"> = Html.H<Msg>["b
     : KitButton(h, {
       element: styledElement,
       onPress: options.onPress,
-      props: { disabled, type: options.type ?? (own["type"] as ButtonProps["type"]) }
+      props: { ...options.props, disabled, type: options.props?.type ?? (own["type"] as ButtonProps["type"]) }
     })
   if (!loading) return button
   // After the caller's label, so an avatar or a badge in it doesn't cover the spinner.

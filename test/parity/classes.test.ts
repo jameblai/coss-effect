@@ -41,6 +41,9 @@ const literalsOf = (source: string): ReadonlyArray<string> => {
   return Array.from(new Set(found.filter((literal) => literal.trim() !== "" && literal !== "use client")))
 }
 
+/** The strings of `src/lib/icons.ts`, for a port that draws icons. Matched whole: `chevron-left` is no `left`. */
+const iconLiterals = new Set(literalsOf(ports["../../src/lib/icons.ts"]!))
+
 /** Strings of the design's source a port has no use for, and why. */
 const elsewhere: Readonly<Record<string, ReadonlyArray<string>>> = {
   // A placement prop of the kit component, which the consumer passes.
@@ -77,7 +80,10 @@ describe("every string of the design's source is in its port", () => {
       const port = portOf(slug)
       expect(port, `src/ui/${slug}.ts`).toBeDefined()
       const adapted = Object.entries(adaptedFiles).find(([path]) => path.endsWith(`/${slug}.json`))?.[1] ?? {}
-      const missing = literalsOf(source).filter((literal) => !port!.includes(literal))
+      const drawsIcons = port!.includes(`from "#lib/icons"`)
+      const missing = literalsOf(source).filter((literal) =>
+        !port!.includes(literal) && !(drawsIcons && iconLiterals.has(literal))
+      )
       // Each one is accounted for: none is lost, and none is recorded that the port still has.
       expect([...missing].sort()).toEqual([...(elsewhere[slug] ?? []), ...Object.keys(adapted)].sort())
     })

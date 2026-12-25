@@ -1,5 +1,5 @@
 import { type ClassOption, type ElementOf, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
-import { ChevronRightIcon } from "#lib/icons"
+import { ChevronRightIcon, TickIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
@@ -79,7 +79,7 @@ export interface MenuItemBaseOptions extends ClassOption {
 }
 
 export interface MenuInsetOption {
-  /** Lines the label up with items that have an icon. Leave it out for none: any value indents, `false` too. */
+  /** Lines the label up with items that have an icon. */
   readonly inset?: boolean | undefined
 }
 
@@ -98,7 +98,7 @@ const itemBase =
 export const MenuItem = <Msg>(h: Html.H<Msg>, menu: Pick<MenuParts, "item">, options: MenuItemOptions) =>
   menu.item({
     element: styled(h.div, "menu-item", itemBase, options.class).attrs({
-      "data-inset": options.inset?.toString(),
+      "data-inset": options.inset === true ? "true" : undefined,
       "data-variant": options.variant ?? "default"
     }),
     value: options.value,
@@ -114,28 +114,12 @@ export const MenuLinkItem = <Msg>(
   menu.linkItem({
     element: styled(h.a, "menu-link-item", itemBase, options.class).attrs({
       href: options.href,
-      "data-inset": options.inset?.toString(),
+      "data-inset": options.inset === true ? "true" : undefined,
       "data-variant": options.variant ?? "default"
     }),
     value: options.value,
     closeOnClick: options.closeOnClick ?? true
   })
-
-const tick = <Msg>(h: Html.H<Msg>) =>
-  h.svg
-    .attrs({
-      "aria-hidden": "true",
-      fill: "none",
-      height: "24",
-      stroke: "currentColor",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "stroke-width": "2",
-      viewBox: "0 0 24 24",
-      width: "24",
-      xmlns: "http://www.w3.org/2000/svg"
-    })
-    .children(h.path.attr("d", "M5.252 12.7 10.2 18.63 18.748 5.37"))
 
 /** Makes a checkbox item from its slot and the classes of its switch's thumb, which select on that slot. */
 export const makeMenuCheckboxItem = (slot: string, thumb: string) =>
@@ -175,7 +159,7 @@ export const makeMenuCheckboxItem = (slot: string, thumb: string) =>
       : item.children(
         menu
           .checkboxItemIndicator({ element: h.span.class("col-start-1 -ms-0.5"), value: options.value })
-          ?.children(tick(h)),
+          ?.children(TickIcon(h)),
         label
       )
   })
@@ -220,7 +204,7 @@ export const MenuRadioItem = <Msg>(
       .children(
         menu
           .radioItemIndicator({ element: h.span.class("col-start-1 -ms-0.5"), value: options.value })
-          ?.children(tick(h)),
+          ?.children(TickIcon(h)),
         label
       )
   )
@@ -237,7 +221,7 @@ export const MenuGroupLabel = <Msg>(
       "menu-label",
       "px-2 py-1.5 font-medium text-muted-foreground text-xs data-inset:ps-9 sm:data-inset:ps-8",
       options.class
-    ).attr("data-inset", options.inset?.toString()),
+    ).attr("data-inset", options.inset === true ? "true" : undefined),
     group: options.group
   })
 
@@ -286,7 +270,7 @@ export const MenuSubTrigger = <Msg>(
           "menu-sub-trigger",
           "flex min-h-8 items-center gap-2 rounded-sm px-2 py-1 text-base text-foreground outline-none data-disabled:pointer-events-none data-highlighted:bg-accent data-popup-open:bg-accent data-inset:ps-8 data-highlighted:text-accent-foreground data-popup-open:text-accent-foreground data-disabled:opacity-64 sm:min-h-7 sm:text-sm [&>svg:not(:last-child)]:-mx-0.5 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none",
           options.class
-        ).attr("data-inset", options.inset?.toString())
+        ).attr("data-inset", options.inset === true ? "true" : undefined)
       ),
       value: options.value
     })

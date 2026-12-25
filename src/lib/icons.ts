@@ -9,6 +9,19 @@ export type IconNode = ReadonlyArray<
   ]
 >
 
+const svgAttributes = {
+  xmlns: "http://www.w3.org/2000/svg",
+  width: "24",
+  height: "24",
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  "stroke-width": "2",
+  "stroke-linecap": "round",
+  "stroke-linejoin": "round",
+  "aria-hidden": "true"
+} as const
+
 /**
  * An icon in lucide's style, from its name and shapes: a 24px stroked `<svg>`,
  * hidden from screen readers. Size and colour it with `class`. This file holds
@@ -16,34 +29,18 @@ export type IconNode = ReadonlyArray<
  */
 export const Icon = <Msg>(h: Html.H<Msg>, name: string, nodes: IconNode, options: ClassOption = {}) =>
   h.svg
-    .attrs({
-      xmlns: "http://www.w3.org/2000/svg",
-      width: "24",
-      height: "24",
-      viewBox: "0 0 24 24",
-      fill: "none",
-      stroke: "currentColor",
-      "stroke-width": "2",
-      "stroke-linecap": "round",
-      "stroke-linejoin": "round",
-      "aria-hidden": "true"
-    })
+    .attrs(svgAttributes)
     .class("lucide", `lucide-${name}`, options.class)
     .children(nodes.map(([tag, attributes]) => h[tag].attrs(attributes)))
+
+/** The tick of a chosen item in a menu, a select or a combobox. It isn't one of lucide's. */
+export const TickIcon = <Msg>(h: Html.H<Msg>) =>
+  h.svg.attrs(svgAttributes).children(h.path.attr("d", "M5.252 12.7 10.2 18.63 18.748 5.37"))
 
 const icon = (name: string, nodes: IconNode) => <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   Icon(h, name, nodes, options)
 
 // The shapes below are from lucide 0.555 (ISC License, Copyright (c) Lucide Contributors).
-
-export const ArrowDownIcon = icon("arrow-down", [
-  ["path", { d: "M12 5v14" }],
-  ["path", { d: "m19 12-7 7-7-7" }]
-])
-
-export const CheckIcon = icon("check", [
-  ["path", { d: "M20 6 9 17l-5-5" }]
-])
 
 export const ChevronDownIcon = icon("chevron-down", [
   ["path", { d: "m6 9 6 6 6-6" }]
@@ -75,11 +72,6 @@ export const CircleAlertIcon = icon("circle-alert", [
 export const CircleCheckIcon = icon("circle-check", [
   ["circle", { cx: "12", cy: "12", r: "10" }],
   ["path", { d: "m9 12 2 2 4-4" }]
-])
-
-export const CornerDownLeftIcon = icon("corner-down-left", [
-  ["path", { d: "M20 4v7a4 4 0 0 1-4 4H4" }],
-  ["path", { d: "m9 10-5 5 5 5" }]
 ])
 
 export const EllipsisIcon = icon("ellipsis", [
