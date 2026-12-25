@@ -555,10 +555,7 @@ describe("select button", () => {
   it("exports the same class strings", () => {
     expect(selectTriggerIconClassName).toBe(cossSelectTriggerIconClassName)
     for (const size of ["default", "sm", "lg"] as const) {
-      // `cva` joins the classes, `cn` also resolves the conflicts, as every use in the reference does.
-      expect(selectTriggerVariants({ size })).toBe(
-        selectTriggerVariants({ class: cossSelectTriggerVariants({ size }) })
-      )
+      expect(selectTriggerVariants({ size })).toBe(cossSelectTriggerVariants({ size }))
     }
   })
 })

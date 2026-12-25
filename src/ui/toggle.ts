@@ -1,6 +1,5 @@
-import { cn } from "#lib/cn"
 import { type ClassOption, type ElementOption, styled } from "#lib/element"
-import type { Html } from "effect/ui/html"
+import { Html } from "effect/ui/html"
 import { Toggle as KitToggle, type ToggleElement, type ToggleProps } from "effect/ui/kit"
 
 const base =
@@ -26,9 +25,12 @@ interface VariantOptions extends ClassOption {
   readonly size?: ToggleSize | undefined
 }
 
-/** The toggle's classes, for an element that should look like one: a kit part that sets `data-pressed`. */
+/**
+ * The toggle's classes, for an element that should look like one: a kit part
+ * that sets `data-pressed`. A `class` is added to them and replaces none.
+ */
 export const toggleVariants = (options: VariantOptions = {}): string =>
-  cn(base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class)
+  Html.classNames(base, sizes[options.size ?? "default"], variants[options.variant ?? "default"], options.class)
 
 /**
  * A button that is on or off. Pass the value as `props.pressed`, store what

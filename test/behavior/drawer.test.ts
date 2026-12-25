@@ -253,11 +253,60 @@ const drag = async (
   await send("mouseReleased", from[0] + by[0], from[1] + by[1], 0)
 }
 
+const NotesMessage = UiSchema.TaggedEnum({
+  RequestedOpenNote: { trigger: Schema.NullOr(Schema.String) },
+  RequestedCloseNote: {}
+})
+
+/** Two triggers for one popup, which shows the one that opened it. */
+const Notes = Html.component({
+  name: "Notes",
+  model: Schema.Struct({ open: Schema.Boolean, trigger: Schema.NullOr(Schema.String) }),
+  message: NotesMessage
+}).make({
+  init: () => ({ open: false, trigger: null }),
+  update: {
+    RequestedOpenNote: ($, { trigger }) => $.evolve({ open: true, trigger }),
+    RequestedCloseNote: ($) => $.evolve({ open: false })
+  },
+  view: (h, model) =>
+    Drawer(h, {
+      props: { open: model.open, triggerId: model.trigger },
+      onEmit: {
+        RequestedOpen: ({ triggerId }) => NotesMessage.RequestedOpenNote({ trigger: triggerId }),
+        RequestedClose: () => NotesMessage.RequestedCloseNote(),
+        Settled: () => undefined,
+        Snapped: () => undefined
+      },
+      view: (drawer) =>
+        h.div.children(
+          DrawerTrigger(h, drawer, { element: h.button.id("first") }).children("First"),
+          DrawerTrigger(h, drawer, { class: "underline", element: h.button.id("second") }).children("Second"),
+          DrawerPopup(h, drawer)?.children(
+            h.p.children(model.trigger),
+            DrawerClose(h, drawer, { class: "underline" }).children("Done")
+          )
+        )
+    })
+})
+
 describe("drawer", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
     await mounted?.unmount()
     mounted = undefined
+  })
+
+  it("several triggers: it opens for the one pressed, and focus goes back there", async () => {
+    mounted = await mount(Notes)
+    const second = document.querySelector<HTMLElement>("#second.underline")!
+    await userEvent.click(second)
+    await vi.waitFor(() => expect(document.querySelector("[data-slot=drawer-popup] p")?.textContent).toBe("second"))
+    expect(second.hasAttribute("data-popup-open")).toBe(true)
+    expect(document.getElementById("first")!.hasAttribute("data-popup-open")).toBe(false)
+    await userEvent.click(document.querySelector("[data-slot=drawer-close].underline")!)
+    await vi.waitFor(() => expect(document.querySelector("[data-slot=drawer-popup]")).toBeNull())
+    expect(document.activeElement).toBe(second)
   })
 
   it("opens from the trigger, and closes from its buttons, Escape and a press outside", async () => {

@@ -9,14 +9,13 @@ import {
 } from "#lib/element"
 import { XIcon } from "#lib/icons"
 import { Button } from "#ui/button"
-import { DialogPortal } from "#ui/dialog"
+import { type DialogParts, DialogPortal } from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
-import type { Component, View } from "effect/ui"
+import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { Dialog } from "effect/ui/kit"
 
 /** What a `Dialog`'s `view` closure receives: a sheet is a `Dialog` drawn at an edge of the screen. */
-export type SheetParts = Component.Headless.Parts<typeof Dialog>
+export type SheetParts = DialogParts
 
 const viewports = {
   bottom: "grid grid-rows-[1fr_auto] pt-12",
@@ -34,11 +33,20 @@ export type SheetVariant = "default" | "inset"
 /**
  * The button that opens the sheet, without a look of its own:
  * `Button(h, { element: SheetTrigger(h, sheet), variant: "outline" }).children("Open")`.
+ * When there are several, give each an `id` through `element`.
+ *
+ * In a container that styles its children, such as a `Group`, call `Dialog`
+ * around the container and return the container from its `view`.
  */
-export const SheetTrigger = <Msg>(h: Html.H<Msg>, sheet: SheetParts) => sheet.trigger(styled(h.button, "sheet-trigger"))
+export const SheetTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
+  h: Html.H<Msg>,
+  sheet: SheetParts,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> => sheet.trigger(styled(elementOr(options.element, h.button), "sheet-trigger", options.class))
 
 /** A button that closes the sheet. Pass it to `Button` as `element` to give it a look. */
-export const SheetClose = <Msg>(h: Html.H<Msg>, sheet: SheetParts) => sheet.close(styled(h.button, "sheet-close"))
+export const SheetClose = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: ClassOption = {}) =>
+  sheet.close(styled(h.button, "sheet-close", options.class))
 
 /** The layer that dims the page. `undefined` in a nested sheet. */
 export const SheetBackdrop = <Msg>(h: Html.H<Msg>, sheet: SheetParts, options: ClassOption = {}) =>

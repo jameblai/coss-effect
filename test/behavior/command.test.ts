@@ -145,6 +145,39 @@ const highlighted = () =>
     .map((candidate) => candidate.querySelector("span")!.textContent)
 const ran = () => document.querySelector("#ran")!.textContent
 
+const NotesMessage = UiSchema.TaggedEnum({
+  RequestedOpenNote: { trigger: Schema.NullOr(Schema.String) },
+  RequestedCloseNote: {}
+})
+
+/** Two triggers for one popup, which shows the one that opened it. */
+const Notes = Html.component({
+  name: "Notes",
+  model: Schema.Struct({ open: Schema.Boolean, trigger: Schema.NullOr(Schema.String) }),
+  message: NotesMessage
+}).make({
+  init: () => ({ open: false, trigger: null }),
+  update: {
+    RequestedOpenNote: ($, { trigger }) => $.evolve({ open: true, trigger }),
+    RequestedCloseNote: ($) => $.evolve({ open: false })
+  },
+  view: (h, model) =>
+    Dialog(h, {
+      props: { open: model.open, triggerId: model.trigger },
+      onEmit: {
+        RequestedOpen: ({ triggerId }) => NotesMessage.RequestedOpenNote({ trigger: triggerId }),
+        RequestedClose: () => NotesMessage.RequestedCloseNote(),
+        Settled: () => undefined
+      },
+      view: (dialog) =>
+        h.div.children(
+          CommandDialogTrigger(h, dialog, { element: h.button.id("first") }).children("First"),
+          CommandDialogTrigger(h, dialog, { class: "underline", element: h.button.id("second") }).children("Second"),
+          CommandDialogPopup(h, dialog)?.children(h.p.children(model.trigger), dialog.close(h.button).children("Done"))
+        )
+    })
+})
+
 describe("command", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -157,6 +190,20 @@ describe("command", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(input()))
   }
   const closed = () => vi.waitFor(() => expect(popup()).toBeNull())
+
+  it("several triggers: it opens for the one pressed, and focus goes back there", async () => {
+    mounted = await mount(Notes)
+    const second = document.querySelector<HTMLElement>("#second.underline")!
+    await userEvent.click(second)
+    await vi.waitFor(() =>
+      expect(document.querySelector("[data-slot=command-dialog-popup] p")?.textContent).toBe("second")
+    )
+    expect(second.hasAttribute("data-popup-open")).toBe(true)
+    expect(document.getElementById("first")!.hasAttribute("data-popup-open")).toBe(false)
+    await userEvent.click(document.querySelector("[data-slot=command-dialog-popup] button")!)
+    await vi.waitFor(() => expect(document.querySelector("[data-slot=command-dialog-popup]")).toBeNull())
+    expect(document.activeElement).toBe(second)
+  })
 
   it("opens with the input focused and the first command highlighted, laid out in the page", async () => {
     mounted = await mount(Palette)

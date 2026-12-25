@@ -173,7 +173,6 @@ const trackLayout = (input: HTMLElement, root: HTMLElement, signal: AbortSignal)
   const controls = new WeakSet<Element>()
   let frame: number | undefined
   const schedule = () => {
-    if (signal.aborted) return
     frame ??= view.requestAnimationFrame(() => {
       frame = undefined
       measure()
@@ -215,9 +214,12 @@ const trackLayout = (input: HTMLElement, root: HTMLElement, signal: AbortSignal)
   resizes.observe(root)
   // Controls that come and go, and a changed `layout` or class.
   const mutations = new MutationObserver(schedule)
-  mutations.observe(root, { attributes: true, attributeFilter: ["data-layout", "class"], childList: true })
-  const actions = root.querySelector(":scope > [data-slot=composer-actions]")
-  if (actions !== null) mutations.observe(actions, { childList: true })
+  mutations.observe(root, {
+    attributes: true,
+    attributeFilter: ["data-layout", "class"],
+    childList: true,
+    subtree: true
+  })
   input.addEventListener("input", schedule, { signal })
   // Another font can wrap the draft otherwise at the same size of the input.
   input.ownerDocument.fonts.addEventListener("loadingdone", schedule, { signal })

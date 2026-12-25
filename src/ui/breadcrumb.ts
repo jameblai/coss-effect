@@ -1,6 +1,5 @@
 import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import { ChevronRightIcon, EllipsisIcon } from "#lib/icons"
-import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 
 /** The landmark around a trail of links, labelled "breadcrumb". Its child is a `BreadcrumbList`. */
@@ -40,14 +39,14 @@ export const BreadcrumbLink = <Msg, E extends Styleable = Html.H<Msg>["a"]>(
 export const BreadcrumbPage = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   styled(h.span, "breadcrumb-page", "font-normal text-foreground", options.class).attr("aria-current", "page")
 
-/** The mark between two crumbs: a chevron, or `BreadcrumbSeparator(h, { children: [" / "] })`. */
-export const BreadcrumbSeparator = <Msg, C extends View.Children<Msg> = []>(
-  h: Html.H<Msg>,
-  options: ClassOption & { readonly children?: C | undefined } = {}
-) =>
+/** The mark between two crumbs: a chevron, unless you chain your own, `BreadcrumbSeparator(h).children(" / ")`. */
+export const BreadcrumbSeparator = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   styled(h.li, "breadcrumb-separator", "opacity-80 [&>svg]:size-4", options.class)
     .attrs({ "aria-hidden": "true", role: "presentation" })
-    .children(options.children ?? ChevronRightIcon(h, { class: "rtl:rotate-180" }))
+    // In `forward`, to see the children the caller chains.
+    .forward((separator) =>
+      separator.content?.length ? separator : separator.children(ChevronRightIcon(h, { class: "rtl:rotate-180" }))
+    )
 
 /** Stands for the crumbs left out of a long trail. */
 export const BreadcrumbEllipsis = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>

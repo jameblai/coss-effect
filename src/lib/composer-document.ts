@@ -242,7 +242,7 @@ export const insertText = (input: HTMLElement, text: string): void => {
   range.deleteContents()
   const node = input.ownerDocument.createTextNode(text.replace(/\r\n?/g, "\n"))
   range.insertNode(node)
-  // In the text and not after it, where a query is looked for.
+  // The caret goes in the text and not after it: `readQuery` finds a query only in the text node the caret is in.
   range.selectNodeContents(node)
   collapseAfter(range)
 }

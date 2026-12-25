@@ -46,7 +46,7 @@ interface PositionOption {
 
 /**
  * The props that put a `Drawer` on an edge of the screen, the bottom unless
- * told otherwise: `Drawer(h, { props: { open, ...drawerDefaults("right") }, ... })`.
+ * told otherwise: `Drawer(h, { props: { ...drawerDefaults("right"), open }, ... })`.
  *
  * In a right-to-left page, pass `direction: "rtl"` for the left and the right
  * edge, and the same `position` to `DrawerPopup`.
@@ -65,14 +65,21 @@ export const DrawerPortal = <Msg>(h: Html.H<Msg>, drawer: DrawerParts) => drawer
 /**
  * The button that opens the drawer, without a look of its own:
  * `Button(h, { element: DrawerTrigger(h, drawer), variant: "outline" }).children("Open")`.
+ * When there are several, give each an `id` through `element`.
+ *
  * In a container that styles its children, such as a `Group`, call `Drawer`
  * around the container and return the container from its `view`.
  */
-export const DrawerTrigger = <Msg>(h: Html.H<Msg>, drawer: DrawerParts) =>
-  drawer.trigger(styled(h.button, "drawer-trigger"))
+export const DrawerTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
+  h: Html.H<Msg>,
+  drawer: DrawerParts,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
+  drawer.trigger(styled(elementOr(options.element, h.button), "drawer-trigger", options.class))
 
 /** A button that closes the drawer. Pass it as `element` to `Button` or to `DrawerMenuItem` to give it a look. */
-export const DrawerClose = <Msg>(h: Html.H<Msg>, drawer: DrawerParts) => drawer.close(styled(h.button, "drawer-close"))
+export const DrawerClose = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, options: ClassOption = {}) =>
+  drawer.close(styled(h.button, "drawer-close", options.class))
 
 const swipeAreas = {
   bottom: "inset-x-0 bottom-0 h-8",
@@ -258,7 +265,7 @@ export const DrawerPopup = <Msg>(
 }
 
 interface SectionOptions extends ClassOption {
-  /** Lets a mouse drag select its text instead of swiping the drawer. On unless `false`, but in a `DrawerHeader`. */
+  /** Lets a mouse drag select its text instead of swiping the drawer. On unless `false`. In a `DrawerHeader`, off unless `true`. */
   readonly allowSelection?: boolean | undefined
 }
 
@@ -391,6 +398,7 @@ export const DrawerMenuItem = <Msg, E extends Styleable<"button" | "a"> = Html.H
   h: Html.H<Msg>,
   options: ClassOption & ElementOption<E> & {
     readonly variant?: "default" | "destructive" | undefined
+    /** For a button. A link has no disabled state: leave its `href` out. */
     readonly disabled?: boolean | undefined
   } = {}
 ): ReturnType<E["attr"]> => {
@@ -491,7 +499,7 @@ export const DrawerMenuCheckboxItem = <Msg, C extends View.Children<Msg> = []>(
       Toggled: (event) => options.onToggle?.(event)
     },
     view: (checkbox) => {
-      const withSwitch = options.variant === "switch"
+      const isSwitch = options.variant === "switch"
       const item = checkbox.root(
         styled(
           options.element ?? h.button,
@@ -499,13 +507,13 @@ export const DrawerMenuCheckboxItem = <Msg, C extends View.Children<Msg> = []>(
           // A `<button>` centres its text unless told otherwise.
           "text-start",
           choice,
-          withSwitch
+          isSwitch
             ? "grid-cols-[minmax(0,1fr)_auto] gap-4 pe-1.5"
             : "grid-cols-[1rem_minmax(0,1fr)] pe-4",
           options.class
         )
       )
-      return withSwitch
+      return isSwitch
         ? item.children(
           h.span.class("wrap-anywhere col-start-1 min-w-0").children(options.children ?? []),
           checkbox

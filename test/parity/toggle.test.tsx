@@ -1,7 +1,7 @@
 import { Icon } from "#lib/icons"
-import { Toggle } from "#ui/toggle"
+import { Toggle, toggleVariants } from "#ui/toggle"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
-import { Toggle as CossToggle } from "@coss/ui/components/toggle"
+import { Toggle as CossToggle, toggleVariants as cossToggleVariants } from "@coss/ui/components/toggle"
 import {
   Tooltip as CossTooltip,
   TooltipPopup as CossTooltipPopup,
@@ -294,4 +294,14 @@ describe("toggle", () => {
       }
     }
   }
+
+  it("toggleVariants joins a class that conflicts and drops none", () => {
+    for (const variant of ["default", "outline"] as const) {
+      for (const size of ["sm", "default", "lg"] as const) {
+        expect(toggleVariants({ class: "h-12 px-4", size, variant })).toBe(
+          cossToggleVariants({ className: "h-12 px-4", size, variant })
+        )
+      }
+    }
+  })
 })

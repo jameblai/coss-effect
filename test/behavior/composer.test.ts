@@ -514,6 +514,19 @@ describe("composer", { timeout: 60_000 }, () => {
     expect(document.activeElement).toBe($("[aria-label='Mention someone']"))
   })
 
+  it("closes for a press on the frame, which keeps the focus", async () => {
+    await start()
+    await type("@sa")
+    await until(() => expect(popupShown()).toBe(true))
+    const actions = $("[data-slot=composer-actions]")!
+    const { height, width } = actions.getBoundingClientRect()
+    await userEvent.click(actions, { position: { x: width / 2, y: height / 2 } })
+    await until(() => expect(popupShown()).toBe(false))
+    expect(document.activeElement).toBe(input())
+    await mounted!.settle()
+    expect(popupShown()).toBe(false)
+  })
+
   it("tells a screen reader what the input is", async () => {
     await start()
     const aria = () => {
@@ -638,6 +651,20 @@ describe("composer", { timeout: 60_000 }, () => {
     })
   })
 
+  it("undoes and redoes from the browser's menu, and takes no formatting", async () => {
+    await start()
+    await type("a")
+    await until(() => expect(draft()).toBe("a"))
+    const ask = (inputType: string) =>
+      input().dispatchEvent(new InputEvent("beforeinput", { bubbles: true, cancelable: true, inputType }))
+    // Handled here, so the browser's own history and markup stay out of it.
+    expect(ask("historyUndo")).toBe(false)
+    await until(() => expect(draft()).toBe(""))
+    expect(ask("historyRedo")).toBe(false)
+    await until(() => expect(draft()).toBe("a"))
+    expect(ask("formatBold")).toBe(false)
+  })
+
   it("types a trigger at the caret from a button, apart from the words around it", async () => {
     await start({ draft: [{ type: "text", text: "HelloWorld" }] })
     input().focus()
@@ -758,6 +785,41 @@ describe("composer", { timeout: 60_000 }, () => {
       })
     )
     await until(() => expect(draft()).toBe("> aone\ntwob"))
+  })
+
+  it("drops text after a token, and not into it", async () => {
+    await start({ draft: [{ type: "mention", id: "sam", label: "Sam Rivera", trigger: "@" }] })
+    await until(() => expect($("[data-slot=composer-token]")).not.toBeNull())
+    const box = $("[data-slot=composer-token]")!.getBoundingClientRect()
+    const dataTransfer = new DataTransfer()
+    dataTransfer.setData("text/plain", " hi")
+    $("[data-slot=composer-token]")!.dispatchEvent(
+      new DragEvent("drop", {
+        bubbles: true,
+        cancelable: true,
+        clientX: box.left + box.width / 2,
+        clientY: box.top + box.height / 2,
+        dataTransfer
+      })
+    )
+    await until(() => expect(draft()).toBe("@Sam Rivera hi"))
+    expect($("[data-composer-token]")!.textContent).not.toContain("hi")
+  })
+
+  it("shows the draft its owner replaced while an input method composed", async () => {
+    await start()
+    await type("a")
+    const client = cdp() as unknown as { send(method: string, params: object): Promise<unknown> }
+    await client.send("Input.imeSetComposition", { text: "に", selectionStart: 1, selectionEnd: 1 })
+    await until(() => expect(input().textContent).toBe("aに"))
+    $("#replace")!.click()
+    await until(() => expect(draft()).toBe("Ask @Alex Morgan today"))
+    // The page stays as it is until the composition ends.
+    expect(input().textContent).toBe("aに")
+    await client.send("Input.insertText", { text: "日" })
+    await until(() => expect($("[data-slot=composer-token]")?.textContent).toBe("@Alex Morgan"))
+    expect(draft()).toBe("Ask @Alex Morgan today")
+    expect(input().textContent).not.toContain("日")
   })
 
   it("leaves the text an input method composes alone, then takes it", async () => {

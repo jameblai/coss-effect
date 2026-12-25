@@ -24,14 +24,21 @@ export const DialogPortal = <Msg>(h: Html.H<Msg>, dialog: DialogParts) => dialog
 /**
  * The button that opens the dialog, without a look of its own:
  * `Button(h, { element: DialogTrigger(h, dialog), variant: "outline" }).children("Open")`.
- * In a `Group` or a `DialogFooter`, call `Dialog` around the container and
- * return the container from its `view`.
+ * When there are several, give each an `id` through `element`.
+ *
+ * In a container that styles its children, such as a `Group`, call `Dialog`
+ * around the container and return the container from its `view`.
  */
-export const DialogTrigger = <Msg>(h: Html.H<Msg>, dialog: DialogParts) =>
-  dialog.trigger(styled(h.button, "dialog-trigger"))
+export const DialogTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
+  h: Html.H<Msg>,
+  dialog: DialogParts,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
+  dialog.trigger(styled(elementOr(options.element, h.button), "dialog-trigger", options.class))
 
 /** A button that closes the dialog. Pass it to `Button` as `element` to give it a look. */
-export const DialogClose = <Msg>(h: Html.H<Msg>, dialog: DialogParts) => dialog.close(styled(h.button, "dialog-close"))
+export const DialogClose = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: ClassOption = {}) =>
+  dialog.close(styled(h.button, "dialog-close", options.class))
 
 /** The layer that dims the page. `undefined` in a nested dialog. */
 export const DialogBackdrop = <Msg>(h: Html.H<Msg>, dialog: DialogParts, options: ClassOption = {}) =>

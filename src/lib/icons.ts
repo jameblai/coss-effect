@@ -11,7 +11,8 @@ export type IconNode = ReadonlyArray<
 
 /**
  * An icon in lucide's style, from its name and shapes: a 24px stroked `<svg>`,
- * hidden from screen readers. Size and colour it with `class`.
+ * hidden from screen readers. Size and colour it with `class`. This file holds
+ * the ones the components draw: use it for any other.
  */
 export const Icon = <Msg>(h: Html.H<Msg>, name: string, nodes: IconNode, options: ClassOption = {}) =>
   h.svg
@@ -24,10 +25,10 @@ export const Icon = <Msg>(h: Html.H<Msg>, name: string, nodes: IconNode, options
       stroke: "currentColor",
       "stroke-width": "2",
       "stroke-linecap": "round",
-      "stroke-linejoin": "round"
+      "stroke-linejoin": "round",
+      "aria-hidden": "true"
     })
     .class("lucide", `lucide-${name}`, options.class)
-    .attr("aria-hidden", "true")
     .children(nodes.map(([tag, attributes]) => h[tag].attrs(attributes)))
 
 const icon = (name: string, nodes: IconNode) => <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
@@ -67,8 +68,8 @@ export const ChevronsUpDownIcon = icon("chevrons-up-down", [
 
 export const CircleAlertIcon = icon("circle-alert", [
   ["circle", { cx: "12", cy: "12", r: "10" }],
-  ["line", { "x1": "12", "x2": "12", "y1": "8", "y2": "12" }],
-  ["line", { "x1": "12", "x2": "12.01", "y1": "16", "y2": "16" }]
+  ["line", { x1: "12", x2: "12", y1: "8", y2: "12" }],
+  ["line", { x1: "12", x2: "12.01", y1: "16", y2: "16" }]
 ])
 
 export const CircleCheckIcon = icon("circle-check", [

@@ -165,7 +165,7 @@ export const ComposerInput = <Msg>(
   composer: ComposerParts,
   options: ClassOption & ElementOption<ElementOf<Msg, "div" | "textarea">> & {
     readonly placeholder?: string | undefined
-    /** Draws a picked mention or action, usually a `ComposerToken`. Its content sends no messages. */
+    /** Draws a picked mention or action: `(h, token) => ComposerToken(h, { token, variant: "chip" })`. It sends no messages. */
     readonly renderToken?: RenderComposerToken | undefined
   } = {}
 ) => {

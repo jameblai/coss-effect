@@ -432,6 +432,15 @@ describe("sidebar", { timeout: 60_000 }, () => {
       }
     })
 
+    it("names the button under the pointer when another gets a focus nobody sees", async () => {
+      mounted = await mount(App, collapsed)
+      await userEvent.hover(menuButton(1))
+      const options: FocusOptions & { focusVisible: boolean } = { focusVisible: false }
+      menuButton(0).focus(options)
+      expect(menuButton(0).matches(":focus-visible")).toBe(false)
+      await shows("Inbox", menuButton(1))
+    })
+
     it("names a link that another component's closure draws", async () => {
       mounted = await mount(App, collapsed)
       await userEvent.hover(byId("team"))
@@ -497,6 +506,13 @@ describe("sidebar", { timeout: 60_000 }, () => {
       await isBelow("Inbox, 3 new")
       await userEvent.keyboard("{Escape}")
       await isHidden()
+    })
+
+    it("shows a text that changed before it opened", async () => {
+      mounted = await mount(Projects)
+      await userEvent.hover(ofProject("link"))
+      byId("mail").click()
+      await shows("Inbox, 2 new", ofProject("link"))
     })
 
     it("shows nothing beside an expanded sidebar, nor once it has collapsed again", async () => {

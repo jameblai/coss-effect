@@ -7,13 +7,17 @@ import type { Tooltip } from "effect/ui/kit"
 /** What a `Tooltip`'s `view` closure receives. */
 export type TooltipParts = Component.Headless.Parts<typeof Tooltip>
 
-/** The placement of this design, for the tooltip's `props`: `Tooltip(h, { props: { open, ...tooltipDefaults }, ... })`. */
+/** The placement of this design, for the tooltip's `props`: `Tooltip(h, { props: { ...tooltipDefaults, open }, ... })`. */
 export const tooltipDefaults = { sideOffset: 4 } as const
 
 /**
  * The element the tooltip describes, a `<button>` without a look of its own:
  * `Button(h, { element: TooltipTrigger(h, tooltip), variant: "outline" }).children("Save")`.
- * For a link, or for an `id` when there are several triggers, pass `element`.
+ * For a link, pass an `h.a` as `element`.
+ * When there are several, give each an `id` through `element`.
+ *
+ * In a container that styles its children, such as a `Group`, call `Tooltip`
+ * around the container and return the container from its `view`.
  */
 export const TooltipTrigger = <Msg, E extends Styleable<"button" | "a"> = Html.H<Msg>["button"]>(
   h: Html.H<Msg>,
@@ -34,9 +38,6 @@ const positionerMotion =
  * The bubble: `TooltipPopup(h, tooltip).children("Saves the draft")`. Draw it
  * whether the tooltip is open or not. An `element` is for attributes of the
  * bubble itself, as what is chained reaches the content inside it.
- *
- * In a container that styles its children, such as a `Group`, call `Tooltip`
- * around the container and return the container from its `view`.
  */
 export const TooltipPopup = <Msg>(
   h: Html.H<Msg>,

@@ -130,7 +130,7 @@ const FollowMenuButton = Mount.makeStream(
       Stream.mapAccum(() => args, (last, next) => [
         next,
         // A button that gets another id stops being `shown`, as does one whose tooltip closes: the id tells them apart.
-        last.shown && (next.shown || next.id !== last.id)
+        next.shown || (last.shown && next.id !== last.id)
           ? [UseSidebarMessage.ChangedShownMenuButton({ id: next.id, tooltip: next.tooltip })]
           : []
       ])
@@ -138,15 +138,16 @@ const FollowMenuButton = Mount.makeStream(
 )
 
 /**
- * The parts of the sidebar, for a component of its own below a
- * `SidebarProvider`: `useSidebar(h, { view: (sidebar) => Sidebar(h, sidebar)?.children(...) })`.
+ * The parts of the sidebar, for a component of its own below a `SidebarProvider`:
+ * `useSidebar(h, { view: (sidebar) => h.div.class("contents").children(Sidebar(h, sidebar)?.children(...)) })`.
  *
  * One `sidebar` draws one `Sidebar`: for a second one on the other side of the
  * page, draw each in its own `useSidebar`, told apart by `key`.
  */
 export const useSidebar = Html.component({
   name: "useSidebar",
-  // One tooltip serves all the menu buttons. `tooltips` is what it says for each one the pointer or the focus reached.
+  // One tooltip serves all the menu buttons. `tooltips` is what it says for the button it shows for, or last did, and
+  // for the one reached since.
   model: Schema.Struct({
     tooltips: Schema.Record(Schema.String, SidebarTooltip),
     tooltipOpen: Schema.Boolean,
@@ -162,7 +163,11 @@ export const useSidebar = Html.component({
     ToggledSidebar: ($, message) => $.send(SidebarContext, message),
     RequestedOpen: ($, message) => $.send(SidebarContext, message),
     RequestedOpenMobile: ($, message) => $.send(SidebarContext, message),
-    ReachedMenuButton: ($, { id, tooltip }) => $.evolve({ tooltips: { ...$.model.tooltips, [id]: tooltip } }),
+    ReachedMenuButton: ($, { id, tooltip }) => {
+      const { tooltipId, tooltips } = $.model
+      const shown = tooltipId !== null && tooltipId in tooltips ? { [tooltipId]: tooltips[tooltipId] } : {}
+      return $.evolve({ tooltips: { ...shown, [id]: tooltip } })
+    },
     ChangedShownMenuButton: ($, { id, tooltip }) =>
       $.evolve({ tooltipId: id, tooltips: { ...$.model.tooltips, [id]: tooltip } }),
     RequestedOpenTooltip: ($, { id }) => $.evolve({ tooltipOpen: true, tooltipId: id }),
@@ -208,12 +213,14 @@ export const useSidebar = Html.component({
             /** The `id` of a menu button that has none of its own, from where it goes or what its tooltip says. */
             menuButtonId: (name: string) =>
               p.id("menu-button", name),
-            /** Tells the tooltip what it says for a menu button, once the pointer or the focus is on it. */
+            /** Tells the tooltip what it says for a menu button, once the pointer or a visible focus is on it. */
             describe: p.part(["button", "a"], (b, id: string, tooltip: SidebarTooltip) => {
               const reached = UseSidebarMessage.ReachedMenuButton({ id, tooltip })
               return b
                 .on("pointerenter", reached)
-                .on("focus", reached)
+                // Any other focus opens nothing, and the tooltip may be about to open for the button under the pointer.
+                .on("focus", ({ focusVisible }) =>
+                  focusVisible ? reached : undefined)
                 .onMount(FollowMenuButton({ id, tooltip, shown: model.tooltipOpen && model.tooltipId === id }))
             })
           })
@@ -534,7 +541,7 @@ export type SidebarMenuButtonVariant = keyof typeof menuButtonVariants
 
 /**
  * The button of a menu row: an icon and a `<span>` with its name. For a link,
- * `SidebarMenuButton(h, sidebar, { element: h.a.attr("href", "/"), tooltip: "Home" }).children(HomeIcon(h), h.span("Home"))`.
+ * `SidebarMenuButton(h, sidebar, { element: h.a.attr("href", "/search"), tooltip: "Search" }).children(SearchIcon(h), h.span("Search"))`.
  *
  * Two buttons with the same `tooltip`, or two links to the same place, each need
  * an `id` on their `element`: the tooltip tells its buttons apart by it.

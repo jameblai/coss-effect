@@ -60,45 +60,19 @@ interface CalendarClassNames {
   readonly day_button?: string | undefined
 }
 
-/** What a screen reader says, for a calendar in another language than English. */
-interface CalendarLabels {
-  readonly previous?: string | undefined
-  readonly next?: string | undefined
-  readonly monthDropdown?: string | undefined
-  readonly yearDropdown?: string | undefined
-  /** The column of the week numbers. */
-  readonly weekNumberHeader?: string | undefined
-  readonly weekNumber?: ((week: number) => string) | undefined
-}
-
 interface CalendarLook extends ClassOption {
   /** Classes added to each part of the calendar. */
   readonly classNames?: CalendarClassNames | undefined
-  readonly labels?: CalendarLabels | undefined
-}
-
-interface CalendarContent<Msg, D extends View.Children<Msg>, W extends View.Children<Msg>> {
-  /** Draws six weeks in every month, so the calendar keeps its height. On unless `false`. */
-  readonly fixedWeeks?: boolean | undefined
-  /** Draws the days of the months before and after in the first and last weeks. On unless `false`. */
-  readonly showOutsideDays?: boolean | undefined
-  /** Draws the number of each week before its days. */
-  readonly showWeekNumber?: boolean | undefined
-  /** The day of January that is always in week 1, `1` unless set. ISO weeks are `4`, with `firstDayOfWeek: 1`. */
-  readonly firstWeekContainsDate?: 1 | 4 | undefined
-  /** What a week shows in place of its number in two digits. */
-  readonly weekNumber?: ((week: number) => W) | undefined
-  /** What a day shows in place of its number, `calendar.dayNumber(date)`. */
-  readonly day?: ((date: DateTime.Utc) => D) | undefined
-}
-
-interface CalendarTitleCaption<Msg, C extends View.Children<Msg>> {
-  readonly captionLayout?: "label" | undefined
-  /**
-   * What a month's caption shows in place of its title, such as two `Select`s
-   * that change the `month` prop. The title stays for screen readers.
-   */
-  readonly caption?: ((month: CalendarMonth) => C) | undefined
+  /** What a screen reader says, for a calendar in another language than English. */
+  readonly labels?: {
+    readonly previous?: string | undefined
+    readonly next?: string | undefined
+    readonly monthDropdown?: string | undefined
+    readonly yearDropdown?: string | undefined
+    /** The column of the week numbers. */
+    readonly weekNumberHeader?: string | undefined
+    readonly weekNumber?: ((week: number) => string) | undefined
+  } | undefined
 }
 
 interface CalendarDropdownCaption<Msg> {
@@ -122,7 +96,33 @@ export type CalendarOptions<
   C extends View.Children<Msg> = [],
   D extends View.Children<Msg> = [],
   W extends View.Children<Msg> = []
-> = CalendarLook & CalendarContent<Msg, D, W> & (CalendarTitleCaption<Msg, C> | CalendarDropdownCaption<Msg>)
+> =
+  & CalendarLook
+  & {
+    /** Draws six weeks in every month, so the calendar keeps its height. On unless `false`. */
+    readonly fixedWeeks?: boolean | undefined
+    /** Draws the days of the months before and after in the first and last weeks. On unless `false`. */
+    readonly showOutsideDays?: boolean | undefined
+    /** Draws the number of each week before its days. */
+    readonly showWeekNumber?: boolean | undefined
+    /** The day of January that is always in week 1, `1` unless set. ISO weeks are `4`, with `firstDayOfWeek: 1`. */
+    readonly firstWeekContainsDate?: 1 | 4 | undefined
+    /** What a week shows in place of its number in two digits. */
+    readonly weekNumber?: ((week: number) => W) | undefined
+    /** What a day shows in place of its number, `calendar.dayNumber(date)`. */
+    readonly day?: ((date: DateTime.Utc) => D) | undefined
+  }
+  & (
+    | {
+      readonly captionLayout?: "label" | undefined
+      /**
+       * What a month's caption shows in place of its title, such as two `Select`s
+       * that change the `month` prop. The title stays for screen readers.
+       */
+      readonly caption?: ((month: CalendarMonth) => C) | undefined
+    }
+    | CalendarDropdownCaption<Msg>
+  )
 
 const buttonClassNames =
   "relative flex size-(--cell-size) text-base sm:text-sm items-center justify-center rounded-lg text-foreground not-in-data-selected:hover:bg-accent disabled:pointer-events-none disabled:opacity-64 [&_svg:not([class*='opacity-'])]:opacity-80 [&_svg:not([class*='size-'])]:size-4.5 sm:[&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0"

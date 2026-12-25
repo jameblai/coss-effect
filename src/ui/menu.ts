@@ -8,7 +8,7 @@ import type { Menu, MenuTriggerOptions } from "effect/ui/kit"
 /** What a `Menu`'s `view` closure receives, for a menu and for a submenu. */
 export type MenuParts = Component.Headless.Parts<typeof Menu>
 
-/** The placement of this design, for the menu's `props`: `Menu(h, { props: { open, items, ...menuDefaults }, ... })`. */
+/** The placement of this design, for the menu's `props`: `Menu(h, { props: { ...menuDefaults, open, items }, ... })`. */
 export const menuDefaults = { sideOffset: 4 } as const
 
 /** The placement of a submenu, for its `props`. With `align: "center"`, set `alignOffset: 0` too. */
@@ -21,7 +21,7 @@ export const menuSubDefaults = { alignOffset: -5 } as const
  * pass `disabled` to the `Button` too. `delay` and `closeDelay`, for
  * `openOnHover`, are in milliseconds: 100 and 0 unless set.
  *
- * In a container that styles its children, such as a `CardFooter`, call `Menu`
+ * In a container that styles its children, such as a `Group`, call `Menu`
  * around the container and return the container from its `view`.
  */
 export const MenuTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
@@ -74,7 +74,7 @@ export const MenuGroup = <Msg>(
 export interface MenuItemBaseOptions extends ClassOption {
   /** The item's `value` in the menu's `items`, which also say whether it is `disabled` or `checked`. */
   readonly value: string
-  /** Whether picking the item closes the menu. */
+  /** Whether a press closes the menu. On for `MenuItem` and `MenuLinkItem`, off for the others, unless set. */
   readonly closeOnClick?: boolean | undefined
 }
 
@@ -93,8 +93,7 @@ const itemBase =
 
 /**
  * An action: `MenuItem(h, menu, { value: "delete", variant: "destructive" }).children("Delete")`.
- * A press closes the menu, unless `closeOnClick` is `false`, and the menu
- * reports it with `Picked`.
+ * The menu reports a press with `Picked`.
  */
 export const MenuItem = <Msg>(h: Html.H<Msg>, menu: Pick<MenuParts, "item">, options: MenuItemOptions) =>
   menu.item({
@@ -106,10 +105,7 @@ export const MenuItem = <Msg>(h: Html.H<Msg>, menu: Pick<MenuParts, "item">, opt
     closeOnClick: options.closeOnClick
   })
 
-/**
- * An item that is a link: `MenuLinkItem(h, menu, { value: "docs", href: "/docs" }).children("Docs")`.
- * A press closes the menu, unless `closeOnClick` is `false`.
- */
+/** An item that is a link: `MenuLinkItem(h, menu, { value: "docs", href: "/docs" }).children("Docs")`. */
 export const MenuLinkItem = <Msg>(
   h: Html.H<Msg>,
   menu: Pick<MenuParts, "linkItem">,
@@ -142,7 +138,7 @@ const tick = <Msg>(h: Html.H<Msg>) =>
     .children(h.path.attr("d", "M5.252 12.7 10.2 18.63 18.748 5.37"))
 
 /** Makes a checkbox item from its slot and the classes of its switch's thumb, which select on that slot. */
-export const menuCheckboxItem = (slot: string, thumb: string) =>
+export const makeMenuCheckboxItem = (slot: string, thumb: string) =>
 <Msg>(
   h: Html.H<Msg>,
   menu: Pick<MenuParts, "checkboxItem" | "checkboxItemIndicator">,
@@ -191,7 +187,7 @@ export const menuCheckboxItem = (slot: string, thumb: string) =>
  * on when its entry in the menu's `items` has `checked: true`, and the menu
  * reports a press with `Picked`.
  */
-export const MenuCheckboxItem = menuCheckboxItem(
+export const MenuCheckboxItem = makeMenuCheckboxItem(
   "menu-checkbox-item",
   "pointer-events-none block aspect-square h-full in-[[data-slot=menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-background shadow-sm/5 will-change-transform [transition:translate_.15s,border-radius_.15s,scale_.1s_.1s,transform-origin_.15s] rtl:in-[[data-slot=menu-checkbox-item][data-checked]]:origin-left rtl:origin-right rtl:in-[[data-slot=menu-checkbox-item][data-checked]]:-translate-x-[calc(var(--thumb-size)-4px)]"
 )
@@ -266,7 +262,7 @@ export const MenuShortcut = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
  *
  * ```ts
  * Menu(h, {
- *   props: { open, items, parentItem: "share", ...menuSubDefaults },
+ *   props: { ...menuSubDefaults, open, items, parentItem: "share" },
  *   onEmit,
  *   view: (submenu) =>
  *     h.div.children(

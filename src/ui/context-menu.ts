@@ -1,6 +1,6 @@
 import { type ClassOption, type ElementOf, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import {
-  menuCheckboxItem,
+  makeMenuCheckboxItem,
   MenuGroup,
   MenuGroupLabel,
   type MenuInsetOption,
@@ -20,12 +20,9 @@ import {
 import type { Html } from "effect/ui/html"
 import type { ContextMenuParts } from "effect/ui/kit"
 
-/** What a `ContextMenu`'s `view` closure receives. A submenu's receives `MenuParts`. */
-export type { ContextMenuParts }
-
 /**
  * The placement of this design, for the context menu's `props`:
- * `ContextMenu(h, { props: { open, items, ...contextMenuDefaults }, ... })`.
+ * `ContextMenu(h, { props: { ...contextMenuDefaults, open, items }, ... })`.
  */
 export const contextMenuDefaults = {
   align: "center",
@@ -77,7 +74,7 @@ export const ContextMenuLinkItem = <Msg>(
   options: MenuItemOptions & { readonly href?: string | undefined }
 ) => MenuLinkItem(h, contextMenu, options).attr("data-slot", "context-menu-link-item")
 
-export const ContextMenuCheckboxItem = menuCheckboxItem(
+export const ContextMenuCheckboxItem = makeMenuCheckboxItem(
   "context-menu-checkbox-item",
   "pointer-events-none block aspect-square h-full in-[[data-slot=context-menu-checkbox-item][data-checked]]:origin-[var(--thumb-size)_50%] origin-left in-[[data-slot=context-menu-checkbox-item][data-checked]]:translate-x-[calc(var(--thumb-size)-4px)] in-[[data-slot=context-menu-checkbox-item]:active]:not-data-disabled:scale-x-110 in-[[data-slot=context-menu-checkbox-item]:active]:rounded-[var(--thumb-size)/calc(var(--thumb-size)*1.10)] rounded-(--thumb-size) bg-background shadow-sm/5 will-change-transform [transition:translate_.15s,border-radius_.15s,scale_.1s_.1s,transform-origin_.15s] rtl:in-[[data-slot=context-menu-checkbox-item][data-checked]]:origin-left rtl:origin-right rtl:in-[[data-slot=context-menu-checkbox-item][data-checked]]:-translate-x-[calc(var(--thumb-size)-4px)]"
 )

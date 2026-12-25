@@ -163,9 +163,9 @@ describe("breadcrumb", () => {
         Breadcrumb(h).children(
           BreadcrumbList(h).children(
             BreadcrumbItem(h).children(BreadcrumbLink(h).attr("href", "/").children("Home")),
-            BreadcrumbSeparator(h, { children: [" / "] }),
+            BreadcrumbSeparator(h).children(" / "),
             BreadcrumbItem(h).children(BreadcrumbPage(h).children("Breadcrumb")),
-            BreadcrumbSeparator(h, { children: [" · "] })
+            BreadcrumbSeparator(h).children(" · ")
           )
         )
     })
@@ -370,7 +370,7 @@ describe("breadcrumb", () => {
                 .attr("aria-label", "Home")
                 .children(PlusIcon(h, { class: "size-4" }))
             ),
-            BreadcrumbSeparator(h, { children: [" · "] }),
+            BreadcrumbSeparator(h).children(" · "),
             BreadcrumbItem(h).children(BreadcrumbPage(h).children("Breadcrumb"))
           )
         )

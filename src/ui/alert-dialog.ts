@@ -6,9 +6,17 @@ import type { AlertDialogParts } from "effect/ui/kit"
 /**
  * The button that opens the alert dialog, without a look of its own:
  * `Button(h, { element: AlertDialogTrigger(h, alertDialog), variant: "destructive-outline" }).children("Delete")`.
+ * When there are several, give each an `id` through `element`.
+ *
+ * In a container that styles its children, such as a `Group`, call `AlertDialog`
+ * around the container and return the container from its `view`.
  */
-export const AlertDialogTrigger = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.trigger(styled(h.button, "alert-dialog-trigger"))
+export const AlertDialogTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
+  h: Html.H<Msg>,
+  alertDialog: AlertDialogParts,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
+  alertDialog.trigger(styled(elementOr(options.element, h.button), "alert-dialog-trigger", options.class))
 
 /** The layer that dims the page. A press on it doesn't close the alert dialog. `undefined` in a nested one. */
 export const AlertDialogBackdrop = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts, options: ClassOption = {}) =>
@@ -119,8 +127,8 @@ export const AlertDialogDescription = <Msg>(
   )
 
 /** A button that closes the alert dialog. Pass it to `Button` as `element` to give it a look. */
-export const AlertDialogClose = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts) =>
-  alertDialog.close(styled(h.button, "alert-dialog-close"))
+export const AlertDialogClose = <Msg>(h: Html.H<Msg>, alertDialog: AlertDialogParts, options: ClassOption = {}) =>
+  alertDialog.close(styled(h.button, "alert-dialog-close", options.class))
 
 export {
   AlertDialogBackdrop as AlertDialogOverlay,

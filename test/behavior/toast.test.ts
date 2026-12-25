@@ -21,6 +21,7 @@ const Message = UiSchema.TaggedEnum({
   ClickedArchive: {},
   PressedUndo: {},
   ClickedDisconnect: {},
+  ClickedReconnect: {},
   ClickedCopy: {},
   ClickedPin: {},
   ClickedOpenDialog: {}
@@ -67,6 +68,14 @@ const Page = Html.component({
       $.send(toastManager, { _tag: "RequestedClose", id: "archived" })
         .send(toastManager, { _tag: "RequestedAdd", toast: { id: "undone", title: "Action undone", type: "info" } }),
     ClickedDisconnect: ($) => $.run(ReportOffline.make({}).pipe(Command.map(() => Component.noop))),
+    ClickedReconnect: ($) =>
+      $.send(toastManager, {
+        _tag: "RequestedUpdate",
+        id: "offline",
+        title: "Back online",
+        type: "success",
+        actionProps: { children: "Sync" }
+      }),
     ClickedCopy: ($) =>
       $.send(anchoredToastManager, {
         _tag: "RequestedAdd",
@@ -94,6 +103,7 @@ const Page = Html.component({
       h.button.id("close").on("click", Message.ClickedClose()).children("Close"),
       h.button.id("archive").on("click", Message.ClickedArchive()).children("Archive"),
       h.button.id("disconnect").on("click", Message.ClickedDisconnect()).children("Disconnect"),
+      h.button.id("reconnect").on("click", Message.ClickedReconnect()).children("Reconnect"),
       h.button.id("copy").on("click", Message.ClickedCopy()).children("Copy"),
       h.button.id("pin").on("click", Message.ClickedPin()).children("Pin"),
       h.button.id("open-dialog").on("click", Message.ClickedOpenDialog()).children("Open"),
@@ -326,6 +336,17 @@ describe("toast", () => {
     await press("disconnect")
     await waitFor(() => expect(titles()).toEqual(["Working offline"]))
     expect(stack()[0]!.querySelector("[data-slot=toast-icon]")).not.toBeNull()
+  })
+
+  it("updates what a service posted, with an action button and a replay", async () => {
+    await show()
+    await press("disconnect")
+    await waitFor(() => expect(titles()).toEqual(["Working offline"]))
+    expect(stack()[0]!.className).not.toContain("animate-toast")
+    await press("reconnect")
+    await waitFor(() => expect(titles()).toEqual(["Back online"]))
+    expect(stack()[0]!.querySelector("[data-slot=toast-action]")?.textContent).toBe("Sync")
+    expect(stack()[0]!.className).toContain("animate-toast-success-odd")
   })
 
   const drag = async (toast: HTMLElement, by: { readonly x: number; readonly y: number }) => {

@@ -6,7 +6,6 @@ import {
   ContextMenuGroupLabel,
   ContextMenuItem,
   ContextMenuLinkItem,
-  type ContextMenuParts,
   ContextMenuPopup,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
@@ -37,7 +36,13 @@ import {
 } from "@coss/ui/components/context-menu"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { ContextMenu, type ContextMenuProps, Menu, type MenuItem as KitMenuItem } from "effect/ui/kit"
+import {
+  ContextMenu,
+  type ContextMenuParts,
+  type ContextMenuProps,
+  Menu,
+  type MenuItem as KitMenuItem
+} from "effect/ui/kit"
 import {
   PauseIcon as CossPauseIcon,
   PlayIcon as CossPlayIcon,

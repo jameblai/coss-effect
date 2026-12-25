@@ -143,7 +143,6 @@ export const CursorGrowIcon = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =
   h.svg
     .attrs({
       "aria-hidden": "true",
-      class: options.class,
       fill: "black",
       height: "14",
       stroke: "white",
@@ -151,6 +150,7 @@ export const CursorGrowIcon = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =
       width: "26",
       xmlns: "http://www.w3.org/2000/svg"
     })
+    .class(options.class)
     .children(
       h.path.attr("d", "M19.5 5.5L6.49737 5.51844V2L1 6.9999L6.5 12L6.49737 8.5L19.5 8.5V12L25 6.9999L19.5 2V5.5Z")
     )

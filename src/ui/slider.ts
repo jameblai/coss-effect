@@ -34,8 +34,8 @@ const placed = {
 
 /**
  * A slider, with a thumb for each value when `value` is an array. Store what
- * `Moved` reports:
- * `Slider(h, { props: { value: model.volume }, onEmit: { Moved: ({ value }) => MovedVolume({ value }) }, getAriaLabel: () => "Volume" })`.
+ * `Moved` reports, whose type is a number or an array, whichever you passed:
+ * `Slider(h, { props: { value: model.volume }, onEmit: { Moved: ({ value }) => typeof value === "number" ? MovedVolume({ value }) : undefined }, getAriaLabel: () => "Volume" })`.
  *
  * In a field, pass `disabled: field.disabled` in `props` and
  * `input: () => field.control(h.input)`. A range takes
@@ -49,8 +49,8 @@ export const Slider = <Msg, C extends View.Children<Msg> = []>(
     readonly props: SliderProps
     /** `Moved` reports each value on the way, `Committed` the one the user stops at. */
     readonly onEmit?: {
-      readonly Moved?: ((event: { readonly value: SliderProps["value"] }) => Msg | undefined) | undefined
-      readonly Committed?: ((event: { readonly value: SliderProps["value"] }) => Msg | undefined) | undefined
+      readonly Moved?: ((event: { readonly value: SliderProps["value"] }) => NoInfer<Msg> | undefined) | undefined
+      readonly Committed?: ((event: { readonly value: SliderProps["value"] }) => NoInfer<Msg> | undefined) | undefined
     } | undefined
     /** Names each thumb: `(index) => index === 0 ? "Minimum" : "Maximum"`. */
     readonly getAriaLabel?: ((index: number) => string) | undefined

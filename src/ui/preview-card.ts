@@ -9,7 +9,7 @@ export type PreviewCardParts = Component.Headless.Parts<typeof PreviewCard>
 
 /**
  * The placement of this design, for the card's `props`:
- * `PreviewCard(h, { props: { open, ...previewCardDefaults }, ... })`.
+ * `PreviewCard(h, { props: { ...previewCardDefaults, open }, ... })`.
  */
 export const previewCardDefaults = { sideOffset: 4 } as const
 

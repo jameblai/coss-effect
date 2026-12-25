@@ -93,8 +93,8 @@ export const AvatarGroup = <Msg>(
 
 /**
  * The count of the avatars left out, at the end of a group:
- * `AvatarGroupCount(h).children("+2")`. A `class` goes on the frame, and what is
- * chained on the text in it.
+ * `AvatarGroupCount(h).children("+2")`. A `class` goes on the frame, and what
+ * you chain goes on the text in it.
  */
 export const AvatarGroupCount = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   styled(h.span, "avatar-fallback", fallback).forward((count) =>

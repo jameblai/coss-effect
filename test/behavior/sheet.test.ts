@@ -88,6 +88,42 @@ const slot = (name: string) => document.querySelector<HTMLElement>(`[data-slot=s
 const popup = () => slot("popup")
 const trigger = () => slot("trigger")!
 
+const NotesMessage = UiSchema.TaggedEnum({
+  RequestedOpenNote: { trigger: Schema.NullOr(Schema.String) },
+  RequestedCloseNote: {}
+})
+
+/** Two triggers for one popup, which shows the one that opened it. */
+const Notes = Html.component({
+  name: "Notes",
+  model: Schema.Struct({ open: Schema.Boolean, trigger: Schema.NullOr(Schema.String) }),
+  message: NotesMessage
+}).make({
+  init: () => ({ open: false, trigger: null }),
+  update: {
+    RequestedOpenNote: ($, { trigger }) => $.evolve({ open: true, trigger }),
+    RequestedCloseNote: ($) => $.evolve({ open: false })
+  },
+  view: (h, model) =>
+    Dialog(h, {
+      props: { open: model.open, triggerId: model.trigger },
+      onEmit: {
+        RequestedOpen: ({ triggerId }) => NotesMessage.RequestedOpenNote({ trigger: triggerId }),
+        RequestedClose: () => NotesMessage.RequestedCloseNote(),
+        Settled: () => undefined
+      },
+      view: (sheet) =>
+        h.div.children(
+          SheetTrigger(h, sheet, { element: h.button.id("first") }).children("First"),
+          SheetTrigger(h, sheet, { class: "underline", element: h.button.id("second") }).children("Second"),
+          SheetPopup(h, sheet)?.children(
+            h.p.children(model.trigger),
+            SheetClose(h, sheet, { class: "underline" }).children("Done")
+          )
+        )
+    })
+})
+
 describe("sheet", () => {
   let mounted: Mounted | undefined
   afterEach(async () => {
@@ -101,6 +137,18 @@ describe("sheet", () => {
     await mounted!.settle()
   }
   const closed = () => until(() => expect(popup()).toBeNull())
+
+  it("several triggers: it opens for the one pressed, and focus goes back there", async () => {
+    mounted = await mount(Notes)
+    const second = document.querySelector<HTMLElement>("#second.underline")!
+    await userEvent.click(second)
+    await vi.waitFor(() => expect(document.querySelector("[data-slot=sheet-popup] p")?.textContent).toBe("second"))
+    expect(second.hasAttribute("data-popup-open")).toBe(true)
+    expect(document.getElementById("first")!.hasAttribute("data-popup-open")).toBe(false)
+    await userEvent.click(document.querySelector("[data-slot=sheet-close].underline")!)
+    await vi.waitFor(() => expect(document.querySelector("[data-slot=sheet-popup]")).toBeNull())
+    expect(document.activeElement).toBe(second)
+  })
 
   it("closes from Cancel, the corner button, Escape and a press outside, and gives focus back to its trigger", async () => {
     mounted = await mount(Profile, props("right"))

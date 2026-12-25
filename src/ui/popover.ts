@@ -15,7 +15,7 @@ import type { Popover } from "effect/ui/kit"
 /** What a `Popover`'s `view` closure receives. */
 export type PopoverParts = Component.Headless.Parts<typeof Popover>
 
-/** The placement of this design, for the popover's `props`: `Popover(h, { props: { open, ...popoverDefaults }, ... })`. */
+/** The placement of this design, for the popover's `props`: `Popover(h, { props: { ...popoverDefaults, open }, ... })`. */
 export const popoverDefaults = { sideOffset: 4 } as const
 
 /**
@@ -23,8 +23,8 @@ export const popoverDefaults = { sideOffset: 4 } as const
  * `Button(h, { element: PopoverTrigger(h, popover), variant: "outline" }).children("Open")`.
  * When there are several, give each an `id` through `element`.
  *
- * In a container that styles its children, such as a `CardFooter`, call
- * `Popover` around the container and return the container from its `view`.
+ * In a container that styles its children, such as a `Group`, call `Popover`
+ * around the container and return the container from its `view`.
  */
 export const PopoverTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
   h: Html.H<Msg>,

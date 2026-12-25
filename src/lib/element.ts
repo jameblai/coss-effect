@@ -41,5 +41,5 @@ export const elementOr = <E extends Styleable>(element: E | undefined, fallback:
 export const styled = <E extends Styleable>(
   element: E,
   slot: string,
-  ...classes: ReadonlyArray<string | false | null | undefined>
+  ...classes: ReadonlyArray<Html.ClassToken>
 ): ReturnType<E["attr"]> => element.class(cn(...classes)).attr("data-slot", element.elementAttrs["data-slot"] ?? slot)

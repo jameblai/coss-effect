@@ -3,7 +3,7 @@ import { type ClassOption, type ElementOf, type ElementOption, elementOr, type S
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
+import { Html } from "effect/ui/html"
 import type { Select } from "effect/ui/kit"
 
 /** What a `Select`'s `view` closure receives. */
@@ -32,9 +32,9 @@ interface TriggerVariantOptions extends ClassOption {
   readonly size?: SelectTriggerSize | undefined
 }
 
-/** The trigger's classes, for an element that should look like one. */
+/** The trigger's classes, for an element that should look like one. A `class` is added to them and replaces none. */
 export const selectTriggerVariants = (options: TriggerVariantOptions = {}): string =>
-  cn(triggerBase, triggerSizes[options.size ?? "default"], options.class)
+  Html.classNames(triggerBase, triggerSizes[options.size ?? "default"], options.class)
 
 /** The classes of the trigger's chevrons. */
 export const selectTriggerIconClassName = "-me-1 size-4.5 opacity-80 sm:size-4"

@@ -1,10 +1,10 @@
 import { cn } from "#lib/cn"
 import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
-import { Separator } from "#ui/separator"
+import { Separator, type SeparatorOptions } from "#ui/separator"
 import { type ToggleSize, type ToggleVariant, toggleVariants } from "#ui/toggle"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { SeparatorProps, ToggleGroup } from "effect/ui/kit"
+import type { ToggleGroup } from "effect/ui/kit"
 
 /** What a `ToggleGroup`'s `view` closure receives. */
 export type ToggleGroupParts = Component.Headless.Parts<typeof ToggleGroup>
@@ -67,11 +67,9 @@ export const ToggleGroupItem = <Msg, E extends Styleable<"button"> = Html.H<Msg>
  * The line between two items of an outline group. In a vertical group,
  * `ToggleGroupSeparator(h, { props: { orientation: "horizontal" } })`.
  */
-export const ToggleGroupSeparator = <Msg>(
-  h: Html.H<Msg>,
-  options: ClassOption & { readonly props?: SeparatorProps | undefined } = {}
-) =>
+export const ToggleGroupSeparator = <Msg, R = never>(h: Html.H<Msg>, options: SeparatorOptions<Msg, R> = {}) =>
   Separator(h, {
+    element: options.element,
     class: cn(
       "pointer-events-none relative bg-input before:absolute before:inset-0 dark:before:bg-input/32",
       options.class

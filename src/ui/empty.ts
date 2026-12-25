@@ -31,7 +31,7 @@ export const EmptyHeader = emptyPart("empty-header", "flex max-w-sm flex-col ite
 
 /**
  * The picture of the empty state, such as an icon or an avatar:
- * `EmptyMedia(h, { variant: "icon" }).children(FolderIcon(h))`. `"icon"` draws
+ * `EmptyMedia(h, { variant: "icon" }).children(SearchIcon(h))`. `"icon"` draws
  * it as a small card with two tilted cards behind it. `class` reaches the
  * cards and the box around them.
  */

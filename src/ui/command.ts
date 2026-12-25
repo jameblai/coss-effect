@@ -1,7 +1,6 @@
 import { cn } from "#lib/cn"
-import { type ClassOption, styled } from "#lib/element"
+import { type ClassOption, type ElementOption, elementOr, type Styleable, styled } from "#lib/element"
 import { SearchIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
 import {
   AutocompleteEmpty,
   AutocompleteGroup,
@@ -14,29 +13,30 @@ import {
   type AutocompleteParts,
   AutocompleteSeparator
 } from "#ui/autocomplete"
-import type { Component, View } from "effect/ui"
+import { type DialogParts, DialogPortal } from "#ui/dialog"
+import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import type { Dialog } from "effect/ui/kit"
 
 /** What a `Dialog`'s `view` closure receives. */
-export type CommandDialogParts = Component.Headless.Parts<typeof Dialog>
+export type CommandDialogParts = DialogParts
 
 /** What the `view` closure of an `Autocomplete` with `commandDefaults` receives. */
 export type CommandParts = AutocompleteParts
 
-/** The layer above the page that holds the palette. `CommandDialogPopup` draws it. `undefined` while the dialog is closed. */
-export const CommandDialogPortal = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
-  dialog.portal(h.div.class(popupInBody))
-
 /**
  * The button that opens the palette, without a look of its own:
  * `Button(h, { element: CommandDialogTrigger(h, dialog), variant: "outline" }).children("Search")`.
+ * When there are several, give each an `id` through `element`.
  *
- * In a container that styles its children, such as a `CardFooter`, call
- * `Dialog` around the container and return the container from its `view`.
+ * In a container that styles its children, such as a `Group`, call `Dialog`
+ * around the container and return the container from its `view`.
  */
-export const CommandDialogTrigger = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts) =>
-  dialog.trigger(styled(h.button, "command-dialog-trigger"))
+export const CommandDialogTrigger = <Msg, E extends Styleable<"button"> = Html.H<Msg>["button"]>(
+  h: Html.H<Msg>,
+  dialog: CommandDialogParts,
+  options: ClassOption & ElementOption<E> = {}
+): ReturnType<E["attr"]> =>
+  dialog.trigger(styled(elementOr(options.element, h.button), "command-dialog-trigger", options.class))
 
 /** The layer that dims and blurs the page. `CommandDialogPopup` draws it. `undefined` in a nested dialog. */
 export const CommandDialogBackdrop = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts, options: ClassOption = {}) =>
@@ -66,7 +66,7 @@ export const CommandDialogViewport = <Msg>(h: Html.H<Msg>, dialog: CommandDialog
  * `CommandDialogPopup(h, dialog)?.attr("aria-label", "Command palette").children(...)`.
  */
 export const CommandDialogPopup = <Msg>(h: Html.H<Msg>, dialog: CommandDialogParts, options: ClassOption = {}) => {
-  const portal = CommandDialogPortal(h, dialog)
+  const portal = DialogPortal(h, dialog)
   if (portal === undefined) return undefined
   return dialog
     .popup(
@@ -206,3 +206,5 @@ export const CommandFooter = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
     "flex items-center justify-between gap-2 rounded-b-[calc(var(--radius-2xl)-1px)] border-t px-5 py-3 text-muted-foreground text-xs",
     options.class
   )
+
+export { DialogPortal as CommandDialogPortal }
