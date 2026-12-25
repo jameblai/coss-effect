@@ -6,7 +6,7 @@
 export function getComposerQuery(
   text: string,
   caret: number,
-  triggers: readonly string[],
+  triggers: ReadonlyArray<string>,
 ): {
   character: string
   text: string

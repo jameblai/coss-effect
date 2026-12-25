@@ -79,7 +79,7 @@ export const ComposerTrigger = Schema.Struct({
   queryKey: Schema.optional(Schema.String),
   /** Keeps the popup open when nothing matches. */
   showEmpty: Schema.optional(Schema.Boolean),
-  maxQueryLength: Schema.optional(Schema.Number),
+  maxQueryLength: Schema.optional(Schema.Finite),
   /** Items whose label contains the query unless set. `null` shows `items` as they are. */
   filter: Schema.optional(
     Schema.NullOr(Schema.declare((u): u is ComposerItemFilter => typeof u === "function"))
@@ -100,7 +100,7 @@ export type ActiveQuery = ComposerQuery & {
 
 type MutablePart = { type: "text"; text: string } | ComposerTokenPart
 
-function pushText(parts: MutablePart[], text: string): void {
+function pushText(parts: Array<MutablePart>, text: string): void {
   if (!text) return
   const previous = parts[parts.length - 1]
   if (previous?.type === "text") previous.text += text
@@ -114,7 +114,7 @@ export function readValue(
   if (root instanceof HTMLTextAreaElement) {
     return root.value ? [{ type: "text", text: root.value }] : []
   }
-  const parts: MutablePart[] = []
+  const parts: Array<MutablePart> = []
   function children(parent: HTMLElement): void {
     const nodes = Array.from(parent.childNodes)
     for (const [index, node] of nodes.entries()) {
@@ -170,7 +170,7 @@ export function readValue(
 }
 
 function normalizeValue(value: ComposerValue): ComposerValue {
-  const parts: MutablePart[] = []
+  const parts: Array<MutablePart> = []
   for (const part of value) {
     if (part.type === "text") pushText(parts, part.text)
     else parts.push(part)
@@ -303,7 +303,7 @@ function placeCaretAfterToken(
 
 export function currentQuery(
   root: HTMLElement,
-  triggers: readonly ComposerTrigger[],
+  triggers: ReadonlyArray<ComposerTrigger>,
 ): ActiveQuery | null {
   const selection = window.getSelection()
   if (!selection?.isCollapsed || !root.contains(selection.anchorNode))
@@ -361,7 +361,7 @@ export function getFilteredItems(
   trigger: ComposerTrigger | undefined,
   query: ComposerQuery | null,
   defaultFilter: (text: string, query: string) => boolean,
-): readonly ComposerItemValue[] {
+): ReadonlyArray<ComposerItemValue> {
   if (
     !trigger ||
     !query ||
@@ -380,7 +380,7 @@ export function getFilteredItems(
 
 export function hasVisibleItems(
   trigger: ComposerTrigger | undefined,
-  options: readonly ComposerItemValue[],
+  options: ReadonlyArray<ComposerItemValue>,
 ): boolean {
   return Boolean(
     trigger &&

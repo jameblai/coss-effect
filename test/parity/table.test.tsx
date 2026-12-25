@@ -1,6 +1,6 @@
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
-import { Frame as CossFrame } from "@coss/ui/components/frame"
+import { Frame as CossFrame,FrameFooter as CossFrameFooter } from "@coss/ui/components/frame"
 import {
   Table as CossTable,
   TableBody as CossTableBody,
@@ -18,7 +18,6 @@ import {
   CardFrameHeader as CossCardFrameHeader,
   CardFrameTitle as CossCardFrameTitle
 } from "@coss/ui/components/card"
-import { FrameFooter as CossFrameFooter } from "@coss/ui/components/frame"
 import {
   Pagination as CossPagination,
   PaginationContent as CossPaginationContent,

@@ -77,7 +77,7 @@ const ToastManagerMessage = UiSchema.TaggedEnum({
 const Extras = Schema.Struct({
   ...extraFields,
   /** How often the toast was added again or updated while it shows. */
-  updateKey: Schema.Number
+  updateKey: Schema.Finite
 })
 type Extras = typeof Extras.Type
 
@@ -98,7 +98,7 @@ const makeToastManager = <const Name extends string>(name: Name) =>
     }),
     model: Schema.Struct({
       extras: Schema.Record(Schema.String, Extras),
-      action: Schema.NullOr(Schema.Struct({ id: Schema.String, count: Schema.Number }))
+      action: Schema.NullOr(Schema.Struct({ id: Schema.String, count: Schema.Finite }))
     }),
     message: ToastManagerMessage,
     shares: {

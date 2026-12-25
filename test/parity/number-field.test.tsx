@@ -11,7 +11,7 @@ import {
   NumberFieldScrubArea as CossNumberFieldScrubArea
 } from "@coss/ui/components/number-field"
 import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
-import type {} from "@vitest/browser-playwright"
+
 import type { Html } from "effect/ui/html"
 import { Field, NumberField, type NumberFieldProps } from "effect/ui/kit"
 import type { ComponentProps } from "react"

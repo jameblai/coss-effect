@@ -165,7 +165,7 @@ class TokenRenderer {
     }
     // A copy the browser made of a drawn token comes with what the original drew.
     host.replaceChildren()
-    const tree: TokenTree = { scope: Effect.runSync(Scope.make()), setRender: undefined }
+    const tree: TokenTree = { scope: Scope.makeUnsafe(), setRender: undefined }
     this.trees.set(host, tree)
     const render = this.render
     Effect.runFork(
@@ -286,7 +286,7 @@ const EditorArgs = Schema.Struct({
   value: ComposerValue,
   defaultValue: ComposerValue,
   /** The last edit the draft's owner has answered. */
-  revision: Schema.Number,
+  revision: Schema.Finite,
   /** The `key` of the query the suggestions are drawn for. */
   queryKey: Schema.NullOr(Schema.String),
   highlighted: Schema.NullOr(Schema.String),
@@ -295,7 +295,7 @@ const EditorArgs = Schema.Struct({
 type EditorArgs = typeof EditorArgs.Type
 
 const ComposerMessage = UiSchema.TaggedEnum({
-  ChangedValue: { value: ComposerValue, reason: ChangeReason, revision: Schema.Number },
+  ChangedValue: { value: ComposerValue, reason: ChangeReason, revision: Schema.Finite },
   ChangedQuery: { query: Schema.NullOr(ShownQuery) },
   ChangedComposing: { composing: Schema.Boolean },
   ChangedHighlight: { id: Schema.NullOr(Schema.String) },
@@ -988,7 +988,7 @@ export const ComposerEditor = Html.component({
   model: Schema.Struct({
     /** The draft of a composer whose `value` isn't controlled. */
     value: ComposerValue,
-    revision: Schema.Number,
+    revision: Schema.Finite,
     query: Schema.NullOr(ShownQuery),
     composing: Schema.Boolean,
     highlighted: Schema.NullOr(Schema.String),

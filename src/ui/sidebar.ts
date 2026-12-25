@@ -147,7 +147,7 @@ export const SidebarTooltip = Schema.Struct({
   /** `"center"` unless set. */
   align: Schema.optional(TooltipAlign),
   /** `4` unless set. */
-  sideOffset: Schema.optional(Schema.Number)
+  sideOffset: Schema.optional(Schema.Finite)
 })
 export type SidebarTooltip = typeof SidebarTooltip.Type
 

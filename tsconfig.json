@@ -21,7 +21,28 @@
     "noEmit": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "effectFn": [
+          "untraced"
+        ],
+        "namespaceImportPackages": [
+          "effect",
+          "@effect/*"
+        ],
+        "diagnosticSeverity": {
+          "globalErrorInEffectFailure": "off",
+          "unstableApiUsage": "off",
+          "experimentalApiUsage": "off",
+          "effectFnOpportunity": "error"
+        },
+        "includeSuggestionsInTsc": false,
+        "ignoreEffectWarningsInTscExitCode": true,
+        "ignoreEffectErrorsInTscExitCode": false
+      }
+    ]
   },
   "include": [
     "src"

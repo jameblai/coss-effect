@@ -84,14 +84,14 @@ const portRests = async (body: HTMLElement, expanded = false) => {
 
 const corner = { position: { x: 2, y: 2 } }
 
-const interactWith = (count: number, then?: (body: HTMLElement) => Promise<void> | void) => async (body: HTMLElement) => {
+const interactWith = (count: number, afterwards?: (body: HTMLElement) => Promise<void> | void) => async (body: HTMLElement) => {
   await userEvent.hover(document.documentElement, corner)
   for (let index = 0; index < count; index++) {
     body.querySelector<HTMLElement>(`[data-post="${index}"]`)!.click()
     await frames()
     await portRests(body)
   }
-  await then?.(body)
+  await afterwards?.(body)
 }
 
 const cossPost = (manager: typeof cossToastManager, post: Post) => {
@@ -121,12 +121,12 @@ const styledText =
 interface Case {
   readonly posts: ReadonlyArray<Post>
   readonly options?: Omit<ToastProviderProps<never>, "children">
-  readonly then?: (body: HTMLElement) => Promise<void> | void
+  readonly afterwards?: (body: HTMLElement) => Promise<void> | void
   /** Classes of an element around the provider. */
   readonly around?: string
 }
 
-const stacked = ({ around = "contents", options = {}, posts, then }: Case) =>
+const stacked = ({ around = "contents", options = {}, posts, afterwards }: Case) =>
   parity({
     reference: (
       <div className={around}>
@@ -139,7 +139,7 @@ const stacked = ({ around = "contents", options = {}, posts, then }: Case) =>
       h.div.class(around).children(
         ToastProvider(h, { timeout: 0, ...options, children: [StackedPoster(h, { props: { posts } })] })
       ),
-    interact: interactWith(posts.length, then)
+    interact: interactWith(posts.length, afterwards)
   })
 
 const event = { id: "event", title: "Event has been created", description: "Monday, January 3rd at 6:00pm" }
@@ -238,7 +238,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const expanded = await stacked({ posts: three, options: { position: "top-left" }, then: hoverFront })
+    const expanded = await stacked({ posts: three, options: { position: "top-left" }, afterwards: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
     expect(expanded.pixels).toEqual([])
     expect(expanded.rendered).toMatchInlineSnapshot(`
@@ -260,7 +260,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const expanded = await stacked({ posts: three, options: { position: "top-center" }, then: hoverFront })
+    const expanded = await stacked({ posts: three, options: { position: "top-center" }, afterwards: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
     expect(expanded.pixels).toEqual([])
     expect(expanded.rendered).toMatchInlineSnapshot(`
@@ -282,7 +282,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const expanded = await stacked({ posts: three, options: { position: "top-right" }, then: hoverFront })
+    const expanded = await stacked({ posts: three, options: { position: "top-right" }, afterwards: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
     expect(expanded.pixels).toEqual([])
     expect(expanded.rendered).toMatchInlineSnapshot(`
@@ -304,7 +304,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const expanded = await stacked({ posts: three, options: { position: "bottom-left" }, then: hoverFront })
+    const expanded = await stacked({ posts: three, options: { position: "bottom-left" }, afterwards: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
     expect(expanded.pixels).toEqual([])
     expect(expanded.rendered).toMatchInlineSnapshot(`
@@ -326,7 +326,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const expanded = await stacked({ posts: three, options: { position: "bottom-center" }, then: hoverFront })
+    const expanded = await stacked({ posts: three, options: { position: "bottom-center" }, afterwards: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
     expect(expanded.pixels).toEqual([])
     expect(expanded.rendered).toMatchInlineSnapshot(`
@@ -348,7 +348,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const expanded = await stacked({ posts: three, options: { position: "bottom-right" }, then: hoverFront })
+    const expanded = await stacked({ posts: three, options: { position: "bottom-right" }, afterwards: hoverFront })
     expect(expanded.referenceHtml).toContain("data-expanded")
     expect(expanded.pixels).toEqual([])
     expect(expanded.rendered).toMatchInlineSnapshot(`
@@ -429,7 +429,7 @@ describe("toast: stacked", () => {
         "toast-portal > toast-viewport: overlay "none" is "auto"",
       ]
     `)
-    const one = await stacked({ posts, options: { limit: 1 }, then: hoverFront })
+    const one = await stacked({ posts, options: { limit: 1 }, afterwards: hoverFront })
     expect(one.referenceHtml.match(/ data-limited=""/g)).toHaveLength(4)
     expect(one.pixels).toEqual([])
     expect(one.rendered).toMatchInlineSnapshot(`
@@ -447,8 +447,8 @@ describe("toast: stacked", () => {
       "Short message.",
       "A bit longer message that spans two lines, or so it is said."
     ].map((description, index) => ({ id: `toast-${index}`, title: `Toast ${index + 1} created`, description }))
-    for (const then of [undefined, hoverFront]) {
-      const result = await stacked({ posts, ...(then && { then }) })
+    for (const afterwards of [undefined, hoverFront]) {
+      const result = await stacked({ posts, ...(afterwards && { afterwards }) })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toMatchInlineSnapshot(`
         [
@@ -548,8 +548,8 @@ describe("toast: stacked", () => {
 
   it("in the dark theme: three toasts stacked, then expanded", async () => {
     document.documentElement.classList.add("dark")
-    for (const then of [undefined, hoverFront]) {
-      const result = await stacked({ posts: three, ...(then && { then }) })
+    for (const afterwards of [undefined, hoverFront]) {
+      const result = await stacked({ posts: three, ...(afterwards && { afterwards }) })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toMatchInlineSnapshot(`
         [

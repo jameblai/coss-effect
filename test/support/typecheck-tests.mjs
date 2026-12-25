@@ -5,7 +5,7 @@
  */
 import { spawnSync } from "node:child_process"
 
-const result = spawnSync("pnpm", ["exec", "tsc", "-p", "tsconfig.test.json", "--pretty", "false"], { encoding: "utf8" })
+const result = spawnSync("pnpm", ["exec", "effect-tsgo", "tsc", "-p", "tsconfig.test.json", "--pretty", "false"], { encoding: "utf8" })
 const diagnostics = []
 for (const line of `${result.stdout}${result.stderr}`.split("\n")) {
   if (/^\S.*\(\d+,\d+\): error TS\d+/.test(line)) diagnostics.push([line])
