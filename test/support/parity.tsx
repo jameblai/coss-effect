@@ -46,7 +46,6 @@ import { act } from "react"
 import { createRoot } from "react-dom/client"
 import { commands, page } from "vitest/browser"
 import { parkPointer } from "./pointer.ts"
-
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 export interface ParityOptions {
@@ -161,7 +160,11 @@ const measure = (): ReadonlyArray<Measure> =>
     return {
       rect,
       box: `${round(rect.x)},${round(rect.y)} ${round(rect.width)}×${round(rect.height)}`,
-      styles: { "": computed(element, ""), "::before": computed(element, "::before"), "::after": computed(element, "::after") }
+      styles: {
+        "": computed(element, ""),
+        "::before": computed(element, "::before"),
+        "::after": computed(element, "::after")
+      }
     }
   })
 
@@ -398,7 +401,8 @@ const isPlumbing = (element: Element): boolean => {
   if (
     element.getAttribute("role") === "presentation" && element.childNodes.length === 0 &&
     !element.hasAttribute("class") && !element.hasAttribute("data-slot") &&
-    /position:\s*fixed/.test(element.getAttribute("style") ?? "") && /inset:\s*0/.test(element.getAttribute("style") ?? "")
+    /position:\s*fixed/.test(element.getAttribute("style") ?? "") &&
+    /inset:\s*0/.test(element.getAttribute("style") ?? "")
   ) return true
   return false
 }
@@ -575,7 +579,8 @@ const pair = (reference: Element, effect: Element, pairs: Pairs, taken: Set<Elem
     return
   }
   const others = slotted(effect)
-  const drawn = (elements: ReadonlyArray<Element>) => elements.filter((element) => !element.hasAttribute(undrawnAttribute))
+  const drawn = (elements: ReadonlyArray<Element>) =>
+    elements.filter((element) => !element.hasAttribute(undrawnAttribute))
   for (const [slot, every] of slotted(reference)) {
     let group: ReadonlyArray<Element> = every
     let other: ReadonlyArray<Element> = others.get(slot) ?? []
@@ -793,7 +798,11 @@ export const parity = async (options: ParityOptions): Promise<ParityResult> => {
   const design: Array<string> = []
   const deviations: Array<string> = []
   prepare(reference.body, "reference", options, deviations)
-  const scopes = options.scope === undefined ? undefined : typeof options.scope === "string" ? [options.scope] : options.scope
+  const scopes = options.scope === undefined
+    ? undefined
+    : typeof options.scope === "string"
+    ? [options.scope]
+    : options.scope
   const pairs: Pairs = new Map()
   const found: Array<readonly [Element, Element]> = []
   const effect = await renderEffect(options.effect, options.interact, (body, measures) => {
@@ -829,7 +838,12 @@ export const parity = async (options: ParityOptions): Promise<ParityResult> => {
   return {
     design,
     deviations,
-    rendered: compareRendered(pairs, roots, measures, scopes === undefined ? undefined : found.map(([expected]) => expected)),
+    rendered: compareRendered(
+      pairs,
+      roots,
+      measures,
+      scopes === undefined ? undefined : found.map(([expected]) => expected)
+    ),
     pixels: comparePixels(reference.shot, effect.shot),
     saveShots: saveShots(reference.shot, effect.shot),
     referenceHtml: reference.html,

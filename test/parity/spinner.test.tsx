@@ -1,8 +1,8 @@
+import { Button } from "#ui/button"
+import { Spinner } from "#ui/spinner"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Spinner as CossSpinner } from "@coss/ui/components/spinner"
 import { describe, expect, it } from "vitest"
-import { Button } from "#ui/button"
-import { Spinner } from "#ui/spinner"
 import { parity } from "../support/parity.tsx"
 
 describe("spinner", () => {

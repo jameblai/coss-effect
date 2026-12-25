@@ -1,8 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   Pagination,
@@ -12,6 +7,11 @@ import {
   PaginationNext,
   PaginationPrevious
 } from "#ui/pagination"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const totalPages = 3
@@ -109,11 +109,13 @@ describe("pagination", () => {
   })
 
   it("names previous and next, or takes a chained name", async () => {
-    mounted = await mount(Html.component({ name: "Named", model: Schema.Struct({}), message: Message }).make({
-      init: () => ({}),
-      update: { RequestedPreviousPage: ($) => $, RequestedNextPage: ($) => $, RequestedPage: ($) => $ },
-      view: (h) => h.div.children(PaginationPrevious(h), PaginationNext(h).attr("aria-label", "Weiter"))
-    }))
+    mounted = await mount(
+      Html.component({ name: "Named", model: Schema.Struct({}), message: Message }).make({
+        init: () => ({}),
+        update: { RequestedPreviousPage: ($) => $, RequestedNextPage: ($) => $, RequestedPage: ($) => $ },
+        view: (h) => h.div.children(PaginationPrevious(h), PaginationNext(h).attr("aria-label", "Weiter"))
+      })
+    )
     expect(previous().tagName).toBe("A")
     expect(document.querySelector("[aria-label=Weiter]")!.textContent).toBe("Next")
   })
@@ -128,7 +130,9 @@ describe("pagination", () => {
     expect(items).toHaveLength(5)
     expect(middles.size).toBe(1)
     for (let index = 1; index < items.length; index++) {
-      expect(items[index]!.getBoundingClientRect().left).toBeGreaterThan(items[index - 1]!.getBoundingClientRect().right - 1)
+      expect(items[index]!.getBoundingClientRect().left).toBeGreaterThan(
+        items[index - 1]!.getBoundingClientRect().right - 1
+      )
     }
   })
 })

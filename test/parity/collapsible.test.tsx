@@ -1,3 +1,6 @@
+import { ChevronDownIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { CollapsibleContent, CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Collapsible as CossCollapsible,
@@ -5,14 +8,11 @@ import {
   CollapsiblePanel as CossCollapsiblePanel,
   CollapsibleTrigger as CossCollapsibleTrigger
 } from "@coss/ui/components/collapsible"
-import { ChevronDownIcon as CossChevronDownIcon } from "lucide-react"
 import type { Html } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
+import { ChevronDownIcon as CossChevronDownIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ChevronDownIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { CollapsibleContent, CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { Toggled: () => undefined, Settled: () => undefined }
@@ -23,7 +23,9 @@ const triggerClass = "inline-flex items-center gap-2 font-medium text-sm data-pa
 const listClass = "flex flex-col gap-1 py-2 text-muted-foreground text-sm"
 const keyClass = "rounded-sm bg-muted px-2 py-1 font-mono"
 
-const CossRecoveryKeys = (props: { open?: boolean; disabled?: boolean; keepMounted?: boolean; hiddenUntilFound?: boolean }) => (
+const CossRecoveryKeys = (
+  props: { open?: boolean; disabled?: boolean; keepMounted?: boolean; hiddenUntilFound?: boolean }
+) => (
   <CossCollapsible
     {...(props.open === undefined ? {} : { defaultOpen: props.open })}
     {...(props.disabled === undefined ? {} : { disabled: props.disabled })}

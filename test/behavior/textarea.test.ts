@@ -1,9 +1,9 @@
+import { Textarea } from "#ui/textarea"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Textarea } from "#ui/textarea"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -58,7 +58,9 @@ describe("textarea", () => {
 
     await userEvent.click(textarea())
     await userEvent.keyboard("one{Enter}two{Enter}three{Enter}four{Enter}five")
-    await expect.poll(() => document.querySelector("output")!.textContent).toBe(String("one\ntwo\nthree\nfour\nfive".length))
+    await expect.poll(() => document.querySelector("output")!.textContent).toBe(
+      String("one\ntwo\nthree\nfour\nfive".length)
+    )
     expect(textarea().getBoundingClientRect().height).toBeGreaterThan(empty)
 
     await userEvent.click(document.querySelector("#clear")!)

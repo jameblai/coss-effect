@@ -1,9 +1,9 @@
-import type { Component, View } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Tooltip } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
+import type { Component, View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Tooltip } from "effect/ui/kit"
 
 /** What a kit `Tooltip`'s `view` closure receives. */
 export type TooltipParts = Component.Headless.Parts<typeof Tooltip>

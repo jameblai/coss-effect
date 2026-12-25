@@ -1,18 +1,3 @@
-import { Button as CossButton } from "@coss/ui/components/button"
-import {
-  Pagination as CossPagination,
-  PaginationContent as CossPaginationContent,
-  PaginationEllipsis as CossPaginationEllipsis,
-  PaginationItem as CossPaginationItem,
-  PaginationLink as CossPaginationLink,
-  PaginationNext as CossPaginationNext,
-  PaginationPrevious as CossPaginationPrevious
-} from "@coss/ui/components/pagination"
-import { Tooltip as CossTooltip, TooltipPopup as CossTooltipPopup, TooltipTrigger as CossTooltipTrigger } from "@coss/ui/components/tooltip"
-import type { Html } from "effect/ui/html"
-import { Tooltip } from "effect/ui/kit"
-import { afterEach, describe, expect, it } from "vitest"
-import { page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   Pagination,
@@ -24,6 +9,25 @@ import {
   PaginationPrevious
 } from "#ui/pagination"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
+import { Button as CossButton } from "@coss/ui/components/button"
+import {
+  Pagination as CossPagination,
+  PaginationContent as CossPaginationContent,
+  PaginationEllipsis as CossPaginationEllipsis,
+  PaginationItem as CossPaginationItem,
+  PaginationLink as CossPaginationLink,
+  PaginationNext as CossPaginationNext,
+  PaginationPrevious as CossPaginationPrevious
+} from "@coss/ui/components/pagination"
+import {
+  Tooltip as CossTooltip,
+  TooltipPopup as CossTooltipPopup,
+  TooltipTrigger as CossTooltipTrigger
+} from "@coss/ui/components/tooltip"
+import type { Html } from "effect/ui/html"
+import { Tooltip } from "effect/ui/kit"
+import { afterEach, describe, expect, it } from "vitest"
+import { page, userEvent } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 describe("pagination", () => {
@@ -210,7 +214,11 @@ describe("pagination", () => {
   it("a link drawn by the caller's element keeps its own classes", async () => {
     const result = await parity({
       reference: (
-        <CossPaginationLink className="font-bold" isActive render={<button className="rounded border px-2" type="button" />}>
+        <CossPaginationLink
+          className="font-bold"
+          isActive
+          render={<button className="rounded border px-2" type="button" />}
+        >
           4
         </CossPaginationLink>
       ),

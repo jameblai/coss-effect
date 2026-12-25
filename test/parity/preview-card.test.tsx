@@ -1,3 +1,12 @@
+import { Icon } from "#lib/icons"
+import { buttonVariants } from "#ui/button"
+import {
+  HoverCardContent,
+  HoverCardTrigger,
+  previewCardDefaults,
+  PreviewCardPopup,
+  PreviewCardTrigger
+} from "#ui/preview-card"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   HoverCard as CossHoverCard,
@@ -12,9 +21,6 @@ import { PreviewCard, type PreviewCardProps } from "effect/ui/kit"
 import { CornerUpLeftIcon as CossCornerUpLeftIcon, StarIcon as CossStarIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { buttonVariants } from "#ui/button"
-import { HoverCardContent, HoverCardTrigger, PreviewCardPopup, PreviewCardTrigger, previewCardDefaults } from "#ui/preview-card"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
@@ -25,11 +31,11 @@ const frame = "flex h-[30rem] items-center justify-center"
 const root = document.documentElement
 afterEach(() => root.classList.remove("dark"))
 
-const StarIcon = <Msg,>(h: Html.H<Msg>) =>
+const StarIcon = (h: Html.H<never>) =>
   Icon(h, "star", [["path", {
     d: "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
   }]], { class: "size-3" })
-const CornerUpLeftIcon = <Msg,>(h: Html.H<Msg>) =>
+const CornerUpLeftIcon = (h: Html.H<never>) =>
   Icon(h, "corner-up-left", [["path", { d: "M20 20v-7a4 4 0 0 0-4-4H4" }], ["path", { d: "M9 14 4 9l5-5" }]], {
     class: "size-3"
   })
@@ -101,7 +107,9 @@ const inCell = () =>
               h.tbody(
                 h.tr(
                   h.td.class(cell).children(
-                    PreviewCardTrigger(h, previewCard, { element: h.a.attrs({ href: "#typography", id: "typography" }) })
+                    PreviewCardTrigger(h, previewCard, {
+                      element: h.a.attrs({ href: "#typography", id: "typography" })
+                    })
                       .children("typography"),
                     PreviewCardPopup(h, previewCard)?.children(longText)
                   )
@@ -204,7 +212,9 @@ describe("preview-card", () => {
         <div className={frame}>
           <CossPreviewCard>
             <CossPreviewCardTrigger href="#typography">typography</CossPreviewCardTrigger>
-            <CossPreviewCardPopup portalProps={{ keepMounted: true }}>Typography is the art of arranging type.</CossPreviewCardPopup>
+            <CossPreviewCardPopup portalProps={{ keepMounted: true }}>
+              Typography is the art of arranging type.
+            </CossPreviewCardPopup>
           </CossPreviewCard>
         </div>
       ),
@@ -253,7 +263,7 @@ describe("preview-card", () => {
             )
         })
     })
-    expect(result.effectHtml).toContain('aria-label="Preview"')
+    expect(result.effectHtml).toContain("aria-label=\"Preview\"")
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -275,7 +285,9 @@ describe("preview-card", () => {
       reference: (
         <div className={frame}>
           <CossPreviewCard open>
-            <CossPreviewCardTrigger id="repo" render={<CossButton variant="ghost" />}>coss.com/ui</CossPreviewCardTrigger>
+            <CossPreviewCardTrigger id="repo" render={<CossButton variant="ghost" />}>
+              coss.com/ui
+            </CossPreviewCardTrigger>
             <CossPreviewCardPopup>
               <div className="flex flex-col gap-4">
                 <div className="flex flex-col gap-1">

@@ -1,7 +1,10 @@
-import {
-  Avatar as CossAvatar,
-  AvatarFallback as CossAvatarFallback
-} from "@coss/ui/components/avatar"
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "#lib/icons"
+import { AvatarFallback, AvatarRoot } from "#ui/avatar"
+import { Badge } from "#ui/badge"
+import { Button, type ButtonSize, type ButtonVariant, buttonVariants } from "#ui/button"
+import { Kbd, KbdGroup } from "#ui/kbd"
+import { Spinner } from "#ui/spinner"
+import { Avatar as CossAvatar, AvatarFallback as CossAvatarFallback } from "@coss/ui/components/avatar"
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import { Button as CossButton, buttonVariants as cossButtonVariants } from "@coss/ui/components/button"
 import { Kbd as CossKbd, KbdGroup as CossKbdGroup } from "@coss/ui/components/kbd"
@@ -15,12 +18,6 @@ import {
 } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { cdp, page, userEvent } from "vitest/browser"
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, PlusIcon } from "#lib/icons"
-import { AvatarFallback, AvatarRoot } from "#ui/avatar"
-import { Badge } from "#ui/badge"
-import { Button, type ButtonSize, type ButtonVariant, buttonVariants } from "#ui/button"
-import { Kbd, KbdGroup } from "#ui/kbd"
-import { Spinner } from "#ui/spinner"
 import { parity, type ParityResult } from "../support/parity.tsx"
 
 const variants: ReadonlyArray<ButtonVariant> = [
@@ -53,7 +50,13 @@ const press = async (body: HTMLElement) => {
   const box = button.getBoundingClientRect()
   const at = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
   await cdp().send("Input.dispatchMouseEvent", { type: "mouseMoved", ...at, button: "none" })
-  await cdp().send("Input.dispatchMouseEvent", { type: "mousePressed", ...at, button: "left", buttons: 1, clickCount: 1 })
+  await cdp().send("Input.dispatchMouseEvent", {
+    type: "mousePressed",
+    ...at,
+    button: "left",
+    buttons: 1,
+    clickCount: 1
+  })
   await expect.poll(() => button.matches(":active")).toBe(true)
 }
 
@@ -154,7 +157,13 @@ describe("button", () => {
           })
         )
       } finally {
-        await cdp().send("Input.dispatchMouseEvent", { type: "mouseReleased", x: 2, y: 700, button: "left", clickCount: 1 })
+        await cdp().send("Input.dispatchMouseEvent", {
+          type: "mouseReleased",
+          x: 2,
+          y: 700,
+          button: "left",
+          clickCount: 1
+        })
       }
     })
 
@@ -183,7 +192,8 @@ describe("button", () => {
     expectSame(
       await parity({
         reference: <CossButton className="w-full px-8" loading size="sm" variant="outline">Save</CossButton>,
-        effect: (h) => Button(h, { loading: true, variant: "outline", size: "sm", class: "w-full px-8" }).children("Save")
+        effect: (h) =>
+          Button(h, { loading: true, variant: "outline", size: "sm", class: "w-full px-8" }).children("Save")
       })
     )
   })
@@ -268,7 +278,10 @@ describe("button", () => {
         effect: (h) =>
           h.div.children(
             Button(h, { disabled: true }).children(Spinner(h), "Loading..."),
-            Button(h, { class: "gap-1", variant: "ghost" }).children("Show more", ChevronDownIcon(h, { class: "-me-1" })),
+            Button(h, { class: "gap-1", variant: "ghost" }).children(
+              "Show more",
+              ChevronDownIcon(h, { class: "-me-1" })
+            ),
             Button(h, { variant: "link" }).children(ChevronLeftIcon(h), "Go back")
           )
       })
@@ -330,7 +343,11 @@ describe("button", () => {
         ),
         effect: (h) =>
           h.div.children(
-            Button(h, { class: "pe-0", variant: "outline" }).children(PlusIcon(h), "Like", h.span.class(count).children("86")),
+            Button(h, { class: "pe-0", variant: "outline" }).children(
+              PlusIcon(h),
+              "Like",
+              h.span.class(count).children("86")
+            ),
             Button(h, { variant: "outline" }).children(
               "Print",
               KbdGroup(h, { class: "-me-1" }).children(Kbd(h).children("⌘"), Kbd(h).children("P"))

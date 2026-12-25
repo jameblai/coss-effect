@@ -1,6 +1,6 @@
+import { getComposerQuery } from "#lib/composer-query"
 import { Schema } from "effect"
 import type { View } from "effect/ui"
-import { getComposerQuery } from "#lib/composer-query"
 
 /**
  * The composer's draft and how it lives in the page: text nodes and token
@@ -109,7 +109,7 @@ function pushText(parts: Array<MutablePart>, text: string): void {
 
 export function readValue(
   root: HTMLElement,
-  ignoreTrailingPlaceholder = true,
+  ignoreTrailingPlaceholder = true
 ): ComposerValue {
   if (root instanceof HTMLTextAreaElement) {
     return root.value ? [{ type: "text", text: root.value }] : []
@@ -136,21 +136,23 @@ export function readValue(
             : {}),
           ...(node.dataset.text !== undefined
             ? { text: node.dataset.text }
-            : {}),
+            : {})
         })
       } else if (node.tagName === "BR") {
         if (node.hasAttribute("data-composer-placeholder")) continue
         // Browsers end empty lines with a placeholder BR, which is not another newline.
-        if (!ignoreTrailingPlaceholder || index !== nodes.length - 1)
+        if (!ignoreTrailingPlaceholder || index !== nodes.length - 1) {
           pushText(parts, "\n")
+        }
       } else {
         const isBlock = node.tagName === "DIV" || node.tagName === "P"
         if (
           isBlock &&
           index > 0 &&
           !(nodes[index - 1] instanceof HTMLBRElement)
-        )
+        ) {
           pushText(parts, "\n")
+        }
         children(node)
         if (isBlock && index < nodes.length - 1) {
           const next = nodes[index + 1]
@@ -159,8 +161,9 @@ export function readValue(
               next instanceof HTMLElement &&
               (next.tagName === "DIV" || next.tagName === "P")
             )
-          )
+          ) {
             pushText(parts, "\n")
+          }
         }
       }
     }
@@ -185,8 +188,9 @@ export function equalValue(left: ComposerValue, right: ComposerValue): boolean {
     a.length === b.length &&
     a.every((part, index) => {
       const other = b[index]
-      if (part.type === "text")
+      if (part.type === "text") {
         return other?.type === "text" && part.text === other.text
+      }
       return (
         other?.type !== "text" &&
         other?.type === part.type &&
@@ -207,7 +211,7 @@ export function getComposerText(value: ComposerValue): string {
     .map((part) =>
       part.type === "text"
         ? part.text
-        : (part.text ?? `${part.trigger}${part.label}`),
+        : (part.text ?? `${part.trigger}${part.label}`)
     )
     .join("")
 }
@@ -255,8 +259,9 @@ export function insertPlainText(root: HTMLElement, text: string): void {
     !selection?.rangeCount ||
     !root.contains(selection.anchorNode) ||
     !root.contains(selection.focusNode)
-  )
+  ) {
     return
+  }
   const range = selection.getRangeAt(0)
   range.deleteContents()
   const node = document.createTextNode(text.replace(/\r\n?/g, "\n"))
@@ -269,7 +274,7 @@ export function insertPlainText(root: HTMLElement, text: string): void {
 
 function placeCaretAfterToken(
   root: HTMLElement,
-  selection: Selection | null,
+  selection: Selection | null
 ): void {
   if (!selection?.rangeCount) return
   const range = selection.getRangeAt(0)
@@ -285,35 +290,39 @@ function placeCaretAfterToken(
     } else if (token.parentNode) {
       selection.collapse(
         token.parentNode,
-        Array.from(token.parentNode.childNodes).indexOf(token) + 1,
+        Array.from(token.parentNode.childNodes).indexOf(token) + 1
       )
     }
     return
   }
   const { startContainer, startOffset } = range
   if (startContainer instanceof Text) {
-    if (/^\s/u.test(startContainer.data.slice(startOffset)))
+    if (/^\s/u.test(startContainer.data.slice(startOffset))) {
       selection.collapse(startContainer, startOffset + 1)
+    }
   } else {
     const next = startContainer.childNodes[startOffset]
-    if (next instanceof Text && /^\s/u.test(next.data))
+    if (next instanceof Text && /^\s/u.test(next.data)) {
       selection.collapse(next, 1)
+    }
   }
 }
 
 export function currentQuery(
   root: HTMLElement,
-  triggers: ReadonlyArray<ComposerTrigger>,
+  triggers: ReadonlyArray<ComposerTrigger>
 ): ActiveQuery | null {
   const selection = window.getSelection()
-  if (!selection?.isCollapsed || !root.contains(selection.anchorNode))
+  if (!selection?.isCollapsed || !root.contains(selection.anchorNode)) {
     return null
+  }
   const node = selection.anchorNode
   if (
     !(node instanceof Text) ||
     node.parentElement?.closest("[data-composer-token]")
-  )
+  ) {
     return null
+  }
   let caret = selection.anchorOffset
   let merged = false
   // Paste and token deletion can leave one query split across adjacent text nodes.
@@ -334,33 +343,35 @@ export function currentQuery(
   const query = getComposerQuery(
     node.data,
     caret,
-    triggers.map((trigger) => trigger.character),
+    triggers.map((trigger) => trigger.character)
   )
   if (
     !query ||
     query.text.length >
       (triggers.find((trigger) => trigger.character === query.character)
         ?.maxQueryLength ?? Number.POSITIVE_INFINITY)
-  )
+  ) {
     return null
+  }
   if (
     query.start === 0 &&
     node.previousSibling?.textContent &&
     !/\s$/u.test(node.previousSibling.textContent)
-  )
+  ) {
     return null
+  }
   if (!queryNodeIds.has(node)) queryNodeIds.set(node, ++nextQueryNodeId)
   return {
     ...query,
     node,
-    key: `${queryNodeIds.get(node)}:${query.character}:${query.start}:${caret}:${query.text}`,
+    key: `${queryNodeIds.get(node)}:${query.character}:${query.start}:${caret}:${query.text}`
   }
 }
 
 export function getFilteredItems(
   trigger: ComposerTrigger | undefined,
   query: ComposerQuery | null,
-  defaultFilter: (text: string, query: string) => boolean,
+  defaultFilter: (text: string, query: string) => boolean
 ): ReadonlyArray<ComposerItemValue> {
   if (
     !trigger ||
@@ -368,33 +379,34 @@ export function getFilteredItems(
     (trigger.status && trigger.status !== "ready") ||
     (trigger.itemsFor !== undefined && trigger.itemsFor !== query.text) ||
     (trigger.queryKey !== undefined && trigger.queryKey !== query.key)
-  )
+  ) {
     return []
+  }
   if (trigger.filter === null) return trigger.items
   return trigger.items.filter((item) =>
     trigger.filter
       ? trigger.filter(item, query.text)
-      : defaultFilter(item.label, query.text),
+      : defaultFilter(item.label, query.text)
   )
 }
 
 export function hasVisibleItems(
   trigger: ComposerTrigger | undefined,
-  options: ReadonlyArray<ComposerItemValue>,
+  options: ReadonlyArray<ComposerItemValue>
 ): boolean {
   return Boolean(
     trigger &&
       (options.length ||
         trigger.showEmpty ||
         trigger.status === "loading" ||
-        trigger.status === "error"),
+        trigger.status === "error")
   )
 }
 
 export function insertItem(
   input: HTMLDivElement,
   query: ActiveQuery,
-  suggestion: ComposerItemValue,
+  suggestion: ComposerItemValue
 ): void {
   const range = document.createRange()
   range.setStart(query.node, query.start)
@@ -403,18 +415,17 @@ export function insertItem(
   selection?.removeAllRanges()
   selection?.addRange(range)
   input.focus({ preventScroll: true })
-  const node =
-    suggestion.type === "text"
-      ? document.createTextNode(suggestion.text ?? suggestion.label)
-      : createToken({
-          type: suggestion.type ?? "mention",
-          id: suggestion.id,
-          label: suggestion.label,
-          trigger: query.character,
-          ...(suggestion.kind ? { kind: suggestion.kind } : {}),
-          ...(suggestion.data !== undefined ? { data: suggestion.data } : {}),
-          ...(suggestion.text !== undefined ? { text: suggestion.text } : {}),
-        })
+  const node = suggestion.type === "text"
+    ? document.createTextNode(suggestion.text ?? suggestion.label)
+    : createToken({
+      type: suggestion.type ?? "mention",
+      id: suggestion.id,
+      label: suggestion.label,
+      trigger: query.character,
+      ...(suggestion.kind ? { kind: suggestion.kind } : {}),
+      ...(suggestion.data !== undefined ? { data: suggestion.data } : {}),
+      ...(suggestion.text !== undefined ? { text: suggestion.text } : {})
+    })
   const hasSeparator = /^\s/u.test(query.node.data.slice(query.end))
   const trailingSpace = hasSeparator ? "" : " "
   range.deleteContents()
@@ -437,15 +448,13 @@ export function readSelection(input: HTMLElement): ComposerSelection | null {
   if (input instanceof HTMLTextAreaElement) {
     return document.activeElement === input
       ? {
-          anchor:
-            input.selectionDirection === "backward"
-              ? input.selectionEnd
-              : input.selectionStart,
-          focus:
-            input.selectionDirection === "backward"
-              ? input.selectionStart
-              : input.selectionEnd,
-        }
+        anchor: input.selectionDirection === "backward"
+          ? input.selectionEnd
+          : input.selectionStart,
+        focus: input.selectionDirection === "backward"
+          ? input.selectionStart
+          : input.selectionEnd
+      }
       : null
   }
   const selection = window.getSelection()
@@ -454,8 +463,9 @@ export function readSelection(input: HTMLElement): ComposerSelection | null {
     !selection.focusNode ||
     !input.contains(selection.anchorNode) ||
     !input.contains(selection.focusNode)
-  )
+  ) {
     return null
+  }
   function offset(node: Node, position: number): number {
     const range = document.createRange()
     range.selectNodeContents(input)
@@ -466,33 +476,32 @@ export function readSelection(input: HTMLElement): ComposerSelection | null {
   }
   return {
     anchor: offset(selection.anchorNode, selection.anchorOffset),
-    focus: offset(selection.focusNode, selection.focusOffset),
+    focus: offset(selection.focusNode, selection.focusOffset)
   }
 }
 
 export function restoreSelection(
   input: HTMLElement,
-  selection: ComposerSelection | null,
+  selection: ComposerSelection | null
 ): void {
   if (!selection) return
   if (input instanceof HTMLTextAreaElement) {
     input.setSelectionRange(
       Math.min(selection.anchor, selection.focus),
       Math.max(selection.anchor, selection.focus),
-      selection.anchor > selection.focus ? "backward" : "forward",
+      selection.anchor > selection.focus ? "backward" : "forward"
     )
     return
   }
   function point(offset: number): [Node, number] {
     let remaining = offset
     for (const [index, node] of Array.from(input.childNodes).entries()) {
-      const length =
-        node instanceof HTMLElement && node.dataset.composerToken
-          ? (
-              node.dataset.text ??
-              `${node.dataset.trigger ?? ""}${node.dataset.label ?? ""}`
-            ).length
-          : (node.textContent ?? "").length
+      const length = node instanceof HTMLElement && node.dataset.composerToken
+        ? (
+          node.dataset.text ??
+            `${node.dataset.trigger ?? ""}${node.dataset.label ?? ""}`
+        ).length
+        : (node.textContent ?? "").length
       if (remaining <= length) {
         if (node instanceof Text) return [node, remaining]
         return [input, index + (remaining > 0 ? 1 : 0)]

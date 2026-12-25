@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Dialog } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   DialogClose,
@@ -15,6 +9,12 @@ import {
   DialogTitle,
   DialogTrigger
 } from "#ui/dialog"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Dialog } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { page, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const ProfileMessage = UiSchema.TaggedEnum({

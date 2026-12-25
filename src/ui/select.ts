@@ -1,10 +1,10 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { ButtonElement, Select } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronDownIcon, ChevronsUpDownIcon, ChevronUpIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { ButtonElement, Select } from "effect/ui/kit"
 
 /** What a kit `Select`'s `view` closure receives. */
 export type SelectParts = Component.Headless.Parts<typeof Select>

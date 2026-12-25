@@ -1,4 +1,29 @@
 import {
+  AlertDialogBackdrop,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogOverlay,
+  type AlertDialogParts,
+  AlertDialogPopup,
+  AlertDialogPortal,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  AlertDialogViewport
+} from "#ui/alert-dialog"
+import { Button } from "#ui/button"
+import {
+  DialogClose,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle
+} from "#ui/dialog"
+import {
   AlertDialog as CossAlertDialog,
   AlertDialogBackdrop as CossAlertDialogBackdrop,
   AlertDialogClose as CossAlertDialogClose,
@@ -30,31 +55,6 @@ import type { Html } from "effect/ui/html"
 import { AlertDialog, Dialog, DialogTrigger as KitDialogTrigger } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { page } from "vitest/browser"
-import {
-  AlertDialogBackdrop,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogOverlay,
-  type AlertDialogParts,
-  AlertDialogPopup,
-  AlertDialogPortal,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-  AlertDialogViewport
-} from "#ui/alert-dialog"
-import { Button } from "#ui/button"
-import {
-  DialogClose,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle
-} from "#ui/dialog"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
@@ -237,7 +237,8 @@ describe("alert-dialog", () => {
             <CossAlertDialogHeader>
               <CossAlertDialogTitle>Edit profile</CossAlertDialogTitle>
               <CossAlertDialogDescription>
-                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it
+                was before.
               </CossAlertDialogDescription>
             </CossAlertDialogHeader>
             <CossAlertDialogFooter>
@@ -257,7 +258,9 @@ describe("alert-dialog", () => {
               AlertDialogPopup(h, alertDialog)?.children(
                 AlertDialogHeader(h).children(
                   AlertDialogTitle(h, alertDialog).children("Edit profile"),
-                  AlertDialogDescription(h, alertDialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                  AlertDialogDescription(h, alertDialog).children(
+                    "Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before."
+                  )
                 ),
                 AlertDialogFooter(h).children(
                   "Not saved",
@@ -312,7 +315,9 @@ describe("alert-dialog", () => {
           props: { open: false, keepMounted: true },
           onEmit: ignore,
           view: (alertDialog) =>
-            h.div.children(AlertDialogPopup(h, alertDialog)?.children(AlertDialogTitle(h, alertDialog).children("Title")))
+            h.div.children(
+              AlertDialogPopup(h, alertDialog)?.children(AlertDialogTitle(h, alertDialog).children("Title"))
+            )
         })
     })
     expect(result.pixels).toEqual([])

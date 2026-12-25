@@ -1,10 +1,10 @@
+import { ProgressLabel, ProgressRoot, ProgressValue } from "#ui/progress"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Progress } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ProgressLabel, ProgressRoot, ProgressValue } from "#ui/progress"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({ PressedMore: {} })
@@ -27,7 +27,10 @@ const Example = Html.component({
         key: "labelled",
         props: { value: model.value },
         view: (progress) =>
-          ProgressRoot(h, progress).children(ProgressLabel(h, progress).children("Labelled"), ProgressValue(h, progress))
+          ProgressRoot(h, progress).children(
+            ProgressLabel(h, progress).children("Labelled"),
+            ProgressValue(h, progress)
+          )
       }),
       h.button.on("click", Message.PressedMore()).children("More")
     )

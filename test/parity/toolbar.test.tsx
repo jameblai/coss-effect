@@ -1,3 +1,17 @@
+import { Icon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
+import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
+import {
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarInput,
+  ToolbarLink,
+  type ToolbarParts,
+  ToolbarRoot,
+  ToolbarSeparator
+} from "#ui/toolbar"
+import { type TooltipParts, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Select as CossSelect,
@@ -6,7 +20,10 @@ import {
   SelectTrigger as CossSelectTrigger,
   SelectValue as CossSelectValue
 } from "@coss/ui/components/select"
-import { ToggleGroup as CossToggleGroup, ToggleGroupItem as CossToggleGroupItem } from "@coss/ui/components/toggle-group"
+import {
+  ToggleGroup as CossToggleGroup,
+  ToggleGroupItem as CossToggleGroupItem
+} from "@coss/ui/components/toggle-group"
 import {
   Toolbar as CossToolbar,
   ToolbarButton as CossToolbarButton,
@@ -23,7 +40,15 @@ import {
 } from "@coss/ui/components/tooltip"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
-import { Select, ToggleGroup, Toolbar, Tooltip, TooltipProvider, type ToolbarGroup as KitToolbarGroup, type ToolbarItem } from "effect/ui/kit"
+import {
+  Select,
+  ToggleGroup,
+  Toolbar,
+  type ToolbarGroup as KitToolbarGroup,
+  type ToolbarItem,
+  Tooltip,
+  TooltipProvider
+} from "effect/ui/kit"
 import {
   AlignCenterIcon as CossAlignCenterIcon,
   AlignLeftIcon as CossAlignLeftIcon,
@@ -34,34 +59,20 @@ import {
 import type { ReactElement, ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
-import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
-import {
-  ToolbarButton,
-  ToolbarGroup,
-  ToolbarInput,
-  ToolbarLink,
-  type ToolbarParts,
-  ToolbarRoot,
-  ToolbarSeparator
-} from "#ui/toolbar"
-import { TooltipPopup, type TooltipParts, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
-const AlignLeftIcon = <Msg,>(h: Html.H<Msg>) =>
+const AlignLeftIcon = (h: Html.H<never>) =>
   Icon(h, "text-align-start", [["path", { d: "M21 5H3" }], ["path", { d: "M15 12H3" }], ["path", { d: "M17 19H3" }]])
-const AlignCenterIcon = <Msg,>(h: Html.H<Msg>) =>
+const AlignCenterIcon = (h: Html.H<never>) =>
   Icon(h, "text-align-center", [["path", { d: "M21 5H3" }], ["path", { d: "M17 12H7" }], ["path", { d: "M19 19H5" }]])
-const AlignRightIcon = <Msg,>(h: Html.H<Msg>) =>
+const AlignRightIcon = (h: Html.H<never>) =>
   Icon(h, "text-align-end", [["path", { d: "M21 5H3" }], ["path", { d: "M21 12H9" }], ["path", { d: "M21 19H7" }]])
-const DollarSignIcon = <Msg,>(h: Html.H<Msg>) =>
+const DollarSignIcon = (h: Html.H<never>) =>
   Icon(h, "dollar-sign", [
     ["line", { x1: "12", x2: "12", y1: "2", y2: "22" }],
     ["path", { d: "M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" }]
   ])
-const PercentIcon = <Msg,>(h: Html.H<Msg>) =>
+const PercentIcon = (h: Html.H<never>) =>
   Icon(h, "percent", [
     ["line", { x1: "19", x2: "5", y1: "5", y2: "19" }],
     ["circle", { cx: "6.5", cy: "6.5", r: "2.5" }],
@@ -85,10 +96,16 @@ const CossFormatting = (props: { readonly disabled?: boolean; readonly orientati
       <CossToolbarButton aria-label="Align left" render={<CossToggleGroupItem value="left" />}>
         <CossAlignLeftIcon />
       </CossToolbarButton>
-      <CossToolbarButton aria-label="Align center" render={<CossToggleGroupItem aria-label="Toggle center" value="center" />}>
+      <CossToolbarButton
+        aria-label="Align center"
+        render={<CossToggleGroupItem aria-label="Toggle center" value="center" />}
+      >
         <CossAlignCenterIcon />
       </CossToolbarButton>
-      <CossToolbarButton aria-label="Align right" render={<CossToggleGroupItem aria-label="Toggle right" value="right" />}>
+      <CossToolbarButton
+        aria-label="Align right"
+        render={<CossToggleGroupItem aria-label="Toggle right" value="right" />}
+      >
         <CossAlignRightIcon />
       </CossToolbarButton>
     </CossToggleGroup>
@@ -172,13 +189,31 @@ const CossDocsToolbar = (props: { readonly open?: DocsPopup }) => (
     <CossTooltipProvider>
       <CossToolbar>
         <CossToggleGroup className="border-none p-0" defaultValue={["left"]}>
-          <CossTip render={<CossToolbarButton aria-label="Align left" render={<CossToggleGroupItem value="left" />}><CossAlignLeftIcon /></CossToolbarButton>}>
+          <CossTip
+            render={
+              <CossToolbarButton aria-label="Align left" render={<CossToggleGroupItem value="left" />}>
+                <CossAlignLeftIcon />
+              </CossToolbarButton>
+            }
+          >
             Align left
           </CossTip>
-          <CossTip render={<CossToolbarButton aria-label="Align center" render={<CossToggleGroupItem value="center" />}><CossAlignCenterIcon /></CossToolbarButton>}>
+          <CossTip
+            render={
+              <CossToolbarButton aria-label="Align center" render={<CossToggleGroupItem value="center" />}>
+                <CossAlignCenterIcon />
+              </CossToolbarButton>
+            }
+          >
             Align center
           </CossTip>
-          <CossTip render={<CossToolbarButton aria-label="Align right" render={<CossToggleGroupItem value="right" />}><CossAlignRightIcon /></CossToolbarButton>}>
+          <CossTip
+            render={
+              <CossToolbarButton aria-label="Align right" render={<CossToggleGroupItem value="right" />}>
+                <CossAlignRightIcon />
+              </CossToolbarButton>
+            }
+          >
             Align right
           </CossTip>
         </CossToggleGroup>
@@ -186,18 +221,38 @@ const CossDocsToolbar = (props: { readonly open?: DocsPopup }) => (
         <CossToolbarGroup>
           <CossTip
             open={props.open === "currency"}
-            render={<CossToolbarButton aria-label="Format as currency" render={<CossButton size="icon" variant="ghost" />}><CossDollarSignIcon /></CossToolbarButton>}
+            render={
+              <CossToolbarButton aria-label="Format as currency" render={<CossButton size="icon" variant="ghost" />}>
+                <CossDollarSignIcon />
+              </CossToolbarButton>
+            }
           >
             Format as currency
           </CossTip>
-          <CossTip render={<CossToolbarButton aria-label="Format as percent" render={<CossButton size="icon" variant="ghost" />}><CossPercentIcon /></CossToolbarButton>}>
+          <CossTip
+            render={
+              <CossToolbarButton aria-label="Format as percent" render={<CossButton size="icon" variant="ghost" />}>
+                <CossPercentIcon />
+              </CossToolbarButton>
+            }
+          >
             Format as percent
           </CossTip>
         </CossToolbarGroup>
         <CossToolbarSeparator />
         <CossToolbarGroup>
           <CossSelect defaultValue="helvetica" items={fonts} open={props.open === "font"}>
-            <CossTip render={<CossToolbarButton render={<CossSelectTrigger aria-label="Font"><CossSelectValue /></CossSelectTrigger>} />}>
+            <CossTip
+              render={
+                <CossToolbarButton
+                  render={
+                    <CossSelectTrigger aria-label="Font">
+                      <CossSelectValue />
+                    </CossSelectTrigger>
+                  }
+                />
+              }
+            >
               Select a different font
             </CossTip>
             <CossSelectPopup>
@@ -237,7 +292,10 @@ const docsToolbar = (h: Html.H<never>, open?: DocsPopup) => {
       props: {},
       view: () =>
         Toolbar(h, {
-          props: { items: [...items.slice(0, 5), { value: "font", group: "text" }, items[5]!], groups: [...groups, { value: "text" }] },
+          props: {
+            items: [...items.slice(0, 5), { value: "font", group: "text" }, items[5]!],
+            groups: [...groups, { value: "text" }]
+          },
           view: (toolbar) =>
             ToolbarRoot(h, toolbar).children(
               ToggleGroup(h, {
@@ -256,7 +314,9 @@ const docsToolbar = (h: Html.H<never>, open?: DocsPopup) => {
               }),
               ToolbarSeparator(h, toolbar),
               ToolbarGroup(h, toolbar, { value: "format" }).children(
-                [{ value: "currency", icon: DollarSignIcon }, { value: "percent", icon: PercentIcon }].map(({ icon, value }) =>
+                [{ value: "currency", icon: DollarSignIcon }, { value: "percent", icon: PercentIcon }].map((
+                  { icon, value }
+                ) =>
                   tip(value, `Format as ${value}`, (tooltip) =>
                     Button(h, {
                       element: ToolbarButton(h, toolbar, { value, element: TooltipTrigger(h, tooltip) })
@@ -276,7 +336,10 @@ const docsToolbar = (h: Html.H<never>, open?: DocsPopup) => {
                       tip("select", "Select a different font", (tooltip) =>
                         ToolbarButton(h, toolbar, {
                           value: "font",
-                          element: SelectTrigger(h, select, { element: TooltipTrigger(h, tooltip) }).attr("aria-label", "Font")
+                          element: SelectTrigger(h, select, { element: TooltipTrigger(h, tooltip) }).attr(
+                            "aria-label",
+                            "Font"
+                          )
                         }).children(SelectValue(h, select))),
                       SelectPopup(h, select)?.children(
                         fonts.map(({ label, value }) => SelectItem(h, select, { value }).children(label))
@@ -473,9 +536,14 @@ describe("toolbar", () => {
             ToolbarRoot(h, toolbar, { class: "items-center" }).children(
               ToolbarButton(h, toolbar, { value: "bold", class: "px-2 text-sm" }).children("Bold"),
               ToolbarSeparator(h, toolbar, { class: "h-4" }),
-              ToolbarLink(h, toolbar, { value: "docs", class: "text-sm underline" }).attr("href", "/docs").children("Docs"),
+              ToolbarLink(h, toolbar, { value: "docs", class: "text-sm underline" }).attr("href", "/docs").children(
+                "Docs"
+              ),
               ToolbarSeparator(h, toolbar),
-              ToolbarInput(h, toolbar, { value: "search", class: "h-7 rounded-md border px-2 text-sm" }).attr("value", "Hello")
+              ToolbarInput(h, toolbar, { value: "search", class: "h-7 rounded-md border px-2 text-sm" }).attr(
+                "value",
+                "Hello"
+              )
             )
         })
     })
@@ -521,7 +589,11 @@ describe("toolbar", () => {
   it("a hovered item", async () => {
     const result = await parity({
       reference: <CossFormatting />,
-      effect: (h) => Toolbar(h, { props: { items, groups }, view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar)) }),
+      effect: (h) =>
+        Toolbar(h, {
+          props: { items, groups },
+          view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar))
+        }),
       interact: (body) => userEvent.hover(body.querySelector("[aria-label=\"Format as currency\"]")!)
     })
     expect(result.pixels).toEqual([])
@@ -531,7 +603,11 @@ describe("toolbar", () => {
   it("an item focused from the keyboard", async () => {
     const result = await parity({
       reference: <CossFormatting />,
-      effect: (h) => Toolbar(h, { props: { items, groups }, view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar)) }),
+      effect: (h) =>
+        Toolbar(h, {
+          props: { items, groups },
+          view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar))
+        }),
       interact: async (body) => {
         await userEvent.keyboard("{Tab}{ArrowRight}")
         await expect.poll(() => document.activeElement).toBe(body.querySelector("[aria-label=\"Toggle center\"]"))
@@ -545,7 +621,11 @@ describe("toolbar", () => {
     inTheDark()
     const result = await parity({
       reference: <CossFormatting />,
-      effect: (h) => Toolbar(h, { props: { items, groups }, view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar)) })
+      effect: (h) =>
+        Toolbar(h, {
+          props: { items, groups },
+          view: (toolbar) => ToolbarRoot(h, toolbar).children(formattingContent(h, toolbar))
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

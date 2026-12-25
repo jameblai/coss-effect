@@ -1,8 +1,8 @@
-import type { View } from "effect/ui"
-import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { ChevronRightIcon, EllipsisIcon } from "#lib/icons"
+import type { View } from "effect/ui"
+import type { Html } from "effect/ui/html"
 
 interface ClassOption {
   readonly class?: string | undefined

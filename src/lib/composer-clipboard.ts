@@ -21,8 +21,9 @@ export function parseComposerClipboard(raw: string): ComposerValue | null {
         typeof part.id !== "string" ||
         typeof part.label !== "string" ||
         typeof part.trigger !== "string"
-      )
+      ) {
         return null
+      }
       parts.push({
         type: part.type,
         id: part.id,
@@ -30,7 +31,7 @@ export function parseComposerClipboard(raw: string): ComposerValue | null {
         trigger: part.trigger,
         ...(typeof part.kind === "string" ? { kind: part.kind } : {}),
         ...(typeof part.data === "string" ? { data: part.data } : {}),
-        ...(typeof part.text === "string" ? { text: part.text } : {}),
+        ...(typeof part.text === "string" ? { text: part.text } : {})
       })
     }
     return parts

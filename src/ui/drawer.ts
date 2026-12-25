@@ -1,3 +1,10 @@
+import { cn } from "#lib/cn"
+import { type Styleable, styled } from "#lib/element"
+import { ChevronRightIcon, XIcon } from "#lib/icons"
+import { popupInBody } from "#lib/popup"
+import { Button } from "#ui/button"
+import type { DialogTitleElement } from "#ui/dialog"
+import { ScrollArea } from "#ui/scroll-area"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import {
@@ -7,13 +14,6 @@ import {
   type DrawerSwipeDirection,
   type RadioGroup
 } from "effect/ui/kit"
-import { cn } from "#lib/cn"
-import { type Styleable, styled } from "#lib/element"
-import { ChevronRightIcon, XIcon } from "#lib/icons"
-import { popupInBody } from "#lib/popup"
-import { Button } from "#ui/button"
-import type { DialogTitleElement } from "#ui/dialog"
-import { ScrollArea } from "#ui/scroll-area"
 
 /** What a kit `Drawer`'s `view` closure receives. */
 export type DrawerParts = Component.Headless.Parts<typeof Drawer>
@@ -459,8 +459,7 @@ export const DrawerMenuSeparator = <Msg, E extends Styleable = Html.H<Msg>["div"
 export const DrawerMenuGroup = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
   h: Html.H<Msg>,
   options: ElementOptions<E> = {}
-): ReturnType<E["attr"]> =>
-  styled((options.element ?? h.div) as E, "drawer-menu-group", "flex flex-col", options.class)
+): ReturnType<E["attr"]> => styled((options.element ?? h.div) as E, "drawer-menu-group", "flex flex-col", options.class)
 
 /** The name of a `DrawerMenuGroup`, drawn as its first child. */
 export const DrawerMenuGroupLabel = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
@@ -490,9 +489,7 @@ export const DrawerMenuTrigger = <Msg>(h: Html.H<Msg>, drawer: DrawerParts, opti
       )
     )
     // The chevron comes after the caller's children.
-    .forward((trigger) =>
-      trigger.children(ChevronRightIcon(h, { class: "ms-auto -me-0.5 opacity-80 rtl:rotate-180" }))
-    )
+    .forward((trigger) => trigger.children(ChevronRightIcon(h, { class: "ms-auto -me-0.5 opacity-80 rtl:rotate-180" })))
 
 // The tick's column. The kit draws the indicator whether there is a tick to show or not.
 const tickClass = "col-start-1 data-unchecked:hidden"

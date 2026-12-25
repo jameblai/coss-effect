@@ -1,12 +1,12 @@
-import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
-import { Label as CossLabel } from "@coss/ui/components/label"
-import { Field } from "effect/ui/kit"
-import { Switch as CossSwitch } from "@coss/ui/components/switch"
-import { afterEach, describe, expect, it } from "vitest"
-import { cdp, userEvent } from "vitest/browser"
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { Label } from "#ui/label"
 import { Switch } from "#ui/switch"
+import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import { Label as CossLabel } from "@coss/ui/components/label"
+import { Switch as CossSwitch } from "@coss/ui/components/switch"
+import { Field } from "effect/ui/kit"
+import { afterEach, describe, expect, it } from "vitest"
+import { cdp, userEvent } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 const textSizes = ["text-xs", "text-base", "text-lg/8", "text-3xl"]
@@ -197,7 +197,8 @@ describe("switch", () => {
           Required
         </CossLabel>
       ),
-      effect: (h) => Label(h).children(Switch(h, { props: { checked: false, readOnly: true, required: true } }), "Required")
+      effect: (h) =>
+        Label(h).children(Switch(h, { props: { checked: false, readOnly: true, required: true } }), "Required")
     })
     expect(result.pixels).toEqual([])
     // The kit's <button> for a <span>: the browser's defaults for a button.
@@ -218,10 +219,11 @@ describe("switch", () => {
         />
       ),
       effect: (h) =>
-        Switch(h, { props: { checked: false }, class: "[--thumb-size:--spacing(4)] sm:[--thumb-size:--spacing(3)]" }).attr(
-          "aria-label",
-          "Notifications"
-        ),
+        Switch(h, { props: { checked: false }, class: "[--thumb-size:--spacing(4)] sm:[--thumb-size:--spacing(3)]" })
+          .attr(
+            "aria-label",
+            "Notifications"
+          ),
       interact: focus
     })
     expect(result.pixels).toEqual([])
@@ -275,7 +277,9 @@ describe("switch", () => {
     const result = await parity({
       reference: (
         <CossField invalid>
-          <CossFieldLabel><CossSwitch disabled /> Accept terms</CossFieldLabel>
+          <CossFieldLabel>
+            <CossSwitch disabled /> Accept terms
+          </CossFieldLabel>
         </CossField>
       ),
       effect: (h) =>
@@ -367,8 +371,7 @@ describe("switch", () => {
           Marketing emails
         </CossLabel>
       ),
-      effect: (h) =>
-        Label(h).children(Switch(h, { props: { checked: false } }), "Marketing emails"),
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: false } }), "Marketing emails"),
       interact: async (body) => {
         await hold("[data-slot=switch]")(body)
         scales.push(getComputedStyle(body.querySelector("[data-slot=switch-thumb]")!).scale)
@@ -394,8 +397,7 @@ describe("switch", () => {
           Marketing emails
         </CossLabel>
       ),
-      effect: (h) =>
-        Label(h).children(Switch(h, { props: { checked: true } }), "Marketing emails"),
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: true } }), "Marketing emails"),
       interact: async (body) => {
         await hold("[data-slot=switch]")(body)
         scales.push(getComputedStyle(body.querySelector("[data-slot=switch-thumb]")!).scale)
@@ -421,8 +423,7 @@ describe("switch", () => {
           Marketing emails
         </CossLabel>
       ),
-      effect: (h) =>
-        Label(h).children(Switch(h, { props: { checked: true } }), "Marketing emails"),
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: true } }), "Marketing emails"),
       interact: async (body) => {
         await hold("[data-slot=label]")(body)
         scales.push(getComputedStyle(body.querySelector("[data-slot=switch-thumb]")!).scale)
@@ -448,8 +449,7 @@ describe("switch", () => {
           Marketing emails
         </CossLabel>
       ),
-      effect: (h) =>
-        Label(h).children(Switch(h, { props: { checked: false, disabled: true } }), "Marketing emails"),
+      effect: (h) => Label(h).children(Switch(h, { props: { checked: false, disabled: true } }), "Marketing emails"),
       interact: async (body) => {
         await hold("[data-slot=label]")(body)
         scales.push(getComputedStyle(body.querySelector("[data-slot=switch-thumb]")!).scale)
@@ -470,11 +470,21 @@ describe("switch", () => {
     const result = await parity({
       reference: (
         <div className={size}>
-          <p><CossSwitch /> <label>On a line</label> <CossSwitch defaultChecked /></p>
-          <div className="flex items-center gap-2"><CossSwitch /><label>In a row</label></div>
-          <div className="flex items-baseline gap-2"><CossSwitch /><label>On the baseline</label></div>
+          <p>
+            <CossSwitch /> <label>On a line</label> <CossSwitch defaultChecked />
+          </p>
+          <div className="flex items-center gap-2">
+            <CossSwitch />
+            <label>In a row</label>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <CossSwitch />
+            <label>On the baseline</label>
+          </div>
           <CossField>
-            <CossFieldLabel className={size}><CossSwitch />In a field</CossFieldLabel>
+            <CossFieldLabel className={size}>
+              <CossSwitch />In a field
+            </CossFieldLabel>
           </CossField>
         </div>
       ),
@@ -524,7 +534,11 @@ describe("switch", () => {
   it("in text styled another way, hovered", async () => {
     const text = "block cursor-help whitespace-nowrap text-right font-mono text-destructive uppercase leading-10"
     const result = await parity({
-      reference: <label className={text}><CossSwitch defaultChecked /> Marketing</label>,
+      reference: (
+        <label className={text}>
+          <CossSwitch defaultChecked /> Marketing
+        </label>
+      ),
       effect: (h) => h.label.class(text).children(Switch(h, { props: { checked: true } }), " Marketing"),
       interact: (body) => userEvent.hover(body.querySelector("[data-slot=switch]")!)
     })
@@ -541,7 +555,12 @@ describe("switch", () => {
 
   it("right to left, off and on", async () => {
     const result = await parity({
-      reference: <div className="flex gap-4" dir="rtl"><CossSwitch /><CossSwitch defaultChecked /></div>,
+      reference: (
+        <div className="flex gap-4" dir="rtl">
+          <CossSwitch />
+          <CossSwitch defaultChecked />
+        </div>
+      ),
       effect: (h) =>
         h.div.class("flex gap-4").attr("dir", "rtl").children(
           Switch(h, { props: { checked: false } }),

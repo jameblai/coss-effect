@@ -1,12 +1,12 @@
+import { Checkbox } from "#ui/checkbox"
+import { FieldLabel, FieldRoot } from "#ui/field"
+import { Label } from "#ui/label"
 import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
 import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { Field } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Checkbox } from "#ui/checkbox"
-import { FieldLabel, FieldRoot } from "#ui/field"
-import { Label } from "#ui/label"
 import { parity } from "../support/parity.tsx"
 
 const textSizes = ["text-xs", "text-base", "text-lg/8", "text-3xl"]
@@ -399,7 +399,9 @@ describe("checkbox", () => {
     const result = await parity({
       reference: (
         <CossField invalid>
-          <CossFieldLabel><CossCheckbox disabled /> Accept terms</CossFieldLabel>
+          <CossFieldLabel>
+            <CossCheckbox disabled /> Accept terms
+          </CossFieldLabel>
         </CossField>
       ),
       effect: (h) =>
@@ -512,14 +514,15 @@ describe("checkbox", () => {
         <table>
           <tbody>
             <tr>
-              <td><CossCheckbox /></td>
+              <td>
+                <CossCheckbox />
+              </td>
               <td>Row</td>
             </tr>
           </tbody>
         </table>
       ),
-      effect: (h) =>
-        h.table.children(h.tbody.children(h.tr.children(h.td.children(Checkbox(h)), h.td.children("Row"))))
+      effect: (h) => h.table.children(h.tbody.children(h.tr.children(h.td.children(Checkbox(h)), h.td.children("Row"))))
     })
     expect(result.pixels).toEqual([])
     // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
@@ -540,8 +543,7 @@ describe("checkbox", () => {
           <CossCheckbox className="cursor-help align-middle" /> Help
         </div>
       ),
-      effect: (h) =>
-        h.div.children(Checkbox(h, { class: "cursor-help align-middle" }), " Help")
+      effect: (h) => h.div.children(Checkbox(h, { class: "cursor-help align-middle" }), " Help")
     })
     expect(result.pixels).toEqual([])
     // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
@@ -558,10 +560,18 @@ describe("checkbox", () => {
     const result = await parity({
       reference: (
         <div className="cursor-pointer">
-          <p><CossCheckbox className="hover:cursor-help sm:cursor-crosshair" /> Screen</p>
-          <p><CossCheckbox className="sm:align-middle" /> Aligned</p>
-          <p><CossCheckbox className="data-unchecked:cursor-zoom-in" /> Unchecked</p>
-          <p><CossCheckbox className="data-unchecked:cursor-zoom-in" defaultChecked /> Checked</p>
+          <p>
+            <CossCheckbox className="hover:cursor-help sm:cursor-crosshair" /> Screen
+          </p>
+          <p>
+            <CossCheckbox className="sm:align-middle" /> Aligned
+          </p>
+          <p>
+            <CossCheckbox className="data-unchecked:cursor-zoom-in" /> Unchecked
+          </p>
+          <p>
+            <CossCheckbox className="data-unchecked:cursor-zoom-in" defaultChecked /> Checked
+          </p>
         </div>
       ),
       effect: (h) =>
@@ -604,7 +614,10 @@ describe("checkbox", () => {
         </CossLabel>
       ),
       effect: (h) =>
-        Label(h, { class: "flex items-start gap-2 rounded-lg border p-3 hover:bg-accent/50 has-data-checked:border-primary/48 has-data-checked:bg-accent/50" }).children(
+        Label(h, {
+          class:
+            "flex items-start gap-2 rounded-lg border p-3 hover:bg-accent/50 has-data-checked:border-primary/48 has-data-checked:bg-accent/50"
+        }).children(
           Checkbox(h, { props: { checked: true } }),
           h.p.children("Enable notifications")
         ),
@@ -626,11 +639,21 @@ describe("checkbox", () => {
     const result = await parity({
       reference: (
         <div className={size}>
-          <p><CossCheckbox /> <label>On a line</label> <CossCheckbox defaultChecked /></p>
-          <div className="flex items-center gap-2"><CossCheckbox /><label>In a row</label></div>
-          <div className="flex items-baseline gap-2"><CossCheckbox /><label>On the baseline</label></div>
+          <p>
+            <CossCheckbox /> <label>On a line</label> <CossCheckbox defaultChecked />
+          </p>
+          <div className="flex items-center gap-2">
+            <CossCheckbox />
+            <label>In a row</label>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <CossCheckbox />
+            <label>On the baseline</label>
+          </div>
           <CossField>
-            <CossFieldLabel className={size}><CossCheckbox />In a field</CossFieldLabel>
+            <CossFieldLabel className={size}>
+              <CossCheckbox />In a field
+            </CossFieldLabel>
           </CossField>
         </div>
       ),
@@ -695,14 +718,15 @@ describe("checkbox", () => {
         </div>
       ),
       effect: (h) =>
-        h.div.class("cursor-help whitespace-nowrap text-right font-mono text-destructive uppercase leading-10").children(
-          Checkbox(h, { key: "checked", props: { checked: true } }),
-          " ",
-          Checkbox(h, { key: "mixed", props: { indeterminate: true } }),
-          " ",
-          Checkbox(h, { key: "unchecked" }),
-          " Terms"
-        )
+        h.div.class("cursor-help whitespace-nowrap text-right font-mono text-destructive uppercase leading-10")
+          .children(
+            Checkbox(h, { key: "checked", props: { checked: true } }),
+            " ",
+            Checkbox(h, { key: "mixed", props: { indeterminate: true } }),
+            " ",
+            Checkbox(h, { key: "unchecked" }),
+            " Terms"
+          )
     })
     expect(result.pixels).toEqual([])
     // The kit's <button> for a <span>: the browser's defaults for a button, and the class that sets its box where
@@ -727,7 +751,11 @@ describe("checkbox", () => {
 
   it("hovered, unchecked", async () => {
     const result = await parity({
-      reference: <CossLabel className="cursor-pointer"><CossCheckbox />Terms</CossLabel>,
+      reference: (
+        <CossLabel className="cursor-pointer">
+          <CossCheckbox />Terms
+        </CossLabel>
+      ),
       effect: (h) => Label(h, { class: "cursor-pointer" }).children(Checkbox(h), "Terms"),
       interact: (body) => userEvent.hover(body.querySelector("[data-slot=checkbox]")!)
     })
@@ -745,7 +773,11 @@ describe("checkbox", () => {
 
   it("checked, focused", async () => {
     const result = await parity({
-      reference: <CossLabel><CossCheckbox defaultChecked />Terms</CossLabel>,
+      reference: (
+        <CossLabel>
+          <CossCheckbox defaultChecked />Terms
+        </CossLabel>
+      ),
       effect: (h) => Label(h).children(Checkbox(h, { props: { checked: true } }), "Terms"),
       interact: focus
     })
@@ -846,7 +878,11 @@ describe("checkbox", () => {
   it("invalid, focused, dark", async () => {
     const result = await dark(() =>
       parity({
-        reference: <div className="bg-background p-4"><CossCheckbox aria-invalid /></div>,
+        reference: (
+          <div className="bg-background p-4">
+            <CossCheckbox aria-invalid />
+          </div>
+        ),
         effect: (h) =>
           h.div.class("bg-background p-4").children(Checkbox(h, { element: h.button.attr("aria-invalid", "true") })),
         interact: focus
@@ -871,7 +907,9 @@ describe("checkbox", () => {
           <div className="flex gap-4 bg-background p-4">
             {[false, true].map((disabled) => (
               <CossField invalid key={String(disabled)}>
-                <CossFieldLabel><CossCheckbox disabled={disabled} /> Terms</CossFieldLabel>
+                <CossFieldLabel>
+                  <CossCheckbox disabled={disabled} /> Terms
+                </CossFieldLabel>
               </CossField>
             ))}
           </div>

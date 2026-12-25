@@ -1,10 +1,10 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Menu, MenuTriggerOptions as KitMenuTriggerOptions } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronRightIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Menu, MenuTriggerOptions as KitMenuTriggerOptions } from "effect/ui/kit"
 
 /** What a kit `Menu`'s `view` closure receives, for a menu and for a submenu. */
 export type MenuParts = Component.Headless.Parts<typeof Menu>
@@ -348,9 +348,7 @@ export const MenuSubTrigger = <Msg>(
       ),
       value: options.value
     })
-    .forward((item) =>
-      item.children(ChevronRightIcon(h, { class: "ms-auto -me-0.5 opacity-80 rtl:rotate-180" }))
-    )
+    .forward((item) => item.children(ChevronRightIcon(h, { class: "ms-auto -me-0.5 opacity-80 rtl:rotate-180" })))
 
 /** A submenu's box, as `MenuPopup`. Spread `menuSubDefaults` into the submenu's `props`. */
 export const MenuSubPopup = <Msg>(

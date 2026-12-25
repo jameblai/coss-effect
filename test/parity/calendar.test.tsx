@@ -1,3 +1,10 @@
+import { Icon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { type CalendarOptions, CalendarRoot } from "#ui/calendar"
+import { comboboxDefaults, ComboboxInput } from "#ui/combobox"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
+import { PopoverPopup, PopoverTrigger } from "#ui/popover"
+import { SelectButton, selectDefaults, SelectTrigger, SelectValue } from "#ui/select"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Calendar as CossCalendar } from "@coss/ui/components/calendar"
 import { Combobox as CossCombobox, ComboboxInput as CossComboboxInput } from "@coss/ui/components/combobox"
@@ -27,13 +34,6 @@ import { CalendarIcon as CossCalendarIcon } from "lucide-react"
 import { type ComponentProps, type ReactNode, useState } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { type CalendarOptions, CalendarRoot } from "#ui/calendar"
-import { comboboxDefaults, ComboboxInput } from "#ui/combobox"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
-import { PopoverPopup, PopoverTrigger } from "#ui/popover"
-import { SelectButton, selectDefaults, SelectTrigger, SelectValue } from "#ui/select"
 // By path, so the dev server serves it as it is: prebundling it on first use would reload the page under the tests.
 import * as germanModule from "../../node_modules/@daypicker/react/dist/esm/locale/de.js"
 import * as frenchModule from "../../node_modules/@daypicker/react/dist/esm/locale/fr.js"
@@ -59,7 +59,9 @@ const calendarEvents = { Picked: ignore, RequestedMonth: ignore }
 type ReferenceProps = Record<string, unknown>
 // The reference writes its locale as `lang` on the calendar. The kit leaves the language to the page, which is "en" here.
 const Reference = (props: ReferenceProps) => (
-  <CossCalendar {...({ today: js(today), lang: "en", onSelect: ignore, ...props } as ComponentProps<typeof CossCalendar>)} />
+  <CossCalendar
+    {...({ today: js(today), lang: "en", onSelect: ignore, ...props } as ComponentProps<typeof CossCalendar>)}
+  />
 )
 
 type Days = readonly [first: string, last: string]
@@ -279,7 +281,12 @@ describe("calendar: days", () => {
     await same({ value: "2026-07-21", props: { disabled: true } }, { disabled: true, disableNavigation: true })
     // Today is in both months' grids.
     await same(
-      { value: ["2026-07-14", "2026-07-21"], today: "2026-08-01", month: "2026-07-01", props: { disabled: true, months: 2 } },
+      {
+        value: ["2026-07-14", "2026-07-21"],
+        today: "2026-08-01",
+        month: "2026-07-01",
+        props: { disabled: true, months: 2 }
+      },
       { disabled: true, disableNavigation: true, numberOfMonths: 2 }
     )
   })
@@ -331,11 +338,12 @@ describe("calendar: look", () => {
   it("on a small screen, with one month and with two", async () => {
     await page.viewport(400, 900)
     await same({ value: "2026-07-21" })
-    await same({ value: "2026-07-21", props: { months: 2 }, options: { showOutsideDays: false } }, { numberOfMonths: 2 })
+    await same({ value: "2026-07-21", props: { months: 2 }, options: { showOutsideDays: false } }, {
+      numberOfMonths: 2
+    })
   })
 
-  it("round days (p-calendar-9)", () =>
-    same({ value: today, options: { classNames: { day_button: "rounded-full" } } }))
+  it("round days (p-calendar-9)", () => same({ value: today, options: { classNames: { day_button: "rounded-full" } } }))
 
   it("a round range (p-calendar-10)", () =>
     same({
@@ -390,39 +398,52 @@ describe("calendar: look", () => {
     }))
 
   it("classes on the dropdowns", () =>
-    same({
-      options: {
-        captionLayout: "dropdown",
-        startMonth: utc("2020-01-01"),
-        endMonth: utc("2030-12-01"),
-        locale: "en-US",
-        onMonthChange: ignore,
-        classNames: {
-          caption_label: "text-lg",
-          chevron: "size-3",
-          dropdown: "cursor-pointer",
-          dropdown_root: "rounded-full bg-muted",
-          dropdowns: "justify-start"
+    same(
+      {
+        options: {
+          captionLayout: "dropdown",
+          startMonth: utc("2020-01-01"),
+          endMonth: utc("2030-12-01"),
+          locale: "en-US",
+          onMonthChange: ignore,
+          classNames: {
+            caption_label: "text-lg",
+            chevron: "size-3",
+            dropdown: "cursor-pointer",
+            dropdown_root: "rounded-full bg-muted",
+            dropdowns: "justify-start"
+          }
         }
-      }
-    }, { captionLayout: "dropdown", startMonth: js("2020-01-01"), endMonth: js("2030-12-01") }, undefined, unseenTitle))
+      },
+      { captionLayout: "dropdown", startMonth: js("2020-01-01"), endMonth: js("2030-12-01") },
+      undefined,
+      unseenTitle
+    ))
 
   it("right to left", () =>
     // The reference moves its keys by its `dir` prop, the kit reads the direction of the page.
     parity({
-      reference: <div dir="rtl"><Reference dir="rtl" {...referenceProps({ value: ["2026-07-07", "2026-07-10"] })} /></div>,
+      reference: (
+        <div dir="rtl">
+          <Reference dir="rtl" {...referenceProps({ value: ["2026-07-07", "2026-07-10"] })} />
+        </div>
+      ),
       effect: (h) => h.div.attr("dir", "rtl").children(calendar(h, { value: ["2026-07-07", "2026-07-10"] }))
     }).then((result) => {
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])
     }))
 
-  it("weeks from another day", () =>
-    same({ value: today, props: { firstDayOfWeek: 1 } }, { weekStartsOn: 1 }))
+  it("weeks from another day", () => same({ value: today, props: { firstDayOfWeek: 1 } }, { weekStartsOn: 1 }))
 
   for (const [locale, reference] of Object.entries(cossLocales)) {
     it(`in another language, ${locale}`, async () => {
-      const shared = { captionLayout: "dropdown", startMonth: utc("2020-01-01"), endMonth: utc("2030-12-01"), locale } as const
+      const shared = {
+        captionLayout: "dropdown",
+        startMonth: utc("2020-01-01"),
+        endMonth: utc("2030-12-01"),
+        locale
+      } as const
       await same({ value: today, props: { locale } }, { locale: reference })
       await same(
         { value: today, props: { locale }, options: { ...shared, onMonthChange: ignore } },
@@ -437,7 +458,10 @@ describe("calendar: look", () => {
     // The reference leaves out what the port hides by class.
     const nav = await compare({ options: { classNames: { nav: "hidden" } } }, { classNames: {}, hideNavigation: true })
     expect(nav.pixels).toEqual([])
-    const weekdays = await compare({ options: { classNames: { weekdays: "hidden" } } }, { classNames: {}, hideWeekdays: true })
+    const weekdays = await compare({ options: { classNames: { weekdays: "hidden" } } }, {
+      classNames: {},
+      hideWeekdays: true
+    })
     expect(weekdays.pixels).toEqual([])
     const footer = await parity({
       reference: <Reference footer="Pick a day" />,
@@ -599,8 +623,12 @@ describe("calendar: months and navigation", () => {
   })
 
   it("at the first and at the last month that can be reached", async () => {
-    await same({ props: { min: utc("2026-07-01") }, options: { showOutsideDays: false } }, { startMonth: js("2026-07-01") })
-    await same({ props: { max: utc("2026-07-31") }, options: { showOutsideDays: false } }, { endMonth: js("2026-07-01") })
+    await same({ props: { min: utc("2026-07-01") }, options: { showOutsideDays: false } }, {
+      startMonth: js("2026-07-01")
+    })
+    await same({ props: { max: utc("2026-07-31") }, options: { showOutsideDays: false } }, {
+      endMonth: js("2026-07-01")
+    })
   })
 })
 
@@ -610,7 +638,9 @@ describe("calendar: what a caption and a day show", () => {
     const values = { month: "Jul", year: "2026" } as const
     const Dropdown = ({ label }: { readonly label: string }) => (
       <CossSelect items={[{ label, value: label }]} value={label}>
-        <CossSelectTrigger className="min-w-none"><CossSelectValue /></CossSelectTrigger>
+        <CossSelectTrigger className="min-w-none">
+          <CossSelectValue />
+        </CossSelectTrigger>
         <CossSelectPopup />
       </CossSelect>
     )
@@ -620,9 +650,9 @@ describe("calendar: what a caption and a day show", () => {
           captionLayout="dropdown"
           classNames={{ ...classNames, nav: "hidden", dropdowns: "gap-2" }}
           components={{
-            Dropdown: (props: { readonly options?: Array<{ label: string; value: number }>; readonly value?: number }) => (
-              <Dropdown label={props.options!.find(({ value }) => value === props.value)!.label} />
-            )
+            Dropdown: (
+              props: { readonly options?: Array<{ label: string; value: number }>; readonly value?: number }
+            ) => <Dropdown label={props.options!.find(({ value }) => value === props.value)!.label} />
           }}
           startMonth={js("2020-07-01")}
         />
@@ -801,8 +831,10 @@ describe("calendar: dropdowns and week numbers", () => {
     expect(result.rendered).toEqual([])
     /** What each open list would hold, with a cross for what can't be picked. */
     const lists = (html: string) =>
-      Array.from(new DOMParser().parseFromString(html, "text/html").querySelectorAll("select"), (select) =>
-        Array.from(select.options, (option) => `${option.text}${option.disabled ? " x" : ""}`).join(", "))
+      Array.from(
+        new DOMParser().parseFromString(html, "text/html").querySelectorAll("select"),
+        (select) => Array.from(select.options, (option) => `${option.text}${option.disabled ? " x" : ""}`).join(", ")
+      )
     expect(lists(result.effectHtml)).toEqual(lists(result.referenceHtml))
     expect(lists(result.effectHtml)).toEqual([
       "Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct x, Nov x, Dec x",
@@ -833,7 +865,9 @@ describe("calendar: dropdowns and week numbers", () => {
           <Reference
             components={{
               WeekNumber: ({ week, ...props }: { week: { weekNumber: number } }) => (
-                <th {...props}><span className={className}>{week.weekNumber}</span></th>
+                <th {...props}>
+                  <span className={className}>{week.weekNumber}</span>
+                </th>
               )
             }}
             month={js(month)}
@@ -1104,7 +1138,9 @@ describe("date picker", () => {
         <div className={frame}>
           <CossPopover open>
             <CossPopoverTrigger render={<CossSelectButton data-placeholder="" />}>Pick a date</CossPopoverTrigger>
-            <CossPopoverPopup align="start"><Reference /></CossPopoverPopup>
+            <CossPopoverPopup align="start">
+              <Reference />
+            </CossPopoverPopup>
           </CossPopover>
         </div>
       ),
@@ -1114,7 +1150,9 @@ describe("date picker", () => {
           onEmit: popoverEvents,
           view: (popover) =>
             h.div.class(frame).children(
-              SelectButton(h, { element: PopoverTrigger(h, popover, { element: h.button.attr("data-placeholder", "") }) })
+              SelectButton(h, {
+                element: PopoverTrigger(h, popover, { element: h.button.attr("data-placeholder", "") })
+              })
                 .children("Pick a date"),
               PopoverPopup(h, popover)?.children(calendar(h, {}))
             )

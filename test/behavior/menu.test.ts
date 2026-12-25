@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Menu } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   MenuCheckboxItem,
@@ -21,6 +15,12 @@ import {
   MenuSubTrigger,
   MenuTrigger
 } from "#ui/menu"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Menu } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -101,7 +101,9 @@ const Player = Html.component({
               MenuItem(h, menu, { value: "pause" }).children("Pause"),
               MenuItem(h, menu, { value: "next", closeOnClick: false }).children("Next"),
               MenuSeparator(h, menu),
-              MenuCheckboxItem(h, menu, { value: "shuffle", element: h.div.attr("title", "Any order") }).children("Shuffle"),
+              MenuCheckboxItem(h, menu, { value: "shuffle", element: h.div.attr("title", "Any order") }).children(
+                "Shuffle"
+              ),
               MenuCheckboxItem(h, menu, { value: "auto-save", variant: "switch" }).children("Auto save"),
               MenuGroup(h, menu, { group: "sort" }).children(
                 MenuGroupLabel(h, menu, { group: "sort" }).children("Sort by"),

@@ -1,3 +1,5 @@
+import { FieldDescription, FieldError, FieldLegend, type FieldParts, FieldRoot } from "#ui/field"
+import { OTPFieldInput, OTPFieldRoot, OTPFieldSeparator, type OTPFieldSize } from "#ui/otp-field"
 import {
   Field as CossField,
   FieldDescription as CossFieldDescription,
@@ -15,8 +17,6 @@ import { Field, OTPField, type OTPFieldProps } from "effect/ui/kit"
 import type { ComponentProps, ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { FieldDescription, FieldError, FieldLegend, type FieldParts, FieldRoot } from "#ui/field"
-import { OTPFieldInput, OTPFieldRoot, OTPFieldSeparator, type OTPFieldSize } from "#ui/otp-field"
 import { parity } from "../support/parity.tsx"
 
 const ignored = { Updated: () => undefined, Completed: () => undefined, Rejected: () => undefined }
@@ -31,9 +31,10 @@ interface CossSlotProps {
 
 const CossCode = ({ slotProps, ...props }: ComponentProps<typeof CossOTPField> & { slotProps?: CossSlotProps }) => (
   <CossOTPField {...props}>
-    {Array.from({ length: props.length }, (_, index) => (
-      <CossOTPFieldInput aria-label={slotName(index, props.length)} key={index} {...slotProps} />
-    ))}
+    {Array.from(
+      { length: props.length },
+      (_, index) => <CossOTPFieldInput aria-label={slotName(index, props.length)} key={index} {...slotProps} />
+    )}
   </CossOTPField>
 )
 
@@ -65,7 +66,9 @@ const Code = (h: Html.H<never>, { value = "", ...props }: CodeProps, options: Co
 const focusSlot = (index: number) => (body: HTMLElement) =>
   body.querySelectorAll<HTMLElement>("[data-slot=otp-field-input]")[index]!.focus()
 
-const CossLabelled = ({ children, label, ...props }: ComponentProps<typeof CossField> & { label: string; children: ReactNode }) => (
+const CossLabelled = (
+  { children, label, ...props }: ComponentProps<typeof CossField> & { label: string; children: ReactNode }
+) => (
   <CossField className="items-center" {...props}>
     <CossFieldLabel>{label}</CossFieldLabel>
     {children}
@@ -226,7 +229,12 @@ describe("otp-field", () => {
     const slotClass = "placeholder:text-muted-foreground focus-visible:placeholder:text-transparent"
     const result = await parity({
       reference: (
-        <CossCode aria-label="Code" className="gap-4" length={4} slotProps={{ className: slotClass, placeholder: "•" }} />
+        <CossCode
+          aria-label="Code"
+          className="gap-4"
+          length={4}
+          slotProps={{ className: slotClass, placeholder: "•" }}
+        />
       ),
       effect: (h) => Code(h, { length: 4 }, { class: "gap-4", slot: { placeholder: "•" }, slotClass })
     })
@@ -320,7 +328,7 @@ describe("otp-field", () => {
         ),
         effect: (h) =>
           Field(h, {
-              view: (field) =>
+            view: (field) =>
               FieldRoot(h, field, { class: "items-center" }).children(
                 FieldLegend(h, field).children("Verification code"),
                 Code(h, { length: 4 }, { field })

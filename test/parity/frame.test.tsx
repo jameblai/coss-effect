@@ -1,3 +1,5 @@
+import { Frame, FrameDescription, FrameFooter, FrameHeader, FramePanel, FrameTitle } from "#ui/frame"
+import { Separator } from "#ui/separator"
 import {
   Frame as CossFrame,
   FrameDescription as CossFrameDescription,
@@ -9,8 +11,6 @@ import {
 import { Separator as CossSeparator } from "@coss/ui/components/separator"
 import type { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
-import { Frame, FrameDescription, FrameFooter, FrameHeader, FramePanel, FrameTitle } from "#ui/frame"
-import { Separator } from "#ui/separator"
 import { parity } from "../support/parity.tsx"
 
 const CossSection = (props: { title: string }) => (

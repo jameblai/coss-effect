@@ -1,54 +1,5 @@
-import { Badge as CossBadge } from "@coss/ui/components/badge"
-import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
-import { Frame as CossFrame,FrameFooter as CossFrameFooter } from "@coss/ui/components/frame"
-import {
-  Table as CossTable,
-  TableBody as CossTableBody,
-  TableCaption as CossTableCaption,
-  TableCell as CossTableCell,
-  TableFooter as CossTableFooter,
-  TableHead as CossTableHead,
-  TableHeader as CossTableHeader,
-  TableRow as CossTableRow
-} from "@coss/ui/components/table"
-import { Button as CossButton } from "@coss/ui/components/button"
-import {
-  CardFrame as CossCardFrame,
-  CardFrameFooter as CossCardFrameFooter,
-  CardFrameHeader as CossCardFrameHeader,
-  CardFrameTitle as CossCardFrameTitle
-} from "@coss/ui/components/card"
-import {
-  Pagination as CossPagination,
-  PaginationContent as CossPaginationContent,
-  PaginationItem as CossPaginationItem,
-  PaginationNext as CossPaginationNext,
-  PaginationPrevious as CossPaginationPrevious
-} from "@coss/ui/components/pagination"
-import { Dialog as CossDialog, DialogPopup as CossDialogPopup, DialogTrigger as CossDialogTrigger } from "@coss/ui/components/dialog"
-import {
-  Menu as CossMenu,
-  MenuItem as CossMenuItem,
-  MenuPopup as CossMenuPopup,
-  MenuTrigger as CossMenuTrigger
-} from "@coss/ui/components/menu"
-import {
-  Popover as CossPopover,
-  PopoverPopup as CossPopoverPopup,
-  PopoverTrigger as CossPopoverTrigger
-} from "@coss/ui/components/popover"
-import {
-  Select as CossSelect,
-  SelectTrigger as CossSelectTrigger,
-  SelectValue as CossSelectValue
-} from "@coss/ui/components/select"
-import type { Html } from "effect/ui/html"
-import { Dialog, Menu, Popover, Select } from "effect/ui/kit"
-import { ChevronUpIcon as LucideChevronUp } from "lucide-react"
-import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
-import { Badge } from "#ui/badge"
 import { ChevronUpIcon } from "#lib/icons"
+import { Badge } from "#ui/badge"
 import { Button } from "#ui/button"
 import { CardFrame, CardFrameFooter, CardFrameHeader, CardFrameTitle } from "#ui/card"
 import { Checkbox } from "#ui/checkbox"
@@ -69,6 +20,59 @@ import {
   TableRow,
   type TableVariant
 } from "#ui/table"
+import { Badge as CossBadge } from "@coss/ui/components/badge"
+import { Button as CossButton } from "@coss/ui/components/button"
+import {
+  CardFrame as CossCardFrame,
+  CardFrameFooter as CossCardFrameFooter,
+  CardFrameHeader as CossCardFrameHeader,
+  CardFrameTitle as CossCardFrameTitle
+} from "@coss/ui/components/card"
+import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
+import {
+  Dialog as CossDialog,
+  DialogPopup as CossDialogPopup,
+  DialogTrigger as CossDialogTrigger
+} from "@coss/ui/components/dialog"
+import { Frame as CossFrame, FrameFooter as CossFrameFooter } from "@coss/ui/components/frame"
+import {
+  Menu as CossMenu,
+  MenuItem as CossMenuItem,
+  MenuPopup as CossMenuPopup,
+  MenuTrigger as CossMenuTrigger
+} from "@coss/ui/components/menu"
+import {
+  Pagination as CossPagination,
+  PaginationContent as CossPaginationContent,
+  PaginationItem as CossPaginationItem,
+  PaginationNext as CossPaginationNext,
+  PaginationPrevious as CossPaginationPrevious
+} from "@coss/ui/components/pagination"
+import {
+  Popover as CossPopover,
+  PopoverPopup as CossPopoverPopup,
+  PopoverTrigger as CossPopoverTrigger
+} from "@coss/ui/components/popover"
+import {
+  Select as CossSelect,
+  SelectTrigger as CossSelectTrigger,
+  SelectValue as CossSelectValue
+} from "@coss/ui/components/select"
+import {
+  Table as CossTable,
+  TableBody as CossTableBody,
+  TableCaption as CossTableCaption,
+  TableCell as CossTableCell,
+  TableFooter as CossTableFooter,
+  TableHead as CossTableHead,
+  TableHeader as CossTableHeader,
+  TableRow as CossTableRow
+} from "@coss/ui/components/table"
+import type { Html } from "effect/ui/html"
+import { Dialog, Menu, Popover, Select } from "effect/ui/kit"
+import { ChevronUpIcon as LucideChevronUp } from "lucide-react"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 const projects = [
@@ -154,15 +158,30 @@ const CossLines = ({ variant }: { readonly variant: TableVariant }) => (
       <CossTable variant={variant}>
         <CossTableCaption>Lines</CossTableCaption>
         <CossTableHeader>
-          <CossTableRow><CossTableHead>Item</CossTableHead><CossTableHead>Price</CossTableHead></CossTableRow>
+          <CossTableRow>
+            <CossTableHead>Item</CossTableHead>
+            <CossTableHead>Price</CossTableHead>
+          </CossTableRow>
         </CossTableHeader>
         <CossTableBody>
-          <CossTableRow><CossTableCell>Pen</CossTableCell><CossTableCell>$2</CossTableCell></CossTableRow>
-          <CossTableRow data-state="selected"><CossTableCell>Ink</CossTableCell><CossTableCell>$8</CossTableCell></CossTableRow>
-          <CossTableRow><CossTableCell>Pad</CossTableCell><CossTableCell>$4</CossTableCell></CossTableRow>
+          <CossTableRow>
+            <CossTableCell>Pen</CossTableCell>
+            <CossTableCell>$2</CossTableCell>
+          </CossTableRow>
+          <CossTableRow data-state="selected">
+            <CossTableCell>Ink</CossTableCell>
+            <CossTableCell>$8</CossTableCell>
+          </CossTableRow>
+          <CossTableRow>
+            <CossTableCell>Pad</CossTableCell>
+            <CossTableCell>$4</CossTableCell>
+          </CossTableRow>
         </CossTableBody>
         <CossTableFooter>
-          <CossTableRow><CossTableCell>Total</CossTableCell><CossTableCell>$14</CossTableCell></CossTableRow>
+          <CossTableRow>
+            <CossTableCell>Total</CossTableCell>
+            <CossTableCell>$14</CossTableCell>
+          </CossTableRow>
         </CossTableFooter>
       </CossTable>
     </CossDialogPopup>
@@ -181,7 +200,9 @@ const lines = (h: Html.H<never>, variant: TableVariant) => {
         DialogPopup(h, dialog, { class: "p-12" })?.attr("id", "inner").children(
           Table(h, { variant }).children(
             TableCaption(h).children("Lines"),
-            TableHeader(h).children(TableRow(h).children(TableHead(h).children("Item"), TableHead(h).children("Price"))),
+            TableHeader(h).children(
+              TableRow(h).children(TableHead(h).children("Item"), TableHead(h).children("Price"))
+            ),
             TableBody(h).children(row("Pen", "$2"), row("Ink", "$8").attr("data-state", "selected"), row("Pad", "$4")),
             TableFooter(h).children(row("Total", "$14"))
           )
@@ -375,13 +396,21 @@ describe("table", () => {
             TableBody(h).children(
               TableRow(h).attr("data-state", "selected").children(
                 TableCell(h).children(
-                  Checkbox(h, { key: "one", props: { checked: true }, element: h.button.attr("aria-label", "Select row") })
+                  Checkbox(h, {
+                    key: "one",
+                    props: { checked: true },
+                    element: h.button.attr("aria-label", "Select row")
+                  })
                 ),
                 TableCell(h).children("Website Redesign")
               ),
               TableRow(h).children(
                 TableCell(h).children(
-                  Checkbox(h, { key: "two", props: { checked: false }, element: h.button.attr("aria-label", "Select row") })
+                  Checkbox(h, {
+                    key: "two",
+                    props: { checked: false },
+                    element: h.button.attr("aria-label", "Select row")
+                  })
                 ),
                 TableCell(h).children("Mobile App")
               )
@@ -798,12 +827,20 @@ describe("table", () => {
             reference: (
               <CossTable variant={variant}>
                 <CossTableBody>
-                  <CossTableRow><CossTableCell>One</CossTableCell></CossTableRow>
-                  <CossTableRow data-state="selected"><CossTableCell>Two</CossTableCell></CossTableRow>
-                  <CossTableRow><CossTableCell>Three</CossTableCell></CossTableRow>
+                  <CossTableRow>
+                    <CossTableCell>One</CossTableCell>
+                  </CossTableRow>
+                  <CossTableRow data-state="selected">
+                    <CossTableCell>Two</CossTableCell>
+                  </CossTableRow>
+                  <CossTableRow>
+                    <CossTableCell>Three</CossTableCell>
+                  </CossTableRow>
                 </CossTableBody>
                 <CossTableFooter>
-                  <CossTableRow><CossTableCell>Total</CossTableCell></CossTableRow>
+                  <CossTableRow>
+                    <CossTableCell>Total</CossTableCell>
+                  </CossTableRow>
                 </CossTableFooter>
               </CossTable>
             ),
@@ -844,7 +881,16 @@ describe("table", () => {
                   <CossPopoverTrigger render={<CossButton size="xs" variant="outline" />}>Filter</CossPopoverTrigger>
                   <CossPopoverPopup align="start" className={filter}>
                     <span aria-checked="true" className="inline-block size-4 border" role="checkbox" />
-                    <table><tbody><tr><td>One</td></tr><tr><td>Two</td></tr></tbody></table>
+                    <table>
+                      <tbody>
+                        <tr>
+                          <td>One</td>
+                        </tr>
+                        <tr>
+                          <td>Two</td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </CossPopoverPopup>
                 </CossPopover>
               </CossTableHead>
@@ -878,10 +924,14 @@ describe("table", () => {
                 onEmit: ignore,
                 view: (popover) =>
                   TableHead(h).children(
-                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children("Filter"),
+                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children(
+                      "Filter"
+                    ),
                     PopoverPopup(h, popover, { class: filter })?.children(
                       checkbox,
-                      h.table.children(h.tbody.children(h.tr.children(h.td.children("One")), h.tr.children(h.td.children("Two"))))
+                      h.table.children(
+                        h.tbody.children(h.tr.children(h.td.children("One")), h.tr.children(h.td.children("Two")))
+                      )
                     )
                   )
               }),
@@ -897,7 +947,9 @@ describe("table", () => {
                 onEmit: ignore,
                 view: (popover) =>
                   TableCell(h).children(
-                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children("Assign"),
+                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children(
+                      "Assign"
+                    ),
                     PopoverPopup(h, popover, { class: "w-32" })?.children(checkbox)
                   )
               })
@@ -944,7 +996,9 @@ describe("table", () => {
                 view: (popover) =>
                   TableCell(h).children(
                     checkbox,
-                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children("Which"),
+                    Button(h, { element: PopoverTrigger(h, popover), size: "xs", variant: "outline" }).children(
+                      "Which"
+                    ),
                     PopoverPopup(h, popover, { class: "w-32" })?.children(checkbox)
                   )
               }),
@@ -959,14 +1013,16 @@ describe("table", () => {
   })
 
   // A dialog opened from a table is drawn inside it: the table it holds keeps its own look.
-  for (const [outer, inner, theme] of [
-    ["card", "default", "light"],
-    ["card", "default", "dark"],
-    ["default", "card", "light"],
-    ["card", "card", "light"],
-    ["card", "card", "dark"],
-    ["default", "default", "light"]
-  ] as const) {
+  for (
+    const [outer, inner, theme] of [
+      ["card", "default", "light"],
+      ["card", "default", "dark"],
+      ["default", "card", "light"],
+      ["card", "card", "light"],
+      ["card", "card", "dark"],
+      ["default", "default", "light"]
+    ] as const
+  ) {
     for (const row of ["body", "footer"] as const) {
       it(`a dialog with a ${inner} table, opened from the ${row} of a ${outer} table, ${theme}`, async () => {
         document.documentElement.classList.toggle("dark", theme === "dark")
@@ -977,13 +1033,27 @@ describe("table", () => {
           reference: (
             <div id="outer">
               <CossTable variant={outer}>
-                <CossTableHeader><CossTableRow><CossTableHead>Order</CossTableHead></CossTableRow></CossTableHeader>
+                <CossTableHeader>
+                  <CossTableRow>
+                    <CossTableHead>Order</CossTableHead>
+                  </CossTableRow>
+                </CossTableHeader>
                 <CossTableBody>
-                  <CossTableRow><CossTableCell>One</CossTableCell></CossTableRow>
-                  {row === "body" && <CossTableRow><CossTableCell><CossLines variant={inner} /></CossTableCell></CossTableRow>}
+                  <CossTableRow>
+                    <CossTableCell>One</CossTableCell>
+                  </CossTableRow>
+                  {row === "body" && (
+                    <CossTableRow>
+                      <CossTableCell>
+                        <CossLines variant={inner} />
+                      </CossTableCell>
+                    </CossTableRow>
+                  )}
                 </CossTableBody>
                 <CossTableFooter>
-                  <CossTableRow><CossTableCell>{row === "footer" ? <CossLines variant={inner} /> : "Total"}</CossTableCell></CossTableRow>
+                  <CossTableRow>
+                    <CossTableCell>{row === "footer" ? <CossLines variant={inner} /> : "Total"}</CossTableCell>
+                  </CossTableRow>
                 </CossTableFooter>
               </CossTable>
             </div>
@@ -1032,7 +1102,10 @@ describe("table", () => {
                   </CossMenu>
                 </CossTableCell>
               </CossTableRow>
-              <CossTableRow><CossTableCell>Mobile</CossTableCell><CossTableCell /></CossTableRow>
+              <CossTableRow>
+                <CossTableCell>Mobile</CossTableCell>
+                <CossTableCell />
+              </CossTableRow>
             </CossTableBody>
           </CossTable>
         ),
@@ -1082,7 +1155,10 @@ describe("table", () => {
         <div data-overflow-x-end="" data-overflow-x-start="">
           <CossTable variant="card">
             <CossTableBody className={corners}>
-              <CossTableRow><CossTableCell>One</CossTableCell><CossTableCell>Two</CossTableCell></CossTableRow>
+              <CossTableRow>
+                <CossTableCell>One</CossTableCell>
+                <CossTableCell>Two</CossTableCell>
+              </CossTableRow>
             </CossTableBody>
           </CossTable>
         </div>

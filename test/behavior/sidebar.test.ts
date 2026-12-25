@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { type Component, UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Collapsible, Menu } from "effect/ui/kit"
-import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
-import { page, userEvent } from "vitest/browser"
 import { SearchIcon } from "#lib/icons"
 import { CollapsibleContent, CollapsibleRoot } from "#ui/collapsible"
 import { MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
@@ -24,6 +18,12 @@ import {
   SidebarTrigger,
   useSidebar
 } from "#ui/sidebar"
+import { Schema } from "effect"
+import { type Component, UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Collapsible, Menu } from "effect/ui/kit"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest"
+import { page, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 // Long enough for a machine that is busy with other tests.
@@ -46,8 +46,7 @@ const Nav = Html.component({
 }).make({
   init: () => ({ page: "Home" }),
   update: {
-    ClickedPage: ($, { page }) =>
-      $.evolve({ page }).send(SidebarContext, { _tag: "RequestedOpenMobile", open: false }),
+    ClickedPage: ($, { page }) => $.evolve({ page }).send(SidebarContext, { _tag: "RequestedOpenMobile", open: false }),
     ClickedCollapse: ($) => $.send(SidebarContext, { _tag: "RequestedOpen", open: false })
   },
   view: (h, model) =>
@@ -150,29 +149,31 @@ const Teams = Html.component({
       defaultOpen: false,
       children: (sidebar) => [
         Sidebar(h, sidebar, { collapsible: "icon" })?.children(
-          SidebarGroup(h).children(SidebarMenu(h).children(
-            ["design", "sales"].map((team) =>
-              SidebarMenuItem(h).children(
-                SidebarMenuButton(h, sidebar, { element: h.button.id(team), tooltip: "Settings" })
-                  .children(SearchIcon(h), h.span.children("Settings"))
-              )
-            ),
-            Menu(h, {
-              props: { open: model.open, items: [{ value: "rename", label: "Rename" }] },
-              onEmit: (event) =>
-                event._tag === "RequestedOpen"
-                  ? TeamsMessage.RequestedOpenMenu({ open: true })
-                  : event._tag === "RequestedClose"
-                  ? TeamsMessage.RequestedOpenMenu({ open: false })
-                  : undefined,
-              view: (menu) =>
+          SidebarGroup(h).children(
+            SidebarMenu(h).children(
+              ["design", "sales"].map((team) =>
                 SidebarMenuItem(h).children(
-                  SidebarMenuButton(h, sidebar, { element: MenuTrigger(h, menu), tooltip: "Projects" })
-                    .children(SearchIcon(h), h.span.children("Projects")),
-                  MenuPopup(h, menu).children(MenuItem(h, menu, { value: "rename" }).children("Rename"))
+                  SidebarMenuButton(h, sidebar, { element: h.button.id(team), tooltip: "Settings" })
+                    .children(SearchIcon(h), h.span.children("Settings"))
                 )
-            })
-          ))
+              ),
+              Menu(h, {
+                props: { open: model.open, items: [{ value: "rename", label: "Rename" }] },
+                onEmit: (event) =>
+                  event._tag === "RequestedOpen"
+                    ? TeamsMessage.RequestedOpenMenu({ open: true })
+                    : event._tag === "RequestedClose"
+                    ? TeamsMessage.RequestedOpenMenu({ open: false })
+                    : undefined,
+                view: (menu) =>
+                  SidebarMenuItem(h).children(
+                    SidebarMenuButton(h, sidebar, { element: MenuTrigger(h, menu), tooltip: "Projects" })
+                      .children(SearchIcon(h), h.span.children("Projects")),
+                    MenuPopup(h, menu).children(MenuItem(h, menu, { value: "rename" }).children("Rename"))
+                  )
+              })
+            )
+          )
         ),
         SidebarInset(h)
       ]
@@ -409,7 +410,9 @@ describe("sidebar", { timeout: 60_000 }, () => {
       mounted = await mount(App, collapsed, { motion: true })
       const ran: Array<string> = []
       const onRun = (event: TransitionEvent) => {
-        if (event.target === popup()) ran.push(`${event.propertyName} ${popup().textContent} ${popup().checkVisibility()}`)
+        if (event.target === popup()) {
+          ran.push(`${event.propertyName} ${popup().textContent} ${popup().checkVisibility()}`)
+        }
       }
       const atRest = () => expect(popup().getAnimations()).toEqual([])
       document.addEventListener("transitionrun", onRun)
@@ -484,7 +487,10 @@ describe("sidebar", { timeout: 60_000 }, () => {
       const isBelow = (text: string) =>
         until(() => {
           expect(popup().textContent).toBe(text)
-          expect(popup().getBoundingClientRect().top).toBeCloseTo(ofProject("inbox").getBoundingClientRect().bottom + 4, 0)
+          expect(popup().getBoundingClientRect().top).toBeCloseTo(
+            ofProject("inbox").getBoundingClientRect().bottom + 4,
+            0
+          )
         })
       await isBelow("Inbox, 2 new")
       byId("mail").click()
@@ -573,7 +579,9 @@ describe("sidebar", { timeout: 60_000 }, () => {
   it("keeps a skeleton's random width between 50% and 90% through renders", async () => {
     mounted = await mount(App, props())
     const width = () =>
-      document.querySelector<HTMLElement>("[data-sidebar=menu-skeleton-text]")!.style.getPropertyValue("--skeleton-width")
+      document.querySelector<HTMLElement>("[data-sidebar=menu-skeleton-text]")!.style.getPropertyValue(
+        "--skeleton-width"
+      )
     const before = width()
     expect(Number.parseInt(before)).toBeGreaterThanOrEqual(50)
     expect(Number.parseInt(before)).toBeLessThan(90)
@@ -605,9 +613,7 @@ describe("sidebar", { timeout: 60_000 }, () => {
       ]
       for (const close of closings) {
         await openSheet()
-        await until(() =>
-          expect(sheet()!.getBoundingClientRect()).toMatchObject({ left: 0, width: 288, height: 800 })
-        )
+        await until(() => expect(sheet()!.getBoundingClientRect()).toMatchObject({ left: 0, width: 288, height: 800 }))
         expect(byId("read").textContent).toBe("expanded true")
         await close()
         await closed()
@@ -671,9 +677,7 @@ describe("sidebar", { timeout: 60_000 }, () => {
         try {
           await userEvent.click(slot("sidebar-trigger")!)
           await until(() => expect(entered).toEqual([{ starting: true, opacity: "0", translate: offset }]))
-          await until(() =>
-            expect(getComputedStyle(sheet()!)).toMatchObject({ opacity: "1", translate: "none" })
-          )
+          await until(() => expect(getComputedStyle(sheet()!)).toMatchObject({ opacity: "1", translate: "none" }))
           await userEvent.keyboard("{Escape}")
           await closed()
           expect(ending[0]).toBe(true)

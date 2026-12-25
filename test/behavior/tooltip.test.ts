@@ -1,11 +1,11 @@
+import { Button } from "#ui/button"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Tooltip, TooltipProvider } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Button } from "#ui/button"
-import { TooltipPopup, TooltipTrigger, tooltipDefaults } from "#ui/tooltip"
 import { mount, type Mounted } from "../support/mount.ts"
 
 // Long enough for a machine that is busy with other tests.
@@ -53,7 +53,10 @@ const Toolbar = Html.component({
                 },
                 view: (tooltip) =>
                   h.div.children(
-                    Button(h, { element: TooltipTrigger(h, tooltip, { element: h.button.id(tip) }), variant: "outline" })
+                    Button(h, {
+                      element: TooltipTrigger(h, tooltip, { element: h.button.id(tip) }),
+                      variant: "outline"
+                    })
                       .children(label),
                     TooltipPopup(h, tooltip, { element: h.div.id(`${tip}-popup`) }).children(hint)
                   )
@@ -87,7 +90,8 @@ const HintForm = Html.component({
         key: "save",
         props: { open: false, ...tooltipDefaults },
         onEmit: requested,
-        view: (tooltip) => Button(h, { element: TooltipTrigger(h, tooltip), type: "submit" }).id("save").children("Save")
+        view: (tooltip) =>
+          Button(h, { element: TooltipTrigger(h, tooltip), type: "submit" }).id("save").children("Save")
       }),
       h.output.id("submits").children(String(model.submits))
     )
@@ -102,7 +106,9 @@ const SharedMessage = UiSchema.TaggedEnum({
 // One tooltip for both buttons, which moves from the one to the other.
 const Shared = Html.component({
   name: "Shared",
-  props: Schema.Struct({ side: Schema.optional(Schema.Literals(["top", "bottom", "left", "right", "inline-start", "inline-end"])) }),
+  props: Schema.Struct({
+    side: Schema.optional(Schema.Literals(["top", "bottom", "left", "right", "inline-start", "inline-end"]))
+  }),
   model: Schema.Struct({ open: Schema.Boolean, tip: Schema.NullOr(Schema.String) }),
   message: SharedMessage
 }).make({
@@ -113,7 +119,14 @@ const Shared = Html.component({
   },
   view: (h, model) =>
     Tooltip(h, {
-      props: { open: model.open, triggerId: model.tip, delay: 0, closeDelay: 50, side: h.props.side, ...tooltipDefaults },
+      props: {
+        open: model.open,
+        triggerId: model.tip,
+        delay: 0,
+        closeDelay: 50,
+        side: h.props.side,
+        ...tooltipDefaults
+      },
       onEmit: {
         RequestedOpen: ({ triggerId }) => SharedMessage.RequestedOpenHint({ tip: triggerId }),
         RequestedClose: () => SharedMessage.RequestedCloseHint()
@@ -124,7 +137,11 @@ const Shared = Html.component({
           h.props.side === undefined || h.props.side === "top" || h.props.side === "bottom" ? "flex-row" : "flex-col"
         ).children(
           tips.map(({ label, tip }) =>
-            Button(h, { class: "w-20", element: TooltipTrigger(h, tooltip, { element: h.button.id(tip) }), variant: "outline" })
+            Button(h, {
+              class: "w-20",
+              element: TooltipTrigger(h, tooltip, { element: h.button.id(tip) }),
+              variant: "outline"
+            })
               .children(label)
           ),
           // One text takes a line and the other two.
@@ -324,7 +341,9 @@ describe("tooltip", () => {
       expect(box.width).toBeGreaterThan(small.width + 10)
       // A step away from the triggers would draw the larger popup over them until it ends.
       const along = side === "top" || side === "bottom" ? "left" : "top"
-      expect(new Set(watch.ran.map((run) => run.split(" ").slice(0, 2).join(" ")))).toEqual(new Set([`positioner ${along}`]))
+      expect(new Set(watch.ran.map((run) => run.split(" ").slice(0, 2).join(" ")))).toEqual(
+        new Set([`positioner ${along}`])
+      )
     })
   }
 

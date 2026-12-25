@@ -1,7 +1,7 @@
+import { Label } from "#ui/label"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { afterEach, describe, expect, it } from "vitest"
 import { page } from "vitest/browser"
-import { Label } from "#ui/label"
 import { parity } from "../support/parity.tsx"
 
 describe("label", () => {
@@ -16,7 +16,10 @@ describe("label", () => {
         </div>
       ),
       effect: (h) =>
-        h.div.class("flex flex-col gap-2").children(Label(h).attr("for", "email").children("Email"), h.input.attr("id", "email"))
+        h.div.class("flex flex-col gap-2").children(
+          Label(h).attr("for", "email").children("Email"),
+          h.input.attr("id", "email")
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -59,8 +62,7 @@ describe("label", () => {
   it("a class on the element and the option", async () => {
     const result = await parity({
       reference: <CossLabel className="text-foreground" render={<span className="cursor-pointer" />}>Name</CossLabel>,
-      effect: (h) =>
-        Label(h, { class: "text-foreground", element: h.span.class("cursor-pointer") }).children("Name")
+      effect: (h) => Label(h, { class: "text-foreground", element: h.span.class("cursor-pointer") }).children("Name")
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])

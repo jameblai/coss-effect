@@ -1,10 +1,10 @@
+import { AccordionItemRoot, AccordionPanel, AccordionRoot, AccordionTrigger } from "#ui/accordion"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Accordion, AccordionItem } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { AccordionItemRoot, AccordionPanel, AccordionRoot, AccordionTrigger } from "#ui/accordion"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const questions = [
@@ -124,7 +124,9 @@ describe("accordion", () => {
     const observer = new MutationObserver(() => {
       for (const panel of panels()) {
         for (const animation of panel.getAnimations()) {
-          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "height" || known.has(animation)) {
+          if (
+            !(animation instanceof CSSTransition) || animation.transitionProperty !== "height" || known.has(animation)
+          ) {
             continue
           }
           known.add(animation)

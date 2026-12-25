@@ -1,9 +1,9 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { InputElement, NumberField } from "effect/ui/kit"
 import { styled } from "#lib/element"
 import { MinusIcon, PlusIcon } from "#lib/icons"
 import { Label } from "#ui/label"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { InputElement, NumberField } from "effect/ui/kit"
 
 /** What a kit `NumberField`'s `view` closure receives. */
 export type NumberFieldParts = Component.Headless.Parts<typeof NumberField>
@@ -190,4 +190,6 @@ export const CursorGrowIcon = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =
       width: "26",
       xmlns: "http://www.w3.org/2000/svg"
     })
-    .children(h.path.attr("d", "M19.5 5.5L6.49737 5.51844V2L1 6.9999L6.5 12L6.49737 8.5L19.5 8.5V12L25 6.9999L19.5 2V5.5Z"))
+    .children(
+      h.path.attr("d", "M19.5 5.5L6.49737 5.51844V2L1 6.9999L6.5 12L6.49737 8.5L19.5 8.5V12L25 6.9999L19.5 2V5.5Z")
+    )

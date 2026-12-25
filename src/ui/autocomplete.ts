@@ -1,12 +1,12 @@
-import type { Component, View } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Autocomplete, InputElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronsUpDownIcon, XIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import { Input, type InputSize } from "#ui/input"
 import { ScrollArea } from "#ui/scroll-area"
+import type { Component, View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Autocomplete, InputElement } from "effect/ui/kit"
 
 /** What a kit `Autocomplete`'s `view` closure receives. */
 export type AutocompleteParts = Component.Headless.Parts<typeof Autocomplete>

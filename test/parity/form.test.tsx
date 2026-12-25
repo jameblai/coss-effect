@@ -1,3 +1,9 @@
+import { Button } from "#ui/button"
+import { Checkbox } from "#ui/checkbox"
+import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
+import { FormRoot } from "#ui/form"
+import { Input } from "#ui/input"
+import { selectDefaults, SelectLabel, SelectTrigger, SelectValue } from "#ui/select"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
 import {
@@ -15,12 +21,6 @@ import {
 } from "@coss/ui/components/select"
 import { Field, Form, Select } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { Button } from "#ui/button"
-import { Checkbox } from "#ui/checkbox"
-import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
-import { FormRoot } from "#ui/form"
-import { Input } from "#ui/input"
-import { selectDefaults, SelectLabel, SelectTrigger, SelectValue } from "#ui/select"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { Submitted: () => undefined }

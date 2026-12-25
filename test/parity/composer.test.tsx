@@ -1,3 +1,27 @@
+import { Icon, PlusIcon } from "#lib/icons"
+import { AvatarFallback, AvatarRoot } from "#ui/avatar"
+import { Badge } from "#ui/badge"
+import { Button } from "#ui/button"
+import {
+  Composer,
+  ComposerActionGroup,
+  ComposerActions,
+  ComposerInput,
+  ComposerItem,
+  type ComposerItemValue,
+  ComposerList,
+  type ComposerParts,
+  ComposerPopup,
+  type ComposerPopupProps,
+  ComposerStatus,
+  ComposerSubmit,
+  ComposerToken,
+  type ComposerTrigger,
+  useComposerFilter
+} from "#ui/composer"
+import { drawerDefaults, DrawerHeader, DrawerPanel, DrawerPopup, DrawerTitle } from "#ui/drawer"
+import { Kbd } from "#ui/kbd"
+import { Spinner } from "#ui/spinner"
 import { Avatar as CossAvatar, AvatarFallback as CossAvatarFallback } from "@coss/ui/components/avatar"
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import { Button as CossButton } from "@coss/ui/components/button"
@@ -41,30 +65,6 @@ import {
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon, PlusIcon } from "#lib/icons"
-import { AvatarFallback, AvatarRoot } from "#ui/avatar"
-import { Badge } from "#ui/badge"
-import { Button } from "#ui/button"
-import {
-  Composer,
-  ComposerActionGroup,
-  ComposerActions,
-  ComposerInput,
-  ComposerItem,
-  type ComposerItemValue,
-  ComposerList,
-  type ComposerParts,
-  ComposerPopup,
-  type ComposerPopupProps,
-  ComposerStatus,
-  ComposerSubmit,
-  ComposerToken,
-  type ComposerTrigger,
-  useComposerFilter
-} from "#ui/composer"
-import { DrawerHeader, DrawerPanel, DrawerPopup, DrawerTitle, drawerDefaults } from "#ui/drawer"
-import { Kbd } from "#ui/kbd"
-import { Spinner } from "#ui/spinner"
 import { parity, type ParityOptions } from "../support/parity.tsx"
 
 type H = Html.H<never>
@@ -74,7 +74,9 @@ const ArrowUpIcon = (h: H, options: Options = {}) =>
   Icon(h, "arrow-up", [["path", { d: "m5 12 7-7 7 7" }], ["path", { d: "M12 19V5" }]], options)
 const PaperclipIcon = (h: H) =>
   Icon(h, "paperclip", [
-    ["path", { d: "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551" }]
+    ["path", {
+      d: "m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"
+    }]
   ])
 const SparklesIcon = (h: H, options: Options = {}) =>
   Icon(h, "sparkles", [
@@ -121,7 +123,8 @@ const tokenDraft: CossComposerValue = [
   { type: "text", text: " it" }
 ]
 const textDraft = (text: string): CossComposerValue => [{ type: "text", text }]
-const longText = "A message that is long enough to need more than the one line it is given beside the controls, whatever the width"
+const longText =
+  "A message that is long enough to need more than the one line it is given beside the controls, whatever the width"
 
 // Room for the popup above the frame, so it flips on neither side.
 const frameClass = "flex w-full max-w-xl flex-col gap-3 pt-96"
@@ -146,17 +149,19 @@ const effectSubmit = (h: H, composer: ComposerParts) =>
 
 interface Case {
   /** Props of the reference, which are the options here. */
-  readonly props?: Pick<
-    CossComposerProps,
-    | "allowEmpty"
-    | "defaultValue"
-    | "disabled"
-    | "layout"
-    | "name"
-    | "readOnly"
-    | "submitDisabled"
-    | "value"
-  > & { readonly triggers?: typeof mentionTriggers }
+  readonly props?:
+    & Pick<
+      CossComposerProps,
+      | "allowEmpty"
+      | "defaultValue"
+      | "disabled"
+      | "layout"
+      | "name"
+      | "readOnly"
+      | "submitDisabled"
+      | "value"
+    >
+    & { readonly triggers?: typeof mentionTriggers }
   readonly reference?: ReactNode
   readonly effect?: (h: H, composer: ComposerParts) => View.Children<never>
   readonly className?: string
@@ -173,7 +178,12 @@ const compare = (c: Case) =>
   parity({
     reference: (
       <div className={`${frameClass} ${c.around ?? ""}`}>
-        <CossComposer {...c.props} {...(c.className === undefined ? {} : { className: c.className })} {...(c.div === true ? { render: <div /> } : {})} {...(c.invalid === true ? { "aria-invalid": true } : {})}>
+        <CossComposer
+          {...c.props}
+          {...(c.className === undefined ? {} : { className: c.className })}
+          {...(c.div === true ? { render: <div /> } : {})}
+          {...(c.invalid === true ? { "aria-invalid": true } : {})}
+        >
           {c.reference ?? (
             <>
               <CossComposerInput aria-label="Message" placeholder="Write a message…" />
@@ -324,8 +334,8 @@ describe("composer", () => {
 
     it("with a draft the user typed", async () => {
       const result = await check({ interact: typing("Hello"), props: { name: "message" } })
-      expect(result.referenceHtml).toContain('value="Hello"')
-      expect(result.effectHtml).toContain('value="Hello"')
+      expect(result.referenceHtml).toContain("value=\"Hello\"")
+      expect(result.effectHtml).toContain("value=\"Hello\"")
       expect(result.rendered).toEqual([])
     })
 
@@ -375,7 +385,7 @@ describe("composer", () => {
   describe("tokens", () => {
     it("as text", async () => {
       const result = await check({ props: { defaultValue: tokenDraft }, interact: joinTexts })
-      expect(result.effectHtml).toContain('data-variant="default"')
+      expect(result.effectHtml).toContain("data-variant=\"default\"")
       expect(result.rendered).toEqual([])
     })
 
@@ -480,10 +490,10 @@ describe("composer", () => {
 
     it("adaptive, on one line and on more", async () => {
       const one = await check(plain({ layout: "adaptive", defaultValue: tokenDraft }))
-      expect(one.effectHtml).not.toContain('data-multiline=""')
+      expect(one.effectHtml).not.toContain("data-multiline=\"\"")
       expect(one.rendered).toEqual([])
       const more = await check(plain({ layout: "adaptive", defaultValue: textDraft(longText) }))
-      expect(more.effectHtml).toContain('data-multiline=""')
+      expect(more.effectHtml).toContain("data-multiline=\"\"")
       expect(more.rendered).toEqual([])
     })
   })
@@ -514,9 +524,11 @@ describe("composer", () => {
               )}
               <CossComposerActionGroup align="end">
                 <CossComposerSubmit
-                  render={<CossButton aria-label="Send message" size="icon" {...button}>
-                    <CossArrowUpIcon aria-hidden="true" />
-                  </CossButton>}
+                  render={
+                    <CossButton aria-label="Send message" size="icon" {...button}>
+                      <CossArrowUpIcon aria-hidden="true" />
+                    </CossButton>
+                  }
                 />
               </CossComposerActionGroup>
             </CossComposerActions>
@@ -581,7 +593,7 @@ describe("composer", () => {
         ...withPopup(mentionTriggers, iconItems, { props: { layout: "adaptive" } }),
         interact: highlight("@", "Alex Morgan")
       })
-      expect(result.effectHtml).toContain('data-layout="adaptive"')
+      expect(result.effectHtml).toContain("data-layout=\"adaptive\"")
       // The kit's positioner, which draws nothing, as in "suggestions" below.
       expect(result.rendered).toMatchInlineSnapshot(`
         [
@@ -697,7 +709,7 @@ describe("composer", () => {
         interact: highlight("Hi @", "Alex Morgan")
       })
       for (const html of [result.referenceHtml, result.effectHtml]) {
-        expect(html).toContain('value="Hi @"')
+        expect(html).toContain("value=\"Hi @\"")
         expect(html).toContain("aria-activedescendant")
         // The fourth one can't be picked.
         expect(html).toContain("3 suggestions available. Use the up and down arrow keys to navigate.")
@@ -729,7 +741,7 @@ describe("composer", () => {
         className: "w-64",
         interact: highlight("@", "Alex Morgan")
       })
-      expect(result.effectHtml).toContain('data-side="right"')
+      expect(result.effectHtml).toContain("data-side=\"right\"")
       expect(result.rendered).toMatchInlineSnapshot(`
         [
           "div[2] > composer-positioner: bottom, inset-block-end "678px" is "-493px"",
@@ -870,7 +882,13 @@ describe("composer", () => {
     it("placed and styled by its options", async () => {
       const below = await check({
         ...withPopup(mentionTriggers, iconItems, {
-          popup: { align: "end", class: "max-w-64 rounded-none", positionerClass: "z-10", side: "bottom", sideOffset: 12 }
+          popup: {
+            align: "end",
+            class: "max-w-64 rounded-none",
+            positionerClass: "z-10",
+            side: "bottom",
+            sideOffset: 12
+          }
         }),
         interact: highlight("@", "Alex Morgan")
       })
@@ -937,7 +955,11 @@ describe("composer", () => {
       }
       const result = await check({
         ...withPopup(
-          [{ character: "@", items: people, filter: (item, query) => useComposerFilter().startsWith(item.label, query) }],
+          [{
+            character: "@",
+            items: people,
+            filter: (item, query) => useComposerFilter().startsWith(item.label, query)
+          }],
           descriptions
         ),
         interact: highlight("@s", "Sam Rivera")
@@ -1029,7 +1051,12 @@ describe("composer", () => {
         ["Taylor Kim", "Product"],
         ["Jordan Lee", "Marketing"],
         ["Casey Chen", "Support"]
-      ].map(([label, description]) => ({ id: `member:${label}`, kind: "member", label: label!, description: description! }))
+      ].map(([label, description]) => ({
+        id: `member:${label}`,
+        kind: "member",
+        label: label!,
+        description: description!
+      }))
       const contacts: Array<CossComposerItemValue & ComposerItemValue> = [
         { id: "contact:sarah", kind: "contact", label: "Sarah Lim", description: "sarah.lim@example.com" }
       ]
@@ -1137,7 +1164,9 @@ describe("composer", () => {
                                 )
                             }),
                           h.span
-                            .class(`flex min-w-0 flex-auto ${item.kind === "tag" ? "items-baseline gap-2" : "flex-col"}`)
+                            .class(
+                              `flex min-w-0 flex-auto ${item.kind === "tag" ? "items-baseline gap-2" : "flex-col"}`
+                            )
                             .children(
                               h.span.class("max-w-full shrink-0 truncate").children(item.label),
                               h.span.class("min-w-0 truncate text-muted-foreground text-xs").children(item.description)
@@ -1225,7 +1254,9 @@ describe("composer", () => {
           <>
             <CossComposerInput aria-label="Message" />
             <CossComposerActions>
-              <CossComposerActionGroup className="gap-2"><CossTrigger /></CossComposerActionGroup>
+              <CossComposerActionGroup className="gap-2">
+                <CossTrigger />
+              </CossComposerActionGroup>
               <CossComposerActionGroup align="end">
                 <CossComposerSubmit className="underline">Send</CossComposerSubmit>
                 <CossComposerSubmit disabled={false}>Send now</CossComposerSubmit>
@@ -1250,7 +1281,9 @@ describe("composer", () => {
             )
           )
         ],
-        interact: disabled ? undefined : (body) => body.querySelector<HTMLElement>("[aria-label='Mention someone']")!.click()
+        interact: disabled
+          ? undefined
+          : (body) => body.querySelector<HTMLElement>("[aria-label='Mention someone']")!.click()
       })
       for (const html of [result.referenceHtml, result.effectHtml]) expect(html.includes(">@<")).toBe(!disabled)
       expect(result.rendered, `disabled: ${disabled}`).toEqual([])
@@ -1264,8 +1297,12 @@ describe("composer", () => {
       reference: (
         <CossDrawer open>
           <CossDrawerPopup className={popup} showBar>
-            <CossDrawerHeader><CossDrawerTitle>Chat</CossDrawerTitle></CossDrawerHeader>
-            <div className="min-h-0 flex-1"><CossDrawerPanel>Messages</CossDrawerPanel></div>
+            <CossDrawerHeader>
+              <CossDrawerTitle>Chat</CossDrawerTitle>
+            </CossDrawerHeader>
+            <div className="min-h-0 flex-1">
+              <CossDrawerPanel>Messages</CossDrawerPanel>
+            </div>
             <CossComposer className="mx-3 mb-3">
               <CossComposerInput aria-label="Message" placeholder="Write a message…" />
               {cossActions}

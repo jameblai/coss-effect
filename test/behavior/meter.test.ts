@@ -1,10 +1,10 @@
+import { MeterLabel, MeterRoot, MeterValue } from "#ui/meter"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Meter } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { MeterLabel, MeterRoot, MeterValue } from "#ui/meter"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({ PressedMore: {} })
@@ -26,8 +26,7 @@ const Example = Html.component({
       Meter(h, {
         key: "labelled",
         props: { value: model.value },
-        view: (meter) =>
-          MeterRoot(h, meter).children(MeterLabel(h, meter).children("Labelled"), MeterValue(h, meter))
+        view: (meter) => MeterRoot(h, meter).children(MeterLabel(h, meter).children("Labelled"), MeterValue(h, meter))
       }),
       h.button.on("click", Message.PressedMore()).children("More")
     )

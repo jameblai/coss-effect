@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Field, NumberField } from "effect/ui/kit"
-import { afterEach, describe, expect, it } from "vitest"
-import { cdp, userEvent } from "vitest/browser"
 import { FieldLabel, FieldRoot } from "#ui/field"
 import {
   NumberFieldDecrement,
@@ -13,6 +7,12 @@ import {
   NumberFieldRoot,
   NumberFieldScrubArea
 } from "#ui/number-field"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field, NumberField } from "effect/ui/kit"
+import { afterEach, describe, expect, it } from "vitest"
+import { cdp, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({

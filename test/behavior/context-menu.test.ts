@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { ContextMenu, Menu } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { userEvent } from "vitest/browser"
 import {
   ContextMenuCheckboxItem,
   contextMenuDefaults,
@@ -18,6 +12,12 @@ import {
   ContextMenuSubTrigger,
   ContextMenuTrigger
 } from "#ui/context-menu"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { ContextMenu, Menu } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -234,7 +234,8 @@ describe("context-menu", () => {
                 Settled: () => undefined
               },
               view: (contextMenu) =>
-                ContextMenuTrigger(h, contextMenu).id(id).attr("tabindex", id === "skipped" ? "-1" : undefined).children(id)
+                ContextMenuTrigger(h, contextMenu).id(id).attr("tabindex", id === "skipped" ? "-1" : undefined)
+                  .children(id)
             })
           )
         )

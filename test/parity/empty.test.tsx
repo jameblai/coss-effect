@@ -1,3 +1,7 @@
+import { Icon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Empty as CossEmpty,
@@ -7,16 +11,16 @@ import {
   EmptyMedia as CossEmptyMedia,
   EmptyTitle as CossEmptyTitle
 } from "@coss/ui/components/empty"
-import { Popover as CossPopover, PopoverPopup as CossPopoverPopup, PopoverTrigger as CossPopoverTrigger } from "@coss/ui/components/popover"
+import {
+  Popover as CossPopover,
+  PopoverPopup as CossPopoverPopup,
+  PopoverTrigger as CossPopoverTrigger
+} from "@coss/ui/components/popover"
 import type { Html } from "effect/ui/html"
 import { Popover } from "effect/ui/kit"
 import { FolderIcon as LucideFolderIcon, RouteIcon as LucideRouteIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#ui/empty"
-import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { parity } from "../support/parity.tsx"
 
 const RouteIcon = (h: Html.H<never>, options: { class?: string } = {}) =>
@@ -28,7 +32,9 @@ const RouteIcon = (h: Html.H<never>, options: { class?: string } = {}) =>
 
 const FolderIcon = (h: Html.H<never>) =>
   Icon(h, "folder", [
-    ["path", { d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" }]
+    ["path", {
+      d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+    }]
   ])
 
 describe("empty", () => {
@@ -86,7 +92,9 @@ describe("empty", () => {
       effect: (h) =>
         EmptyHeader(h).children(
           EmptyMedia(h).children(Icon(h, "folder", [
-            ["path", { d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" }]
+            ["path", {
+              d: "M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"
+            }]
           ], { class: "size-8" })),
           EmptyTitle(h).children("No projects yet")
         )
@@ -141,7 +149,11 @@ describe("empty", () => {
         Empty(h, { class: "py-8" }).children(
           EmptyHeader(h, { class: "max-w-md" }).children(
             EmptyTitle(h, { class: "text-lg" }).children("Nothing here"),
-            EmptyDescription(h, { class: "text-xs" }).children("Read ", h.a.attr("href", "#docs").children("the docs"), " to start.")
+            EmptyDescription(h, { class: "text-xs" }).children(
+              "Read ",
+              h.a.attr("href", "#docs").children("the docs"),
+              " to start."
+            )
           ),
           EmptyContent(h, { class: "gap-2" }).children(Button(h).children("Add Project"))
         )
@@ -152,7 +164,11 @@ describe("empty", () => {
 
   it("a hovered link in the description", async () => {
     const result = await parity({
-      reference: <CossEmptyDescription>Read <a href="#docs">the docs</a></CossEmptyDescription>,
+      reference: (
+        <CossEmptyDescription>
+          Read <a href="#docs">the docs</a>
+        </CossEmptyDescription>
+      ),
       effect: (h) => EmptyDescription(h).children("Read ", h.a.attr("href", "#docs").children("the docs")),
       interact: async (body) => {
         const link = body.querySelector("a")!
@@ -171,9 +187,13 @@ describe("empty", () => {
       reference: (
         <CossPopover open>
           <CossEmptyMedia variant="icon">
-            <CossPopoverTrigger aria-label="Folder"><LucideFolderIcon aria-hidden="true" /></CossPopoverTrigger>
+            <CossPopoverTrigger aria-label="Folder">
+              <LucideFolderIcon aria-hidden="true" />
+            </CossPopoverTrigger>
           </CossEmptyMedia>
-          <CossPopoverPopup><LucideFolderIcon aria-hidden="true" /></CossPopoverPopup>
+          <CossPopoverPopup>
+            <LucideFolderIcon aria-hidden="true" />
+          </CossPopoverPopup>
         </CossPopover>
       ),
       effect: (h) =>

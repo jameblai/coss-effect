@@ -1,3 +1,7 @@
+import { Icon } from "#lib/icons"
+import { Badge } from "#ui/badge"
+import { TabsList, TabsPanel, TabsRoot, type TabsSize, TabsTab, type TabsVariant } from "#ui/tabs"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import {
   Tabs as CossTabs,
@@ -11,6 +15,8 @@ import {
   TooltipProvider as CossTooltipProvider,
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
+import type { Html } from "effect/ui/html"
+import { Tabs, type TabsTab as KitTabsTab, Tooltip } from "effect/ui/kit"
 import {
   BoxIcon as LucideBoxIcon,
   HouseIcon as LucideHouseIcon,
@@ -18,29 +24,25 @@ import {
   SettingsIcon as LucideSettingsIcon
 } from "lucide-react"
 import type { ReactNode } from "react"
-import type { Html } from "effect/ui/html"
-import { Tabs, type TabsTab as KitTabsTab, Tooltip } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Badge } from "#ui/badge"
-import { TabsList, TabsPanel, TabsRoot, TabsTab, type TabsSize, type TabsVariant } from "#ui/tabs"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 // lucide's icons the particles draw, which the library's icon set doesn't have.
-const HouseIcon = <Msg,>(h: Html.H<Msg>, options: { readonly class?: string } = {}) =>
+const HouseIcon = (h: Html.H<never>, options: { readonly class?: string } = {}) =>
   Icon(h, "house", [
     ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" }],
-    ["path", { d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" }]
+    ["path", {
+      d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+    }]
   ], options)
-const PanelsTopLeftIcon = <Msg,>(h: Html.H<Msg>, options: { readonly class?: string } = {}) =>
+const PanelsTopLeftIcon = (h: Html.H<never>, options: { readonly class?: string } = {}) =>
   Icon(h, "panels-top-left", [
     ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }],
     ["path", { d: "M3 9h18" }],
     ["path", { d: "M9 21V9" }]
   ], options)
-const SettingsIcon = <Msg,>(h: Html.H<Msg>) =>
+const SettingsIcon = (h: Html.H<never>) =>
   Icon(h, "settings", [
     [
       "path",
@@ -50,7 +52,7 @@ const SettingsIcon = <Msg,>(h: Html.H<Msg>) =>
     ],
     ["circle", { cx: "12", cy: "12", r: "3" }]
   ])
-const BoxIcon = <Msg,>(h: Html.H<Msg>, options: { readonly class?: string } = {}) =>
+const BoxIcon = (h: Html.H<never>, options: { readonly class?: string } = {}) =>
   Icon(h, "box", [
     [
       "path",
@@ -87,7 +89,9 @@ const particle = (
   tabs: ReadonlyArray<{
     readonly value: string
     readonly reference: { readonly className?: string; readonly ariaLabel?: string; readonly children: ReactNode }
-    readonly effect: (h: Html.H<never>) => { readonly class?: string; readonly ariaLabel?: string; readonly children: ReadonlyArray<unknown> }
+    readonly effect: (
+      h: Html.H<never>
+    ) => { readonly class?: string; readonly ariaLabel?: string; readonly children: ReadonlyArray<unknown> }
     readonly panel: string
   }>
 ) => {
@@ -264,8 +268,14 @@ describe("tabs", () => {
         { rootClass: "items-center" },
         withIcons.map((tab) => ({
           value: tab.value,
-          reference: { ariaLabel: tab.panel.replace(" content", ""), children: [(tab.reference.children as Array<ReactNode>)[0]] },
-          effect: (h: Html.H<never>) => ({ ariaLabel: tab.panel.replace(" content", ""), children: [tab.effect(h).children[0]] }),
+          reference: {
+            ariaLabel: tab.panel.replace(" content", ""),
+            children: [(tab.reference.children as Array<ReactNode>)[0]]
+          },
+          effect: (h: Html.H<never>) => ({
+            ariaLabel: tab.panel.replace(" content", ""),
+            children: [tab.effect(h).children[0]]
+          }),
           panel: tab.panel
         }))
       )
@@ -275,8 +285,20 @@ describe("tabs", () => {
 
   it("underline, stacked icons (p-tabs-9)", async () => {
     const stacked = [
-      { value: "tab-1", Lucide: LucideHouseIcon, icon: HouseIcon, label: "Overview", py: "py-[calc(--spacing(2)-1px)]" },
-      { value: "tab-2", Lucide: LucidePanelsTopLeftIcon, icon: PanelsTopLeftIcon, label: "Projects", py: "py-[calc(--spacing(2)-1px)]" },
+      {
+        value: "tab-1",
+        Lucide: LucideHouseIcon,
+        icon: HouseIcon,
+        label: "Overview",
+        py: "py-[calc(--spacing(2)-1px)]"
+      },
+      {
+        value: "tab-2",
+        Lucide: LucidePanelsTopLeftIcon,
+        icon: PanelsTopLeftIcon,
+        label: "Projects",
+        py: "py-[calc(--spacing(2)-1px)]"
+      },
       { value: "tab-3", Lucide: LucideBoxIcon, icon: BoxIcon, label: "Packages", py: "py-[calc(--spacing(2.5)-1px)]" }
     ]
     const result = await parity(
@@ -315,7 +337,10 @@ describe("tabs", () => {
             ]
           },
           effect: (h: Html.H<never>) => ({
-            children: [label, Badge(h, { variant: "outline", class: "not-in-data-active:text-muted-foreground" }).children(count)]
+            children: [
+              label,
+              Badge(h, { variant: "outline", class: "not-in-data-active:text-muted-foreground" }).children(count)
+            ]
           }),
           panel: `${label} items content`
         }))
@@ -336,7 +361,11 @@ describe("tabs", () => {
             children: [
               (tab.reference.children as Array<ReactNode>)[0],
               index === 1 && (
-                <CossBadge className="absolute end-0 top-0 rounded-full not-in-data-active:opacity-64" key="b" size="sm">
+                <CossBadge
+                  className="absolute end-0 top-0 rounded-full not-in-data-active:opacity-64"
+                  key="b"
+                  size="sm"
+                >
                   5
                 </CossBadge>
               )
@@ -348,7 +377,8 @@ describe("tabs", () => {
             children: [
               tab.effect(h).children[0],
               index === 1 &&
-              Badge(h, { size: "sm", class: "absolute end-0 top-0 rounded-full not-in-data-active:opacity-64" }).children("5")
+              Badge(h, { size: "sm", class: "absolute end-0 top-0 rounded-full not-in-data-active:opacity-64" })
+                .children("5")
             ]
           }),
           panel: tab.panel
@@ -605,7 +635,10 @@ describe("tabs", () => {
     it(`${variant}, in the dark theme, a tab hovered`, async () => {
       inTheDark()
       const result = await parity({
-        ...particle({ variant, tabs: [{ value: "tab-1" }, { value: "tab-2" }, { value: "tab-3", disabled: true }] }, plainThree),
+        ...particle(
+          { variant, tabs: [{ value: "tab-1" }, { value: "tab-2" }, { value: "tab-3", disabled: true }] },
+          plainThree
+        ),
         interact: (body) => userEvent.hover(body.querySelectorAll("[data-slot=tabs-tab]")[1]!)
       })
       check(result)

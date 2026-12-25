@@ -1,3 +1,35 @@
+import { ChevronRightIcon, PlusIcon, SearchIcon } from "#lib/icons"
+import { Badge } from "#ui/badge"
+import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
+import { Kbd } from "#ui/kbd"
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupAction,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarInput,
+  SidebarInset,
+  SidebarMenu,
+  SidebarMenuAction,
+  SidebarMenuBadge,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  type SidebarOptions,
+  type SidebarParts,
+  SidebarProvider,
+  SidebarRail,
+  SidebarSeparator,
+  SidebarTrigger
+} from "#ui/sidebar"
+import { tooltipDefaults, TooltipPopup } from "#ui/tooltip"
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import {
   Collapsible as CossCollapsible,
@@ -34,42 +66,14 @@ import {
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Collapsible, Menu, Tooltip } from "effect/ui/kit"
-import { ChevronRightIcon as CossChevronRightIcon, PlusIcon as CossPlusIcon, SearchIcon as CossSearchIcon } from "lucide-react"
+import {
+  ChevronRightIcon as CossChevronRightIcon,
+  PlusIcon as CossPlusIcon,
+  SearchIcon as CossSearchIcon
+} from "lucide-react"
 import type { ComponentProps, CSSProperties, ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { ChevronRightIcon, PlusIcon, SearchIcon } from "#lib/icons"
-import { Badge } from "#ui/badge"
-import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
-import { Kbd } from "#ui/kbd"
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupAction,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInput,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuAction,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarMenuSkeleton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  type SidebarOptions,
-  type SidebarParts,
-  SidebarProvider,
-  SidebarRail,
-  SidebarSeparator,
-  SidebarTrigger
-} from "#ui/sidebar"
-import { tooltipDefaults, TooltipPopup } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const long = "A project whose name is much too long to fit in the sidebar"
@@ -169,7 +173,9 @@ const shell = (options: CossSidebarProps, defaultOpen = true, rows = 1) => ({
                       SidebarMenuAction(h).attr("aria-label", "More").children(PlusIcon(h)),
                       SidebarMenuSub(h).children(
                         SidebarMenuSubItem(h).children(
-                          SidebarMenuSubButton(h, { isActive: true }).attr("href", "/a").children(h.span.children("Active"))
+                          SidebarMenuSubButton(h, { isActive: true }).attr("href", "/a").children(
+                            h.span.children("Active")
+                          )
                         ),
                         SidebarMenuSubItem(h).children(
                           SidebarMenuSubButton(h, { size: "sm" }).attr("href", "/b").children(h.span.children(long))
@@ -409,7 +415,9 @@ describe("sidebar", () => {
       expect(result.rendered).toEqual([])
     })
 
-    for (const part of ["sidebar-menu-button", "sidebar-menu-action", "sidebar-group-action", "sidebar-menu-sub-button"]) {
+    for (
+      const part of ["sidebar-menu-button", "sidebar-menu-action", "sidebar-group-action", "sidebar-menu-sub-button"]
+    ) {
       it(`${part} focused`, async () => {
         const result = await parity({
           ...shell({}),
@@ -521,7 +529,9 @@ describe("sidebar", () => {
                 props: { open: false, items: [] },
                 onEmit: () => undefined,
                 view: (menu) =>
-                  SidebarMenuButton(h, sidebar, { element: menu.trigger({ element: h.button }) }).children(SearchIcon(h))
+                  SidebarMenuButton(h, sidebar, { element: menu.trigger({ element: h.button }) }).children(
+                    SearchIcon(h)
+                  )
               })
             ),
             SidebarMenuItem(h).children(
@@ -610,7 +620,9 @@ describe("sidebar", () => {
 
     it("in styled text, whose styles stop at the popup", async () => {
       const result = await parity({
-        ...row("font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"),
+        ...row(
+          "font-mono text-xl font-bold italic uppercase tracking-widest text-right whitespace-nowrap leading-none cursor-text select-none tabular-nums"
+        ),
         interact: showTooltip
       })
       expect(result.pixels).toEqual([])

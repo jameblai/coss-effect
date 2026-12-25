@@ -1,7 +1,7 @@
+import { styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { ButtonElement, Toolbar } from "effect/ui/kit"
-import { styled } from "#lib/element"
 
 /** What a kit `Toolbar`'s `view` closure receives. */
 export type ToolbarParts = Component.Headless.Parts<typeof Toolbar>

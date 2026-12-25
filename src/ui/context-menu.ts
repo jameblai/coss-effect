@@ -1,10 +1,10 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { ContextMenuParts, Menu } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronRightIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { ContextMenuParts, Menu } from "effect/ui/kit"
 
 /** What a kit `ContextMenu`'s `view` closure receives. */
 export type { ContextMenuParts }
@@ -137,7 +137,11 @@ const itemClass =
  * `false`, and the menu reports it with `Picked`:
  * `ContextMenuItem(h, contextMenu, { value: "delete", variant: "destructive" }).children("Delete")`.
  */
-export const ContextMenuItem = <Msg>(h: Html.H<Msg>, contextMenu: Pick<ContextMenuSubParts, "item">, options: ContextMenuItemOptions) =>
+export const ContextMenuItem = <Msg>(
+  h: Html.H<Msg>,
+  contextMenu: Pick<ContextMenuSubParts, "item">,
+  options: ContextMenuItemOptions
+) =>
   contextMenu.item({
     element: styled(h.div, "context-menu-item", itemClass, options.class).attrs({
       "data-inset": options.inset?.toString(),
@@ -339,9 +343,7 @@ export const ContextMenuSubTrigger = <Msg>(
       ),
       value: options.value
     })
-    .forward((item) =>
-      item.children(ChevronRightIcon(h, { class: "ms-auto -me-0.5 opacity-80 rtl:rotate-180" }))
-    )
+    .forward((item) => item.children(ChevronRightIcon(h, { class: "ms-auto -me-0.5 opacity-80 rtl:rotate-180" })))
 
 /** A submenu's box, as `ContextMenuPopup`. Spread `contextMenuSubDefaults` into the submenu's `props`. */
 export const ContextMenuSubPopup = <Msg>(

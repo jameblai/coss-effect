@@ -1,8 +1,8 @@
+import { cn } from "#lib/cn"
+import { styled } from "#lib/element"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { ScrollArea as KitScrollArea, type ScrollAreaOrientation, type ScrollAreaProps } from "effect/ui/kit"
-import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
 
 /** What a kit `ScrollArea`'s `view` closure receives. */
 export type ScrollAreaParts = Component.Headless.Parts<typeof KitScrollArea>

@@ -1,7 +1,10 @@
-import type { Html } from "effect/ui/html"
+import { FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
+import { Label } from "#ui/label"
+import { Radio, RadioGroupItem, RadioGroupRoot } from "#ui/radio-group"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Field as CossField, FieldItem as CossFieldItem, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
-import { Label as CossLabel } from "@coss/ui/components/label"
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
+import { Label as CossLabel } from "@coss/ui/components/label"
 import {
   Radio as CossRadio,
   RadioGroup as CossRadioGroup,
@@ -14,13 +17,10 @@ import {
   TooltipProvider as CossTooltipProvider,
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
+import type { Html } from "effect/ui/html"
 import { Field, RadioGroup, Tooltip, TooltipProvider } from "effect/ui/kit"
 import { describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Radio, RadioGroupItem, RadioGroupRoot } from "#ui/radio-group"
-import { FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
-import { Label } from "#ui/label"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { Picked: () => undefined }
@@ -643,7 +643,11 @@ describe("radio-group", () => {
                 view: (radioGroup) =>
                   field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Framework").children(
                     frameworks.map((item) =>
-                      Label(h).children(Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }), " ", item.label)
+                      Label(h).children(
+                        Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
+                        " ",
+                        item.label
+                      )
                     )
                   )
               })
@@ -696,7 +700,11 @@ describe("radio-group", () => {
                 view: (radioGroup) =>
                   field.focusWithin(RadioGroupRoot(h, radioGroup)).attr("aria-label", "Framework").children(
                     frameworks.map((item) =>
-                      Label(h).children(Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }), " ", item.label)
+                      Label(h).children(
+                        Radio(h, radioGroup, { value: item.value, element: field.member(h.button) }),
+                        " ",
+                        item.label
+                      )
                     )
                   )
               })
@@ -743,7 +751,11 @@ describe("radio-group", () => {
           view: (radioGroup) =>
             RadioGroupRoot(h, radioGroup).attr("aria-label", "Framework").children(
               frameworks.map((item) =>
-                h.label.class("block cursor-pointer").children(Radio(h, radioGroup, { value: item.value }), " ", item.label)
+                h.label.class("block cursor-pointer").children(
+                  Radio(h, radioGroup, { value: item.value }),
+                  " ",
+                  item.label
+                )
               )
             )
         })
@@ -801,7 +813,12 @@ describe("radio-group", () => {
     const result = await parity({
       reference: (
         <CossRadioGroup aria-label="Classes" className="cursor-pointer" defaultValue="data-checked:cursor-zoom-in">
-          {classes.map((name) => <p key={name}><CossRadio className={name} value={name} />{` ${name}`}</p>)}
+          {classes.map((name) => (
+            <p key={name}>
+              <CossRadio className={name} value={name} />
+              {` ${name}`}
+            </p>
+          ))}
         </CossRadioGroup>
       ),
       effect: (h) =>
@@ -904,7 +921,13 @@ describe("radio-group", () => {
                 <CossFieldLabel className="cursor-pointer flex-col">
                   <CossRadio className="peer sr-only absolute" value={item.value} />
                   <span className="relative block h-[70px] w-[88px] overflow-hidden rounded-lg not-peer-data-checked:opacity-80 shadow-xs transition-shadow peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-64 peer-data-checked:ring-2 peer-data-checked:ring-primary/48 peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background">
-                    <svg aria-hidden className="size-full" fill="none" viewBox="0 0 88 70" xmlns="http://www.w3.org/2000/svg">
+                    <svg
+                      aria-hidden
+                      className="size-full"
+                      fill="none"
+                      viewBox="0 0 88 70"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
                       <path className={item.fill} d="M0 0h88v70H0z" />
                     </svg>
                   </span>
@@ -935,7 +958,9 @@ describe("radio-group", () => {
                             element: field.member(h.button)
                           }),
                           h.span
-                            .class("relative block h-[70px] w-[88px] overflow-hidden rounded-lg not-peer-data-checked:opacity-80 shadow-xs transition-shadow peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-64 peer-data-checked:ring-2 peer-data-checked:ring-primary/48 peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background")
+                            .class(
+                              "relative block h-[70px] w-[88px] overflow-hidden rounded-lg not-peer-data-checked:opacity-80 shadow-xs transition-shadow peer-data-disabled:cursor-not-allowed peer-data-disabled:opacity-64 peer-data-checked:ring-2 peer-data-checked:ring-primary/48 peer-data-checked:ring-offset-1 peer-data-checked:ring-offset-background"
+                            )
                             .children(
                               h.svg
                                 .attrs({
@@ -997,7 +1022,11 @@ describe("radio-group", () => {
                   >
                     <span aria-hidden="true" className="flex shrink-0 -space-x-1">
                       {palette.colors.map((color) => (
-                        <span className="size-4 rounded-full ring-1 ring-background" key={color} style={{ backgroundColor: color }} />
+                        <span
+                          className="size-4 rounded-full ring-1 ring-background"
+                          key={color}
+                          style={{ backgroundColor: color }}
+                        />
                       ))}
                     </span>
                   </CossTooltipTrigger>
@@ -1018,35 +1047,40 @@ describe("radio-group", () => {
                 props: { value: "mono", items: palettes.map(({ value }) => ({ value })) },
                 onEmit: ignore,
                 view: (radioGroup) =>
-                  RadioGroupRoot(h, radioGroup, { class: "grid grid-cols-4 gap-2" }).attr("aria-label", "Color palette").children(
-                    palettes.map((palette) =>
-                      Tooltip(h, {
-                        key: palette.value,
-                        props: { open: false, ...tooltipDefaults },
-                        onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
-                        view: (tooltip) =>
-                          h.div.class("contents").children(
-                            radioGroup
-                              .radio({
-                                element: TooltipTrigger(h, tooltip, {
-                                  element: h.button
-                                    .class("flex items-center justify-center rounded-lg border p-2.5 outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:border-primary/48 data-checked:bg-accent/50")
-                                    .attr("aria-label", palette.label)
-                                }),
-                                value: palette.value
-                              })
-                              .children(
-                                h.span.class("flex shrink-0 -space-x-1").attr("aria-hidden", "true").children(
-                                  palette.colors.map((color) =>
-                                    h.span.class("size-4 rounded-full ring-1 ring-background").style({ backgroundColor: color })
+                  RadioGroupRoot(h, radioGroup, { class: "grid grid-cols-4 gap-2" }).attr("aria-label", "Color palette")
+                    .children(
+                      palettes.map((palette) =>
+                        Tooltip(h, {
+                          key: palette.value,
+                          props: { open: false, ...tooltipDefaults },
+                          onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
+                          view: (tooltip) =>
+                            h.div.class("contents").children(
+                              radioGroup
+                                .radio({
+                                  element: TooltipTrigger(h, tooltip, {
+                                    element: h.button
+                                      .class(
+                                        "flex items-center justify-center rounded-lg border p-2.5 outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background data-checked:border-primary/48 data-checked:bg-accent/50"
+                                      )
+                                      .attr("aria-label", palette.label)
+                                  }),
+                                  value: palette.value
+                                })
+                                .children(
+                                  h.span.class("flex shrink-0 -space-x-1").attr("aria-hidden", "true").children(
+                                    palette.colors.map((color) =>
+                                      h.span.class("size-4 rounded-full ring-1 ring-background").style({
+                                        backgroundColor: color
+                                      })
+                                    )
                                   )
-                                )
-                              ),
-                            TooltipPopup(h, tooltip)?.children(palette.label)
-                          )
-                      })
+                                ),
+                              TooltipPopup(h, tooltip)?.children(palette.label)
+                            )
+                        })
+                      )
                     )
-                  )
               })
           })
         )
@@ -1081,11 +1115,21 @@ describe("radio-group", () => {
         <CossField>
           <CossRadioGroup aria-label="Places" defaultValue="line">
             <div className={size}>
-              <p><CossRadio value="line" /> <label>On a line</label></p>
-              <div className="flex items-center gap-2"><CossRadio value="row" /><label>In a row</label></div>
-              <div className="flex items-baseline gap-2"><CossRadio value="baseline" /><label>On the baseline</label></div>
+              <p>
+                <CossRadio value="line" /> <label>On a line</label>
+              </p>
+              <div className="flex items-center gap-2">
+                <CossRadio value="row" />
+                <label>In a row</label>
+              </div>
+              <div className="flex items-baseline gap-2">
+                <CossRadio value="baseline" />
+                <label>On the baseline</label>
+              </div>
               <CossFieldItem>
-                <CossFieldLabel className={size}><CossRadio value="field" />In a field</CossFieldLabel>
+                <CossFieldLabel className={size}>
+                  <CossRadio value="field" />In a field
+                </CossFieldLabel>
               </CossFieldItem>
             </div>
           </CossRadioGroup>
@@ -1157,7 +1201,9 @@ describe("radio-group", () => {
       reference: (
         <CossRadioGroup aria-label="Framework" defaultValue="next">
           {frameworks.map((item) => (
-            <label className={text} key={item.value}><CossRadio value={item.value} /> {item.label}</label>
+            <label className={text} key={item.value}>
+              <CossRadio value={item.value} /> {item.label}
+            </label>
           ))}
         </CossRadioGroup>
       ),
@@ -1214,7 +1260,8 @@ describe("radio-group", () => {
               {...(invalid && item.value !== "astro" ? { "aria-invalid": true } : {})}
               disabled={item.value === "astro"}
               value={item.value}
-            /> {item.label}
+            />{" "}
+            {item.label}
           </CossLabel>
         ))}
       </CossRadioGroup>

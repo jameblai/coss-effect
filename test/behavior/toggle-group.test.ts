@@ -1,10 +1,10 @@
+import { ToggleGroupItem, ToggleGroupRoot, ToggleGroupSeparator } from "#ui/toggle-group"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { ToggleGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ToggleGroupItem, ToggleGroupRoot, ToggleGroupSeparator } from "#ui/toggle-group"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -44,12 +44,18 @@ const Editor = Html.component({
       }),
       ToggleGroup(h, {
         key: "marks",
-        props: { value: model.marks, items: marks.map((value) => ({ value })), multiple: true, orientation: "vertical" },
+        props: {
+          value: model.marks,
+          items: marks.map((value) => ({ value })),
+          multiple: true,
+          orientation: "vertical"
+        },
         onEmit: ({ value }) => Message.ToggledMarks({ value }),
         view: (toggleGroup) =>
           ToggleGroupRoot(h, toggleGroup, { size: "sm", variant: "outline" }).attr("id", "marks").children(
             marks.map((value) =>
-              ToggleGroupItem(h, toggleGroup, { value, size: "sm", variant: "outline" }).attr("aria-label", value).children(value)
+              ToggleGroupItem(h, toggleGroup, { value, size: "sm", variant: "outline" }).attr("aria-label", value)
+                .children(value)
             )
           )
       }),

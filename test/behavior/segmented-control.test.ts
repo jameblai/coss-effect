@@ -1,10 +1,10 @@
+import { SegmentedControl, SegmentedControlItem } from "#ui/segmented-control"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { RadioGroup, ToggleGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { SegmentedControl, SegmentedControlItem } from "#ui/segmented-control"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const periods = [

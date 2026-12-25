@@ -1,7 +1,7 @@
+import { cn } from "#lib/cn"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Progress } from "effect/ui/kit"
-import { cn } from "#lib/cn"
 
 /** What a kit `Progress`'s `view` closure receives. */
 export type ProgressParts = Component.Headless.Parts<typeof Progress>

@@ -1,8 +1,8 @@
+import { cn } from "#lib/cn"
+import { type Styleable, styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Avatar, AvatarSpan } from "effect/ui/kit"
-import { cn } from "#lib/cn"
-import { type Styleable, styled } from "#lib/element"
 
 /** What a kit `Avatar`'s `view` closure receives. */
 export type AvatarParts = Component.Headless.Parts<typeof Avatar>
@@ -123,5 +123,7 @@ export const AvatarGroupCount = <Msg>(h: Html.H<Msg>, options: ClassOption = {})
     .class(fallback)
     .attr("data-slot", "avatar-fallback")
     .forward((count) =>
-      h.span.class(cn(root, "text-muted-foreground", options.class)).attr("data-slot", "avatar-group-count").children(count)
+      h.span.class(cn(root, "text-muted-foreground", options.class)).attr("data-slot", "avatar-group-count").children(
+        count
+      )
     )

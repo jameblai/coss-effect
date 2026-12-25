@@ -1,14 +1,3 @@
-import { Effect, Schema, Stream } from "effect"
-import { Command, Component, Mount, UiSchema, View } from "effect/ui"
-import { Html, HtmlSubscription } from "effect/ui/html"
-import {
-  Dialog,
-  type SeparatorElement,
-  type SeparatorProps,
-  Tooltip,
-  TooltipAlign,
-  TooltipSide
-} from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { PanelLeftIcon } from "#lib/icons"
@@ -19,6 +8,10 @@ import { Separator } from "#ui/separator"
 import { SheetDescription, SheetHeader, SheetPopup, SheetTitle } from "#ui/sheet"
 import { Skeleton } from "#ui/skeleton"
 import { tooltipDefaults, TooltipPopup } from "#ui/tooltip"
+import { Effect, Schema, Stream } from "effect"
+import { Command, Component, Mount, UiSchema, View } from "effect/ui"
+import { Html, HtmlSubscription } from "effect/ui/html"
+import { Dialog, type SeparatorElement, type SeparatorProps, Tooltip, TooltipAlign, TooltipSide } from "effect/ui/kit"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -71,8 +64,7 @@ const SaveSidebarState = Command.make(
   { args: { open: Schema.Boolean } },
   ({ open }) =>
     Effect.sync(() => {
-      document.cookie =
-        `${SIDEBAR_COOKIE_NAME}=${open}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=strict`
+      document.cookie = `${SIDEBAR_COOKIE_NAME}=${open}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}; samesite=strict`
       return Component.noop
     })
 )
@@ -248,11 +240,13 @@ export const useSidebar = Html.component({
             /** Makes a press toggle the sidebar, or the sheet on a narrow screen: `sidebar.toggleSidebar(h.button)`. */
             toggleSidebar: p.part("button", (b) => b.on("click", UseSidebarMessage.ClickedToggle())),
             /** Makes a press open or close the sidebar: `sidebar.setOpen(h.button, false)`. */
-            setOpen: p.part(["button", "a"], (b, open: boolean) => b.on("click", UseSidebarMessage.ClickedOpen({ open }))),
+            setOpen: p.part(["button", "a"], (b, open: boolean) =>
+              b.on("click", UseSidebarMessage.ClickedOpen({ open }))),
             /** Makes a press open or close the sheet: `sidebar.setOpenMobile(h.a.attr("href", "/"), false)`. */
             setOpenMobile: p.part(
               ["button", "a"],
-              (b, open: boolean) => b.on("click", UseSidebarMessage.ClickedOpenMobile({ open }))
+              (b, open: boolean) =>
+                b.on("click", UseSidebarMessage.ClickedOpenMobile({ open }))
             ),
             /** The parts of the sheet `Sidebar` draws on a narrow screen. */
             sheet,

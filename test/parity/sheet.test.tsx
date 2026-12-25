@@ -1,3 +1,26 @@
+import { XIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { FieldLabel, FieldRoot } from "#ui/field"
+import { FormRoot } from "#ui/form"
+import { Input } from "#ui/input"
+import {
+  SheetBackdrop,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetOverlay,
+  SheetPanel,
+  type SheetParts,
+  SheetPopup,
+  SheetPortal,
+  type SheetSide,
+  SheetTitle,
+  SheetTrigger,
+  type SheetVariant,
+  SheetViewport
+} from "#ui/sheet"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
 import { Form as CossForm } from "@coss/ui/components/form"
@@ -24,29 +47,6 @@ import { Dialog, DialogTrigger, Field, Form } from "effect/ui/kit"
 import type { CSSProperties, ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { XIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { FieldLabel, FieldRoot } from "#ui/field"
-import { FormRoot } from "#ui/form"
-import { Input } from "#ui/input"
-import {
-  SheetBackdrop,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetOverlay,
-  SheetPanel,
-  type SheetParts,
-  SheetPopup,
-  SheetPortal,
-  type SheetSide,
-  SheetTitle,
-  SheetTrigger,
-  type SheetVariant,
-  SheetViewport
-} from "#ui/sheet"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
@@ -397,8 +397,10 @@ describe("sheet", () => {
         </CossSheet>
       ),
       effect: (h) =>
-        open(h, (sheet) =>
-          SheetPopup(h, sheet)?.children(SheetHeader(h).children(SheetTitle(h, sheet).children("Title")))),
+        open(
+          h,
+          (sheet) => SheetPopup(h, sheet)?.children(SheetHeader(h).children(SheetTitle(h, sheet).children("Title")))
+        ),
       interact: async (body) => {
         const close = body.querySelector("[aria-label=Close]")!
         await userEvent.hover(body.querySelector("[data-slot=sheet-title]")!)
@@ -422,8 +424,10 @@ describe("sheet", () => {
         </CossSheet>
       ),
       effect: (h) =>
-        open(h, (sheet) =>
-          SheetPopup(h, sheet)?.children(SheetHeader(h).children(SheetTitle(h, sheet).children("Title")))),
+        open(
+          h,
+          (sheet) => SheetPopup(h, sheet)?.children(SheetHeader(h).children(SheetTitle(h, sheet).children("Title")))
+        ),
       interact: async (body) => {
         const close = body.querySelector<HTMLElement>("[aria-label=Close]")!
         await userEvent.keyboard("{Tab}")
@@ -487,7 +491,8 @@ describe("sheet", () => {
             <CossSheetHeader>
               <CossSheetTitle>Edit profile</CossSheetTitle>
               <CossSheetDescription>
-                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it
+                was before.
               </CossSheetDescription>
             </CossSheetHeader>
             <CossSheetPanel>
@@ -511,7 +516,9 @@ describe("sheet", () => {
               SheetPopup(h, sheet)?.children(
                 SheetHeader(h).children(
                   SheetTitle(h, sheet).children("Edit profile"),
-                  SheetDescription(h, sheet).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                  SheetDescription(h, sheet).children(
+                    "Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before."
+                  )
                 ),
                 SheetPanel(h, {
                   children: [
@@ -571,8 +578,7 @@ describe("sheet", () => {
         Dialog(h, {
           props: { open: false, keepMounted: true },
           onEmit: ignore,
-          view: (sheet) =>
-            h.div.children(SheetPopup(h, sheet)?.children(SheetTitle(h, sheet).children("Title")))
+          view: (sheet) => h.div.children(SheetPopup(h, sheet)?.children(SheetTitle(h, sheet).children("Title")))
         })
     })
     expect(result.pixels).toEqual([])
@@ -761,8 +767,15 @@ describe("sheet", () => {
   // Each spaces its sections by its own, not by those of the ones around it or in it.
   for (
     const [name, levels] of [
-      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], ["header", "panel", "footer"]]],
-      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], ["header", "footer"]]],
+      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], [
+        "header",
+        "panel",
+        "footer"
+      ]]],
+      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], [
+        "header",
+        "footer"
+      ]]],
       ["a panel alone over the others", [["header", "footer"], ["header", "footer"], ["panel"]]],
       ["four alike", Array.from({ length: 4 }, () => ["header", "panel", "footer"] as const)]
     ] as const

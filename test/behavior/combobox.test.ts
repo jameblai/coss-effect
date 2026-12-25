@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Combobox } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { userEvent } from "vitest/browser"
 import { SearchIcon } from "#lib/icons"
 import {
   ComboboxChip,
@@ -23,6 +17,12 @@ import {
   ComboboxValue
 } from "#ui/combobox"
 import { SelectButton } from "#ui/select"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Combobox } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const fruits = ["Apple", "Banana", "Orange", "Grape", "Strawberry", "Mango", "Pineapple", "Kiwi", "Peach", "Pear"]
@@ -241,9 +241,7 @@ describe("combobox", () => {
     await opened()
     await vi.waitFor(() => expect(document.activeElement).toBe(input()))
     // The popup is as wide as the input, not as the trigger.
-    await vi.waitFor(() =>
-      expect(popupBox().width).toBeCloseTo(input().getBoundingClientRect().width, 0)
-    )
+    await vi.waitFor(() => expect(popupBox().width).toBeCloseTo(input().getBoundingClientRect().width, 0))
     await userEvent.click(slot("trigger")!)
     await closed()
     await userEvent.click(slot("trigger")!)

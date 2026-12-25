@@ -1,18 +1,18 @@
+import { DialogPopup, DialogTitle } from "#ui/dialog"
+import {
+  anchoredToastManager,
+  AnchoredToastProvider,
+  ToastData,
+  toastManager,
+  type ToastPosition,
+  ToastProvider
+} from "#ui/toast"
 import { Effect, Layer, Schema } from "effect"
 import { Command, Component, UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Dialog, Toaster, ToasterRelay } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { DialogPopup, DialogTitle } from "#ui/dialog"
-import {
-  AnchoredToastProvider,
-  anchoredToastManager,
-  ToastData,
-  ToastProvider,
-  type ToastPosition,
-  toastManager
-} from "#ui/toast"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -80,7 +80,11 @@ const Page = Html.component({
     ClickedPin: ($) =>
       $.send(anchoredToastManager, {
         _tag: "RequestedAdd",
-        toast: { id: "pinned", title: "Pinned", positionerProps: { anchor: "archive", positionMethod: "fixed", side: "bottom", sideOffset: undefined } }
+        toast: {
+          id: "pinned",
+          title: "Pinned",
+          positionerProps: { anchor: "archive", positionMethod: "fixed", side: "bottom", sideOffset: undefined }
+        }
       }),
     ClickedOpenDialog: ($) => $.evolve({ dialog: true })
   },
@@ -149,7 +153,8 @@ describe("toast", () => {
   })
 
   const show = async (
-    options: { timeout?: number; position?: ToastPosition; separate?: boolean; toast?: ToastData; motion?: boolean } = {}
+    options: { timeout?: number; position?: ToastPosition; separate?: boolean; toast?: ToastData; motion?: boolean } =
+      {}
   ) => {
     // The pointer rests where no toast shows.
     await userEvent.hover(document.documentElement, { position: { x: 640, y: 200 } })
@@ -440,7 +445,9 @@ describe("toast", () => {
     const observer = new MutationObserver(() => {
       for (const element of document.querySelectorAll<HTMLElement>(selector)) {
         for (const animation of element.getAnimations()) {
-          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== property || known.has(animation)) {
+          if (
+            !(animation instanceof CSSTransition) || animation.transitionProperty !== property || known.has(animation)
+          ) {
             continue
           }
           known.add(animation)

@@ -1,8 +1,8 @@
+import { ScrollArea } from "#ui/scroll-area"
 import { Schema } from "effect"
 import { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ScrollArea } from "#ui/scroll-area"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Example = Html.component({
@@ -44,7 +44,9 @@ describe("scroll-area", () => {
   const mountMeasured = async (props: { readonly wide?: boolean } = {}, options?: { readonly motion: boolean }) => {
     const example = await mount(Example, props, options)
     mounted = example
-    await expect.poll(() => document.querySelector("[data-slot=scroll-area-thumb]")?.clientHeight ?? 0).toBeGreaterThan(0)
+    await expect.poll(() => document.querySelector("[data-slot=scroll-area-thumb]")?.clientHeight ?? 0).toBeGreaterThan(
+      0
+    )
     return example
   }
 
@@ -93,7 +95,9 @@ describe("scroll-area", () => {
     await expect.poll(() => viewport().scrollTop).toBeGreaterThan(100)
 
     viewport().scrollTop = 0
-    await expect.poll(() => thumb().getBoundingClientRect().top - scrollbar().getBoundingClientRect().top).toBeLessThan(1)
+    await expect.poll(() => thumb().getBoundingClientRect().top - scrollbar().getBoundingClientRect().top).toBeLessThan(
+      1
+    )
     const height = scrollbar().getBoundingClientRect().height
     await userEvent.click(scrollbar(), { position: { x: 3, y: height - 4 } })
     const end = viewport().scrollHeight - viewport().clientHeight

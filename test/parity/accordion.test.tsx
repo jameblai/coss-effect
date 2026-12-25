@@ -1,3 +1,6 @@
+import { AccordionContent, AccordionItemRoot, AccordionPanel, AccordionRoot, AccordionTrigger } from "#ui/accordion"
+import { Button } from "#ui/button"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import {
   Accordion as CossAccordion,
   AccordionContent as CossAccordionContent,
@@ -15,9 +18,6 @@ import {
 import type { Html } from "effect/ui/html"
 import { Accordion, AccordionItem, Tooltip } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { AccordionContent, AccordionItemRoot, AccordionPanel, AccordionRoot, AccordionTrigger } from "#ui/accordion"
-import { Button } from "#ui/button"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const items = [
@@ -234,7 +234,9 @@ describe("accordion", () => {
         <CossAccordion className="max-w-md" defaultValue={["a"]}>
           <CossAccordionItem className="border-b-2" value="a">
             <CossAccordionTrigger className="py-2 text-base">Profile</CossAccordionTrigger>
-            <CossAccordionContent className="pb-6 text-foreground">Your name is shown to everyone.</CossAccordionContent>
+            <CossAccordionContent className="pb-6 text-foreground">
+              Your name is shown to everyone.
+            </CossAccordionContent>
           </CossAccordionItem>
           <CossAccordionItem className="border-b-2" value="b">
             <CossAccordionTrigger className="py-2 text-base">Security</CossAccordionTrigger>

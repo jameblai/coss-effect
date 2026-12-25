@@ -1,11 +1,11 @@
-import { Effect, Stream } from "effect"
-import { Mount } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { InputElement } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { Input, type InputOptions } from "#ui/input"
 import { Textarea, type TextareaElement, type TextareaOptions } from "#ui/textarea"
+import { Effect, Stream } from "effect"
+import { Mount } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { InputElement } from "effect/ui/kit"
 
 interface ClassOption {
   readonly class?: string | undefined

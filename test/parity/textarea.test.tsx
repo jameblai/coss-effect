@@ -1,9 +1,9 @@
+import { Label } from "#ui/label"
+import { Textarea } from "#ui/textarea"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { Textarea as CossTextarea } from "@coss/ui/components/textarea"
 import { afterEach, describe, expect, it } from "vitest"
 import { page } from "vitest/browser"
-import { Label } from "#ui/label"
-import { Textarea } from "#ui/textarea"
 import { parity } from "../support/parity.tsx"
 
 const focusTextarea = (body: HTMLElement) => body.querySelector<HTMLTextAreaElement>("[data-slot=textarea]")!.focus()

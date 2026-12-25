@@ -1,9 +1,9 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Popover } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Popover } from "effect/ui/kit"
 
 /** What a kit `Popover`'s `view` closure receives. */
 export type PopoverParts = Component.Headless.Parts<typeof Popover>

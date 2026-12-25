@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Dialog } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   SheetClose,
@@ -15,6 +9,12 @@ import {
   SheetTitle,
   SheetTrigger
 } from "#ui/sheet"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Dialog } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({

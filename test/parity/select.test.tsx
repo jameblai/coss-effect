@@ -1,3 +1,26 @@
+import { Icon } from "#lib/icons"
+import { AvatarFallback, AvatarImage, AvatarRoot } from "#ui/avatar"
+import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
+import { Group, GroupSeparator } from "#ui/group"
+import { Input } from "#ui/input"
+import { PopoverTrigger } from "#ui/popover"
+import {
+  SelectButton,
+  SelectContent,
+  selectDefaults,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectItem,
+  SelectLabel,
+  type SelectParts,
+  SelectPopup,
+  SelectSeparator,
+  SelectTrigger,
+  selectTriggerIconClassName,
+  type SelectTriggerSize,
+  selectTriggerVariants,
+  SelectValue
+} from "#ui/select"
 import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
 import {
   Avatar as CossAvatar,
@@ -35,29 +58,6 @@ import { CableIcon as CossCableIcon, LayersIcon as CossLayersIcon, ZapIcon as Co
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { AvatarFallback, AvatarImage, AvatarRoot } from "#ui/avatar"
-import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
-import { Group, GroupSeparator } from "#ui/group"
-import { Input } from "#ui/input"
-import { PopoverTrigger } from "#ui/popover"
-import {
-  SelectButton,
-  SelectContent,
-  selectDefaults,
-  SelectGroup,
-  SelectGroupLabel,
-  SelectItem,
-  SelectLabel,
-  type SelectParts,
-  SelectPopup,
-  SelectSeparator,
-  SelectTrigger,
-  selectTriggerIconClassName,
-  type SelectTriggerSize,
-  selectTriggerVariants,
-  SelectValue
-} from "#ui/select"
 import { parity, type ParityOptions, type ParityResult } from "../support/parity.tsx"
 
 const ignore = {
@@ -103,7 +103,10 @@ interface Case {
   /** Drawn in the trigger, before the value. */
   readonly before?: { readonly coss: ReactNode; readonly effect: (h: Html.H<never>) => Child }
   /** The value, when it isn't the item's label. */
-  readonly drawValue?: { readonly coss: ReactNode; readonly effect: (h: Html.H<never>) => ReadonlyArray<Child | string> }
+  readonly drawValue?: {
+    readonly coss: ReactNode
+    readonly effect: (h: Html.H<never>) => ReadonlyArray<Child | string>
+  }
   /** An item's content, when it isn't its label. */
   readonly drawItem?: {
     readonly coss: (item: Item) => ReactNode
@@ -280,13 +283,17 @@ const CableIcon = (h: Html.H<never>) =>
   ])
 const LayersIcon = (h: Html.H<never>) =>
   Icon(h, "layers", [
-    ["path", { d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z" }],
+    ["path", {
+      d: "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"
+    }],
     ["path", { d: "M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12" }],
     ["path", { d: "M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" }]
   ])
 const ZapIcon = (h: Html.H<never>) =>
   Icon(h, "zap", [
-    ["path", { d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" }]
+    ["path", {
+      d: "M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"
+    }]
   ])
 
 afterEach(async () => {
@@ -397,7 +404,12 @@ describe("select trigger", () => {
           props: { described: true },
           view: (field) =>
             Select(h, {
-              props: { ...selectDefaults, items: frameworks as Array<Item>, open: false, placeholder: "Select a framework" },
+              props: {
+                ...selectDefaults,
+                items: frameworks as Array<Item>,
+                open: false,
+                placeholder: "Select a framework"
+              },
               onEmit: ignore,
               view: (select) =>
                 field.focusWithin(FieldRoot(h, field)).children(
@@ -445,7 +457,14 @@ describe("select trigger", () => {
 })
 
 describe("a select with a name", () => {
-  const props = { ...selectDefaults, items: frameworks as Array<Item>, name: "framework", open: false, required: true, value: "next" }
+  const props = {
+    ...selectDefaults,
+    items: frameworks as Array<Item>,
+    name: "framework",
+    open: false,
+    required: true,
+    value: "next"
+  }
 
   it("in a field, named by its label", async () => {
     const result = await parity({
@@ -485,7 +504,9 @@ describe("select button", () => {
     for (const size of [undefined, "sm", "lg"] as const) {
       const result = await parity({
         reference: <CossSelectButton aria-label="Pick" className="w-64" size={size}>Options</CossSelectButton>,
-        effect: (h) => SelectButton(h, { class: "w-64", element: h.button.attrs({ "aria-label": "Pick", type: "button" }), size }).children("Options")
+        effect: (h) =>
+          SelectButton(h, { class: "w-64", element: h.button.attrs({ "aria-label": "Pick", type: "button" }), size })
+            .children("Options")
       })
       expectSame(result)
     }
@@ -535,7 +556,9 @@ describe("select button", () => {
     expect(selectTriggerIconClassName).toBe(cossSelectTriggerIconClassName)
     for (const size of ["default", "sm", "lg"] as const) {
       // `cva` joins the classes, `cn` also resolves the conflicts, as every use in the reference does.
-      expect(selectTriggerVariants({ size })).toBe(selectTriggerVariants({ class: cossSelectTriggerVariants({ size }) }))
+      expect(selectTriggerVariants({ size })).toBe(
+        selectTriggerVariants({ class: cossSelectTriggerVariants({ size }) })
+      )
     }
   })
 })
@@ -625,7 +648,10 @@ describe("select popup over the trigger", () => {
 
   it("disabled items", async () => {
     const result = await openCase({
-      items: [...frameworks, { disabled: true, label: "Remix (coming soon)", value: "remix" }, { label: "Nuxt", value: "nuxt" }]
+      items: [...frameworks, { disabled: true, label: "Remix (coming soon)", value: "remix" }, {
+        label: "Nuxt",
+        value: "nuxt"
+      }]
     })
     expectSameOpen(result)
   })
@@ -731,7 +757,10 @@ describe("select popup over the trigger", () => {
     expectSameOpen(result)
   })
 
-  const many = Array.from({ length: 80 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
+  const many = Array.from(
+    { length: 80 },
+    (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` })
+  )
 
   // Which arrows both sides draw, and what the kit writes on them, among the rest.
   const longList = async (value: string, arrows: ReadonlyArray<string>) => {
@@ -808,7 +837,10 @@ describe("select popup over the trigger, in its place whatever the trigger holds
 
   const icon = { coss: <CossCableIcon aria-hidden="true" />, effect: CableIcon }
   const long = [{ label: "A framework with quite a long name, longer than its trigger", value: "vite" }]
-  const many = Array.from({ length: 80 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
+  const many = Array.from(
+    { length: 80 },
+    (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` })
+  )
 
   // The last is the reference's `--available-height` at the page's start, as in the cases above, and the port's.
   const cases: ReadonlyArray<readonly [name: string, c: Case, heights?: readonly [string, string]]> = [
@@ -947,8 +979,14 @@ describe("select popup next to the trigger", () => {
   })
 
   it("a long list, scrolled inside the space left", async () => {
-    const items = Array.from({ length: 80 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
-    const result = await openCase({ items, placement: { alignItemWithTrigger: false }, value: "option-40" }, scrollList(900))
+    const items = Array.from(
+      { length: 80 },
+      (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` })
+    )
+    const result = await openCase(
+      { items, placement: { alignItemWithTrigger: false }, value: "option-40" },
+      scrollList(900)
+    )
     expect(result.effectHtml).toContain("select-scroll-up-arrow")
     expect(result.effectHtml).toContain("select-scroll-down-arrow")
     expectSameOpen(result)

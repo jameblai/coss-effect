@@ -1,10 +1,34 @@
+import { ChevronDownIcon, Icon, InfoIcon, XIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { Checkbox } from "#ui/checkbox"
+import { CheckboxGroupRoot } from "#ui/checkbox-group"
+import { FieldRoot } from "#ui/field"
+import { FormRoot } from "#ui/form"
+import { Group, GroupSeparator } from "#ui/group"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
+import { Label } from "#ui/label"
+import {
+  PopoverClose,
+  PopoverContent,
+  popoverDefaults,
+  PopoverDescription,
+  PopoverPopup,
+  type PopoverPopupOptions,
+  PopoverTitle,
+  PopoverTrigger
+} from "#ui/popover"
+import { Textarea } from "#ui/textarea"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
 import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
 import { Field as CossField } from "@coss/ui/components/field"
 import { Form as CossForm } from "@coss/ui/components/form"
 import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
-import { InputGroup as CossInputGroup, InputGroupAddon as CossInputGroupAddon, InputGroupInput as CossInputGroupInput } from "@coss/ui/components/input-group"
+import {
+  InputGroup as CossInputGroup,
+  InputGroupAddon as CossInputGroupAddon,
+  InputGroupInput as CossInputGroupInput
+} from "@coss/ui/components/input-group"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import {
   Popover as CossPopover,
@@ -19,29 +43,15 @@ import {
 import { Textarea as CossTextarea } from "@coss/ui/components/textarea"
 import type { Html } from "effect/ui/html"
 import { CheckboxGroup, Field, Form, Popover, type PopoverProps } from "effect/ui/kit"
-import { BellIcon as CossBellIcon, ChevronDownIcon as CossChevronDownIcon, InfoIcon as CossInfoIcon, UserIcon as CossUserIcon, XIcon as CossXIcon } from "lucide-react"
+import {
+  BellIcon as CossBellIcon,
+  ChevronDownIcon as CossChevronDownIcon,
+  InfoIcon as CossInfoIcon,
+  UserIcon as CossUserIcon,
+  XIcon as CossXIcon
+} from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ChevronDownIcon, Icon, InfoIcon, XIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { Checkbox } from "#ui/checkbox"
-import { CheckboxGroupRoot } from "#ui/checkbox-group"
-import { FieldRoot } from "#ui/field"
-import { FormRoot } from "#ui/form"
-import { Group, GroupSeparator } from "#ui/group"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
-import { Label } from "#ui/label"
-import {
-  PopoverClose,
-  PopoverContent,
-  PopoverDescription,
-  PopoverPopup,
-  type PopoverPopupOptions,
-  PopoverTitle,
-  PopoverTrigger,
-  popoverDefaults
-} from "#ui/popover"
-import { Textarea } from "#ui/textarea"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
@@ -52,14 +62,14 @@ const frame = "flex h-[30rem] items-center justify-center"
 const root = document.documentElement
 afterEach(() => root.classList.remove("dark"))
 
-const BellIcon = <Msg,>(h: Html.H<Msg>) =>
+const BellIcon = (h: Html.H<never>) =>
   Icon(h, "bell", [
     ["path", { d: "M10.268 21a2 2 0 0 0 3.464 0" }],
     ["path", {
       d: "M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
     }]
   ])
-const UserIcon = <Msg,>(h: Html.H<Msg>) =>
+const UserIcon = (h: Html.H<never>) =>
   Icon(h, "user", [
     ["path", { d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" }],
     ["circle", { cx: "12", cy: "7", r: "4" }]
@@ -545,12 +555,13 @@ describe("popover", () => {
                   size: "icon",
                   variant: "outline"
                 }).attr("aria-label", "Profile").children(UserIcon(h).attr("aria-hidden", "true")),
-                PopoverContent(h, popover, { class: "min-w-none", element: h.div.attr("aria-label", "Profile") })?.children(
-                  h.div.class("w-48").children(
-                    h.h4.class("line-clamp-1 font-medium text-sm").children("Mark Andersson"),
-                    Button(h, { class: "mt-3 w-full", size: "sm", variant: "outline" }).children("Log out")
+                PopoverContent(h, popover, { class: "min-w-none", element: h.div.attr("aria-label", "Profile") })
+                  ?.children(
+                    h.div.class("w-48").children(
+                      h.h4.class("line-clamp-1 font-medium text-sm").children("Mark Andersson"),
+                      Button(h, { class: "mt-3 w-full", size: "sm", variant: "outline" }).children("Log out")
+                    )
                   )
-                )
               )
           })
         )
@@ -757,7 +768,9 @@ describe("popover", () => {
             h.div.class(frame).children(
               PopoverTrigger(h, popover).children("Open"),
               PopoverPopup(h, popover, { element: h.div.style({ maxWidth: "10rem" }) })?.children(
-                PopoverTitle(h, popover, { class: "text-base", element: h.h3.class("title") }).children("Popover Title"),
+                PopoverTitle(h, popover, { class: "text-base", element: h.h3.class("title") }).children(
+                  "Popover Title"
+                ),
                 PopoverDescription(h, popover, { class: "mt-1" })
                   .attr("title", "More")
                   .children("Popover Description"),
@@ -877,7 +890,9 @@ describe("popover", () => {
         <div className={frame}>
           <CossPopover open>
             <CossPopoverTrigger render={<CossButton variant="outline" />}>Open Popover</CossPopoverTrigger>
-            <CossPopoverPopup className="w-[56rem]"><p>{longText.repeat(60)}</p></CossPopoverPopup>
+            <CossPopoverPopup className="w-[56rem]">
+              <p>{longText.repeat(60)}</p>
+            </CossPopoverPopup>
           </CossPopover>
         </div>
       ),

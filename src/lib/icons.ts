@@ -48,8 +48,7 @@ const checkNodes: IconNode = [
   ["path", { d: "M20 6 9 17l-5-5" }]
 ]
 
-export const CheckIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "check", checkNodes, options)
+export const CheckIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "check", checkNodes, options)
 
 const chevronDownNodes: IconNode = [
   ["path", { d: "m6 9 6 6 6-6" }]
@@ -135,8 +134,7 @@ const infoNodes: IconNode = [
   ["path", { d: "M12 8h.01" }]
 ]
 
-export const InfoIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "info", infoNodes, options)
+export const InfoIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "info", infoNodes, options)
 
 const loaderCircleNodes: IconNode = [
   ["path", { d: "M21 12a9 9 0 1 1-6.219-8.56" }]
@@ -149,8 +147,7 @@ const minusNodes: IconNode = [
   ["path", { d: "M5 12h14" }]
 ]
 
-export const MinusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "minus", minusNodes, options)
+export const MinusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "minus", minusNodes, options)
 
 const panelLeftNodes: IconNode = [
   ["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }],
@@ -165,16 +162,14 @@ const plusNodes: IconNode = [
   ["path", { d: "M12 5v14" }]
 ]
 
-export const PlusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "plus", plusNodes, options)
+export const PlusIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "plus", plusNodes, options)
 
 const searchNodes: IconNode = [
   ["path", { d: "m21 21-4.34-4.34" }],
   ["circle", { cx: "11", cy: "11", r: "8" }]
 ]
 
-export const SearchIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "search", searchNodes, options)
+export const SearchIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "search", searchNodes, options)
 
 const smilePlusNodes: IconNode = [
   ["path", { d: "M22 11v1a10 10 0 1 1-9-10" }],
@@ -202,5 +197,4 @@ const xNodes: IconNode = [
   ["path", { d: "m6 6 12 12" }]
 ]
 
-export const XIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) =>
-  Icon(h, "x", xNodes, options)
+export const XIcon = <Msg>(h: Html.H<Msg>, options: IconOptions = {}) => Icon(h, "x", xNodes, options)

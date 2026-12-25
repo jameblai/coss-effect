@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Field, Select } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { cdp, userEvent } from "vitest/browser"
 import { FieldRoot } from "#ui/field"
 import { Group, GroupSeparator } from "#ui/group"
 import {
@@ -18,6 +12,12 @@ import {
   SelectTrigger,
   SelectValue
 } from "#ui/select"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field, Select } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cdp, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const frameworks = [
@@ -135,7 +135,10 @@ const Languages = Html.component({
     )
 })
 
-const options = Array.from({ length: 60 }, (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` }))
+const options = Array.from(
+  { length: 60 },
+  (_, index) => ({ label: `Option ${index + 1}`, value: `option-${index + 1}` })
+)
 
 const LongList = Html.component({
   name: "LongList",
@@ -151,7 +154,13 @@ const LongList = Html.component({
   },
   view: (h, model) =>
     Select(h, {
-      props: { ...selectDefaults, alignItemWithTrigger: h.props.aligned, items: options, open: model.open, value: model.value },
+      props: {
+        ...selectDefaults,
+        alignItemWithTrigger: h.props.aligned,
+        items: options,
+        open: model.open,
+        value: model.value
+      },
       onEmit: {
         Picked: ({ value }) => FrameworkMessage.PickedFramework({ value: typeof value === "string" ? value : null }),
         RequestedClose: () => FrameworkMessage.RequestedCloseFrameworks(),
@@ -231,7 +240,9 @@ describe("select", () => {
   const trigger = () => slot("select-trigger")!
   const value = () => slot("select-value")!.textContent
   const item = (label: string) =>
-    Array.from(document.querySelectorAll<HTMLElement>("[data-slot=select-item]")).find((node) => node.textContent === label)!
+    Array.from(document.querySelectorAll<HTMLElement>("[data-slot=select-item]")).find((node) =>
+      node.textContent === label
+    )!
   const opened = () => until(() => expect(popup().checkVisibility()).toBe(true))
   const closed = () => until(() => expect(popup().checkVisibility()).toBe(false))
   const focusBack = () => until(() => expect(document.activeElement).toBe(trigger()))

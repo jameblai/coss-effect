@@ -1,12 +1,12 @@
+import { Button } from "#ui/button"
+import { type CalendarOptions, CalendarRoot } from "#ui/calendar"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { DateTime, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Calendar, DatePicker, Popover, RangeCalendar } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Button } from "#ui/button"
-import { type CalendarOptions, CalendarRoot } from "#ui/calendar"
-import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const utc = (day: string): DateTime.Utc => DateTime.makeUnsafe(`${day}T00:00:00Z`)
@@ -54,8 +54,7 @@ const dueDate = (
           Picked: ({ date }) => DueDateMessage.PickedDueDate({ date }),
           RequestedMonth: goTo
         },
-        view: (calendar) =>
-          h.div.children(h.output.children(iso(model.date)), CalendarRoot(h, calendar, options))
+        view: (calendar) => h.div.children(h.output.children(iso(model.date)), CalendarRoot(h, calendar, options))
       })
     }
   })
@@ -245,7 +244,13 @@ describe("calendar", () => {
 
   it("puts the year first and writes the digits as the language does", async () => {
     const dropdowns = (locale: string) => (onMonthChange: GoTo) =>
-      ({ captionLayout: "dropdown", startMonth: utc("2026-01-01"), endMonth: utc("2027-12-01"), locale, onMonthChange }) as const
+      ({
+        captionLayout: "dropdown",
+        startMonth: utc("2026-01-01"),
+        endMonth: utc("2027-12-01"),
+        locale,
+        onMonthChange
+      }) as const
     const shown = () => Array.from(document.querySelectorAll("select"), (select) => select.selectedOptions[0]!.text)
     mounted = await mount(dueDate({ locale: "ja-JP" }, dropdowns("ja-JP")))
     expect(shown()).toEqual(["2026", "7月"])
@@ -330,8 +335,10 @@ describe("calendar", () => {
   it("fades the focus ring of the selected day in, and of no other", async () => {
     mounted = await mount(dueDate({}, {}, utc("2026-07-21")), {}, { motion: true })
     const runs: Array<string> = []
-    document.addEventListener("transitionrun", (event) =>
-      runs.push(`${(event.target as HTMLElement).textContent} ${event.propertyName}`))
+    document.addEventListener(
+      "transitionrun",
+      (event) => runs.push(`${(event.target as HTMLElement).textContent} ${event.propertyName}`)
+    )
     named("Next month").focus()
     await userEvent.keyboard("{Tab}")
     await focuses("July 21")

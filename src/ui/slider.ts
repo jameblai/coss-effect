@@ -1,7 +1,7 @@
+import { styled } from "#lib/element"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Slider as KitSlider, type SliderEvents, type SliderProps } from "effect/ui/kit"
-import { styled } from "#lib/element"
 
 /** What a kit `Slider`'s `view` closure receives, and what `Slider`'s `children` function gets. */
 export type SliderParts = Component.Headless.Parts<typeof KitSlider>
@@ -110,14 +110,21 @@ export const Slider = <Msg, C extends View.Children<Msg> = []>(
           slider.control(styled(h.div, "slider-control", control, place.control)).children(
             slider.track(styled(h.div, "slider-track", track, place.track)).children(
               slider.indicator(
-                styled(h.div, "slider-indicator", indicator, slider.values.length > 1 ? place.betweenThumbs : place.fromStart)
+                styled(
+                  h.div,
+                  "slider-indicator",
+                  indicator,
+                  slider.values.length > 1 ? place.betweenThumbs : place.fromStart
+                )
               ),
               slider.values.map((_, index) => {
                 const input = options.input?.(index) ?? h.input
                 return slider.thumb({
                   index,
                   element: styled(h.div, "slider-thumb", thumb, place.thumb),
-                  input: options.getAriaLabel === undefined ? input : input.attr("aria-label", options.getAriaLabel(index))
+                  input: options.getAriaLabel === undefined
+                    ? input
+                    : input.attr("aria-label", options.getAriaLabel(index))
                 })
               })
             )

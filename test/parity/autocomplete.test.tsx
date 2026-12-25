@@ -1,3 +1,25 @@
+import { Icon, SearchIcon } from "#lib/icons"
+import {
+  AutocompleteClear,
+  autocompleteDefaults,
+  AutocompleteEmpty,
+  AutocompleteGroup,
+  AutocompleteGroupLabel,
+  AutocompleteInput,
+  type AutocompleteInputOptions,
+  AutocompleteItem,
+  AutocompleteList,
+  AutocompletePopup,
+  AutocompleteRow,
+  AutocompleteSeparator,
+  AutocompleteStatus,
+  AutocompleteTrigger,
+  AutocompleteValue
+} from "#ui/autocomplete"
+import { Button } from "#ui/button"
+import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
+import { Label } from "#ui/label"
+import { Spinner } from "#ui/spinner"
 import {
   Autocomplete as CossAutocomplete,
   AutocompleteClear as CossAutocompleteClear,
@@ -31,28 +53,6 @@ import { MapPinIcon as CossMapPinIcon, SearchIcon as CossSearchIcon } from "luci
 import { type ComponentProps, Fragment } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Icon, SearchIcon } from "#lib/icons"
-import {
-  AutocompleteClear,
-  autocompleteDefaults,
-  AutocompleteEmpty,
-  AutocompleteGroup,
-  AutocompleteGroupLabel,
-  AutocompleteInput,
-  type AutocompleteInputOptions,
-  AutocompleteItem,
-  AutocompleteList,
-  AutocompletePopup,
-  AutocompleteRow,
-  AutocompleteSeparator,
-  AutocompleteStatus,
-  AutocompleteTrigger,
-  AutocompleteValue
-} from "#ui/autocomplete"
-import { Button } from "#ui/button"
-import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
-import { Label } from "#ui/label"
-import { Spinner } from "#ui/spinner"
 import { parity } from "../support/parity.tsx"
 
 interface Item {
@@ -87,7 +87,7 @@ const ignore = {
   Settled: () => undefined
 }
 
-const MapPinIcon = <Msg,>(h: Html.H<Msg>) =>
+const MapPinIcon = (h: Html.H<never>) =>
   Icon(h, "map-pin", [
     ["path", {
       d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
@@ -376,7 +376,7 @@ describe("autocomplete input", () => {
   it("with a label", async () => {
     const result = await parity({
       reference: (
-<CossAutocomplete items={items}>
+        <CossAutocomplete items={items}>
           <div className="flex flex-col items-start gap-2">
             <CossLabel htmlFor="fruits">Fruits</CossLabel>
             <CossAutocompleteInput id="fruits" placeholder="Search items…" />
@@ -466,7 +466,7 @@ describe("autocomplete input", () => {
   it("trigger, clear button and value on their own", async () => {
     const result = await parity({
       reference: (
-<CossAutocomplete items={items} value="Apple">
+        <CossAutocomplete items={items} value="Apple">
           <div className="relative flex h-10 w-80 gap-2">
             <CossAutocompleteInput />
             <CossAutocompleteTrigger className="px-2" render={<CossButton variant="outline" />}>
@@ -517,7 +517,10 @@ describe("autocomplete popup", () => {
   it("a filter of its own", async () => {
     const startsWith = makeAutocompleteFilter().startsWith
     const result = await popupCase({
-      root: { filter: (item, query) => useAutocompleteFilter({ sensitivity: "base" }).startsWith((item as Item).label, query), value: "p" },
+      root: {
+        filter: (item, query) => useAutocompleteFilter({ sensitivity: "base" }).startsWith((item as Item).label, query),
+        value: "p"
+      },
       props: { filteredItems: items.filter((item) => startsWith(item.label, "p")), value: "p" }
     })
     expect(result.pixels).toEqual([])
@@ -536,7 +539,11 @@ describe("autocomplete popup", () => {
   })
 
   it("above, end", async () => {
-    const result = await popupCase({ popup: { align: "end", side: "top" }, props: { align: "end", side: "top" }, frame: top })
+    const result = await popupCase({
+      popup: { align: "end", side: "top" },
+      props: { align: "end", side: "top" },
+      frame: top
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -551,7 +558,7 @@ describe("autocomplete popup", () => {
     const result = await popupCase({
       popup: { align: "end" },
       popupClass: "w-[40rem]",
-      props: { align: "end" },
+      props: { align: "end" }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -564,7 +571,10 @@ describe("autocomplete popup", () => {
   })
 
   it("right, center", async () => {
-    const result = await popupCase({ popup: { align: "center", side: "right" }, props: { align: "center", side: "right" } })
+    const result = await popupCase({
+      popup: { align: "center", side: "right" },
+      props: { align: "center", side: "right" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -626,7 +636,6 @@ describe("autocomplete popup", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
-
 
   it("highlighted with the keyboard", async () => {
     const result = await popupCase({ interact: pressKeys("{ArrowDown}{ArrowDown}", "Banana") })
@@ -772,9 +781,7 @@ describe("autocomplete popup", () => {
                 AutocompleteList(h, autocomplete, {
                   children: autocomplete.groups.flatMap((group) => group.rows).map((row, index) =>
                     AutocompleteRow(h, autocomplete, { class: index === 0 ? "flex gap-1" : undefined }).children(
-                      row.map((item) =>
-                        AutocompleteItem(h, autocomplete, { value: item.value }).children(item.label)
-                      )
+                      row.map((item) => AutocompleteItem(h, autocomplete, { value: item.value }).children(item.label))
                     )
                   )
                 })
@@ -795,7 +802,9 @@ describe("autocomplete popup", () => {
             <CossAutocompletePopup>
               <CossAutocompleteEmpty>No tags found.</CossAutocompleteEmpty>
               <CossAutocompleteList>
-                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+                {(item: Item) => (
+                  <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>
+                )}
               </CossAutocompleteList>
               <CossAutocompleteStatus>+23 more (keep typing to narrow down)</CossAutocompleteStatus>
             </CossAutocompletePopup>
@@ -914,7 +923,9 @@ describe("autocomplete popup", () => {
             <CossAutocompletePopup>
               <CossAutocompleteStatus />
               <CossAutocompleteList>
-                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+                {(item: Item) => (
+                  <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>
+                )}
               </CossAutocompleteList>
             </CossAutocompletePopup>
           </CossAutocomplete>
@@ -949,10 +960,18 @@ describe("autocomplete popup", () => {
       reference: (
         <div className="flex h-[45rem] items-center px-96">
           <CossAutocomplete items={items} open>
-            <CossAutocompleteInput aria-label="Search" showClear showTrigger size={size} startAddon={<CossSearchIcon />} />
+            <CossAutocompleteInput
+              aria-label="Search"
+              showClear
+              showTrigger
+              size={size}
+              startAddon={<CossSearchIcon />}
+            />
             <CossAutocompletePopup>
               <CossAutocompleteList>
-                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+                {(item: Item) => (
+                  <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>
+                )}
               </CossAutocompleteList>
             </CossAutocompletePopup>
           </CossAutocomplete>
@@ -964,7 +983,12 @@ describe("autocomplete popup", () => {
           onEmit: ignore,
           view: (autocomplete) =>
             h.div.class("flex h-[45rem] items-center px-96").children(
-              AutocompleteInput(h, autocomplete, { showClear: true, showTrigger: true, size, startAddon: SearchIcon(h) }).attr(
+              AutocompleteInput(h, autocomplete, {
+                showClear: true,
+                showTrigger: true,
+                size,
+                startAddon: SearchIcon(h)
+              }).attr(
                 "aria-label",
                 "Search"
               ),
@@ -1027,7 +1051,7 @@ describe("autocomplete popup", () => {
   it("inline: the list without a popup", async () => {
     const result = await parity({
       reference: (
-<CossAutocomplete autoHighlight="always" inline items={items} open>
+        <CossAutocomplete autoHighlight="always" inline items={items} open>
           <div className="w-80 rounded-xl border">
             <CossAutocompleteInput aria-label="Search" />
             <CossAutocompleteList>
@@ -1067,7 +1091,9 @@ describe("autocomplete inside a styled ancestor", () => {
               Plain text
               <CossAutocompleteEmpty>No items found.</CossAutocompleteEmpty>
               <CossAutocompleteList>
-                {(item: Item) => <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>}
+                {(item: Item) => (
+                  <CossAutocompleteItem key={item.value} value={item}>{item.label}</CossAutocompleteItem>
+                )}
               </CossAutocompleteList>
               <CossAutocompleteStatus>3 shown</CossAutocompleteStatus>
             </CossAutocompletePopup>
@@ -1080,17 +1106,17 @@ describe("autocomplete inside a styled ancestor", () => {
           onEmit: ignore,
           view: (autocomplete) =>
             h.div.class(`flex h-[45rem] items-center px-96 ${styledAncestor}`).children(
-                AutocompleteInput(h, autocomplete).attr("aria-label", "Search items"),
-                AutocompletePopup(h, autocomplete).children(
-                  "Plain text",
-                  AutocompleteEmpty(h, autocomplete).children("No items found."),
-                  AutocompleteList(h, autocomplete, {
-                    children: autocomplete.items.map((item) =>
-                      AutocompleteItem(h, autocomplete, { value: item.value }).children(item.label)
-                    )
-                  }),
-                  AutocompleteStatus(h, autocomplete).children("3 shown")
-                )
+              AutocompleteInput(h, autocomplete).attr("aria-label", "Search items"),
+              AutocompletePopup(h, autocomplete).children(
+                "Plain text",
+                AutocompleteEmpty(h, autocomplete).children("No items found."),
+                AutocompleteList(h, autocomplete, {
+                  children: autocomplete.items.map((item) =>
+                    AutocompleteItem(h, autocomplete, { value: item.value }).children(item.label)
+                  )
+                }),
+                AutocompleteStatus(h, autocomplete).children("3 shown")
+              )
             )
         })
     })

@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Drawer, DrawerSnapPoint, RadioGroup } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { cdp, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   DrawerClose,
@@ -22,6 +16,12 @@ import {
   DrawerTitle,
   DrawerTrigger
 } from "#ui/drawer"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Drawer, DrawerSnapPoint, RadioGroup } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cdp, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -226,7 +226,11 @@ const centre = (element: Element): Point => {
 }
 
 /** A trusted mouse drag, one step a frame. The button is let go once what `during` expects holds. */
-const drag = async (from: Point, by: Point, options: { readonly steps?: number; readonly during?: () => void } = {}) => {
+const drag = async (
+  from: Point,
+  by: Point,
+  options: { readonly steps?: number; readonly during?: () => void } = {}
+) => {
   const box = (window.frameElement as HTMLElement).getBoundingClientRect()
   const scale = box.width / window.innerWidth
   const send = (type: "mouseMoved" | "mousePressed" | "mouseReleased", x: number, y: number, buttons: number) =>
@@ -337,79 +341,85 @@ describe("drawer", () => {
     expect(popup()!.getBoundingClientRect().bottom).toBe(window.innerHeight)
   })
 
-  it.each(["bottom", "top", "left", "right"])("slides in from the %s and out, and is removed once it is out", async (position) => {
-    mounted = await mount(Settings, { position }, { motion: true })
-    const horizontal = position === "left" || position === "right"
-    const outward = position === "bottom" || position === "right" ? 1 : -1
-    const place = () => popup()!.getBoundingClientRect()[horizontal ? "x" : "y"]
-    // Where the popup and the backdrop's opacity are half way through the transition that a style change just started.
-    const halfway = () => {
-      const running = [popup()!, slot("drawer-backdrop")!].map((element, index) =>
-        element.getAnimations().find((animation) =>
-          animation instanceof CSSTransition && animation.transitionProperty === (index === 0 ? "transform" : "opacity")
+  it.each(["bottom", "top", "left", "right"])(
+    "slides in from the %s and out, and is removed once it is out",
+    async (position) => {
+      mounted = await mount(Settings, { position }, { motion: true })
+      const horizontal = position === "left" || position === "right"
+      const outward = position === "bottom" || position === "right" ? 1 : -1
+      const place = () => popup()!.getBoundingClientRect()[horizontal ? "x" : "y"]
+      // Where the popup and the backdrop's opacity are half way through the transition that a style change just started.
+      const halfway = () => {
+        const running = [popup()!, slot("drawer-backdrop")!].map((element, index) =>
+          element.getAnimations().find((animation) =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === (index === 0 ? "transform" : "opacity")
+          )
         )
-      )
-      if (running.some((animation) => animation === undefined)) return undefined
-      for (const animation of running) {
-        animation!.pause()
-        animation!.currentTime = Number(animation!.effect!.getComputedTiming().duration) / 2
-      }
-      const middle = { place: place(), opacity: Number(getComputedStyle(slot("drawer-backdrop")!).opacity) }
-      for (const animation of running) {
-        animation!.currentTime = 0
-        animation!.play()
-      }
-      return middle
-    }
-    // Runs as each change lands, before it is painted, so a slow frame hides nothing.
-    let start: { readonly place: number; readonly backdrop: boolean } | undefined
-    let entering: ReturnType<typeof halfway>
-    let leaving: ReturnType<typeof halfway>
-    let ending: { readonly backdrop: boolean; readonly closed: boolean; readonly durations: ReadonlyArray<string> } | undefined
-    const observer = new MutationObserver(() => {
-      const element = popup()
-      const backdrop = slot("drawer-backdrop")
-      if (element === null || backdrop === null) return
-      if (element.hasAttribute("data-starting-style")) {
-        start ??= { place: place(), backdrop: backdrop.hasAttribute("data-starting-style") }
-      } else if (element.hasAttribute("data-ending-style")) {
-        ending ??= {
-          backdrop: backdrop.hasAttribute("data-ending-style"),
-          closed: element.hasAttribute("data-closed"),
-          durations: [element, backdrop].map((layer) => getComputedStyle(layer).transitionDuration)
+        if (running.some((animation) => animation === undefined)) return undefined
+        for (const animation of running) {
+          animation!.pause()
+          animation!.currentTime = Number(animation!.effect!.getComputedTiming().duration) / 2
         }
-        leaving ??= halfway()
-      } else entering ??= halfway()
-    })
-    observer.observe(document.body, { subtree: true, childList: true, attributes: true })
-    try {
-      await open()
-      expect(popup()!.hasAttribute("data-open")).toBe(true)
-      const rest = place()
-      const size = popup()!.getBoundingClientRect()[horizontal ? "width" : "height"]
-      const away = (at: number) => (at - rest) * outward
-      // It came in from past its edge, through the places between, as the backdrop faded in.
-      expect(start!.backdrop).toBe(true)
-      expect(away(start!.place)).toBeCloseTo(size, 0)
-      expect(away(entering!.place)).toBeGreaterThan(0)
-      expect(away(entering!.place)).toBeLessThan(size)
-      expect(entering!.opacity).toBeGreaterThan(0)
-      expect(entering!.opacity).toBeLessThan(1)
+        const middle = { place: place(), opacity: Number(getComputedStyle(slot("drawer-backdrop")!).opacity) }
+        for (const animation of running) {
+          animation!.currentTime = 0
+          animation!.play()
+        }
+        return middle
+      }
+      // Runs as each change lands, before it is painted, so a slow frame hides nothing.
+      let start: { readonly place: number; readonly backdrop: boolean } | undefined
+      let entering: ReturnType<typeof halfway>
+      let leaving: ReturnType<typeof halfway>
+      let ending:
+        | { readonly backdrop: boolean; readonly closed: boolean; readonly durations: ReadonlyArray<string> }
+        | undefined
+      const observer = new MutationObserver(() => {
+        const element = popup()
+        const backdrop = slot("drawer-backdrop")
+        if (element === null || backdrop === null) return
+        if (element.hasAttribute("data-starting-style")) {
+          start ??= { place: place(), backdrop: backdrop.hasAttribute("data-starting-style") }
+        } else if (element.hasAttribute("data-ending-style")) {
+          ending ??= {
+            backdrop: backdrop.hasAttribute("data-ending-style"),
+            closed: element.hasAttribute("data-closed"),
+            durations: [element, backdrop].map((layer) => getComputedStyle(layer).transitionDuration)
+          }
+          leaving ??= halfway()
+        } else entering ??= halfway()
+      })
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true })
+      try {
+        await open()
+        expect(popup()!.hasAttribute("data-open")).toBe(true)
+        const rest = place()
+        const size = popup()!.getBoundingClientRect()[horizontal ? "width" : "height"]
+        const away = (at: number) => (at - rest) * outward
+        // It came in from past its edge, through the places between, as the backdrop faded in.
+        expect(start!.backdrop).toBe(true)
+        expect(away(start!.place)).toBeCloseTo(size, 0)
+        expect(away(entering!.place)).toBeGreaterThan(0)
+        expect(away(entering!.place)).toBeLessThan(size)
+        expect(entering!.opacity).toBeGreaterThan(0)
+        expect(entering!.opacity).toBeLessThan(1)
 
-      await userEvent.keyboard("{Escape}")
-      await closed()
-      expect(ending).toMatchObject({ backdrop: true, closed: true })
-      // 400ms at the default swipe strength, on both: the backdrop reads the strength too.
-      expect(ending!.durations[0]!.split(", ")).toContain("0.4s")
-      expect(ending!.durations[1]).toBe("0.4s")
-      expect(away(leaving!.place)).toBeGreaterThan(0)
-      expect(away(leaving!.place)).toBeLessThan(size)
-      expect(leaving!.opacity).toBeGreaterThan(0)
-      expect(leaving!.opacity).toBeLessThan(1)
-    } finally {
-      observer.disconnect()
+        await userEvent.keyboard("{Escape}")
+        await closed()
+        expect(ending).toMatchObject({ backdrop: true, closed: true })
+        // 400ms at the default swipe strength, on both: the backdrop reads the strength too.
+        expect(ending!.durations[0]!.split(", ")).toContain("0.4s")
+        expect(ending!.durations[1]).toBe("0.4s")
+        expect(away(leaving!.place)).toBeGreaterThan(0)
+        expect(away(leaving!.place)).toBeLessThan(size)
+        expect(leaving!.opacity).toBeGreaterThan(0)
+        expect(leaving!.opacity).toBeLessThan(1)
+      } finally {
+        observer.disconnect()
+      }
     }
-  })
+  )
 
   it("is swiped away, with the backdrop following, and slides back from a short swipe", async () => {
     mounted = await mount(Settings, { position: "bottom" })
@@ -571,8 +581,7 @@ describe("drawer", () => {
     expect(openingHeights.some(between)).toBe(true)
     expect(below.hasAttribute("data-nested-drawer-open")).toBe(true)
     expect(slot("drawer-menu-trigger")!.getAttribute("aria-expanded")).toBe("true")
-    const settled = () =>
-      until(() => expect([above, below].flatMap((element) => element.getAnimations())).toEqual([]))
+    const settled = () => until(() => expect([above, below].flatMap((element) => element.getAnimations())).toEqual([]))
     await until(() => expect(new DOMMatrix(getComputedStyle(below).transform).a).toBeCloseTo(0.95, 3))
     await settled()
     expect(document.querySelectorAll("[data-slot=drawer-backdrop]").length).toBe(1)

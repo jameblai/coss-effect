@@ -1,6 +1,3 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { ButtonElement, Tabs } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import type { ButtonLinkElement } from "#ui/button"
@@ -10,6 +7,9 @@ import {
   segmentedControlItemSizeClassNames,
   type SegmentedControlSize
 } from "#ui/segmented-control"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { ButtonElement, Tabs } from "effect/ui/kit"
 
 /** What a kit `Tabs`'s `view` closure receives. */
 export type TabsParts = Component.Headless.Parts<typeof Tabs>

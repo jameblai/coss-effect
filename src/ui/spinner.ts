@@ -1,6 +1,6 @@
-import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 import { LoaderCircleIcon } from "#lib/icons"
+import type { Html } from "effect/ui/html"
 
 /** A spinning loader icon, announced as "Loading". Size it with a class: `Spinner(h, { class: "size-5" })`. */
 export const Spinner = <Msg>(h: Html.H<Msg>, options: { readonly class?: string | undefined } = {}) =>

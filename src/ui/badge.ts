@@ -1,5 +1,5 @@
-import type { Html } from "effect/ui/html"
 import { type Styleable, styled } from "#lib/element"
+import type { Html } from "effect/ui/html"
 
 // A popup drawn in the badge stands inside it, as a `[popover]`: its icons are not the badge's.
 const base =

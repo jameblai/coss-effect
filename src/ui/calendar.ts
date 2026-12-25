@@ -1,10 +1,10 @@
+import { cn } from "#lib/cn"
+import { styled } from "#lib/element"
+import { ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon } from "#lib/icons"
 import { DateTime } from "effect"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Calendar, CalendarProps, RangeCalendar } from "effect/ui/kit"
-import { cn } from "#lib/cn"
-import { styled } from "#lib/element"
-import { ChevronLeftIcon, ChevronRightIcon, ChevronsUpDownIcon } from "#lib/icons"
 
 /**
  * What the `view` closure of a kit `Calendar`, `RangeCalendar` or `DatePicker`
@@ -287,7 +287,10 @@ export const CalendarRoot = <
   const { months } = calendar
   const weekdays = weekdayLabels(calendar.weekdays)
   const weekdayClass = cn("size-(--cell-size) p-0 text-xs font-medium text-muted-foreground/72", classNames.weekday)
-  const weekNumberClass = cn("size-(--cell-size) p-0 text-xs font-medium text-muted-foreground/72", classNames.week_number)
+  const weekNumberClass = cn(
+    "size-(--cell-size) p-0 text-xs font-medium text-muted-foreground/72",
+    classNames.week_number
+  )
   const cellClass = cn(
     "size-(--cell-size) text-sm py-px",
     "has-data-outside-month:text-muted-foreground",

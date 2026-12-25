@@ -1,20 +1,29 @@
+import { cn } from "#lib/cn"
+import { EllipsisIcon, PlusIcon } from "#lib/icons"
+import { Button, buttonVariants } from "#ui/button"
+import { comboboxDefaults, ComboboxPopup, ComboboxTrigger } from "#ui/combobox"
+import { DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
+import {
+  ButtonGroup,
+  ButtonGroupSeparator,
+  ButtonGroupText,
+  Group,
+  GroupSeparator,
+  GroupText,
+  groupVariants
+} from "#ui/group"
+import { Input } from "#ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
+import { Label } from "#ui/label"
+import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
+import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
+import { popoverDefaults, PopoverPopup, PopoverTitle, PopoverTrigger } from "#ui/popover"
+import { previewCardDefaults, PreviewCardPopup, PreviewCardTrigger } from "#ui/preview-card"
+import { ScrollArea } from "#ui/scroll-area"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
+import { Toggle } from "#ui/toggle"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Button as CossButton, buttonVariants as cossButtonVariants } from "@coss/ui/components/button"
-import {
-  ButtonGroup as CossButtonGroup,
-  ButtonGroupSeparator as CossButtonGroupSeparator,
-  ButtonGroupText as CossButtonGroupText,
-  Group as CossGroup,
-  GroupSeparator as CossGroupSeparator,
-  GroupText as CossGroupText,
-  groupVariants as cossGroupVariants
-} from "@coss/ui/components/group"
-import { Input as CossInput } from "@coss/ui/components/input"
-import { Label as CossLabel } from "@coss/ui/components/label"
-import {
-  InputGroup as CossInputGroup,
-  InputGroupAddon as CossInputGroupAddon,
-  InputGroupInput as CossInputGroupInput
-} from "@coss/ui/components/input-group"
 import {
   Combobox as CossCombobox,
   ComboboxPopup as CossComboboxPopup,
@@ -26,6 +35,22 @@ import {
   DialogTitle as CossDialogTitle,
   DialogTrigger as CossDialogTrigger
 } from "@coss/ui/components/dialog"
+import {
+  ButtonGroup as CossButtonGroup,
+  ButtonGroupSeparator as CossButtonGroupSeparator,
+  ButtonGroupText as CossButtonGroupText,
+  Group as CossGroup,
+  GroupSeparator as CossGroupSeparator,
+  GroupText as CossGroupText,
+  groupVariants as cossGroupVariants
+} from "@coss/ui/components/group"
+import { Input as CossInput } from "@coss/ui/components/input"
+import {
+  InputGroup as CossInputGroup,
+  InputGroupAddon as CossInputGroupAddon,
+  InputGroupInput as CossInputGroupInput
+} from "@coss/ui/components/input-group"
+import { Label as CossLabel } from "@coss/ui/components/label"
 import {
   Menu as CossMenu,
   MenuItem as CossMenuItem,
@@ -65,36 +90,11 @@ import {
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import { Combobox, Dialog, Menu, NumberField, Popover, PreviewCard, Select, Tooltip } from "effect/ui/kit"
+import { EllipsisIcon as LucideEllipsis, PlusIcon as LucidePlus } from "lucide-react"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { comboboxDefaults, ComboboxPopup, ComboboxTrigger } from "#ui/combobox"
-import { DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
-import { EllipsisIcon, PlusIcon } from "#lib/icons"
-import { InputGroup, InputGroupAddon, InputGroupInput } from "#ui/input-group"
-import { Label } from "#ui/label"
-import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
-import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
-import { popoverDefaults, PopoverPopup, PopoverTitle, PopoverTrigger } from "#ui/popover"
-import { previewCardDefaults, PreviewCardPopup, PreviewCardTrigger } from "#ui/preview-card"
-import { ScrollArea } from "#ui/scroll-area"
-import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
-import { Button, buttonVariants } from "#ui/button"
-import {
-  ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
-  Group,
-  GroupSeparator,
-  GroupText,
-  groupVariants
-} from "#ui/group"
-import { Input } from "#ui/input"
-import { Toggle } from "#ui/toggle"
 import { parity, type ParityOptions, type ParityResult } from "../support/parity.tsx"
-import { EllipsisIcon as LucideEllipsis, PlusIcon as LucidePlus } from "lucide-react"
-import { cn } from "#lib/cn"
 
 describe("group", () => {
   it("p-group-1: outline buttons joined by separators", async () => {
@@ -332,10 +332,11 @@ describe("group", () => {
         Group(h).children(
           GroupText(h).children("https://"),
           GroupSeparator(h),
-          GroupText(h, { class: cn(buttonVariants({ size: "sm", variant: "outline" }), "pointer-events-none") }).children(
-            PlusIcon(h),
-            "Member"
-          )
+          GroupText(h, { class: cn(buttonVariants({ size: "sm", variant: "outline" }), "pointer-events-none") })
+            .children(
+              PlusIcon(h),
+              "Member"
+            )
         )
     })
     expect(result.pixels).toEqual([])
@@ -465,7 +466,13 @@ describe("a group with a menu at its end", () => {
     { name: "p-group-3: small", button: "sm", icon: "icon-sm", variant: "outline" },
     { name: "p-group-4: large", button: "lg", icon: "icon-lg", variant: "outline" },
     { name: "p-group-5: a disabled button", button: "default", icon: "icon", variant: "outline", disabled: true },
-    { name: "p-group-6: default buttons", button: "default", icon: "icon", variant: "default", separator: "bg-primary/72" }
+    {
+      name: "p-group-6: default buttons",
+      button: "default",
+      icon: "icon",
+      variant: "default",
+      separator: "bg-primary/72"
+    }
   ] as const
   for (const c of cases) {
     for (const open of [false, true]) {
@@ -567,7 +574,8 @@ describe("a group with a tooltip or a popover", () => {
       })
       expect(result.pixels).toEqual([])
       // The kit's tooltip doesn't size its popup by variables, nor resize it between two triggers.
-      if (open) expect(inOrder(result)).toMatchInlineSnapshot(`
+      if (open) {
+        expect(inOrder(result)).toMatchInlineSnapshot(`
         [
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
@@ -577,7 +585,7 @@ describe("a group with a tooltip or a popover", () => {
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         ]
       `)
-      else expect(result.rendered).toEqual([])
+      } else expect(result.rendered).toEqual([])
     })
 
     it(`p-group-11: a button and a popover, ${state}`, async () => {
@@ -616,7 +624,8 @@ describe("a group with a tooltip or a popover", () => {
       })
       expect(result.pixels).toEqual([])
       // The kit writes the place as `inset` in the top layer, and the offset as padding of the positioner.
-      if (open) expect(inOrder(result)).toMatchInlineSnapshot(`
+      if (open) {
+        expect(inOrder(result)).toMatchInlineSnapshot(`
         [
           "div[2] > popover-positioner: bottom, inset-block-end "530px" is "-270px"",
           "div[2] > popover-positioner: box 426,212 256×58 is 426,208 256×62",
@@ -627,7 +636,7 @@ describe("a group with a tooltip or a popover", () => {
           "div[2] > popover-positioner: perspective-origin, transform-origin "128px 29px" is "128px 31px"",
         ]
       `)
-      else expect(result.rendered).toEqual([])
+      } else expect(result.rendered).toEqual([])
     })
 
     it(`p-group-12: nested groups, a tooltip in an input group, ${state}`, async () => {
@@ -659,30 +668,34 @@ describe("a group with a tooltip or a popover", () => {
             props: { ...tooltipDefaults, open },
             onEmit: ignore,
             view: (tooltip) =>
-              Group(h, { class: "[--radius-lg:9999px] [--radius:9999rem]" }).attr("aria-label", "Message composer").children(
-                Group(h).attr("aria-label", "Attachments").children(
-                  Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Attach file").children(PlusIcon(h))
-                ),
-                Group(h).attr("aria-label", "Message input").children(
-                  InputGroup(h).children(
-                    InputGroupInput(h).attrs({ id: "message", placeholder: "Send a message" }),
-                    InputGroupAddon(h, { align: "inline-end" }).children(
-                      Button(h, { element: TooltipTrigger(h, tooltip), size: "icon-xs", variant: "ghost" })
-                        .attr("aria-label", "Voice Mode")
-                        .children(PlusIcon(h)),
-                      // Drawn inside the group, where the theme's radius is the group's own.
-                      TooltipPopup(h, tooltip, { class: "[--radius:0.625rem]" }).children("Voice Mode")
+              Group(h, { class: "[--radius-lg:9999px] [--radius:9999rem]" }).attr("aria-label", "Message composer")
+                .children(
+                  Group(h).attr("aria-label", "Attachments").children(
+                    Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Attach file").children(
+                      PlusIcon(h)
+                    )
+                  ),
+                  Group(h).attr("aria-label", "Message input").children(
+                    InputGroup(h).children(
+                      InputGroupInput(h).attrs({ id: "message", placeholder: "Send a message" }),
+                      InputGroupAddon(h, { align: "inline-end" }).children(
+                        Button(h, { element: TooltipTrigger(h, tooltip), size: "icon-xs", variant: "ghost" })
+                          .attr("aria-label", "Voice Mode")
+                          .children(PlusIcon(h)),
+                        // Drawn inside the group, where the theme's radius is the group's own.
+                        TooltipPopup(h, tooltip, { class: "[--radius:0.625rem]" }).children("Voice Mode")
+                      )
                     )
                   )
                 )
-              )
           }),
         interact: expectShown("tooltip", open)
       })
       expect(result.pixels).toEqual([])
       // The kit's tooltip doesn't size its popup by variables, nor resize it between two triggers.
       // `--radius-lg` is the group's: the tooltip's `rounded-md` doesn't read it.
-      if (open) expect(inOrder(result)).toMatchInlineSnapshot(`
+      if (open) {
+        expect(inOrder(result)).toMatchInlineSnapshot(`
         [
           "div[2] > tooltip-positioner > tooltip-popup: --popup-height, --popup-width "auto" is undefined",
           "div[2] > tooltip-positioner > tooltip-popup: --positioner-height "26px" is undefined",
@@ -693,14 +706,16 @@ describe("a group with a tooltip or a popover", () => {
           "div[2] > tooltip-positioner > tooltip-popup: transition-property "width, height, scale, opacity" is "scale, opacity"",
         ]
       `)
-      else expect(result.rendered).toEqual([])
+      } else expect(result.rendered).toEqual([])
     })
 
     it(`p-group-23: a combobox between two others, ${state}`, async () => {
       const result = await parityInRoom({
         reference: (
           <CossGroup>
-            <CossGroupText className={cn(cossButtonVariants({ size: "sm", variant: "outline" }), "pointer-events-none")}>
+            <CossGroupText
+              className={cn(cossButtonVariants({ size: "sm", variant: "outline" }), "pointer-events-none")}
+            >
               <LucidePlus />
               Member
             </CossGroupText>
@@ -717,7 +732,14 @@ describe("a group with a tooltip or a popover", () => {
         ),
         effect: (h) =>
           Combobox(h, {
-            props: { ...comboboxDefaults, inputInPopup: true, inputValue: "", items: [{ value: "alex", label: "Alex Chen" }], open, value: "" },
+            props: {
+              ...comboboxDefaults,
+              inputInPopup: true,
+              inputValue: "",
+              items: [{ value: "alex", label: "Alex Chen" }],
+              open,
+              value: ""
+            },
             onEmit: () => undefined,
             view: (combobox) =>
               Group(h).children(
@@ -725,10 +747,14 @@ describe("a group with a tooltip or a popover", () => {
                   class: cn(buttonVariants({ size: "sm", variant: "outline" }), "pointer-events-none")
                 }).children(PlusIcon(h), "Member"),
                 GroupSeparator(h),
-                Button(h, { element: ComboboxTrigger(h, combobox), size: "sm", variant: "outline" }).children("Alex Chen"),
+                Button(h, { element: ComboboxTrigger(h, combobox), size: "sm", variant: "outline" }).children(
+                  "Alex Chen"
+                ),
                 ComboboxPopup(h, combobox).children("Members"),
                 GroupSeparator(h),
-                Button(h, { size: "icon-sm", variant: "outline" }).attr("aria-label", "Remove filter").children(PlusIcon(h))
+                Button(h, { size: "icon-sm", variant: "outline" }).attr("aria-label", "Remove filter").children(
+                  PlusIcon(h)
+                )
               )
           }),
         interact: expectShown("combobox", open)
@@ -748,60 +774,61 @@ const letters = [{ label: "T", value: "t" }]
 
 const cossTrigger = <CossButton aria-label="T" size="icon" variant="outline" />
 
-const cossPopup = (kind: Kind, open: boolean): ReactNode => ({
-  combobox: (
-    <CossCombobox items={["Popup"]} key="T" open={open}>
-      <CossComboboxTrigger render={cossTrigger}>T</CossComboboxTrigger>
-      <CossComboboxPopup aria-label="Letters">Popup</CossComboboxPopup>
-    </CossCombobox>
-  ),
-  dialog: (
-    <CossDialog key="T" open={open}>
-      <CossDialogTrigger render={cossTrigger}>T</CossDialogTrigger>
-      <CossDialogPopup showCloseButton={false}>
-        <CossDialogTitle>Popup</CossDialogTitle>
-      </CossDialogPopup>
-    </CossDialog>
-  ),
-  menu: (
-    <CossMenu key="T" open={open}>
-      <CossMenuTrigger render={cossTrigger}>T</CossMenuTrigger>
-      <CossMenuPopup>
-        <CossMenuItem>Popup</CossMenuItem>
-      </CossMenuPopup>
-    </CossMenu>
-  ),
-  popover: (
-    <CossPopover key="T" open={open}>
-      <CossPopoverTrigger render={cossTrigger}>T</CossPopoverTrigger>
-      <CossPopoverPopup>Popup</CossPopoverPopup>
-    </CossPopover>
-  ),
-  "preview-card": (
-    <CossPreviewCard key="T" open={open}>
-      <CossPreviewCardTrigger render={<CossButton render={<a href="#t" />} size="icon" variant="outline" />}>
-        T
-      </CossPreviewCardTrigger>
-      <CossPreviewCardPopup>Popup</CossPreviewCardPopup>
-    </CossPreviewCard>
-  ),
-  select: (
-    <CossSelect defaultValue="t" items={letters} key="T" open={open}>
-      <CossSelectTrigger aria-label="T" className={selectWidth}>
-        <CossSelectValue />
-      </CossSelectTrigger>
-      <CossSelectPopup>
-        <CossSelectItem value="t">T</CossSelectItem>
-      </CossSelectPopup>
-    </CossSelect>
-  ),
-  tooltip: (
-    <CossTooltip key="T" open={open}>
-      <CossTooltipTrigger render={cossTrigger}>T</CossTooltipTrigger>
-      <CossTooltipPopup>Popup</CossTooltipPopup>
-    </CossTooltip>
-  )
-})[kind]
+const cossPopup = (kind: Kind, open: boolean): ReactNode =>
+  ({
+    combobox: (
+      <CossCombobox items={["Popup"]} key="T" open={open}>
+        <CossComboboxTrigger render={cossTrigger}>T</CossComboboxTrigger>
+        <CossComboboxPopup aria-label="Letters">Popup</CossComboboxPopup>
+      </CossCombobox>
+    ),
+    dialog: (
+      <CossDialog key="T" open={open}>
+        <CossDialogTrigger render={cossTrigger}>T</CossDialogTrigger>
+        <CossDialogPopup showCloseButton={false}>
+          <CossDialogTitle>Popup</CossDialogTitle>
+        </CossDialogPopup>
+      </CossDialog>
+    ),
+    menu: (
+      <CossMenu key="T" open={open}>
+        <CossMenuTrigger render={cossTrigger}>T</CossMenuTrigger>
+        <CossMenuPopup>
+          <CossMenuItem>Popup</CossMenuItem>
+        </CossMenuPopup>
+      </CossMenu>
+    ),
+    popover: (
+      <CossPopover key="T" open={open}>
+        <CossPopoverTrigger render={cossTrigger}>T</CossPopoverTrigger>
+        <CossPopoverPopup>Popup</CossPopoverPopup>
+      </CossPopover>
+    ),
+    "preview-card": (
+      <CossPreviewCard key="T" open={open}>
+        <CossPreviewCardTrigger render={<CossButton render={<a href="#t" />} size="icon" variant="outline" />}>
+          T
+        </CossPreviewCardTrigger>
+        <CossPreviewCardPopup>Popup</CossPreviewCardPopup>
+      </CossPreviewCard>
+    ),
+    select: (
+      <CossSelect defaultValue="t" items={letters} key="T" open={open}>
+        <CossSelectTrigger aria-label="T" className={selectWidth}>
+          <CossSelectValue />
+        </CossSelectTrigger>
+        <CossSelectPopup>
+          <CossSelectItem value="t">T</CossSelectItem>
+        </CossSelectPopup>
+      </CossSelect>
+    ),
+    tooltip: (
+      <CossTooltip key="T" open={open}>
+        <CossTooltipTrigger render={cossTrigger}>T</CossTooltipTrigger>
+        <CossTooltipPopup>Popup</CossTooltipPopup>
+      </CossTooltip>
+    )
+  })[kind]
 
 type Drawn = View.Content<never, any> | undefined
 
@@ -809,10 +836,19 @@ const iconButton = (h: H, element: ReturnType<H["button"]["attr"]>) =>
   Button(h, { element, size: "icon", variant: "outline" }).attr("aria-label", "T").children("T")
 
 /** Draws one kind of popup around the group it is in: `draw` gets its trigger and its popup. */
-const withPopup: Readonly<Record<Kind, (h: H, open: boolean, draw: (trigger: Drawn, popup: Drawn) => Drawn) => unknown>> = {
+const withPopup: Readonly<
+  Record<Kind, (h: H, open: boolean, draw: (trigger: Drawn, popup: Drawn) => Drawn) => unknown>
+> = {
   combobox: (h, open, draw) =>
     Combobox(h, {
-      props: { ...comboboxDefaults, inputInPopup: true, inputValue: "", items: [{ value: "t", label: "Popup" }], open, value: "" },
+      props: {
+        ...comboboxDefaults,
+        inputInPopup: true,
+        inputValue: "",
+        items: [{ value: "t", label: "Popup" }],
+        open,
+        value: ""
+      },
       onEmit: () => undefined,
       view: (combobox) =>
         draw(iconButton(h, ComboboxTrigger(h, combobox)), ComboboxPopup(h, combobox).children("Popup")) as never
@@ -983,7 +1019,11 @@ describe("a group with a popup of any kind", () => {
       const result = await parityInRoom({
         reference: <CossGroup orientation="vertical">{cossPopup("tooltip", open)}</CossGroup>,
         effect: (h) =>
-          withPopup.tooltip(h, open, (trigger, popup) => Group(h, { orientation: "vertical" }).children(trigger, popup)),
+          withPopup.tooltip(
+            h,
+            open,
+            (trigger, popup) => Group(h, { orientation: "vertical" }).children(trigger, popup)
+          ),
         interact: expectShown("tooltip", open)
       })
       expect(result.pixels).toEqual([])
@@ -1347,22 +1387,26 @@ describe("a group with a select", () => {
           </CossGroup>
         ),
         effect: (h) =>
-          withSelect(h, protocols, (protocol) =>
-            withSelect(h, domains, (domain) =>
-              Group(h).attr("aria-label", "URL search").children(
-                protocol,
-                GroupSeparator(h),
-                Input(h, { class: "flex-1" }).attrs({
-                  "aria-label": "URL",
-                  id: "search",
-                  type: "text",
-                  value: "coss.com"
-                }),
-                GroupSeparator(h),
-                domain,
-                GroupSeparator(h),
-                Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Search").children(PlusIcon(h))
-              ))),
+          withSelect(
+            h,
+            protocols,
+            (protocol) =>
+              withSelect(h, domains, (domain) =>
+                Group(h).attr("aria-label", "URL search").children(
+                  protocol,
+                  GroupSeparator(h),
+                  Input(h, { class: "flex-1" }).attrs({
+                    "aria-label": "URL",
+                    id: "search",
+                    type: "text",
+                    value: "coss.com"
+                  }),
+                  GroupSeparator(h),
+                  domain,
+                  GroupSeparator(h),
+                  Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Search").children(PlusIcon(h))
+                ))
+          ),
         interact: focusOn(focus),
         scope: scopeOf(focus)
       })
@@ -1378,7 +1422,12 @@ const cossNumberField = (label: string, placeholder: string) => (
   </CossNumberField>
 )
 
-const numberField = (h: H, label: string, placeholder: string, draw: (field: View.Content<never, any>) => View.Content<never, any>) =>
+const numberField = (
+  h: H,
+  label: string,
+  placeholder: string,
+  draw: (field: View.Content<never, any>) => View.Content<never, any>
+) =>
   NumberField(h, {
     key: label,
     props: { value: null },
@@ -1411,14 +1460,18 @@ describe("a group with a number field", () => {
           </CossGroup>
         ),
         effect: (h) =>
-          withSelect(h, currency, (select) =>
-            numberField(h, "Enter the amount", "10", (amount) =>
-              Group(h).attr("aria-label", "Payment amount").children(
-                Group(h).attr("aria-label", "Amount input").children(select, GroupSeparator(h), amount),
-                Group(h).attr("aria-label", "Submit").children(
-                  Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Send").children(PlusIcon(h))
-                )
-              ))),
+          withSelect(
+            h,
+            currency,
+            (select) =>
+              numberField(h, "Enter the amount", "10", (amount) =>
+                Group(h).attr("aria-label", "Payment amount").children(
+                  Group(h).attr("aria-label", "Amount input").children(select, GroupSeparator(h), amount),
+                  Group(h).attr("aria-label", "Submit").children(
+                    Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Send").children(PlusIcon(h))
+                  )
+                ))
+          ),
         interact: focusOn(focus),
         scope: scopeOf(focus)
       })
@@ -1438,9 +1491,14 @@ describe("a group with a number field", () => {
           </CossGroup>
         ),
         effect: (h) =>
-          numberField(h, "Min value", "From", (min) =>
-            numberField(h, "Max value", "To", (max) =>
-              Group(h).attr("aria-label", "Range input").children(min, GroupSeparator(h), max))),
+          numberField(
+            h,
+            "Min value",
+            "From",
+            (min) =>
+              numberField(h, "Max value", "To", (max) =>
+                Group(h).attr("aria-label", "Range input").children(min, GroupSeparator(h), max))
+          ),
         interact: focusOn(`[aria-label='${focus}']`)
       })
       expect(result.pixels).toEqual([])
@@ -1460,13 +1518,18 @@ describe("a group with a number field", () => {
           </CossGroup>
         ),
         effect: (h) =>
-          numberField(h, "Min value", "From", (min) =>
-            numberField(h, "Max value", "To", (max) =>
-              Group(h, { orientation: "vertical" }).attr("aria-label", "Range input").children(
-                min,
-                GroupSeparator(h, { props: { orientation: "horizontal" } }),
-                max
-              )))
+          numberField(
+            h,
+            "Min value",
+            "From",
+            (min) =>
+              numberField(h, "Max value", "To", (max) =>
+                Group(h, { orientation: "vertical" }).attr("aria-label", "Range input").children(
+                  min,
+                  GroupSeparator(h, { props: { orientation: "horizontal" } }),
+                  max
+                ))
+          )
       })
       expect(result.pixels).toEqual([])
       expect(result.rendered).toEqual([])

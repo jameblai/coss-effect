@@ -1,11 +1,11 @@
+import { FieldError, FieldLegend, FieldRoot } from "#ui/field"
+import { OTPFieldInput, OTPFieldRoot, OTPFieldSeparator } from "#ui/otp-field"
 import { Redacted, Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Field, OTPField } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { FieldError, FieldLegend, FieldRoot } from "#ui/field"
-import { OTPFieldInput, OTPFieldRoot, OTPFieldSeparator } from "#ui/otp-field"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Code = Schema.Redacted(Schema.String)

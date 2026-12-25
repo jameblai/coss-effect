@@ -1,5 +1,5 @@
-import type { Html } from "effect/ui/html"
 import { type Styleable, styled } from "#lib/element"
+import type { Html } from "effect/ui/html"
 
 export interface CardOptions {
   readonly class?: string | undefined

@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs"
-import { fileURLToPath } from "node:url"
 import tailwindcss from "@tailwindcss/vite"
 import { playwright } from "@vitest/browser-playwright"
+import { readdirSync, readFileSync } from "node:fs"
+import { fileURLToPath } from "node:url"
 import { defineConfig } from "vitest/config"
 
 // Every package the reference components import, so Vite prebundles them (several are CommonJS underneath).
@@ -12,7 +12,9 @@ const referenceImports = Array.from(
       .filter((file) => /\.tsx?$/.test(file))
       .flatMap((file) =>
         Array.from(
-          readFileSync(`${referenceRoot}/${file}`, "utf8").matchAll(/from "((?:@base-ui|@daypicker|motion|lucide-react|class-variance-authority|clsx|tailwind-merge)[^"]*)"/g),
+          readFileSync(`${referenceRoot}/${file}`, "utf8").matchAll(
+            /from "((?:@base-ui|@daypicker|motion|lucide-react|class-variance-authority|clsx|tailwind-merge)[^"]*)"/g
+          ),
           (match) => match[1]!
         )
       )

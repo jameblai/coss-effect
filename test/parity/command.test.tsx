@@ -1,3 +1,30 @@
+import { ArrowDownIcon, CornerDownLeftIcon, Icon, SearchIcon } from "#lib/icons"
+import type { AutocompleteInputOptions } from "#ui/autocomplete"
+import { Button } from "#ui/button"
+import {
+  commandDefaults,
+  CommandDialogBackdrop,
+  type CommandDialogParts,
+  CommandDialogPopup,
+  CommandDialogPortal,
+  CommandDialogTrigger,
+  CommandDialogViewport,
+  CommandEmpty,
+  CommandFooter,
+  CommandGroup,
+  CommandGroupLabel,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandPanel,
+  type CommandParts,
+  CommandSeparator,
+  CommandShortcut
+} from "#ui/command"
+import { DialogPanel, DialogPopup } from "#ui/dialog"
+import { EmptyMedia } from "#ui/empty"
+import { Kbd, KbdGroup } from "#ui/kbd"
+import { ScrollArea } from "#ui/scroll-area"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Command as CossCommand,
@@ -42,33 +69,6 @@ import {
 import { type ComponentProps, Fragment, type ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { ArrowDownIcon, CornerDownLeftIcon, Icon, SearchIcon } from "#lib/icons"
-import type { AutocompleteInputOptions } from "#ui/autocomplete"
-import { Button } from "#ui/button"
-import {
-  commandDefaults,
-  CommandDialogBackdrop,
-  type CommandDialogParts,
-  CommandDialogPopup,
-  CommandDialogPortal,
-  CommandDialogTrigger,
-  CommandDialogViewport,
-  CommandEmpty,
-  CommandFooter,
-  CommandGroup,
-  CommandGroupLabel,
-  CommandInput,
-  CommandItem,
-  CommandList,
-  CommandPanel,
-  type CommandParts,
-  CommandSeparator,
-  CommandShortcut
-} from "#ui/command"
-import { DialogPanel, DialogPopup } from "#ui/dialog"
-import { EmptyMedia } from "#ui/empty"
-import { Kbd, KbdGroup } from "#ui/kbd"
-import { ScrollArea } from "#ui/scroll-area"
 import { parity } from "../support/parity.tsx"
 
 interface Item {
@@ -114,11 +114,11 @@ const kitItems = groupedItems.flatMap((group) =>
   group.items.map(({ label, value }) => ({ group: group.value, label, value }))
 )
 
-const ArrowUpIcon = <Msg,>(h: Html.H<Msg>) =>
+const ArrowUpIcon = (h: Html.H<never>) =>
   Icon(h, "arrow-up", [["path", { d: "m5 12 7-7 7 7" }], ["path", { d: "M12 19V5" }]])
-const ArrowLeftIcon = <Msg,>(h: Html.H<Msg>) =>
+const ArrowLeftIcon = (h: Html.H<never>) =>
   Icon(h, "arrow-left", [["path", { d: "m12 19-7-7 7-7" }], ["path", { d: "M19 12H5" }]])
-const SparklesIcon = <Msg,>(h: Html.H<Msg>) =>
+const SparklesIcon = (h: Html.H<never>) =>
   Icon(h, "sparkles", [
     ["path", {
       d: "M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
@@ -545,7 +545,10 @@ describe("command parts", () => {
   })
 
   it("input: another start addon", async () => {
-    const result = await inputCase({ startAddon: <CossCornerDownLeftIcon /> }, (h) => ({ startAddon: CornerDownLeftIcon(h) }))
+    const result = await inputCase(
+      { startAddon: <CossCornerDownLeftIcon /> },
+      (h) => ({ startAddon: CornerDownLeftIcon(h) })
+    )
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -723,7 +726,9 @@ describe("command dialog", () => {
   it("closed: the trigger alone", async () => {
     const result = await dialogCase(
       <CossCommandDialog>
-        <CossCommandDialogTrigger render={<CossButton variant="outline" />}>{cossTriggerLabel}</CossCommandDialogTrigger>
+        <CossCommandDialogTrigger render={<CossButton variant="outline" />}>
+          {cossTriggerLabel}
+        </CossCommandDialogTrigger>
         <CossCommandDialogPopup>Body</CossCommandDialogPopup>
       </CossCommandDialog>,
       (h, dialog) => [
@@ -751,7 +756,9 @@ describe("command dialog", () => {
   it("open: the trigger", async () => {
     const result = await dialogCase(
       <CossCommandDialog open>
-        <CossCommandDialogTrigger render={<CossButton variant="outline" />}>{cossTriggerLabel}</CossCommandDialogTrigger>
+        <CossCommandDialogTrigger render={<CossButton variant="outline" />}>
+          {cossTriggerLabel}
+        </CossCommandDialogTrigger>
         <CossCommandDialogPopup className="max-w-sm p-4">Body</CossCommandDialogPopup>
       </CossCommandDialog>,
       (h, dialog) => [

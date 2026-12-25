@@ -1,10 +1,10 @@
+import { Radio, RadioGroupRoot } from "#ui/radio-group"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { RadioGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Radio, RadioGroupRoot } from "#ui/radio-group"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const frameworks = [

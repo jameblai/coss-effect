@@ -1,7 +1,7 @@
+import { type Styleable, styled } from "#lib/element"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Field } from "effect/ui/kit"
-import { type Styleable, styled } from "#lib/element"
 
 /** What a kit `Field`'s `view` closure receives. */
 export type FieldParts = Component.Headless.Parts<typeof Field>

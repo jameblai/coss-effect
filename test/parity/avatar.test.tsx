@@ -1,3 +1,6 @@
+import { Icon } from "#lib/icons"
+import { AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, AvatarRoot } from "#ui/avatar"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import {
   Avatar as CossAvatar,
   AvatarFallback as CossAvatarFallback,
@@ -10,13 +13,10 @@ import {
   TooltipPopup as CossTooltipPopup,
   TooltipTrigger as CossTooltipTrigger
 } from "@coss/ui/components/tooltip"
-import { UserIcon } from "lucide-react"
 import type { Html } from "effect/ui/html"
 import { Avatar, Tooltip } from "effect/ui/kit"
+import { UserIcon } from "lucide-react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { Icon } from "#lib/icons"
-import { AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, AvatarRoot } from "#ui/avatar"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity, type ParityOptions, type ParityResult } from "../support/parity.tsx"
 
 // A picture that loads without the network: a 2×2 PNG.
@@ -40,7 +40,13 @@ const userNodes = [
 /** One effect avatar, keyed so several can share a view. */
 const effectAvatar = (
   h: Html.H<never>,
-  options: { readonly key?: string; readonly src?: string; readonly alt?: string; readonly class?: string; readonly fallback: string }
+  options: {
+    readonly key?: string
+    readonly src?: string
+    readonly alt?: string
+    readonly class?: string
+    readonly fallback: string
+  }
 ) =>
   Avatar(h, {
     key: options.key,
@@ -255,7 +261,9 @@ describe("avatar", () => {
       ),
       effect: (h) =>
         h.div.class("flex items-center gap-4").children(
-          radii.map((radius) => effectAvatar(h, { key: radius, src: photo, alt: "User", class: radius, fallback: "AV" }))
+          radii.map((radius) =>
+            effectAvatar(h, { key: radius, src: photo, alt: "User", class: radius, fallback: "AV" })
+          )
         )
     })
     expectPictures(result, 3)

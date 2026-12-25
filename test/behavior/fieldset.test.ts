@@ -1,12 +1,12 @@
+import { FieldLabel, FieldRoot } from "#ui/field"
+import { FieldsetLegend, FieldsetRoot } from "#ui/fieldset"
+import { Input } from "#ui/input"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Field, Fieldset } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { FieldLabel, FieldRoot } from "#ui/field"
-import { FieldsetLegend, FieldsetRoot } from "#ui/fieldset"
-import { Input } from "#ui/input"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({ ToggledLocked: {} })

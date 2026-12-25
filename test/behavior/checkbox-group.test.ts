@@ -1,11 +1,11 @@
+import { Checkbox } from "#ui/checkbox"
+import { CheckboxGroupRoot } from "#ui/checkbox-group"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CheckboxGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Checkbox } from "#ui/checkbox"
-import { CheckboxGroupRoot } from "#ui/checkbox-group"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const frameworks = [

@@ -1,32 +1,34 @@
-import type { Html } from "effect/ui/html"
-import { Input as KitInput, type InputElement, type InputProps } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
+import type { Html } from "effect/ui/html"
+import { Input as KitInput, type InputElement, type InputProps } from "effect/ui/kit"
 
 export type InputSize = "sm" | "default" | "lg" | number
 
-export type InputOptions<Msg, R = never> = {
-  /** `"sm"`, `"default"` or `"lg"`, or a number for the native `size` attribute. */
-  readonly size?: InputSize | undefined
-  /** Draws the input without its frame: no border, background or focus ring. */
-  readonly unstyled?: boolean | undefined
-  /** Classes for the frame around the input. */
-  readonly class?: string | undefined
-  /** The caller's `h.input`, to stack a part on it: `element: field.control(h.input)`. */
-  readonly element?: InputElement<Msg, R> | undefined
-} & (
-  | {
-    /**
-     * `value` and `disabled`, which counts here only: one chained on the
-     * result is dropped. Leave `props` out for an input that keeps what the
-     * user types.
-     */
-    readonly props: InputProps
-    /** The message an edit sends, from the value the user left in the field. */
-    readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<Msg> | undefined) | undefined
+export type InputOptions<Msg, R = never> =
+  & {
+    /** `"sm"`, `"default"` or `"lg"`, or a number for the native `size` attribute. */
+    readonly size?: InputSize | undefined
+    /** Draws the input without its frame: no border, background or focus ring. */
+    readonly unstyled?: boolean | undefined
+    /** Classes for the frame around the input. */
+    readonly class?: string | undefined
+    /** The caller's `h.input`, to stack a part on it: `element: field.control(h.input)`. */
+    readonly element?: InputElement<Msg, R> | undefined
   }
-  | { readonly props?: undefined; readonly onUpdate?: undefined }
-)
+  & (
+    | {
+      /**
+       * `value` and `disabled`, which counts here only: one chained on the
+       * result is dropped. Leave `props` out for an input that keeps what the
+       * user types.
+       */
+      readonly props: InputProps
+      /** The message an edit sends, from the value the user left in the field. */
+      readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<Msg> | undefined) | undefined
+    }
+    | { readonly props?: undefined; readonly onUpdate?: undefined }
+  )
 
 const frame =
   "relative inline-flex w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-autofill:bg-foreground/4 has-disabled:opacity-64 has-[:disabled,:focus-visible,[aria-invalid]]:shadow-none has-focus-visible:ring-[3px] sm:text-sm dark:bg-input/32 dark:has-autofill:bg-foreground/8 dark:has-aria-invalid:ring-destructive/24 dark:not-has-disabled:not-has-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"

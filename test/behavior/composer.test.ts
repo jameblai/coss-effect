@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Drawer } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { cdp, userEvent } from "vitest/browser"
 import { Icon } from "#lib/icons"
 import { Button } from "#ui/button"
 import {
@@ -25,7 +19,13 @@ import {
   getComposerText,
   useComposerFilter
 } from "#ui/composer"
-import { DrawerPopup, drawerDefaults } from "#ui/drawer"
+import { drawerDefaults, DrawerPopup } from "#ui/drawer"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Drawer } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { cdp, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 // Long enough for a machine that is busy with other tests.
@@ -228,8 +228,7 @@ const popup = () => $("[data-slot=composer-popup]")
 /** Whether the user sees the popup: one that is closing is out of sight before it is out of the page. */
 const popupShown = () => popup()?.checkVisibility({ visibilityProperty: true }) === true
 const send = () => $<HTMLButtonElement>("[data-slot=composer-submit]")!
-const items = () =>
-  Array.from(document.querySelectorAll("[data-slot=composer-item]")).map((item) => item.textContent)
+const items = () => Array.from(document.querySelectorAll("[data-slot=composer-item]")).map((item) => item.textContent)
 const highlighted = () => $("[data-slot=composer-item][data-highlighted]")?.textContent ?? null
 const log = () => ($("output")?.textContent ?? "").split("\n").filter((line) => line !== "")
 const edits = () => log().filter((line) => !line.startsWith("query"))
@@ -518,7 +517,8 @@ describe("composer", { timeout: 60_000 }, () => {
   it("tells a screen reader what the input is", async () => {
     await start()
     const aria = () => {
-      const { ariaAutoComplete, ariaDisabled, ariaHasPopup, ariaMultiLine, ariaPlaceholder, ariaReadOnly, role } = input()
+      const { ariaAutoComplete, ariaDisabled, ariaHasPopup, ariaMultiLine, ariaPlaceholder, ariaReadOnly, role } =
+        input()
       return { ariaAutoComplete, ariaDisabled, ariaHasPopup, ariaMultiLine, ariaPlaceholder, ariaReadOnly, role }
     }
     const textbox = { ariaMultiLine: "true", ariaPlaceholder: "Write a message…", role: "textbox" }
@@ -581,11 +581,13 @@ describe("composer", { timeout: 60_000 }, () => {
 
     it("stays closed inside times and URLs, and after a space", async () => {
       await start()
-      for (const [keys, text] of [
-        ["at 10:30", "at 10:30"],
-        [" https://thumbs", "at 10:30 https://thumbs"],
-        [" : th", "at 10:30 https://thumbs : th"]
-      ] as const) {
+      for (
+        const [keys, text] of [
+          ["at 10:30", "at 10:30"],
+          [" https://thumbs", "at 10:30 https://thumbs"],
+          [" : th", "at 10:30 https://thumbs : th"]
+        ] as const
+      ) {
         await type(keys)
         await until(() => expect(draft()).toBe(text))
         await mounted!.settle()
@@ -597,12 +599,14 @@ describe("composer", { timeout: 60_000 }, () => {
       await start()
       await type("nice :thu")
       await until(() => expect(highlighted()).toBe("👍 :thumbsup:"))
-      for (const [key, item] of [
-        ["{ArrowDown}", "👎 :thumbsdown:"],
-        ["{ArrowDown}", "👍 :thumbsup:"],
-        ["{ArrowUp}", "👎 :thumbsdown:"],
-        ["{ArrowUp}", "👍 :thumbsup:"]
-      ] as const) {
+      for (
+        const [key, item] of [
+          ["{ArrowDown}", "👎 :thumbsdown:"],
+          ["{ArrowDown}", "👍 :thumbsup:"],
+          ["{ArrowUp}", "👎 :thumbsdown:"],
+          ["{ArrowUp}", "👍 :thumbsup:"]
+        ] as const
+      ) {
         await userEvent.keyboard(key)
         await until(() => expect(highlighted()).toBe(item))
       }

@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Menu, NumberField, Select, Tooltip } from "effect/ui/kit"
-import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
 import { PlusIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { Group, GroupSeparator } from "#ui/group"
@@ -12,6 +6,12 @@ import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
 import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
 import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Menu, NumberField, Select, Tooltip } from "effect/ui/kit"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -324,7 +324,9 @@ describe("group", () => {
     await userEvent.keyboard("Milk")
     await expect.poll(() => input().value).toBe("Milk")
     await userEvent.click(button())
-    await expect.poll(() => Array.from(document.querySelectorAll(".item")).map((item) => item.textContent)).toEqual(["Milk"])
+    await expect.poll(() => Array.from(document.querySelectorAll(".item")).map((item) => item.textContent)).toEqual([
+      "Milk"
+    ])
     await expect.poll(() => getComputedStyle(separator()).backgroundColor).toBe(idle)
   })
 })

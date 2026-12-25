@@ -1,25 +1,17 @@
+import { Checkbox } from "#ui/checkbox"
+import { CheckboxGroupRoot } from "#ui/checkbox-group"
+import { comboboxDefaults, ComboboxInput, ComboboxItem, ComboboxList, ComboboxPopup } from "#ui/combobox"
+import { FieldDescription, FieldError, FieldItem, FieldLabel, FieldLegend, type FieldParts, FieldRoot } from "#ui/field"
+import { Input } from "#ui/input"
+import { InputGroup, InputGroupInput, InputGroupTextarea } from "#ui/input-group"
+import { Radio, RadioGroupRoot } from "#ui/radio-group"
+import { Textarea } from "#ui/textarea"
 import { Schema } from "effect"
 import { UiSchema, type View } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { CheckboxGroup, Combobox, Field, RadioGroup } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Checkbox } from "#ui/checkbox"
-import { CheckboxGroupRoot } from "#ui/checkbox-group"
-import { comboboxDefaults, ComboboxInput, ComboboxItem, ComboboxList, ComboboxPopup } from "#ui/combobox"
-import {
-  FieldDescription,
-  FieldError,
-  FieldItem,
-  FieldLabel,
-  FieldLegend,
-  type FieldParts,
-  FieldRoot
-} from "#ui/field"
-import { Input } from "#ui/input"
-import { InputGroup, InputGroupInput, InputGroupTextarea } from "#ui/input-group"
-import { Radio, RadioGroupRoot } from "#ui/radio-group"
-import { Textarea } from "#ui/textarea"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -209,10 +201,14 @@ const Lockable = Html.component({
       inField("input with a value", (field) => Input(h, { element: field.control(h.input), props: { value: "Ada" } })),
       inField("textarea", (field) => Textarea(h, { element: field.control(h.textarea) })),
       inField("unstyled", (field) => field.control(h.input)),
-      inField("grouped input", (field) =>
-        InputGroup(h).children(InputGroupInput(h, { element: field.control(h.input) }))),
-      inField("grouped textarea", (field) =>
-        InputGroup(h).children(InputGroupTextarea(h, { element: field.control(h.textarea) })))
+      inField(
+        "grouped input",
+        (field) => InputGroup(h).children(InputGroupInput(h, { element: field.control(h.input) }))
+      ),
+      inField(
+        "grouped textarea",
+        (field) => InputGroup(h).children(InputGroupTextarea(h, { element: field.control(h.textarea) }))
+      )
     )
   }
 })

@@ -1,10 +1,10 @@
+import { XIcon } from "#lib/icons"
+import { Badge } from "#ui/badge"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { XIcon } from "#lib/icons"
-import { Badge } from "#ui/badge"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -29,12 +29,17 @@ const Example = Html.component({
           "Removable",
           h.button
             .attrs({ "aria-label": "Remove badge", type: "button" })
-            .class("-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0")
+            .class(
+              "-my-px -ms-px -me-1.5 inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-[inherit] p-0"
+            )
             .on("click", Message.RemovedBadge())
             .children(XIcon(h))
         ),
       Badge(h, {
-        element: h.button.attrs({ type: "button", "aria-pressed": model.filtered ? "true" : "false" }).on("click", Message.ToggledFilter()),
+        element: h.button.attrs({ type: "button", "aria-pressed": model.filtered ? "true" : "false" }).on(
+          "click",
+          Message.ToggledFilter()
+        ),
         variant: model.filtered ? "default" : "outline"
       }).children("Filter")
     )

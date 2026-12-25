@@ -1,12 +1,19 @@
+import { XIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import {
+  PopoverClose,
+  popoverDefaults,
+  PopoverDescription,
+  PopoverPopup,
+  PopoverTitle,
+  PopoverTrigger
+} from "#ui/popover"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Popover } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { XIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { PopoverClose, PopoverDescription, PopoverPopup, PopoverTitle, PopoverTrigger, popoverDefaults } from "#ui/popover"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -155,7 +162,9 @@ const Steps = Html.component({
           .class(h.props.side === "top" || h.props.side === "bottom" ? "flex-row" : "flex-col")
           .children(
             steps.map(({ id }) =>
-              Button(h, { element: PopoverTrigger(h, popover, { element: h.button.id(id) }), class: "w-24" }).children(id)
+              Button(h, { element: PopoverTrigger(h, popover, { element: h.button.id(id) }), class: "w-24" }).children(
+                id
+              )
             ),
             PopoverPopup(h, popover)?.children(
               h.p.class("max-w-48").children(steps.find(({ id }) => id === popover.triggerId)?.text ?? "")
@@ -170,7 +179,8 @@ const until = <T>(check: () => T | Promise<T>) => vi.waitFor(check, { timeout: 8
 /** Lengthens the transitions, so that a machine that skips frames still draws some of them midway. The next mount removes it. */
 const slowMotion = () => {
   const style = document.createElement("style")
-  style.textContent = "[data-slot=popover-positioner], [data-slot=popover-popup], [data-slot=popover-viewport], [data-slot=popover-viewport] > * { transition-duration: 600ms !important }"
+  style.textContent =
+    "[data-slot=popover-positioner], [data-slot=popover-popup], [data-slot=popover-viewport], [data-slot=popover-viewport] > * { transition-duration: 600ms !important }"
   document.body.append(style)
 }
 
@@ -344,7 +354,11 @@ describe("popover", () => {
       const onRun = (event: TransitionEvent) => {
         const target = event.target as Element
         const name = target.getAttribute("data-slot") ??
-          (target.hasAttribute("data-previous") ? "previous" : target.hasAttribute("data-current") ? "current" : "other")
+          (target.hasAttribute("data-previous")
+            ? "previous"
+            : target.hasAttribute("data-current")
+            ? "current"
+            : "other")
         ran.add(`${name} ${event.propertyName}`)
       }
       const widths = new Set<number>()

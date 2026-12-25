@@ -1,3 +1,25 @@
+import { XIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import {
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPanel,
+  type DialogParts,
+  DialogPopup,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+  DialogViewport
+} from "#ui/dialog"
+import { FieldLabel, FieldRoot } from "#ui/field"
+import { FormRoot } from "#ui/form"
+import { Group, GroupSeparator } from "#ui/group"
+import { Input } from "#ui/input"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Dialog as CossDialog,
@@ -25,28 +47,6 @@ import { Dialog, DialogTrigger as KitDialogTrigger, Field, Form } from "effect/u
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { XIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import {
-  DialogBackdrop,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPanel,
-  type DialogParts,
-  DialogPopup,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
-  DialogViewport
-} from "#ui/dialog"
-import { FieldLabel, FieldRoot } from "#ui/field"
-import { FormRoot } from "#ui/form"
-import { Group, GroupSeparator } from "#ui/group"
-import { Input } from "#ui/input"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined }
@@ -214,7 +214,10 @@ const terms = (options: { readonly scrollFade?: boolean }) =>
             children: [
               h.div.class("flex flex-col gap-4 [&_strong]:font-semibold [&_strong]:text-foreground").children(
                 clauses.map(([title, text]) =>
-                  h.div.class("flex flex-col gap-1").children(h.p.children(h.strong.children(title)), h.p.children(text))
+                  h.div.class("flex flex-col gap-1").children(
+                    h.p.children(h.strong.children(title)),
+                    h.p.children(text)
+                  )
                 )
               )
             ]
@@ -543,8 +546,15 @@ describe("dialog", () => {
   // Each spaces its sections by its own, not by those of the ones around it or in it.
   for (
     const [name, levels] of [
-      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], ["header", "panel", "footer"]]],
-      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], ["header", "footer"]]],
+      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], [
+        "header",
+        "panel",
+        "footer"
+      ]]],
+      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], [
+        "header",
+        "footer"
+      ]]],
       ["a panel alone over the others", [["header", "footer"], ["header", "footer"], ["panel"]]],
       ["four alike", Array.from({ length: 4 }, () => ["header", "panel", "footer"] as const)]
     ] as const
@@ -679,8 +689,11 @@ describe("dialog", () => {
         </CossDialog>
       ),
       effect: (h) =>
-        open(h, (dialog) =>
-          DialogPopup(h, dialog)?.children(DialogHeader(h).children(DialogTitle(h, dialog).children("Title")))),
+        open(
+          h,
+          (dialog) =>
+            DialogPopup(h, dialog)?.children(DialogHeader(h).children(DialogTitle(h, dialog).children("Title")))
+        ),
       interact: async (body) => {
         const close = body.querySelector("[aria-label=Close]")!
         await userEvent.hover(body.querySelector("[data-slot=dialog-title]")!)
@@ -704,8 +717,11 @@ describe("dialog", () => {
         </CossDialog>
       ),
       effect: (h) =>
-        open(h, (dialog) =>
-          DialogPopup(h, dialog)?.children(DialogHeader(h).children(DialogTitle(h, dialog).children("Title")))),
+        open(
+          h,
+          (dialog) =>
+            DialogPopup(h, dialog)?.children(DialogHeader(h).children(DialogTitle(h, dialog).children("Title")))
+        ),
       interact: async (body) => {
         const close = body.querySelector<HTMLElement>("[aria-label=Close]")!
         await userEvent.keyboard("{Tab}")
@@ -728,7 +744,8 @@ describe("dialog", () => {
             <CossDialogHeader>
               <CossDialogTitle>Edit profile</CossDialogTitle>
               <CossDialogDescription>
-                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+                Make changes to your profile here. Click save when you are done, or close it to keep the profile as it
+                was before.
               </CossDialogDescription>
             </CossDialogHeader>
             <CossDialogPanel>
@@ -752,7 +769,9 @@ describe("dialog", () => {
               DialogPopup(h, dialog)?.children(
                 DialogHeader(h).children(
                   DialogTitle(h, dialog).children("Edit profile"),
-                  DialogDescription(h, dialog).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                  DialogDescription(h, dialog).children(
+                    "Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before."
+                  )
                 ),
                 DialogPanel(h, {
                   children: [
@@ -859,8 +878,7 @@ describe("dialog", () => {
         Dialog(h, {
           props: { open: false, keepMounted: true },
           onEmit: ignore,
-          view: (dialog) =>
-            h.div.children(DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Title")))
+          view: (dialog) => h.div.children(DialogPopup(h, dialog)?.children(DialogTitle(h, dialog).children("Title")))
         })
     })
     expect(result.pixels).toEqual([])

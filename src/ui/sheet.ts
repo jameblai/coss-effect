@@ -1,6 +1,3 @@
-import type { Component, View } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
@@ -8,6 +5,9 @@ import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
 import type { DialogTitleElement } from "#ui/dialog"
 import { ScrollArea } from "#ui/scroll-area"
+import type { Component, View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Dialog } from "effect/ui/kit"
 
 /** What a kit `Dialog`'s `view` closure receives: a sheet is a `Dialog` drawn at an edge of the screen. */
 export type SheetParts = Component.Headless.Parts<typeof Dialog>
@@ -173,7 +173,8 @@ export const SheetFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
     "sheet-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end",
     variant === "default" && "border-t bg-muted/72 py-4",
-    variant === "bare" && "not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-3 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-3 in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pt-3 pt-4 pb-6",
+    variant === "bare" &&
+      "not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-3 not-in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]]:in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel]:not([data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]_*))]:pt-3 in-[[data-slot=sheet-popup]_[data-slot=sheet-popup]_[data-slot=sheet-popup]:has([data-slot=sheet-panel])]:pt-3 pt-4 pb-6",
     options.class
   )
 }

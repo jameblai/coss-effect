@@ -1,12 +1,12 @@
+import { ChevronDownIcon } from "#lib/icons"
+import { Card, CardFooter, CardPanel } from "#ui/card"
+import { CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Collapsible } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ChevronDownIcon } from "#lib/icons"
-import { Card, CardFooter, CardPanel } from "#ui/card"
-import { CollapsiblePanel, CollapsibleRoot, CollapsibleTrigger } from "#ui/collapsible"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const keys = ["4829-1735-6621", "9182-6407-5532", "3051-7924-9018"]
@@ -98,7 +98,9 @@ describe("collapsible", () => {
     const known = new WeakSet<Animation>()
     const observer = new MutationObserver(() => {
       for (const animation of panel()?.getAnimations() ?? []) {
-        if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "height" || known.has(animation)) continue
+        if (
+          !(animation instanceof CSSTransition) || animation.transitionProperty !== "height" || known.has(animation)
+        ) continue
         known.add(animation)
         const duration = Number(animation.effect!.getComputedTiming().duration)
         const heights = [0, 0.5, 0.999].map((part) => {

@@ -1,6 +1,6 @@
-import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
+import type { Html } from "effect/ui/html"
 
 export type TextareaSize = "sm" | "default" | "lg" | number
 
@@ -19,27 +19,29 @@ export interface TextareaProps {
   readonly disabled?: boolean | undefined
 }
 
-export type TextareaOptions<Msg, R = never> = {
-  /** `"sm"`, `"default"` or `"lg"`. A number only sets `data-size`. */
-  readonly size?: TextareaSize | undefined
-  /** Draws the textarea without its frame: no border, background or focus ring. */
-  readonly unstyled?: boolean | undefined
-  /** Classes for the frame around the textarea. */
-  readonly class?: string | undefined
-  /** The caller's `h.textarea`, to stack a part on it: `element: field.control(h.textarea)`. */
-  readonly element?: TextareaElement<Msg, R> | undefined
-} & (
-  | {
-    /** `value` and `disabled`. Leave `props` out for a textarea that keeps what the user types. */
-    readonly props: TextareaProps
-    /**
-     * The message an edit sends, from the value the user left in the field.
-     * An `input` handler of your own chained beside it takes its place.
-     */
-    readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<Msg> | undefined) | undefined
+export type TextareaOptions<Msg, R = never> =
+  & {
+    /** `"sm"`, `"default"` or `"lg"`. A number only sets `data-size`. */
+    readonly size?: TextareaSize | undefined
+    /** Draws the textarea without its frame: no border, background or focus ring. */
+    readonly unstyled?: boolean | undefined
+    /** Classes for the frame around the textarea. */
+    readonly class?: string | undefined
+    /** The caller's `h.textarea`, to stack a part on it: `element: field.control(h.textarea)`. */
+    readonly element?: TextareaElement<Msg, R> | undefined
   }
-  | { readonly props?: undefined; readonly onUpdate?: undefined }
-)
+  & (
+    | {
+      /** `value` and `disabled`. Leave `props` out for a textarea that keeps what the user types. */
+      readonly props: TextareaProps
+      /**
+       * The message an edit sends, from the value the user left in the field.
+       * An `input` handler of your own chained beside it takes its place.
+       */
+      readonly onUpdate?: ((event: { readonly value: string }) => NoInfer<Msg> | undefined) | undefined
+    }
+    | { readonly props?: undefined; readonly onUpdate?: undefined }
+  )
 
 const frame =
   "relative inline-grid w-full rounded-lg border border-input bg-background not-dark:bg-clip-padding text-base shadow-xs/5 ring-ring/24 transition-shadow before:pointer-events-none before:absolute before:inset-0 before:rounded-[calc(var(--radius-lg)-1px)] has-focus-visible:has-aria-invalid:border-destructive/64 has-focus-visible:has-aria-invalid:ring-destructive/16 has-aria-invalid:border-destructive/36 has-focus-visible:border-ring has-disabled:opacity-64 has-[:disabled,:focus-visible,[aria-invalid]]:shadow-none has-focus-visible:ring-[3px] not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_1px_--theme(--color-black/4%)] sm:text-sm dark:bg-input/32 dark:has-aria-invalid:ring-destructive/24 dark:not-has-disabled:has-not-focus-visible:not-has-aria-invalid:before:shadow-[0_-1px_--theme(--color-white/6%)]"

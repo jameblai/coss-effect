@@ -1,7 +1,3 @@
-import { Effect, Exit, Queue, Schema, Scope, Stream } from "effect"
-import { Command, Component, Mount, UiSchema, type View } from "effect/ui"
-import { BrowserHost, Html } from "effect/ui/html"
-import { makeAutocompleteFilter, Popover, Positioning } from "effect/ui/kit"
 import { COMPOSER_CLIPBOARD_TYPE, parseComposerClipboard } from "#lib/composer-clipboard"
 import {
   type ActiveQuery,
@@ -25,6 +21,10 @@ import {
   writeValue
 } from "#lib/composer-document"
 import { continuesPastQuery } from "#lib/composer-query"
+import { Effect, Exit, Queue, Schema, Scope, Stream } from "effect"
+import { Command, Component, Mount, UiSchema, type View } from "effect/ui"
+import { BrowserHost, Html } from "effect/ui/html"
+import { makeAutocompleteFilter, Popover, Positioning } from "effect/ui/kit"
 
 /**
  * The composer's behaviour, without its look: `ComposerEditor` holds the
@@ -136,7 +136,7 @@ class TokenRenderer {
   }
 
   sync(input: HTMLElement): void {
-    const hosts = new Set(input.querySelectorAll<HTMLElement>('[data-slot="composer-token-renderer"]'))
+    const hosts = new Set(input.querySelectorAll<HTMLElement>("[data-slot=\"composer-token-renderer\"]"))
     for (const [host, tree] of this.trees) {
       if (hosts.has(host)) continue
       this.trees.delete(host)
@@ -196,9 +196,9 @@ class TokenRenderer {
  */
 const trackLayout = (input: HTMLElement, signal: AbortSignal): () => void => {
   const window = input.ownerDocument.defaultView!
-  const scroll = input.closest<HTMLElement>('[data-slot="composer-scroll-area"]')
+  const scroll = input.closest<HTMLElement>("[data-slot=\"composer-scroll-area\"]")
   if (scroll === null) return () => {}
-  const frame = scroll.closest<HTMLElement>('[data-slot="composer"]')
+  const frame = scroll.closest<HTMLElement>("[data-slot=\"composer\"]")
   const controls = new Set<HTMLElement>()
   let animationFrame: number | null = null
   const schedule = (): void => {
@@ -213,7 +213,7 @@ const trackLayout = (input: HTMLElement, signal: AbortSignal): () => void => {
     // The groups themselves are observed: the row around them has no box beside a one-line draft.
     const nextControls = new Set(
       frame?.querySelectorAll<HTMLElement>(
-        ':scope > [data-slot="composer-actions"] > [data-slot="composer-action-group"]'
+        ":scope > [data-slot=\"composer-actions\"] > [data-slot=\"composer-action-group\"]"
       )
     )
     for (const control of controls) {
@@ -263,7 +263,7 @@ const trackLayout = (input: HTMLElement, signal: AbortSignal): () => void => {
   if (frame !== null) {
     observer.observe(frame)
     mutations.observe(frame, { attributes: true, attributeFilter: ["data-layout", "class"], childList: true })
-    const actions = frame.querySelector(':scope > [data-slot="composer-actions"]')
+    const actions = frame.querySelector(":scope > [data-slot=\"composer-actions\"]")
     if (actions !== null) mutations.observe(actions, { childList: true })
   }
   input.addEventListener("input", schedule, { signal })
@@ -696,7 +696,7 @@ class EditorController {
   }
 
   private onPressFrame(event: MouseEvent, root: HTMLElement): void {
-    const submit = event.target instanceof Element ? event.target.closest('[data-slot="composer-submit"]') : null
+    const submit = event.target instanceof Element ? event.target.closest("[data-slot=\"composer-submit\"]") : null
     if (submit !== null) {
       // Focus stays in the input, so a phone's keyboard stays up from one message to the next.
       if (event.button === 0 && this.document.activeElement === this.input) event.preventDefault()
@@ -864,25 +864,29 @@ class EditorController {
 
 const controllers = new Map<string, EditorController>()
 
-const TrackComposer = Mount.makeStream("TrackComposer", { args: EditorArgs }, (node: HTMLElement, args, changes) =>
-  Stream.callback<ComposerMessage>((queue) =>
-    Effect.acquireRelease(
-      Effect.sync(() => {
-        const controller = new EditorController(node, args, (message) => Queue.offerUnsafe(queue, message))
-        controllers.set(args.rootId, controller)
-        return controller
-      }),
-      (controller) =>
+const TrackComposer = Mount.makeStream(
+  "TrackComposer",
+  { args: EditorArgs },
+  (node: HTMLElement, args, changes) =>
+    Stream.callback<ComposerMessage>((queue) =>
+      Effect.acquireRelease(
         Effect.sync(() => {
-          controller.close()
-          if (controllers.get(args.rootId) === controller) controllers.delete(args.rootId)
-        })
-    ).pipe(
-      Effect.flatMap((controller) =>
-        Effect.forkScoped(Stream.runForEach(changes, (next) => Effect.sync(() => controller.update(next))))
+          const controller = new EditorController(node, args, (message) => Queue.offerUnsafe(queue, message))
+          controllers.set(args.rootId, controller)
+          return controller
+        }),
+        (controller) =>
+          Effect.sync(() => {
+            controller.close()
+            if (controllers.get(args.rootId) === controller) controllers.delete(args.rootId)
+          })
+      ).pipe(
+        Effect.flatMap((controller) =>
+          Effect.forkScoped(Stream.runForEach(changes, (next) => Effect.sync(() => controller.update(next))))
+        )
       )
     )
-  ))
+)
 
 /**
  * Reports which suggestions the composer draws, since the consumer may leave
@@ -1000,7 +1004,15 @@ export const ComposerEditor = Html.component({
   message: ComposerMessage,
   events: ComposerEditorEvents,
   // The query and the edits in flight belong to the page as it is now.
-  restore: (model) => ({ ...model, revision: 0, query: null, composing: false, highlighted: null, options: [], listed: false })
+  restore: (model) => ({
+    ...model,
+    revision: 0,
+    query: null,
+    composing: false,
+    highlighted: null,
+    options: [],
+    listed: false
+  })
 }).make({
   init: ({ props }) => ({
     value: props.defaultValue,
@@ -1018,7 +1030,9 @@ export const ComposerEditor = Html.component({
     ChangedQuery: ($, { query }) => {
       const same = query?.key === $.model.query?.key
       const next = $.evolve({ query })
-      return same ? next : next.emit(ComposerEditorEvents.ChangedQuery({ query: query === null ? null : queryOf(query) }))
+      return same
+        ? next
+        : next.emit(ComposerEditorEvents.ChangedQuery({ query: query === null ? null : queryOf(query) }))
     },
     ChangedComposing: ($, { composing }) => $.evolve({ composing }),
     ChangedHighlight: ($, { id }) => $.evolve({ highlighted: id }),
@@ -1111,8 +1125,7 @@ export const ComposerEditor = Html.component({
               : undefined
           })
       }),
-      list: p.part("div", (b) =>
-        b.attrs({ id: listId, role: "listbox", "aria-label": "Suggestions" })),
+      list: p.part("div", (b) => b.attrs({ id: listId, role: "listbox", "aria-label": "Suggestions" })),
       item: p.part("button", (b, item: ComposerItemValue | undefined, itemDisabled: boolean) => {
         const isHighlighted = item !== undefined && item.id === highlighted?.id
         const option = b
@@ -1130,14 +1143,16 @@ export const ComposerEditor = Html.component({
           .on("mousedown", () => undefined, { preventDefault: "always" })
         return item === undefined || itemDisabled
           ? option
-          : option.on("pointermove", () =>
-            isHighlighted ? undefined : ComposerMessage.MovedOverItem({ id: item.id }))
+          : option.on("pointermove", () => isHighlighted ? undefined : ComposerMessage.MovedOverItem({ id: item.id }))
       }),
       /** A button that submits the draft, when the composer lets it. */
       submit: p.part("button", (b) => b.attr("type", "button").on("click", ComposerMessage.ClickedSubmit({ rootId }))),
       /** A button that types a trigger's character at the caret, which opens its suggestions. */
-      insertTrigger: p.part("button", (b, character: string) =>
-        b.attr("type", "button").on("click", ComposerMessage.ClickedInsertTrigger({ rootId, character }))),
+      insertTrigger: p.part(
+        "button",
+        (b, character: string) =>
+          b.attr("type", "button").on("click", ComposerMessage.ClickedInsertTrigger({ rootId, character }))
+      ),
       /** A button that puts `defaultValue` back. */
       reset: p.part("button", (b) => b.attr("type", "button").on("click", ComposerMessage.ClickedReset({ rootId })))
     }

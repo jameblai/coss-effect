@@ -1,7 +1,7 @@
-import type { View } from "effect/ui"
-import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
+import type { View } from "effect/ui"
+import type { Html } from "effect/ui/html"
 
 interface ClassOption {
   readonly class?: string | undefined
@@ -96,5 +96,10 @@ export const TableCell = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
 /** What the table shows, in small text under it: `TableCaption(h).children("Recent invoices")`. */
 export const TableCaption = <Msg>(h: Html.H<Msg>, options: ClassOption = {}) =>
   h.caption
-    .class(cn("in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:my-4 mt-4 text-muted-foreground text-sm", options.class))
+    .class(
+      cn(
+        "in-data-[variant=card]:not-in-[[data-variant=card]_[data-variant=default]]:my-4 mt-4 text-muted-foreground text-sm",
+        options.class
+      )
+    )
     .attr("data-slot", "table-caption")

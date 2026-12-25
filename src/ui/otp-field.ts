@@ -1,9 +1,9 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { InputElement, OTPField } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { Separator, type SeparatorOptions } from "#ui/separator"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { InputElement, OTPField } from "effect/ui/kit"
 
 /** What a kit `OTPField`'s `view` closure receives. */
 export type OTPFieldParts = Component.Headless.Parts<typeof OTPField>

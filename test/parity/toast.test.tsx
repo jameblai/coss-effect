@@ -1,22 +1,22 @@
 import {
-  AnchoredToastProvider as CossAnchoredToastProvider,
+  anchoredToastManager,
+  AnchoredToastProvider,
+  type ToastData,
+  toastManager,
+  ToastProvider,
+  type ToastProviderProps
+} from "#ui/toast"
+import {
   anchoredToastManager as cossAnchoredToastManager,
-  ToastProvider as CossToastProvider,
-  toastManager as cossToastManager
+  AnchoredToastProvider as CossAnchoredToastProvider,
+  toastManager as cossToastManager,
+  ToastProvider as CossToastProvider
 } from "@coss/ui/components/toast"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import {
-  AnchoredToastProvider,
-  anchoredToastManager,
-  type ToastData,
-  ToastProvider,
-  type ToastProviderProps,
-  toastManager
-} from "#ui/toast"
 import { parity } from "../support/parity.tsx"
 
 const Message = UiSchema.TaggedEnum({ ClickedPost: { index: Schema.Number } })
@@ -84,15 +84,16 @@ const portRests = async (body: HTMLElement, expanded = false) => {
 
 const corner = { position: { x: 2, y: 2 } }
 
-const interactWith = (count: number, afterwards?: (body: HTMLElement) => Promise<void> | void) => async (body: HTMLElement) => {
-  await userEvent.hover(document.documentElement, corner)
-  for (let index = 0; index < count; index++) {
-    body.querySelector<HTMLElement>(`[data-post="${index}"]`)!.click()
-    await frames()
-    await portRests(body)
+const interactWith =
+  (count: number, afterwards?: (body: HTMLElement) => Promise<void> | void) => async (body: HTMLElement) => {
+    await userEvent.hover(document.documentElement, corner)
+    for (let index = 0; index < count; index++) {
+      body.querySelector<HTMLElement>(`[data-post="${index}"]`)!.click()
+      await frames()
+      await portRests(body)
+    }
+    await afterwards?.(body)
   }
-  await afterwards?.(body)
-}
 
 const cossPost = (manager: typeof cossToastManager, post: Post) => {
   if ("close" in post) return manager.close(post.close)
@@ -112,7 +113,14 @@ const cossPost = (manager: typeof cossToastManager, post: Post) => {
 }
 
 const reference = (manager: typeof cossToastManager, posts: ReadonlyArray<Post>) =>
-  posts.map((post, index) => <button key={index} type="button" data-post={index} onClick={() => cossPost(manager, post)} />)
+  posts.map((post, index) => (
+    <button
+      key={index}
+      type="button"
+      data-post={index}
+      onClick={() => cossPost(manager, post)}
+    />
+  ))
 
 /** Text styles that must not reach a toast from around its provider. */
 const styledText =
@@ -1132,7 +1140,12 @@ describe("toast: anchored", () => {
         data: { rootProps: { "data-testid": "below" } },
         positionerProps: { anchor: "anchor", align: "start", side: "bottom" }
       },
-      { id: "a", title: "Above again", data: { tooltipStyle: true }, positionerProps: { anchor: "anchor", align: "start" } }
+      {
+        id: "a",
+        title: "Above again",
+        data: { tooltipStyle: true },
+        positionerProps: { anchor: "anchor", align: "start" }
+      }
     ])
     expect(result.referenceHtml).toContain("animate-toast-success-odd")
     expect(result.pixels).toEqual([])

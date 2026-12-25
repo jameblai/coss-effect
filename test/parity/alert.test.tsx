@@ -1,19 +1,28 @@
-import { Alert as CossAlert, AlertAction as CossAlertAction, AlertDescription as CossAlertDescription, AlertTitle as CossAlertTitle } from "@coss/ui/components/alert"
+import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "#lib/icons"
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "#ui/alert"
+import { Button } from "#ui/button"
+import { DialogPopup, DialogTrigger } from "#ui/dialog"
+import {
+  Alert as CossAlert,
+  AlertAction as CossAlertAction,
+  AlertDescription as CossAlertDescription,
+  AlertTitle as CossAlertTitle
+} from "@coss/ui/components/alert"
 import { Button as CossButton } from "@coss/ui/components/button"
-import { Dialog as CossDialog, DialogPopup as CossDialogPopup, DialogTrigger as CossDialogTrigger } from "@coss/ui/components/dialog"
+import {
+  Dialog as CossDialog,
+  DialogPopup as CossDialogPopup,
+  DialogTrigger as CossDialogTrigger
+} from "@coss/ui/components/dialog"
+import { Dialog } from "effect/ui/kit"
 import {
   CircleAlertIcon as LucideCircleAlertIcon,
   CircleCheckIcon as LucideCircleCheckIcon,
   InfoIcon as LucideInfoIcon,
   TriangleAlertIcon as LucideTriangleAlertIcon
 } from "lucide-react"
-import { Dialog } from "effect/ui/kit"
-import { page } from "vitest/browser"
 import { afterEach, describe, expect, it } from "vitest"
-import { CircleAlertIcon, CircleCheckIcon, InfoIcon, TriangleAlertIcon } from "#lib/icons"
-import { Alert, AlertAction, AlertDescription, AlertTitle } from "#ui/alert"
-import { Button } from "#ui/button"
-import { DialogPopup, DialogTrigger } from "#ui/dialog"
+import { page } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 describe("alert", () => {
@@ -131,9 +140,11 @@ describe("alert", () => {
     { variant: "error", label: "Error", Reference: LucideCircleAlertIcon, icon: CircleAlertIcon }
   ] as const
 
-  for (const { icon, label, Reference, theme, variant } of cases.flatMap((one) =>
-    (["light", "dark"] as const).map((theme) => ({ ...one, theme }))
-  )) {
+  for (
+    const { icon, label, Reference, theme, variant } of cases.flatMap((one) =>
+      (["light", "dark"] as const).map((theme) => ({ ...one, theme }))
+    )
+  ) {
     it(`variant ${variant}, ${theme}`, async () => {
       document.documentElement.classList.toggle("dark", theme === "dark")
       const result = await parity({
@@ -203,7 +214,9 @@ describe("alert", () => {
                       <CossAlert variant="error">
                         <CossAlertTitle>Card expired</CossAlertTitle>
                         <CossAlertDescription>Add another one.</CossAlertDescription>
-                        <CossAlertAction><CossButton size="xs">Add</CossButton></CossAlertAction>
+                        <CossAlertAction>
+                          <CossButton size="xs">Add</CossButton>
+                        </CossAlertAction>
                       </CossAlert>
                     </div>
                   </CossDialogPopup>
@@ -222,7 +235,9 @@ describe("alert", () => {
                 onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined, Settled: () => undefined },
                 view: (dialog) =>
                   AlertDescription(h).children(
-                    Button(h, { element: DialogTrigger(h, dialog), size: "xs", variant: "outline" }).children("Details"),
+                    Button(h, { element: DialogTrigger(h, dialog), size: "xs", variant: "outline" }).children(
+                      "Details"
+                    ),
                     DialogPopup(h, dialog, { class: "p-12" })?.children(
                       h.div.id("inner").children(
                         Alert(h, { variant: "error" }).children(

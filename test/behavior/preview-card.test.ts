@@ -1,10 +1,10 @@
+import { previewCardDefaults, PreviewCardPopup, PreviewCardTrigger } from "#ui/preview-card"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { PreviewCard } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { PreviewCardPopup, PreviewCardTrigger, previewCardDefaults } from "#ui/preview-card"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({

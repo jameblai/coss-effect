@@ -1,10 +1,10 @@
+import { AvatarFallback, AvatarImage, AvatarRoot } from "#ui/avatar"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Avatar } from "effect/ui/kit"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { AvatarFallback, AvatarImage, AvatarRoot } from "#ui/avatar"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const photo =
@@ -27,7 +27,10 @@ const Example = Html.component({
         props: h.props,
         view: (avatar) =>
           AvatarRoot(h, avatar, {
-            element: h.button.attrs({ "aria-label": "Open profile", type: "button" }).on("click", Message.OpenedProfile())
+            element: h.button.attrs({ "aria-label": "Open profile", type: "button" }).on(
+              "click",
+              Message.OpenedProfile()
+            )
           }).children(
             AvatarImage(h, avatar, { alt: "Ada" }),
             AvatarFallback(h, avatar)?.children("AL")

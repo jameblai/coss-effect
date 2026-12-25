@@ -1,8 +1,8 @@
+import { CornerDownLeftIcon } from "#lib/icons"
+import { Kbd, KbdGroup } from "#ui/kbd"
 import { Kbd as CossKbd, KbdGroup as CossKbdGroup } from "@coss/ui/components/kbd"
 import { CornerDownLeftIcon as LucideCornerDownLeftIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
-import { CornerDownLeftIcon } from "#lib/icons"
-import { Kbd, KbdGroup } from "#ui/kbd"
 import { parity } from "../support/parity.tsx"
 
 describe("kbd", () => {

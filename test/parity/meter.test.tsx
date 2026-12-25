@@ -1,3 +1,4 @@
+import { MeterIndicator, MeterLabel, MeterRoot, MeterTrack, MeterValue } from "#ui/meter"
 import {
   Meter as CossMeter,
   MeterIndicator as CossMeterIndicator,
@@ -7,7 +8,6 @@ import {
 } from "@coss/ui/components/meter"
 import { Meter } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { MeterIndicator, MeterLabel, MeterRoot, MeterTrack, MeterValue } from "#ui/meter"
 import { parity } from "../support/parity.tsx"
 
 // Every line of the `rendered` below is about the hidden mark that ends the bar for one screen reader:

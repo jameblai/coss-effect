@@ -1,5 +1,5 @@
-import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
+import type { Html } from "effect/ui/html"
 
 export interface KbdOptions {
   readonly class?: string | undefined

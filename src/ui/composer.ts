@@ -1,6 +1,3 @@
-import type { Component, View } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import { Button as KitButton, makeAutocompleteFilter, type PopoverProps } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import {
   type ComposerItemValue,
@@ -19,6 +16,9 @@ import {
 import { type Styleable, styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
 import { ScrollArea } from "#ui/scroll-area"
+import type { Component, View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import { Button as KitButton, makeAutocompleteFilter, type PopoverProps } from "effect/ui/kit"
 
 /**
  * What the `children` of a `Composer` receive. Its values describe the draft:
@@ -252,7 +252,10 @@ export const ComposerToken = <Msg, C extends View.Children<Msg> = []>(
       variant === "chip" && icon !== undefined &&
         h.span
           // Raw, so Tailwind reads the class from this file as the browser gets it.
-          .class(String.raw`inline whitespace-nowrap opacity-80 after:content-['\2060\00a0'] [&>svg]:inline-block [&>svg]:align-[-0.125em]`)
+          .class(
+            String
+              .raw`inline whitespace-nowrap opacity-80 after:content-['\2060\00a0'] [&>svg]:inline-block [&>svg]:align-[-0.125em]`
+          )
           .attrs({ "aria-hidden": "true", "data-slot": "composer-token-icon" })
           .children(icon),
       h.span

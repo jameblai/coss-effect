@@ -1,21 +1,16 @@
-import type { Html } from "effect/ui/html"
-import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
-import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
-import {
-  Field as CossField,
-  FieldItem as CossFieldItem,
-  FieldLabel as CossFieldLabel
-} from "@coss/ui/components/field"
-import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
-import { Label as CossLabel } from "@coss/ui/components/label"
-import { CheckboxGroup, Field } from "effect/ui/kit"
-import { describe, expect, it } from "vitest"
 import { Checkbox } from "#ui/checkbox"
 import { CheckboxGroupRoot } from "#ui/checkbox-group"
 import { FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
 import { Label } from "#ui/label"
+import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
+import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
+import { Field as CossField, FieldItem as CossFieldItem, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
+import { Label as CossLabel } from "@coss/ui/components/label"
+import type { Html } from "effect/ui/html"
+import { CheckboxGroup, Field } from "effect/ui/kit"
+import { describe, expect, it } from "vitest"
 import { parity } from "../support/parity.tsx"
-
 
 const ignore = { Updated: () => undefined }
 
@@ -331,7 +326,9 @@ describe("checkbox-group", () => {
               ),
               main
                 .filter((p) => p.id !== "manage-users")
-                .map((p) => Label(h, { class: "ms-4" }).children(Checkbox(h, { key: p.id, props: { value: p.id } }), p.name)),
+                .map((p) =>
+                  Label(h, { class: "ms-4" }).children(Checkbox(h, { key: p.id, props: { value: p.id } }), p.name)
+                ),
               CheckboxGroup(h, {
                 key: "management",
                 props: { value: managementValue, allValues: management.map((p) => p.id) },

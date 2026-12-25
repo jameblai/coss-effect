@@ -1,10 +1,10 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { SeparatorElement, ToggleElement, ToggleGroup } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { Separator } from "#ui/separator"
 import { type ToggleSize, type ToggleVariant, toggleVariants } from "#ui/toggle"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { SeparatorElement, ToggleElement, ToggleGroup } from "effect/ui/kit"
 
 /** What a kit `ToggleGroup`'s `view` closure receives. */
 export type ToggleGroupParts = Component.Headless.Parts<typeof ToggleGroup>
@@ -32,7 +32,11 @@ export interface ToggleGroupRootOptions extends ToggleGroupContext {
  * group, and return the group, or a wrapper of it, from that view:
  * `Tooltip(h, { ..., view: (tooltip) => h.div.children(ToggleGroup(h, ...), TooltipPopup(h, tooltip)) })`.
  */
-export const ToggleGroupRoot = <Msg>(h: Html.H<Msg>, toggleGroup: ToggleGroupParts, options: ToggleGroupRootOptions = {}) => {
+export const ToggleGroupRoot = <Msg>(
+  h: Html.H<Msg>,
+  toggleGroup: ToggleGroupParts,
+  options: ToggleGroupRootOptions = {}
+) => {
   const variant = options.variant ?? "default"
   const orientation = toggleGroup.orientation
   return toggleGroup.root(
@@ -94,7 +98,11 @@ export interface ToggleGroupItemOptions<Msg> extends ToggleGroupContext {
  * })
  * ```
  */
-export const ToggleGroupItem = <Msg>(h: Html.H<Msg>, toggleGroup: ToggleGroupParts, options: ToggleGroupItemOptions<Msg>) =>
+export const ToggleGroupItem = <Msg>(
+  h: Html.H<Msg>,
+  toggleGroup: ToggleGroupParts,
+  options: ToggleGroupItemOptions<Msg>
+) =>
   toggleGroup.item({
     element: styled(options.element ?? h.button, "toggle", toggleVariants(options)),
     value: options.value

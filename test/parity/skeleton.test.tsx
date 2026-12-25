@@ -1,6 +1,6 @@
+import { Skeleton } from "#ui/skeleton"
 import { Skeleton as CossSkeleton } from "@coss/ui/components/skeleton"
 import { afterEach, describe, expect, it } from "vitest"
-import { Skeleton } from "#ui/skeleton"
 import { parity } from "../support/parity.tsx"
 
 describe("skeleton", () => {

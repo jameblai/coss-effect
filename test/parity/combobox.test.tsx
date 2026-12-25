@@ -1,3 +1,29 @@
+import { ChevronsUpDownIcon, SearchIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import {
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxClear,
+  comboboxDefaults,
+  ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
+  ComboboxInput,
+  type ComboboxInputOptions,
+  ComboboxItem,
+  ComboboxList,
+  type ComboboxParts,
+  ComboboxPopup,
+  ComboboxRow,
+  ComboboxSeparator,
+  ComboboxStatus,
+  ComboboxTrigger,
+  ComboboxValue
+} from "#ui/combobox"
+import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
+import { Label } from "#ui/label"
+import { SelectButton } from "#ui/select"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
   Combobox as CossCombobox,
@@ -33,32 +59,6 @@ import { ChevronsUpDownIcon as CossChevronsUpDownIcon, SearchIcon as CossSearchI
 import { type ComponentProps, Fragment } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ChevronsUpDownIcon, SearchIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import {
-  ComboboxChip,
-  ComboboxChips,
-  ComboboxChipsInput,
-  ComboboxClear,
-  comboboxDefaults,
-  ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxGroupLabel,
-  ComboboxInput,
-  type ComboboxInputOptions,
-  ComboboxItem,
-  ComboboxList,
-  type ComboboxParts,
-  ComboboxPopup,
-  ComboboxRow,
-  ComboboxSeparator,
-  ComboboxStatus,
-  ComboboxTrigger,
-  ComboboxValue
-} from "#ui/combobox"
-import { FieldDescription, FieldError, FieldLabel, FieldRoot } from "#ui/field"
-import { Label } from "#ui/label"
-import { SelectButton } from "#ui/select"
 import { parity } from "../support/parity.tsx"
 
 interface Item {
@@ -112,9 +112,7 @@ interface CossRootProps {
 }
 
 const drawItems = (h: Html.H<never>, combobox: ComboboxParts, itemClass?: string) =>
-  combobox.items.map((item) =>
-    ComboboxItem(h, combobox, { class: itemClass, value: item.value }).children(item.label)
-  )
+  combobox.items.map((item) => ComboboxItem(h, combobox, { class: itemClass, value: item.value }).children(item.label))
 const cossItem = (item: Item) => <CossComboboxItem key={item.value} value={item}>{item.label}</CossComboboxItem>
 
 interface InputCase {
@@ -456,7 +454,9 @@ describe("combobox input", () => {
           view: (combobox) =>
             h.div.class("flex w-80 gap-2").children(
               ComboboxInput(h, combobox, { showTrigger: false }),
-              Button(h, { element: ComboboxTrigger(h, combobox), class: "px-2", variant: "outline" }).children("Browse"),
+              Button(h, { element: ComboboxTrigger(h, combobox), class: "px-2", variant: "outline" }).children(
+                "Browse"
+              ),
               ComboboxTrigger(h, combobox).children("Plain"),
               ComboboxClear(h, combobox, { class: "px-1" })?.children("Clear")
             )
@@ -498,7 +498,11 @@ describe("combobox popup", () => {
   })
 
   it("above, end", async () => {
-    const result = await popupCase({ popup: { align: "end", side: "top" }, props: { align: "end", side: "top" }, frame: bottom })
+    const result = await popupCase({
+      popup: { align: "end", side: "top" },
+      props: { align: "end", side: "top" },
+      frame: bottom
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -513,7 +517,7 @@ describe("combobox popup", () => {
     const result = await popupCase({
       popup: { align: "end" },
       popupClass: "w-[40rem]",
-      props: { align: "end" },
+      props: { align: "end" }
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -526,13 +530,19 @@ describe("combobox popup", () => {
   })
 
   it("right, center", async () => {
-    const result = await popupCase({ popup: { align: "center", side: "right" }, props: { align: "center", side: "right" } })
+    const result = await popupCase({
+      popup: { align: "center", side: "right" },
+      props: { align: "center", side: "right" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("offsets", async () => {
-    const result = await popupCase({ popup: { alignOffset: 12, sideOffset: 16 }, props: { alignOffset: 12, sideOffset: 16 } })
+    const result = await popupCase({
+      popup: { alignOffset: 12, sideOffset: 16 },
+      props: { alignOffset: 12, sideOffset: 16 }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -817,7 +827,6 @@ describe("combobox popup", () => {
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
-
 })
 
 describe("combobox chips", () => {
@@ -1150,7 +1159,9 @@ describe("combobox chips", () => {
                   FieldLabel(h, field).children("Favorite items"),
                   ComboboxChips(h, combobox).children(
                     combobox.selectedItems.map((item) =>
-                      ComboboxChip(h, combobox, { value: item.value }).attr("aria-label", item.label).children(item.label)
+                      ComboboxChip(h, combobox, { value: item.value }).attr("aria-label", item.label).children(
+                        item.label
+                      )
                     ),
                     ComboboxChipsInput(h, combobox, { element: field.control(h.input) }).attr(
                       "placeholder",
@@ -1251,7 +1262,11 @@ describe("combobox with its input in the popup", () => {
             {...c.form}
           >
             {c.look === "plain"
-              ? <CossComboboxTrigger><CossComboboxValue /></CossComboboxTrigger>
+              ? (
+                <CossComboboxTrigger>
+                  <CossComboboxValue />
+                </CossComboboxTrigger>
+              )
               : c.look === "button"
               ? (
                 <CossComboboxTrigger
@@ -1384,7 +1399,12 @@ describe("combobox with its input in the popup", () => {
   })
 
   it("named and required, as a button", async () => {
-    const result = await pickerCase({ form: { name: "item", required: true }, look: "button", open: false, value: apple })
+    const result = await pickerCase({
+      form: { name: "item", required: true },
+      look: "button",
+      open: false,
+      value: apple
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -1396,13 +1416,23 @@ describe("combobox with its input in the popup", () => {
   })
 
   it("named, as a select button with several values", async () => {
-    const result = await pickerCase({ form: { name: "items", required: true }, look: "select", multiple: [apple, banana], open: false })
+    const result = await pickerCase({
+      form: { name: "items", required: true },
+      look: "select",
+      multiple: [apple, banana],
+      open: false
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("named and required, open", async () => {
-    const result = await pickerCase({ form: { name: "item", required: true }, look: "select", open: true, value: apple })
+    const result = await pickerCase({
+      form: { name: "item", required: true },
+      look: "select",
+      open: true,
+      value: apple
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -1520,17 +1550,17 @@ describe("combobox inside a styled ancestor", () => {
           onEmit: ignore,
           view: (combobox) =>
             h.div.class(`flex h-[45rem] items-center px-96 ${styledAncestor}`).children(
-                ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Select an item"),
-                ComboboxPopup(h, combobox).children(
-                  "Plain text",
-                  ComboboxEmpty(h, combobox).children("No items found."),
-                  ComboboxList(h, combobox, {
-                    children: combobox.items.map((item) =>
-                      ComboboxItem(h, combobox, { value: item.value }).children(item.label)
-                    )
-                  }),
-                  ComboboxStatus(h, combobox).children("3 shown")
-                )
+              ComboboxInput(h, combobox, { showTrigger: false }).attr("aria-label", "Select an item"),
+              ComboboxPopup(h, combobox).children(
+                "Plain text",
+                ComboboxEmpty(h, combobox).children("No items found."),
+                ComboboxList(h, combobox, {
+                  children: combobox.items.map((item) =>
+                    ComboboxItem(h, combobox, { value: item.value }).children(item.label)
+                  )
+                }),
+                ComboboxStatus(h, combobox).children("3 shown")
+              )
             )
         })
     })

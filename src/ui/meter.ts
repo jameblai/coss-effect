@@ -1,7 +1,7 @@
+import { cn } from "#lib/cn"
 import type { Component } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { Meter } from "effect/ui/kit"
-import { cn } from "#lib/cn"
 
 /** What a kit `Meter`'s `view` closure receives. */
 export type MeterParts = Component.Headless.Parts<typeof Meter>

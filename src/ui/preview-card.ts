@@ -1,8 +1,8 @@
+import { type Styleable, styled } from "#lib/element"
+import { popupInBody } from "#lib/popup"
 import type { Component, View } from "effect/ui"
 import type { Html } from "effect/ui/html"
 import type { PreviewCard } from "effect/ui/kit"
-import { type Styleable, styled } from "#lib/element"
-import { popupInBody } from "#lib/popup"
 
 /** What a kit `PreviewCard`'s `view` closure receives. */
 export type PreviewCardParts = Component.Headless.Parts<typeof PreviewCard>
@@ -83,7 +83,4 @@ export const PreviewCardPopup = <Msg>(
 }
 
 /** Other names for `PreviewCardPopup` and `PreviewCardTrigger`. */
-export {
-  PreviewCardPopup as HoverCardContent,
-  PreviewCardTrigger as HoverCardTrigger
-}
+export { PreviewCardPopup as HoverCardContent, PreviewCardTrigger as HoverCardTrigger }

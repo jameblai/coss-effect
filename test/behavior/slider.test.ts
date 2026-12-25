@@ -1,9 +1,9 @@
+import { Slider, SliderValue } from "#ui/slider"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { afterEach, describe, expect, it } from "vitest"
 import { cdp, userEvent } from "vitest/browser"
-import { Slider, SliderValue } from "#ui/slider"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -109,7 +109,8 @@ const PriceForm = Html.component({
     h.form.children(
       Slider(h, {
         props: { value: model.price },
-        input: (index) => h.input.attrs({ "aria-label": index === 0 ? "Minimum price" : "Maximum price", name: "price" }),
+        input: (index) =>
+          h.input.attrs({ "aria-label": index === 0 ? "Minimum price" : "Maximum price", name: "price" }),
         onEmit: { Moved: ({ value }) => typeof value === "number" ? undefined : Message.MovedPriceRange({ value }) }
       })
     )
@@ -224,7 +225,8 @@ describe("slider", () => {
 
   describe("with the pointer", () => {
     const control = () => document.querySelector<HTMLElement>("[data-slot=slider-control]")!
-    const values = () => Array.from(document.querySelectorAll<HTMLInputElement>("input[type=range]"), (node) => Number(node.value))
+    const values = () =>
+      Array.from(document.querySelectorAll<HTMLInputElement>("input[type=range]"), (node) => Number(node.value))
     const committed = () => document.querySelector("#committed")!.textContent
     const centreOf = (index: number) => {
       const rect = thumbOf(`Thumb ${index}`).getBoundingClientRect()
@@ -253,21 +255,26 @@ describe("slider", () => {
 
     // A held thumb is a fifth larger and kept inside the control, so near an end its centre is up to 1.6px further in.
     const underPointer = (index: number, point: { x: number; y: number }, axis: "x" | "y" = "x") =>
-      expect(Math.abs(centreOf(index)[axis] - point[axis])).toBeLessThan(thumbOf(`Thumb ${index}`).hasAttribute("data-dragging") ? 2 : 1)
+      expect(Math.abs(centreOf(index)[axis] - point[axis])).toBeLessThan(
+        thumbOf(`Thumb ${index}`).hasAttribute("data-dragging") ? 2 : 1
+      )
 
     // The scale runs between the thumb's two extremes: half a thumb at each end of the control is off it.
-    it.each([[4, 0], [44, 23], [88, 50], [132, 78], [172, 100]])("a press at %ipx sets %i, under the pointer", async (offset, value) => {
-      mounted = await mount(Draggable, { value: [40] })
-      expect(control().getBoundingClientRect().width).toBe(176)
-      const point = at(offset)
-      await press(point)
-      expect(values()).toEqual([value])
-      await release(point)
-      expect(values()).toEqual([value])
-      expect(committed()).toBe(String(value))
-      const reachable = Math.min(Math.max(offset, 8), 168)
-      underPointer(0, at(reachable))
-    })
+    it.each([[4, 0], [44, 23], [88, 50], [132, 78], [172, 100]])(
+      "a press at %ipx sets %i, under the pointer",
+      async (offset, value) => {
+        mounted = await mount(Draggable, { value: [40] })
+        expect(control().getBoundingClientRect().width).toBe(176)
+        const point = at(offset)
+        await press(point)
+        expect(values()).toEqual([value])
+        await release(point)
+        expect(values()).toEqual([value])
+        expect(committed()).toBe(String(value))
+        const reachable = Math.min(Math.max(offset, 8), 168)
+        underPointer(0, at(reachable))
+      }
+    )
 
     it("a dragged thumb stays under the pointer, to both ends, and lets go on release", async () => {
       mounted = await mount(Draggable, { value: [25] })
@@ -362,33 +369,39 @@ describe("slider", () => {
   })
 
   // Sizes are read at rest, once the thumb has shrunk back.
-  it.each([["start", 4], ["end", 172]] as const)("a press near the %s rests the thumb on the control's edge", async (edge, offset) => {
-    mounted = await mount(Draggable, { value: [40] }, { motion: true })
-    const thumb = thumbOf("Thumb 0")
-    const box = controlOf("Thumb 0").getBoundingClientRect()
-    const point = [box.left + offset, box.top + box.height / 2] as const
-    const gap = () => {
-      const rect = thumb.getBoundingClientRect()
-      return Math.abs(edge === "start" ? rect.left - box.left : rect.right - box.right)
+  it.each([["start", 4], ["end", 172]] as const)(
+    "a press near the %s rests the thumb on the control's edge",
+    async (edge, offset) => {
+      mounted = await mount(Draggable, { value: [40] }, { motion: true })
+      const thumb = thumbOf("Thumb 0")
+      const box = controlOf("Thumb 0").getBoundingClientRect()
+      const point = [box.left + offset, box.top + box.height / 2] as const
+      const gap = () => {
+        const rect = thumb.getBoundingClientRect()
+        return Math.abs(edge === "start" ? rect.left - box.left : rect.right - box.right)
+      }
+      // Released while the thumb still grows, and once it has grown.
+      for (const scale of ["none", "1.2"]) {
+        await mouse("mouseMoved", ...point)
+        await mouse("mousePressed", ...point)
+        await expect.poll(() => thumb.hasAttribute("data-dragging")).toBe(true)
+        if (scale !== "none") await expect.poll(() => getComputedStyle(thumb).scale).toBe(scale)
+        await mouse("mouseReleased", ...point)
+        await atRest(thumb)
+        expect(getComputedStyle(thumb).scale).toBe("none")
+        expect(gap()).toBeLessThan(0.1)
+      }
     }
-    // Released while the thumb still grows, and once it has grown.
-    for (const scale of ["none", "1.2"]) {
-      await mouse("mouseMoved", ...point)
-      await mouse("mousePressed", ...point)
-      await expect.poll(() => thumb.hasAttribute("data-dragging")).toBe(true)
-      if (scale !== "none") await expect.poll(() => getComputedStyle(thumb).scale).toBe(scale)
-      await mouse("mouseReleased", ...point)
-      await atRest(thumb)
-      expect(getComputedStyle(thumb).scale).toBe("none")
-      expect(gap()).toBeLessThan(0.1)
-    }
-  })
+  )
 
   it("grows and shrinks a dragged thumb with a transition", async () => {
     mounted = await mount(Draggable, { value: [50] }, { motion: true })
     const thumb = thumbOf("Thumb 0")
     const ran: Array<string> = []
-    thumb.addEventListener("transitionend", (event) => ran.push(`${event.propertyName} ${getComputedStyle(thumb).scale}`))
+    thumb.addEventListener(
+      "transitionend",
+      (event) => ran.push(`${event.propertyName} ${getComputedStyle(thumb).scale}`)
+    )
     const rect = thumb.getBoundingClientRect()
     const x = rect.left + rect.width / 2
     const y = rect.top + rect.height / 2

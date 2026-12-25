@@ -1,9 +1,9 @@
+import { Input } from "#ui/input"
+import { Label } from "#ui/label"
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Input } from "#ui/input"
-import { Label } from "#ui/label"
 import { parity } from "../support/parity.tsx"
 
 const focusInput = (body: HTMLElement) => body.querySelector<HTMLInputElement>("[data-slot=input]")!.focus()
@@ -29,7 +29,8 @@ describe("input", () => {
   it("small", async () => {
     const result = await parity({
       reference: <CossInput aria-label="Enter text" placeholder="Enter text" size="sm" type="text" />,
-      effect: (h) => Input(h, { size: "sm" }).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
+      effect: (h) =>
+        Input(h, { size: "sm" }).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -38,7 +39,8 @@ describe("input", () => {
   it("large", async () => {
     const result = await parity({
       reference: <CossInput aria-label="Enter text" placeholder="Enter text" size="lg" type="text" />,
-      effect: (h) => Input(h, { size: "lg" }).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
+      effect: (h) =>
+        Input(h, { size: "lg" }).attrs({ "aria-label": "Enter text", placeholder: "Enter text", type: "text" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -56,8 +58,7 @@ describe("input", () => {
   it("disabled", async () => {
     const result = await parity({
       reference: <CossInput aria-label="Disabled" disabled placeholder="Disabled" type="text" />,
-      effect: (h) =>
-        Input(h).attrs({ "aria-label": "Disabled", disabled: "", placeholder: "Disabled", type: "text" })
+      effect: (h) => Input(h).attrs({ "aria-label": "Disabled", disabled: "", placeholder: "Disabled", type: "text" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -217,7 +218,8 @@ describe("input", () => {
   it("invalid", async () => {
     const result = await parity({
       reference: <CossInput aria-invalid aria-label="Email" placeholder="Email" type="email" />,
-      effect: (h) => Input(h).attrs({ "aria-invalid": "true", "aria-label": "Email", placeholder: "Email", type: "email" })
+      effect: (h) =>
+        Input(h).attrs({ "aria-invalid": "true", "aria-label": "Email", placeholder: "Email", type: "email" })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -236,7 +238,8 @@ describe("input", () => {
   it("focused and invalid", async () => {
     const result = await parity({
       reference: <CossInput aria-invalid aria-label="Email" placeholder="Email" type="email" />,
-      effect: (h) => Input(h).attrs({ "aria-invalid": "true", "aria-label": "Email", placeholder: "Email", type: "email" }),
+      effect: (h) =>
+        Input(h).attrs({ "aria-invalid": "true", "aria-label": "Email", placeholder: "Email", type: "email" }),
       interact: focusInput
     })
     expect(result.pixels).toEqual([])

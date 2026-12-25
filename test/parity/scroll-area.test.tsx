@@ -1,15 +1,15 @@
+import { ScrollArea, type ScrollAreaOptions, ScrollBar } from "#ui/scroll-area"
 import {
   ScrollArea as CossScrollArea,
   ScrollAreaPrimitive as CossScrollAreaPrimitive,
   ScrollBar as CossScrollBar
 } from "@coss/ui/components/scroll-area"
-import { ScrollArea as KitScrollArea } from "effect/ui/kit"
 import type { View } from "effect/ui"
 import type { Html } from "effect/ui/html"
+import { ScrollArea as KitScrollArea } from "effect/ui/kit"
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { ScrollArea, type ScrollAreaOptions, ScrollBar } from "#ui/scroll-area"
 import { parity, type ParityResult } from "../support/parity.tsx"
 
 type H = Html.H<never>
@@ -47,7 +47,8 @@ const itemRow = (h: H) =>
     items.map((item) => h.div.class(itemClass).children(h.span.class("font-medium text-sm").children(item)))
   )
 
-const story = "Just as suddenly as it had begun, the sensation stopped, leaving Alice feeling slightly disoriented. ".repeat(12)
+const story = "Just as suddenly as it had begun, the sensation stopped, leaving Alice feeling slightly disoriented. "
+  .repeat(12)
   .trim()
 const cossStory = <p className="min-w-100 p-4">{story}</p>
 const storyText = (h: H) => h.p.class("min-w-100 p-4").children(story)
@@ -88,7 +89,11 @@ describe("scroll-area", () => {
 
   it("content that fits draws no scrollbar", async () => {
     const result = await parity({
-      reference: <CossScrollArea className="h-64"><p>Long text</p></CossScrollArea>,
+      reference: (
+        <CossScrollArea className="h-64">
+          <p>Long text</p>
+        </CossScrollArea>
+      ),
       effect: (h) => ScrollArea(h, { class: "h-64", children: [h.p("Long text")] })
     })
     expectScrollbars(result, 0)
@@ -128,7 +133,11 @@ describe("scroll-area", () => {
   it("text wraps to the viewport instead of scrolling it sideways", async () => {
     const line = `${story.slice(0, 200)} ${"x".repeat(60)}`
     const result = await parity({
-      reference: <CossScrollArea className="h-40 w-64 border"><p>{line}</p></CossScrollArea>,
+      reference: (
+        <CossScrollArea className="h-40 w-64 border">
+          <p>{line}</p>
+        </CossScrollArea>
+      ),
       effect: (h) => ScrollArea(h, { class: "h-40 w-64 border", children: [h.p(line)] })
     })
     expectSame(result)
@@ -177,7 +186,13 @@ describe("scroll-area", () => {
   const options: ReadonlyArray<
     readonly [
       name: string,
-      props: { fill?: boolean; overscrollContain?: boolean; clampContentMinWidth?: boolean; scrollbarGutter?: boolean; scrollFade?: boolean },
+      props: {
+        fill?: boolean
+        overscrollContain?: boolean
+        clampContentMinWidth?: boolean
+        scrollbarGutter?: boolean
+        scrollFade?: boolean
+      },
       coss: ReactNode,
       children: (h: H) => View.Content<never>
     ]
@@ -185,13 +200,18 @@ describe("scroll-area", () => {
     ["fill", { fill: true }, cossTags, tagList],
     ["overscrollContain, both ways", { overscrollContain: true }, cossStory, storyText],
     ["clampContentMinWidth off", { clampContentMinWidth: false }, cossStory, storyText],
-    ["every option", {
-      clampContentMinWidth: false,
-      fill: true,
-      overscrollContain: true,
-      scrollbarGutter: true,
-      scrollFade: true
-    }, cossStory, storyText]
+    [
+      "every option",
+      {
+        clampContentMinWidth: false,
+        fill: true,
+        overscrollContain: true,
+        scrollbarGutter: true,
+        scrollFade: true
+      },
+      cossStory,
+      storyText
+    ]
   ]
   for (const [name, props, coss, children] of options) {
     it(name, async () => {

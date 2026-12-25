@@ -1,3 +1,15 @@
+import { Checkbox } from "#ui/checkbox"
+import { CheckboxGroupRoot } from "#ui/checkbox-group"
+import { comboboxDefaults, ComboboxInput } from "#ui/combobox"
+import { FieldDescription, FieldError, FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
+import { FieldsetLegend } from "#ui/fieldset"
+import { Input } from "#ui/input"
+import { Radio, RadioGroupRoot } from "#ui/radio-group"
+import { selectDefaults, SelectLabel, SelectTrigger, SelectValue } from "#ui/select"
+import { Textarea } from "#ui/textarea"
+import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
+import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
+import { Combobox as CossCombobox, ComboboxInput as CossComboboxInput } from "@coss/ui/components/combobox"
 import {
   Field as CossField,
   FieldControl as CossFieldControl,
@@ -7,9 +19,6 @@ import {
   FieldLabel as CossFieldLabel,
   FieldValidity as CossFieldValidity
 } from "@coss/ui/components/field"
-import { Checkbox as CossCheckbox } from "@coss/ui/components/checkbox"
-import { CheckboxGroup as CossCheckboxGroup } from "@coss/ui/components/checkbox-group"
-import { Combobox as CossCombobox, ComboboxInput as CossComboboxInput } from "@coss/ui/components/combobox"
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Radio as CossRadio, RadioGroup as CossRadioGroup } from "@coss/ui/components/radio-group"
@@ -22,15 +31,6 @@ import { Textarea as CossTextarea } from "@coss/ui/components/textarea"
 import { CheckboxGroup, Combobox, Field, Fieldset, RadioGroup, Select } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Checkbox } from "#ui/checkbox"
-import { CheckboxGroupRoot } from "#ui/checkbox-group"
-import { comboboxDefaults, ComboboxInput } from "#ui/combobox"
-import { FieldDescription, FieldError, FieldItem, FieldLabel, FieldLegend, FieldRoot } from "#ui/field"
-import { FieldsetLegend } from "#ui/fieldset"
-import { Input } from "#ui/input"
-import { Radio, RadioGroupRoot } from "#ui/radio-group"
-import { selectDefaults, SelectLabel, SelectTrigger, SelectValue } from "#ui/select"
-import { Textarea } from "#ui/textarea"
 import { parity } from "../support/parity.tsx"
 
 const frameworks = [["react", "React"], ["vue", "Vue"], ["svelte", "Svelte"]] as const
@@ -650,7 +650,10 @@ describe("field", () => {
               view: (combobox) =>
                 FieldRoot(h, field).children(
                   FieldLabel(h, field).children("Framework"),
-                  ComboboxInput(h, combobox, { element: field.control(h.input) }).attr("placeholder", "Select an item..."),
+                  ComboboxInput(h, combobox, { element: field.control(h.input) }).attr(
+                    "placeholder",
+                    "Select an item..."
+                  ),
                   FieldDescription(h, field).children("Select an item.")
                 )
             })

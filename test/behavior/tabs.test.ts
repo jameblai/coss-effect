@@ -1,10 +1,10 @@
+import { TabsList, TabsPanel, TabsRoot, TabsTab, type TabsVariant } from "#ui/tabs"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Tabs } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
-import { TabsList, TabsPanel, TabsRoot, TabsTab, type TabsVariant } from "#ui/tabs"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const sections = [
@@ -143,13 +143,19 @@ describe("tabs", () => {
         expectUnder(tab("Overview"), variant)
       })
       const slide = async (from: string, to: string) => {
-        const [start, end] = [tab(from), tab(to)].map((element) => element.getBoundingClientRect().left) as [number, number]
+        const [start, end] = [tab(from), tab(to)].map((element) => element.getBoundingClientRect().left) as [
+          number,
+          number
+        ]
         // Where the indicator is at the start, halfway and at the end of its slide, read as it starts.
         const slides: Array<ReadonlyArray<number>> = []
         const known = new WeakSet<Animation>()
         const observer = new MutationObserver(() => {
           for (const animation of indicator().getAnimations()) {
-            if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "translate" || known.has(animation)) {
+            if (
+              !(animation instanceof CSSTransition) || animation.transitionProperty !== "translate" ||
+              known.has(animation)
+            ) {
               continue
             }
             known.add(animation)

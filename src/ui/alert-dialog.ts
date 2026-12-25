@@ -1,9 +1,9 @@
-import type { Html } from "effect/ui/html"
-import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { popupInBody } from "#lib/popup"
 import type { DialogTitleElement } from "#ui/dialog"
+import type { Html } from "effect/ui/html"
+import type { AlertDialogParts as KitAlertDialogParts } from "effect/ui/kit"
 
 /** What a kit `AlertDialog`'s `view` closure receives. */
 export type AlertDialogParts = KitAlertDialogParts

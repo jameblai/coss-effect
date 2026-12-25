@@ -1,12 +1,12 @@
-import type { Component, View } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { XIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import { Button } from "#ui/button"
 import { ScrollArea } from "#ui/scroll-area"
+import type { Component, View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Dialog } from "effect/ui/kit"
 
 /** What a kit `Dialog`'s `view` closure receives. */
 export type DialogParts = Component.Headless.Parts<typeof Dialog>
@@ -151,7 +151,8 @@ export const DialogFooter = <Msg, E extends Styleable = Html.H<Msg>["div"]>(
     "dialog-footer",
     "flex flex-col-reverse gap-2 px-6 sm:flex-row sm:justify-end sm:rounded-b-[calc(var(--radius-2xl)-1px)]",
     variant === "default" && "border-t bg-muted/72 py-4",
-    variant === "bare" && "not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-3 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-3 in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
+    variant === "bare" &&
+      "not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-3 not-in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]]:in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel]:not([data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]_*))]:pt-3 in-[[data-slot=dialog-popup]_[data-slot=dialog-popup]_[data-slot=dialog-popup]:has([data-slot=dialog-panel])]:pt-3 pt-4 pb-6",
     options.class
   )
 }

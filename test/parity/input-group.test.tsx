@@ -1,6 +1,24 @@
+import { Icon, InfoIcon, PlusIcon, SearchIcon, XIcon } from "#lib/icons"
+import { Badge } from "#ui/badge"
+import { Button } from "#ui/button"
+import { FieldError, FieldLabel, FieldRoot } from "#ui/field"
+import { Input } from "#ui/input"
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from "#ui/input-group"
+import { Kbd } from "#ui/kbd"
+import { Label } from "#ui/label"
+import { MenuCheckboxItem, menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
+import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
+import { Spinner } from "#ui/spinner"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Badge as CossBadge } from "@coss/ui/components/badge"
 import { Button as CossButton } from "@coss/ui/components/button"
-import { Field as CossField, FieldError as CossFieldError, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import {
+  Field as CossField,
+  FieldError as CossFieldError,
+  FieldLabel as CossFieldLabel
+} from "@coss/ui/components/field"
 import { Input as CossInput } from "@coss/ui/components/input"
 import {
   InputGroup as CossInputGroup,
@@ -18,7 +36,10 @@ import {
   MenuPopup as CossMenuPopup,
   MenuTrigger as CossMenuTrigger
 } from "@coss/ui/components/menu"
-import { NumberField as CossNumberField, NumberFieldInput as CossNumberFieldInput } from "@coss/ui/components/number-field"
+import {
+  NumberField as CossNumberField,
+  NumberFieldInput as CossNumberFieldInput
+} from "@coss/ui/components/number-field"
 import {
   Popover as CossPopover,
   PopoverPopup as CossPopoverPopup,
@@ -49,31 +70,11 @@ import {
 } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon, InfoIcon, PlusIcon, SearchIcon, XIcon } from "#lib/icons"
-import { Badge } from "#ui/badge"
-import { Button } from "#ui/button"
-import { FieldError, FieldLabel, FieldRoot } from "#ui/field"
-import { Input } from "#ui/input"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea
-} from "#ui/input-group"
-import { Kbd } from "#ui/kbd"
-import { Label } from "#ui/label"
-import { MenuCheckboxItem, menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
-import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
-import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
-import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
-import { Spinner } from "#ui/spinner"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
-const ArrowRightIcon = <Msg,>(h: Html.H<Msg>) =>
+const ArrowRightIcon = (h: Html.H<never>) =>
   Icon(h, "arrow-right", [["path", { d: "M5 12h14" }], ["path", { d: "m12 5 7 7-7 7" }]])
-const MailIcon = <Msg,>(h: Html.H<Msg>) =>
+const MailIcon = (h: Html.H<never>) =>
   Icon(h, "mail", [
     ["path", { d: "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" }],
     ["rect", { x: "2", y: "4", width: "20", height: "16", rx: "2" }]
@@ -359,7 +360,12 @@ describe("input-group", () => {
     const result = await parity({
       reference: (
         <CossInputGroup>
-          <CossInputGroupInput aria-label="Subscribe to our newsletter" disabled placeholder="Your best email" type="email" />
+          <CossInputGroupInput
+            aria-label="Subscribe to our newsletter"
+            disabled
+            placeholder="Your best email"
+            type="email"
+          />
           <CossInputGroupAddon align="inline-end">
             <CossButton aria-label="Subscribe" disabled size="icon-xs" variant="ghost">
               <LucideArrowRightIcon aria-hidden="true" />
@@ -369,7 +375,8 @@ describe("input-group", () => {
       ),
       effect: (h) =>
         InputGroup(h).children(
-          InputGroupInput(h).attrs({ disabled: "",
+          InputGroupInput(h).attrs({
+            disabled: "",
             "aria-label": "Subscribe to our newsletter",
             placeholder: "Your best email",
             type: "email"
@@ -389,7 +396,13 @@ describe("input-group", () => {
     const result = await parity({
       reference: (
         <CossInputGroup>
-          <CossInputGroupInput aria-label="Text input with clear button" placeholder="Enter text" readOnly type="text" value="Clear me" />
+          <CossInputGroupInput
+            aria-label="Text input with clear button"
+            placeholder="Enter text"
+            readOnly
+            type="text"
+            value="Clear me"
+          />
           <CossInputGroupAddon align="inline-end">
             <CossButton aria-label="Clear input" size="icon-xs" variant="ghost">
               <LucideXIcon aria-hidden="true" />
@@ -428,7 +441,12 @@ describe("input-group", () => {
       ),
       effect: (h) =>
         InputGroup(h).children(
-          InputGroupInput(h).attrs({ "aria-label": "Username", maxlength: "14", placeholder: "Enter username", type: "text" }),
+          InputGroupInput(h).attrs({
+            "aria-label": "Username",
+            maxlength: "14",
+            placeholder: "Enter username",
+            type: "text"
+          }),
           InputGroupAddon(h, { align: "inline-end" }).children(
             InputGroupText(h, { class: "text-xs tabular-nums" })
               .attrs({ "aria-live": "polite", role: "status" })
@@ -883,7 +901,9 @@ describe("input-group", () => {
                   <CossSelectValue />
                 </CossSelectTrigger>
                 <CossSelectPopup>
-                  {languages.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
+                  {languages.map(({ label, value }) => (
+                    <CossSelectItem key={value} value={value}>{label}</CossSelectItem>
+                  ))}
                 </CossSelectPopup>
               </CossSelect>
             </CossInputGroupAddon>

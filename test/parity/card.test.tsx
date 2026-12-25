@@ -1,47 +1,3 @@
-import { Button as CossButton } from "@coss/ui/components/button"
-import {
-  Card as CossCard,
-  CardAction as CossCardAction,
-  CardContent as CossCardContent,
-  CardDescription as CossCardDescription,
-  CardFooter as CossCardFooter,
-  CardFrame as CossCardFrame,
-  CardFrameAction as CossCardFrameAction,
-  CardFrameDescription as CossCardFrameDescription,
-  CardFrameFooter as CossCardFrameFooter,
-  CardFrameHeader as CossCardFrameHeader,
-  CardFrameTitle as CossCardFrameTitle,
-  CardHeader as CossCardHeader,
-  CardPanel as CossCardPanel,
-  CardTitle as CossCardTitle
-} from "@coss/ui/components/card"
-import { Dialog as CossDialog, DialogPopup as CossDialogPopup, DialogTrigger as CossDialogTrigger } from "@coss/ui/components/dialog"
-import {
-  Empty as CossEmpty,
-  EmptyDescription as CossEmptyDescription,
-  EmptyHeader as CossEmptyHeader,
-  EmptyMedia as CossEmptyMedia,
-  EmptyTitle as CossEmptyTitle
-} from "@coss/ui/components/empty"
-import { Frame as CossFrame, FrameDescription as CossFrameDescription, FrameFooter as CossFrameFooter, FrameHeader as CossFrameHeader, FrameTitle as CossFrameTitle } from "@coss/ui/components/frame"
-import {
-  Select as CossSelect,
-  SelectItem as CossSelectItem,
-  SelectPopup as CossSelectPopup,
-  SelectTrigger as CossSelectTrigger,
-  SelectValue as CossSelectValue
-} from "@coss/ui/components/select"
-import {
-  Table as CossTable,
-  TableBody as CossTableBody,
-  TableCell as CossTableCell,
-  TableRow as CossTableRow
-} from "@coss/ui/components/table"
-import type { Html } from "effect/ui/html"
-import { Dialog, Select } from "effect/ui/kit"
-import { CircleAlertIcon as LucideCircleAlertIcon, PlusIcon as LucidePlusIcon } from "lucide-react"
-import { afterEach, describe, expect, it } from "vitest"
-import { userEvent } from "vitest/browser"
 import { CircleAlertIcon, PlusIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import {
@@ -65,6 +21,60 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "#u
 import { Frame, FrameDescription, FrameFooter, FrameHeader, FrameTitle } from "#ui/frame"
 import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { Table, TableBody, TableCell, TableRow } from "#ui/table"
+import { Button as CossButton } from "@coss/ui/components/button"
+import {
+  Card as CossCard,
+  CardAction as CossCardAction,
+  CardContent as CossCardContent,
+  CardDescription as CossCardDescription,
+  CardFooter as CossCardFooter,
+  CardFrame as CossCardFrame,
+  CardFrameAction as CossCardFrameAction,
+  CardFrameDescription as CossCardFrameDescription,
+  CardFrameFooter as CossCardFrameFooter,
+  CardFrameHeader as CossCardFrameHeader,
+  CardFrameTitle as CossCardFrameTitle,
+  CardHeader as CossCardHeader,
+  CardPanel as CossCardPanel,
+  CardTitle as CossCardTitle
+} from "@coss/ui/components/card"
+import {
+  Dialog as CossDialog,
+  DialogPopup as CossDialogPopup,
+  DialogTrigger as CossDialogTrigger
+} from "@coss/ui/components/dialog"
+import {
+  Empty as CossEmpty,
+  EmptyDescription as CossEmptyDescription,
+  EmptyHeader as CossEmptyHeader,
+  EmptyMedia as CossEmptyMedia,
+  EmptyTitle as CossEmptyTitle
+} from "@coss/ui/components/empty"
+import {
+  Frame as CossFrame,
+  FrameDescription as CossFrameDescription,
+  FrameFooter as CossFrameFooter,
+  FrameHeader as CossFrameHeader,
+  FrameTitle as CossFrameTitle
+} from "@coss/ui/components/frame"
+import {
+  Select as CossSelect,
+  SelectItem as CossSelectItem,
+  SelectPopup as CossSelectPopup,
+  SelectTrigger as CossSelectTrigger,
+  SelectValue as CossSelectValue
+} from "@coss/ui/components/select"
+import {
+  Table as CossTable,
+  TableBody as CossTableBody,
+  TableCell as CossTableCell,
+  TableRow as CossTableRow
+} from "@coss/ui/components/table"
+import type { Html } from "effect/ui/html"
+import { Dialog, Select } from "effect/ui/kit"
+import { CircleAlertIcon as LucideCircleAlertIcon, PlusIcon as LucidePlusIcon } from "lucide-react"
+import { afterEach, describe, expect, it } from "vitest"
+import { userEvent } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 const formClass = "flex w-full flex-col gap-4"
@@ -150,7 +160,9 @@ describe("card", () => {
           CardHeader(h).children(
             CardTitle(h).children("Login to your account"),
             CardAction(h).children(
-              h.a.attr("href", "#signup").class("text-muted-foreground text-sm leading-4.5 hover:underline").children("Sign up")
+              h.a.attr("href", "#signup").class("text-muted-foreground text-sm leading-4.5 hover:underline").children(
+                "Sign up"
+              )
             )
           ),
           CardPanel(h).children(form(h, "Login"))
@@ -254,38 +266,41 @@ describe("card", () => {
     expect(result.rendered).toEqual([])
   })
 
-  it.each(["light", "dark"])("card frame with header, card and footer; the card overrides its radius, %s", async (theme) => {
-    document.documentElement.classList.toggle("dark", theme === "dark")
-    const result = await parity({
-      reference: (
-        <CossCardFrame className="w-full max-w-xs">
-          <CossCardFrameHeader>
-            <CossCardFrameTitle>Create project</CossCardFrameTitle>
-            <CossCardFrameDescription>Deploy your new project in one-click.</CossCardFrameDescription>
-          </CossCardFrameHeader>
-          <CossCard className="rounded-b-none!">
-            <CossCardPanel>
-              <CossForm button="Deploy" />
-            </CossCardPanel>
-          </CossCard>
-          <CossCardFrameFooter>
-            <CossNote />
-          </CossCardFrameFooter>
-        </CossCardFrame>
-      ),
-      effect: (h) =>
-        CardFrame(h, { class: "w-full max-w-xs" }).children(
-          CardFrameHeader(h).children(
-            CardFrameTitle(h).children("Create project"),
-            CardFrameDescription(h).children("Deploy your new project in one-click.")
-          ),
-          Card(h, { class: "rounded-b-none!" }).children(CardPanel(h).children(form(h, "Deploy"))),
-          CardFrameFooter(h).children(note(h))
-        )
-    })
-    expect(result.pixels).toEqual([])
-    expect(result.rendered).toEqual([])
-  })
+  it.each(["light", "dark"])(
+    "card frame with header, card and footer; the card overrides its radius, %s",
+    async (theme) => {
+      document.documentElement.classList.toggle("dark", theme === "dark")
+      const result = await parity({
+        reference: (
+          <CossCardFrame className="w-full max-w-xs">
+            <CossCardFrameHeader>
+              <CossCardFrameTitle>Create project</CossCardFrameTitle>
+              <CossCardFrameDescription>Deploy your new project in one-click.</CossCardFrameDescription>
+            </CossCardFrameHeader>
+            <CossCard className="rounded-b-none!">
+              <CossCardPanel>
+                <CossForm button="Deploy" />
+              </CossCardPanel>
+            </CossCard>
+            <CossCardFrameFooter>
+              <CossNote />
+            </CossCardFrameFooter>
+          </CossCardFrame>
+        ),
+        effect: (h) =>
+          CardFrame(h, { class: "w-full max-w-xs" }).children(
+            CardFrameHeader(h).children(
+              CardFrameTitle(h).children("Create project"),
+              CardFrameDescription(h).children("Deploy your new project in one-click.")
+            ),
+            Card(h, { class: "rounded-b-none!" }).children(CardPanel(h).children(form(h, "Deploy"))),
+            CardFrameFooter(h).children(note(h))
+          )
+      })
+      expect(result.pixels).toEqual([])
+      expect(result.rendered).toEqual([])
+    }
+  )
 
   it("card frame with header action and an empty state", async () => {
     const result = await parity({
@@ -483,7 +498,9 @@ describe("card", () => {
                       <CossCard>
                         <CossCardHeader className={border}>
                           <CossCardTitle>Member</CossCardTitle>
-                          <CossCardAction><CossButton size="xs">Edit</CossButton></CossCardAction>
+                          <CossCardAction>
+                            <CossButton size="xs">Edit</CossButton>
+                          </CossCardAction>
                         </CossCardHeader>
                         <CossCardPanel>No footer under it</CossCardPanel>
                       </CossCard>
@@ -567,7 +584,11 @@ describe("card", () => {
                             </CossCardHeader>
                           </CossCard>
                           <CossTable variant="card">
-                            <CossTableBody><CossTableRow><CossTableCell>One</CossTableCell></CossTableRow></CossTableBody>
+                            <CossTableBody>
+                              <CossTableRow>
+                                <CossTableCell>One</CossTableCell>
+                              </CossTableRow>
+                            </CossTableBody>
                           </CossTable>
                         </CossCardFrame>
                       </div>
@@ -635,9 +656,13 @@ describe("card", () => {
               <CossCardPanel>Panel</CossCardPanel>
               <CossCardFooter>
                 <CossSelect items={items} open value="next">
-                  <CossSelectTrigger aria-label="Framework"><CossSelectValue /></CossSelectTrigger>
+                  <CossSelectTrigger aria-label="Framework">
+                    <CossSelectValue />
+                  </CossSelectTrigger>
                   <CossSelectPopup>
-                    {items.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
+                    {items.map(({ label, value }) => (
+                      <CossSelectItem key={value} value={value}>{label}</CossSelectItem>
+                    ))}
                   </CossSelectPopup>
                 </CossSelect>
               </CossCardFooter>
@@ -686,7 +711,11 @@ describe("card", () => {
                       <CossDialogTrigger>Open</CossDialogTrigger>
                       <CossDialogPopup className="p-12">
                         <CossTable>
-                          <CossTableBody><CossTableRow><CossTableCell>One</CossTableCell></CossTableRow></CossTableBody>
+                          <CossTableBody>
+                            <CossTableRow>
+                              <CossTableCell>One</CossTableCell>
+                            </CossTableRow>
+                          </CossTableBody>
                         </CossTable>
                       </CossDialogPopup>
                     </CossDialog>

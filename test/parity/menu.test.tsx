@@ -1,3 +1,37 @@
+import { Icon } from "#lib/icons"
+import { Button } from "#ui/button"
+import {
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+  MenuCheckboxItem,
+  menuDefaults,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuItem,
+  MenuLinkItem,
+  type MenuParts,
+  MenuPopup,
+  type MenuPopupOptions,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuShortcut,
+  menuSubDefaults,
+  MenuSubPopup,
+  MenuSubTrigger,
+  MenuTrigger
+} from "#ui/menu"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table"
 import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
 import { Button as CossButton } from "@coss/ui/components/button"
 import {
@@ -52,40 +86,6 @@ import {
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Button } from "#ui/button"
-import {
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-  MenuCheckboxItem,
-  menuDefaults,
-  MenuGroup,
-  MenuGroupLabel,
-  MenuItem,
-  MenuLinkItem,
-  type MenuParts,
-  MenuPopup,
-  type MenuPopupOptions,
-  MenuRadioGroup,
-  MenuRadioItem,
-  MenuSeparator,
-  MenuShortcut,
-  menuSubDefaults,
-  MenuSubPopup,
-  MenuSubTrigger,
-  MenuTrigger
-} from "#ui/menu"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "#ui/table"
 import { parity } from "../support/parity.tsx"
 
 type H = Html.H<never>
@@ -106,7 +106,10 @@ const styledAncestor =
 // The trigger sits in the middle of a tall box, so the popup fits on every side.
 const frame = "flex h-[36rem] items-center justify-center"
 
-const PlayIcon = (h: H) => Icon(h, "play", [["path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }]])
+const PlayIcon = (h: H) =>
+  Icon(h, "play", [["path", {
+    d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+  }]])
 const PauseIcon = (h: H) =>
   Icon(h, "pause", [
     ["rect", { x: "14", y: "3", width: "5", height: "18", rx: "1" }],
@@ -350,31 +353,51 @@ describe("menu", () => {
   })
 
   it("on the top, aligned to the start", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "start", side: "top" }, props: { align: "start", side: "top" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "start", side: "top" },
+      props: { align: "start", side: "top" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the bottom, aligned to the start", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "start", side: "bottom" }, props: { align: "start", side: "bottom" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "start", side: "bottom" },
+      props: { align: "start", side: "bottom" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the bottom, aligned to the end", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "end", side: "bottom" }, props: { align: "end", side: "bottom" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "end", side: "bottom" },
+      props: { align: "end", side: "bottom" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the left, aligned to the end", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "end", side: "left" }, props: { align: "end", side: "left" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "end", side: "left" },
+      props: { align: "end", side: "left" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the right, aligned to the start", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "start", side: "right" },
+      props: { align: "start", side: "right" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -394,7 +417,11 @@ describe("menu", () => {
   // The kit centres the popup by its width in whole pixels, so one 130.5px wide lands on the pixel before the
   // reference's. No class or prop knows the fraction. It is the same popup, a pixel aside, and so is all in it.
   it("centred, as wide as a fraction of a pixel: a pixel to the left", async () => {
-    const result = await openMenu({ ...profile, popup: { className: "w-[130.5px]" }, options: { class: "w-[130.5px]" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { className: "w-[130.5px]" },
+      options: { class: "w-[130.5px]" }
+    })
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > menu-positioner > menu-popup: box 575,308 130.5×94 is 574,308 130.5×94",
@@ -569,7 +596,9 @@ describe("menu", () => {
       ),
       effect: (h, menu) => [
         MenuCheckboxItem(h, menu, { value: "auto-save", variant: "switch" }).children("Auto save"),
-        MenuCheckboxItem(h, menu, { value: "notifications", variant: "switch", class: "font-bold" }).children("Notifications"),
+        MenuCheckboxItem(h, menu, { value: "notifications", variant: "switch", class: "font-bold" }).children(
+          "Notifications"
+        ),
         MenuCheckboxItem(h, menu, { value: "dark-mode", variant: "switch" }).children("Dark mode"),
         MenuCheckboxItem(h, menu, { value: "beta", variant: "switch" }).children("Beta")
       ]
@@ -660,8 +689,8 @@ describe("menu", () => {
           </CossMenuSub>
         </CossMenuGroup>
       ),
-      effect: (h, menu) =>
-        [MenuGroup(h, menu, { group: "account" }).children(
+      effect: (h, menu) => [
+        MenuGroup(h, menu, { group: "account" }).children(
           MenuGroupLabel(h, menu, { group: "account", inset: false }).children("Account"),
           MenuItem(h, menu, { value: "profile", inset: false }).children("Profile"),
           MenuLinkItem(h, menu, { value: "docs", href: "#docs", inset: false }).children("Docs"),
@@ -670,7 +699,8 @@ describe("menu", () => {
             onEmit: ignore,
             view: (submenu) => MenuSubTrigger(h, menu, submenu, { value: "more", inset: false }).children("More")
           })
-        )]
+        )
+      ]
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -850,7 +880,10 @@ describe("menu", () => {
               DropdownMenuContent(h, menu).children(
                 DropdownMenuGroup(h, menu, { group: "view" }).children(
                   DropdownMenuLabel(h, menu, { group: "view" }).children("View"),
-                  DropdownMenuItem(h, menu, { value: "zoom" }).children("Zoom in", DropdownMenuShortcut(h).children("⌘+"))
+                  DropdownMenuItem(h, menu, { value: "zoom" }).children(
+                    "Zoom in",
+                    DropdownMenuShortcut(h).children("⌘+")
+                  )
                 ),
                 DropdownMenuSeparator(h, menu),
                 DropdownMenuCheckboxItem(h, menu, { value: "rulers" }).children("Rulers"),
@@ -887,7 +920,9 @@ describe("menu", () => {
                 Plain text
                 <CossMenuGroup>
                   <CossMenuGroupLabel>Edit</CossMenuGroupLabel>
-                  <CossMenuItem>Copy<CossMenuShortcut>⌘C</CossMenuShortcut></CossMenuItem>
+                  <CossMenuItem>
+                    Copy<CossMenuShortcut>⌘C</CossMenuShortcut>
+                  </CossMenuItem>
                 </CossMenuGroup>
                 <CossMenuCheckboxItem checked>Rulers</CossMenuCheckboxItem>
                 <CossMenuCheckboxItem checked variant="switch">Grid</CossMenuCheckboxItem>
@@ -992,7 +1027,10 @@ describe("menu", () => {
       effect: (h) =>
         Table(h).children(
           TableHeader(h).children(
-            TableRow(h).children(TableHead(h).children("Member"), TableHead(h, { class: "text-right" }).children("Actions"))
+            TableRow(h).children(
+              TableHead(h).children("Member"),
+              TableHead(h, { class: "text-right" }).children("Actions")
+            )
           ),
           TableBody(h).children(
             TableRow(h).children(

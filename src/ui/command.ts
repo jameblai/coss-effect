@@ -1,6 +1,3 @@
-import type { Component, View } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Dialog } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { SearchIcon } from "#lib/icons"
@@ -17,6 +14,9 @@ import {
   type AutocompleteParts,
   AutocompleteSeparator
 } from "#ui/autocomplete"
+import type { Component, View } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Dialog } from "effect/ui/kit"
 
 /** What a kit `Dialog`'s `view` closure receives. */
 export type CommandDialogParts = Component.Headless.Parts<typeof Dialog>

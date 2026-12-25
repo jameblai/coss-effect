@@ -1,6 +1,6 @@
+import { Separator } from "#ui/separator"
 import { Separator as CossSeparator } from "@coss/ui/components/separator"
 import { afterEach, describe, expect, it } from "vitest"
-import { Separator } from "#ui/separator"
 import { parity } from "../support/parity.tsx"
 
 describe("separator", () => {

@@ -1,15 +1,24 @@
-import { Field as CossField, FieldDescription as CossFieldDescription, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
+import { FieldsetLegend, FieldsetRoot } from "#ui/fieldset"
+import { Input } from "#ui/input"
+import {
+  Field as CossField,
+  FieldDescription as CossFieldDescription,
+  FieldLabel as CossFieldLabel
+} from "@coss/ui/components/field"
 import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
 import { Input as CossInput } from "@coss/ui/components/input"
 import { Field, Fieldset } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { FieldDescription, FieldLabel, FieldRoot } from "#ui/field"
-import { FieldsetLegend, FieldsetRoot } from "#ui/fieldset"
-import { Input } from "#ui/input"
 import { parity } from "../support/parity.tsx"
 
 const billing = [
-  { key: "company", label: "Company", placeholder: "Enter company name", description: "The name that will appear on invoices." },
+  {
+    key: "company",
+    label: "Company",
+    placeholder: "Enter company name",
+    description: "The name that will appear on invoices."
+  },
   {
     key: "tax",
     label: "Tax ID",
@@ -51,7 +60,10 @@ describe("fieldset", () => {
                   view: (field) =>
                     FieldRoot(h, field).children(
                       FieldLabel(h, field).children(item.label),
-                      Input(h, { element: field.control(h.input) }).attrs({ placeholder: item.placeholder, type: "text" }),
+                      Input(h, { element: field.control(h.input) }).attrs({
+                        placeholder: item.placeholder,
+                        type: "text"
+                      }),
                       FieldDescription(h, field).children(item.description)
                     )
                 })

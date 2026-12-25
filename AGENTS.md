@@ -167,7 +167,7 @@ portal) makes the helper return `undefined`, and the caller chains with `?.`.
 
 - Start from coss's class strings, copied **verbatim**: same tokens, same
   order, same `cn(...)` argument order, same conditions. `cva` becomes lookup
-  objects: `cn(base, <variant classes in the order of cva's `variants` keys>, options.class)`.
+  objects: `cn(base, <variant classes in the order of cva's`variants`keys>, options.class)`.
 - A class stays verbatim wherever the kit draws what it expects. Check each
   state selector coss uses (`data-checked`, `data-popup-open`,
   `data-starting-style`, `data-highlighted`, `group-data-*`, `in-data-*`,
@@ -296,8 +296,8 @@ compares. Read the header of `test/support/parity.tsx` first. Every test ends
 with:
 
 ```ts
-expect(result.pixels).toEqual([])    // the two screenshots: the same picture
-expect(result.rendered).toEqual([])  // computed styles and boxes of the elements that stand for each other
+expect(result.pixels).toEqual([]) // the two screenshots: the same picture
+expect(result.rendered).toEqual([]) // computed styles and boxes of the elements that stand for each other
 ```
 
 - **`pixels` is always `[]`.** It compares the whole viewport, top layer

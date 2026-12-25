@@ -1,12 +1,16 @@
+import { CheckIcon, XIcon } from "#lib/icons"
+import { Badge, badgeVariants } from "#ui/badge"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Badge as CossBadge, badgeVariants as CossBadgeVariants } from "@coss/ui/components/badge"
-import { Tooltip as CossTooltip, TooltipPopup as CossTooltipPopup, TooltipTrigger as CossTooltipTrigger } from "@coss/ui/components/tooltip"
+import {
+  Tooltip as CossTooltip,
+  TooltipPopup as CossTooltipPopup,
+  TooltipTrigger as CossTooltipTrigger
+} from "@coss/ui/components/tooltip"
 import { Tooltip } from "effect/ui/kit"
 import { CheckIcon as LucideCheckIcon, XIcon as LucideXIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { CheckIcon, XIcon } from "#lib/icons"
-import { Badge, badgeVariants } from "#ui/badge"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const variants = ["default", "destructive", "error", "info", "outline", "secondary", "success", "warning"] as const
@@ -119,8 +123,15 @@ describe("badge", () => {
     it(`as a focused link, ${theme}`, async () => {
       document.documentElement.classList.toggle("dark", theme === "dark")
       const result = await parity({
-        reference: <div className="p-4"><CossBadge render={<a href="/" />} variant="outline">Badge</CossBadge></div>,
-        effect: (h) => h.div.class("p-4").children(Badge(h, { element: h.a.attr("href", "/"), variant: "outline" }).children("Badge")),
+        reference: (
+          <div className="p-4">
+            <CossBadge render={<a href="/" />} variant="outline">Badge</CossBadge>
+          </div>
+        ),
+        effect: (h) =>
+          h.div.class("p-4").children(
+            Badge(h, { element: h.a.attr("href", "/"), variant: "outline" }).children("Badge")
+          ),
         interact: async (body) => {
           await userEvent.tab()
           expect(body.querySelector("[data-slot=badge]")!.matches(":focus-visible")).toBe(true)
@@ -148,7 +159,11 @@ describe("badge", () => {
         </CossBadge>
       ),
       effect: (h) =>
-        Badge(h, { class: "rounded-full", element: h.button.attr("type", "button").class("px-3"), variant: "secondary" })
+        Badge(h, {
+          class: "rounded-full",
+          element: h.button.attr("type", "button").class("px-3"),
+          variant: "secondary"
+        })
           .children("Badge")
     })
     expect(result.pixels).toEqual([])
@@ -183,7 +198,10 @@ describe("badge", () => {
         </CossBadge>
       ),
       effect: (h) =>
-        Badge(h, { variant: "outline" }).children("Notifications", h.span.class("ms-1 font-semibold text-primary").children("5"))
+        Badge(h, { variant: "outline" }).children(
+          "Notifications",
+          h.span.class("ms-1 font-semibold text-primary").children("5")
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -269,7 +287,9 @@ describe("badge", () => {
   it("badgeVariants gives the same string, but for the icons of a popup in the badge", () => {
     for (const variant of variants) {
       for (const size of sizes) {
-        expect(badgeVariants({ size, variant }).replaceAll(":not(:where(&_[popover]_*))", "")).toBe(CossBadgeVariants({ size, variant }))
+        expect(badgeVariants({ size, variant }).replaceAll(":not(:where(&_[popover]_*))", "")).toBe(
+          CossBadgeVariants({ size, variant })
+        )
       }
     }
   })
@@ -283,8 +303,12 @@ describe("badge", () => {
           <CossBadge>
             Removable
             <CossTooltip open>
-              <CossTooltipTrigger aria-label="Remove badge"><LucideXIcon aria-hidden="true" /></CossTooltipTrigger>
-              <CossTooltipPopup><LucideCheckIcon aria-hidden="true" />Remove it</CossTooltipPopup>
+              <CossTooltipTrigger aria-label="Remove badge">
+                <LucideXIcon aria-hidden="true" />
+              </CossTooltipTrigger>
+              <CossTooltipPopup>
+                <LucideCheckIcon aria-hidden="true" />Remove it
+              </CossTooltipPopup>
             </CossTooltip>
           </CossBadge>
         </div>

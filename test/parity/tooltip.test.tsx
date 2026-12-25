@@ -1,6 +1,14 @@
+import { Icon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { Group, GroupSeparator, groupVariants } from "#ui/group"
+import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
+import { TooltipContent, tooltipDefaults, TooltipPopup, type TooltipPopupOptions, TooltipTrigger } from "#ui/tooltip"
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
-import { ToggleGroup as CossToggleGroup, ToggleGroupItem as CossToggleGroupItem } from "@coss/ui/components/toggle-group"
+import {
+  ToggleGroup as CossToggleGroup,
+  ToggleGroupItem as CossToggleGroupItem
+} from "@coss/ui/components/toggle-group"
 import {
   Tooltip as CossTooltip,
   TooltipContent as CossTooltipContent,
@@ -13,14 +21,13 @@ import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { ToggleGroup, Tooltip, type TooltipProps, TooltipProvider } from "effect/ui/kit"
-import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
+import {
+  BoldIcon as CossBoldIcon,
+  ItalicIcon as CossItalicIcon,
+  UnderlineIcon as CossUnderlineIcon
+} from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { Group, GroupSeparator, groupVariants } from "#ui/group"
-import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
-import { TooltipContent, TooltipPopup, type TooltipPopupOptions, TooltipTrigger, tooltipDefaults } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
 const ignore = { RequestedOpen: () => undefined, RequestedClose: () => undefined }
@@ -66,17 +73,22 @@ const openCase = (c: Case) =>
     interact: c.interact
   })
 
-const BoldIcon = <Msg,>(h: Html.H<Msg>) =>
+const BoldIcon = (h: Html.H<never>) =>
   Icon(h, "bold", [["path", { d: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" }]])
-const ItalicIcon = <Msg,>(h: Html.H<Msg>) =>
+const ItalicIcon = (h: Html.H<never>) =>
   Icon(h, "italic", [
     ["line", { x1: "19", x2: "10", y1: "4", y2: "4" }],
     ["line", { x1: "14", x2: "5", y1: "20", y2: "20" }],
     ["line", { x1: "15", x2: "9", y1: "4", y2: "20" }]
   ])
 
-const UnderlineIcon = <Msg,>(h: Html.H<Msg>) =>
-  Icon(h, "underline", [["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }], ["line", { x1: "4", x2: "20", y1: "20", y2: "20" }]])
+const UnderlineIcon = (h: Html.H<never>) =>
+  Icon(h, "underline", [["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }], ["line", {
+    x1: "4",
+    x2: "20",
+    y1: "20",
+    y2: "20"
+  }]])
 
 const HintMessage = UiSchema.TaggedEnum({ RequestedOpenHint: {}, RequestedCloseHint: {} })
 
@@ -255,7 +267,10 @@ describe("tooltip", () => {
   })
 
   it("right, aligned to the start", async () => {
-    const result = await openCase({ popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
+    const result = await openCase({
+      popup: { align: "start", side: "right" },
+      props: { align: "start", side: "right" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -477,7 +492,12 @@ describe("tooltip", () => {
                 onEmit: () => undefined,
                 view: (toggleGroup) =>
                   ToggleGroupRoot(h, toggleGroup).children(
-                    ([["bold", "Toggle bold", BoldIcon, "Bold"], ["italic", "Toggle italic", ItalicIcon, "Italic"]] as const)
+                    ([["bold", "Toggle bold", BoldIcon, "Bold"], [
+                      "italic",
+                      "Toggle italic",
+                      ItalicIcon,
+                      "Italic"
+                    ]] as const)
                       .map(([value, label, icon, text]) =>
                         Tooltip(h, {
                           key: value,
@@ -516,8 +536,18 @@ describe("tooltip", () => {
   it("one popup for several toggle group items, above the last", async () => {
     const formats = [
       { value: "bold", hint: "Make text bold", coss: <CossBoldIcon aria-hidden="true" />, icon: BoldIcon },
-      { value: "italic", hint: "Apply italic formatting to text", coss: <CossItalicIcon aria-hidden="true" />, icon: ItalicIcon },
-      { value: "underline", hint: "Underline text", coss: <CossUnderlineIcon aria-hidden="true" />, icon: UnderlineIcon }
+      {
+        value: "italic",
+        hint: "Apply italic formatting to text",
+        coss: <CossItalicIcon aria-hidden="true" />,
+        icon: ItalicIcon
+      },
+      {
+        value: "underline",
+        hint: "Underline text",
+        coss: <CossUnderlineIcon aria-hidden="true" />,
+        icon: UnderlineIcon
+      }
     ]
     const gap = "after:absolute after:left-full after:h-full after:w-1"
     const handle = CossTooltipCreateHandle<string>()
@@ -541,7 +571,9 @@ describe("tooltip", () => {
             </CossToggleGroup>
             <CossTooltip handle={handle} open triggerId="underline">
               {({ payload }) => (
-                <CossTooltipPopup><span>{payload}</span></CossTooltipPopup>
+                <CossTooltipPopup>
+                  <span>{payload}</span>
+                </CossTooltipPopup>
               )}
             </CossTooltip>
           </CossTooltipProvider>

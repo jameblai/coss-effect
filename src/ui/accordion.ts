@@ -1,9 +1,9 @@
-import type { Component } from "effect/ui"
-import type { Html } from "effect/ui/html"
-import type { Accordion, AccordionItem } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { styled } from "#lib/element"
 import { ChevronDownIcon } from "#lib/icons"
+import type { Component } from "effect/ui"
+import type { Html } from "effect/ui/html"
+import type { Accordion, AccordionItem } from "effect/ui/kit"
 
 /** What a kit `Accordion`'s `view` closure receives. */
 export type AccordionParts = Component.Headless.Parts<typeof Accordion>

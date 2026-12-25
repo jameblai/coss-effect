@@ -1,11 +1,16 @@
-import { Schema, Struct } from "effect"
-import { Component, Mount, UiSchema, type View } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Positioning, ToastData as KitToastData, type ToastItem, ToastProvider as KitToastProvider } from "effect/ui/kit"
 import { cn } from "#lib/cn"
 import { CircleAlertIcon, CircleCheckIcon, InfoIcon, LoaderCircleIcon, TriangleAlertIcon } from "#lib/icons"
 import { popupInBody } from "#lib/popup"
 import { buttonVariants } from "#ui/button"
+import { Schema, Struct } from "effect"
+import { Component, Mount, UiSchema, type View } from "effect/ui"
+import { Html } from "effect/ui/html"
+import {
+  Positioning,
+  ToastData as KitToastData,
+  type ToastItem,
+  ToastProvider as KitToastProvider
+} from "effect/ui/kit"
 
 const TOAST_ICONS = {
   error: CircleAlertIcon,
@@ -127,7 +132,10 @@ const makeToastManager = <const Name extends string>(name: Name) =>
         // One that leaves, or that this manager didn't add, has nothing here to change.
         const next = existing === undefined || closing($.props.toasts, changes.id)
           ? extras
-          : { ...extras, [changes.id]: { ...existing, ...Struct.pick(changes, extraKeys), updateKey: existing.updateKey + 1 } }
+          : {
+            ...extras,
+            [changes.id]: { ...existing, ...Struct.pick(changes, extraKeys), updateKey: existing.updateKey + 1 }
+          }
         return $.evolve({ extras: next }).send(KitToastProvider, Struct.omit(changes, extraKeys))
       },
       RequestedClose: ($, message) => $.send(KitToastProvider, message),
@@ -247,15 +255,15 @@ const toastBody = <Msg>(h: Html.H<Msg>, kit: KitParts, manager: ToastManagerPart
       )
     ),
     actionProps !== undefined &&
-      manager
-        .action(
-          kit.action({
-            element: h.button.class(buttonVariants({ size: "xs" })).attr("data-slot", "toast-action"),
-            toast
-          }),
-          toast.id
-        )
-        .children(actionProps.children)
+    manager
+      .action(
+        kit.action({
+          element: h.button.class(buttonVariants({ size: "xs" })).attr("data-slot", "toast-action"),
+          toast
+        }),
+        toast.id
+      )
+      .children(actionProps.children)
   ] as const
 }
 

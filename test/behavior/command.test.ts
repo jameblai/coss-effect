@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { Component, UiSchema } from "effect/ui"
-import { Html, HtmlCommand } from "effect/ui/html"
-import { Autocomplete, Dialog, DialogProps } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import {
   commandDefaults,
@@ -20,6 +14,12 @@ import {
   CommandSeparator,
   CommandShortcut
 } from "#ui/command"
+import { Schema } from "effect"
+import { Component, UiSchema } from "effect/ui"
+import { Html, HtmlCommand } from "effect/ui/html"
+import { Autocomplete, Dialog, DialogProps } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const commands = [
@@ -58,8 +58,7 @@ const Palette = Html.component({
     RequestedClosePalette: ($) => $.evolve({ open: false }),
     UpdatedQuery: ($, { query }) => $.evolve({ query }),
     PickedCommand: ($, { label }) => $.evolve({ open: false, ran: label }),
-    ClickedNextPage: ($) =>
-      $.evolve({ page: $.model.page + 1 }).run(HtmlCommand.focus(Search, () => Component.noop))
+    ClickedNextPage: ($) => $.evolve({ page: $.model.page + 1 }).run(HtmlCommand.focus(Search, () => Component.noop))
   },
   view: (h, model) =>
     Dialog(h, {
@@ -283,7 +282,13 @@ describe("command", () => {
 
   // As when a shortcut opens it. With a trigger on the page, the kit gives focus to the trigger.
   it("focuses the input when a button comes first or the dialog stays mounted, and gives focus back", async () => {
-    for (const props of [{ buttonFirst: true, withoutTrigger: true }, { buttonFirst: true, keepMounted: true, withoutTrigger: true }]) {
+    for (
+      const props of [{ buttonFirst: true, withoutTrigger: true }, {
+        buttonFirst: true,
+        keepMounted: true,
+        withoutTrigger: true
+      }]
+    ) {
       mounted = await mount(Palette, props)
       const elsewhere = document.querySelector<HTMLElement>("#elsewhere")!
       expect(document.activeElement).not.toBe(input())

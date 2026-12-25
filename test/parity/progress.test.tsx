@@ -1,3 +1,4 @@
+import { ProgressIndicator, ProgressLabel, ProgressRoot, ProgressTrack, ProgressValue } from "#ui/progress"
 import {
   Progress as CossProgress,
   ProgressIndicator as CossProgressIndicator,
@@ -7,7 +8,6 @@ import {
 } from "@coss/ui/components/progress"
 import { Progress } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
-import { ProgressIndicator, ProgressLabel, ProgressRoot, ProgressTrack, ProgressValue } from "#ui/progress"
 import { parity } from "../support/parity.tsx"
 
 // Every line of the `rendered` below is about the hidden mark that ends the bar for one screen reader:

@@ -1,5 +1,5 @@
-import { Separator as KitSeparator, type SeparatorElement, type SeparatorProps } from "effect/ui/kit"
 import { styled } from "#lib/element"
+import { Separator as KitSeparator, type SeparatorElement, type SeparatorProps } from "effect/ui/kit"
 
 const base =
   "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-px data-[orientation=vertical]:not-[[class^='h-']]:not-[[class*='_h-']]:self-stretch"

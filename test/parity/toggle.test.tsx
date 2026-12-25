@@ -1,3 +1,6 @@
+import { Icon } from "#lib/icons"
+import { Toggle } from "#ui/toggle"
+import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { Toggle as CossToggle } from "@coss/ui/components/toggle"
 import {
   Tooltip as CossTooltip,
@@ -6,23 +9,24 @@ import {
 } from "@coss/ui/components/tooltip"
 import type { Html } from "effect/ui/html"
 import { Tooltip } from "effect/ui/kit"
-import { BoldIcon as CossBoldIcon, ItalicIcon as CossItalicIcon, UnderlineIcon as CossUnderlineIcon } from "lucide-react"
+import {
+  BoldIcon as CossBoldIcon,
+  ItalicIcon as CossItalicIcon,
+  UnderlineIcon as CossUnderlineIcon
+} from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import { Toggle } from "#ui/toggle"
-import { tooltipDefaults, TooltipPopup, TooltipTrigger } from "#ui/tooltip"
 import { parity } from "../support/parity.tsx"
 
-const BoldIcon = <Msg,>(h: Html.H<Msg>) =>
+const BoldIcon = (h: Html.H<never>) =>
   Icon(h, "bold", [["path", { d: "M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8" }]])
-const ItalicIcon = <Msg,>(h: Html.H<Msg>) =>
+const ItalicIcon = (h: Html.H<never>) =>
   Icon(h, "italic", [
     ["line", { x1: "19", x2: "10", y1: "4", y2: "4" }],
     ["line", { x1: "14", x2: "5", y1: "20", y2: "20" }],
     ["line", { x1: "15", x2: "9", y1: "4", y2: "20" }]
   ])
-const UnderlineIcon = <Msg,>(h: Html.H<Msg>) =>
+const UnderlineIcon = (h: Html.H<never>) =>
   Icon(h, "underline", [
     ["path", { d: "M6 4v6a6 6 0 0 0 12 0V4" }],
     ["line", { x1: "4", x2: "20", y1: "20", y2: "20" }]
@@ -82,7 +86,8 @@ describe("toggle", () => {
           <CossBoldIcon />
         </CossToggle>
       ),
-      effect: (h) => Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle bold").children(BoldIcon(h))
+      effect: (h) =>
+        Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle bold").children(BoldIcon(h))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -139,7 +144,8 @@ describe("toggle", () => {
           <CossUnderlineIcon />
         </CossToggle>
       ),
-      effect: (h) => Toggle(h, { size: "lg", props: on }).attr("aria-label", "Toggle underline").children(UnderlineIcon(h))
+      effect: (h) =>
+        Toggle(h, { size: "lg", props: on }).attr("aria-label", "Toggle underline").children(UnderlineIcon(h))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -191,7 +197,9 @@ describe("toggle", () => {
         h.div.class("flex items-center gap-1").children(
           Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle bold").children(BoldIcon(h)),
           Toggle(h, { variant: "outline", props: on }).attr("aria-label", "Toggle italic").children(ItalicIcon(h)),
-          Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle underline").children(UnderlineIcon(h))
+          Toggle(h, { variant: "outline", props: off }).attr("aria-label", "Toggle underline").children(
+            UnderlineIcon(h)
+          )
         )
     })
     expect(result.pixels).toEqual([])
@@ -204,7 +212,11 @@ describe("toggle", () => {
     const result = await parity({
       reference: (
         <div className="flex gap-2">
-          {sizes.map((size) => <CossToggle key={size} size={size} variant="outline"><CossBoldIcon />Bold</CossToggle>)}
+          {sizes.map((size) => (
+            <CossToggle key={size} size={size} variant="outline">
+              <CossBoldIcon />Bold
+            </CossToggle>
+          ))}
         </div>
       ),
       effect: (h) =>

@@ -1,3 +1,16 @@
+import { PlusIcon } from "#lib/icons"
+import {
+  Breadcrumb,
+  BreadcrumbEllipsis,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator
+} from "#ui/breadcrumb"
+import { Button } from "#ui/button"
+import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
+import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import {
   Breadcrumb as CossBreadcrumb,
   BreadcrumbEllipsis as CossBreadcrumbEllipsis,
@@ -28,19 +41,6 @@ import { Menu, Select } from "effect/ui/kit"
 import { PlusIcon as LucidePlus } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { PlusIcon } from "#lib/icons"
-import {
-  Breadcrumb,
-  BreadcrumbEllipsis,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from "#ui/breadcrumb"
-import { Button } from "#ui/button"
-import { menuDefaults, MenuItem, MenuPopup, MenuTrigger } from "#ui/menu"
-import { selectDefaults, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "#ui/select"
 import { parity } from "../support/parity.tsx"
 
 const databases = [{ label: "Orion", value: "orion" }, { label: "Sigma", value: "sigma" }]
@@ -63,7 +63,9 @@ const DatabaseTrail = Html.component({
   view: (h, model) =>
     Breadcrumb(h).children(
       BreadcrumbList(h).children(
-        BreadcrumbItem(h).children(BreadcrumbLink(h, { element: h.a.attr("href", "#databases") }).children("Databases")),
+        BreadcrumbItem(h).children(
+          BreadcrumbLink(h, { element: h.a.attr("href", "#databases") }).children("Databases")
+        ),
         BreadcrumbSeparator(h),
         Select(h, {
           props: { ...selectDefaults, items: databases, open: model.open, value: "orion" },
@@ -100,7 +102,12 @@ describe("breadcrumb", () => {
             </CossBreadcrumbItem>
             <CossBreadcrumbSeparator />
             <CossBreadcrumbItem>
-              <CossButton aria-label="More pages" className="-m-1.5 text-muted-foreground" size="icon-sm" variant="ghost">
+              <CossButton
+                aria-label="More pages"
+                className="-m-1.5 text-muted-foreground"
+                size="icon-sm"
+                variant="ghost"
+              >
                 <CossBreadcrumbEllipsis />
               </CossButton>
             </CossBreadcrumbItem>
@@ -144,11 +151,11 @@ describe("breadcrumb", () => {
             <CossBreadcrumbItem>
               <CossBreadcrumbLink href="/">Home</CossBreadcrumbLink>
             </CossBreadcrumbItem>
-            <CossBreadcrumbSeparator> / </CossBreadcrumbSeparator>
+            <CossBreadcrumbSeparator>/</CossBreadcrumbSeparator>
             <CossBreadcrumbItem>
               <CossBreadcrumbPage>Breadcrumb</CossBreadcrumbPage>
             </CossBreadcrumbItem>
-            <CossBreadcrumbSeparator> · </CossBreadcrumbSeparator>
+            <CossBreadcrumbSeparator>·</CossBreadcrumbSeparator>
           </CossBreadcrumbList>
         </CossBreadcrumb>
       ),
@@ -320,7 +327,9 @@ describe("breadcrumb", () => {
                       size: "icon-sm",
                       variant: "ghost"
                     }).attr("aria-label", "More pages").children(PlusIcon(h)),
-                    MenuPopup(h, menu).children(pages.map(({ label, value }) => MenuItem(h, menu, { value }).children(label)))
+                    MenuPopup(h, menu).children(
+                      pages.map(({ label, value }) => MenuItem(h, menu, { value }).children(label))
+                    )
                   )
               }),
               BreadcrumbSeparator(h),
@@ -346,7 +355,7 @@ describe("breadcrumb", () => {
                 <LucidePlus aria-hidden="true" className="size-4" />
               </CossBreadcrumbLink>
             </CossBreadcrumbItem>
-            <CossBreadcrumbSeparator> · </CossBreadcrumbSeparator>
+            <CossBreadcrumbSeparator>·</CossBreadcrumbSeparator>
             <CossBreadcrumbItem>
               <CossBreadcrumbPage>Breadcrumb</CossBreadcrumbPage>
             </CossBreadcrumbItem>
@@ -387,7 +396,9 @@ describe("breadcrumb", () => {
                     <CossSelectValue />
                   </CossSelectTrigger>
                   <CossSelectPopup>
-                    {databases.map(({ label, value }) => <CossSelectItem key={value} value={value}>{label}</CossSelectItem>)}
+                    {databases.map(({ label, value }) => (
+                      <CossSelectItem key={value} value={value}>{label}</CossSelectItem>
+                    ))}
                   </CossSelectPopup>
                 </CossSelect>
               </CossBreadcrumbItem>

@@ -1,8 +1,8 @@
-import type { Html } from "effect/ui/html"
 import { cn } from "#lib/cn"
 import { type Styleable, styled } from "#lib/element"
 import { ChevronLeftIcon, ChevronRightIcon, EllipsisIcon } from "#lib/icons"
-import { buttonVariants, type ButtonSize } from "#ui/button"
+import { type ButtonSize, buttonVariants } from "#ui/button"
+import type { Html } from "effect/ui/html"
 
 interface ClassOption {
   readonly class?: string | undefined
@@ -57,7 +57,10 @@ const paginationLink = <Msg>(h: Html.H<Msg>, options: CustomLinkOptions): Return
  * `PaginationLink(h, { isActive: true }).attr("href", "#2").children("2")`.
  * Given an `element`, such as a `Button`, it keeps that element's own look.
  */
-export function PaginationLink<Msg>(h: Html.H<Msg>, options?: PaginationLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]>
+export function PaginationLink<Msg>(
+  h: Html.H<Msg>,
+  options?: PaginationLinkOptions
+): ReturnType<Html.H<Msg>["a"]["attr"]>
 export function PaginationLink<Msg, E extends Styleable>(
   h: Html.H<Msg>,
   options: PaginationLinkOptions & { readonly element: E }
@@ -83,7 +86,10 @@ const edgeLink = <Msg>(h: Html.H<Msg>, options: CustomLinkOptions, label: string
  * a small screen. `PaginationPrevious(h).attr("href", "#1")`. Chain an
  * `aria-label` to name it in another language.
  */
-export function PaginationPrevious<Msg>(h: Html.H<Msg>, options?: PaginationLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]>
+export function PaginationPrevious<Msg>(
+  h: Html.H<Msg>,
+  options?: PaginationLinkOptions
+): ReturnType<Html.H<Msg>["a"]["attr"]>
 export function PaginationPrevious<Msg, E extends Styleable>(
   h: Html.H<Msg>,
   options: PaginationLinkOptions & { readonly element: E }
@@ -104,7 +110,10 @@ export function PaginationPrevious<Msg>(
  * screen. `PaginationNext(h).attr("href", "#3")`. Chain an `aria-label` to
  * name it in another language.
  */
-export function PaginationNext<Msg>(h: Html.H<Msg>, options?: PaginationLinkOptions): ReturnType<Html.H<Msg>["a"]["attr"]>
+export function PaginationNext<Msg>(
+  h: Html.H<Msg>,
+  options?: PaginationLinkOptions
+): ReturnType<Html.H<Msg>["a"]["attr"]>
 export function PaginationNext<Msg, E extends Styleable>(
   h: Html.H<Msg>,
   options: PaginationLinkOptions & { readonly element: E }

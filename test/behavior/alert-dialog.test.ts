@@ -1,9 +1,3 @@
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { AlertDialog, Dialog } from "effect/ui/kit"
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { page, userEvent } from "vitest/browser"
 import {
   AlertDialogClose,
   AlertDialogDescription,
@@ -14,8 +8,22 @@ import {
   AlertDialogTrigger
 } from "#ui/alert-dialog"
 import { Button } from "#ui/button"
-import { DialogClose, DialogFooter, DialogHeader, DialogPanel, DialogPopup, DialogTitle, DialogTrigger } from "#ui/dialog"
+import {
+  DialogClose,
+  DialogFooter,
+  DialogHeader,
+  DialogPanel,
+  DialogPopup,
+  DialogTitle,
+  DialogTrigger
+} from "#ui/dialog"
 import { Textarea } from "#ui/textarea"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { AlertDialog, Dialog } from "effect/ui/kit"
+import { afterEach, describe, expect, it, vi } from "vitest"
+import { page, userEvent } from "vitest/browser"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const AccountMessage = UiSchema.TaggedEnum({

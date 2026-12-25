@@ -1,12 +1,12 @@
+import { Button } from "#ui/button"
+import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
+import { ToolbarButton, ToolbarGroup, ToolbarInput, ToolbarLink, ToolbarRoot, ToolbarSeparator } from "#ui/toolbar"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { ToggleGroup, Toolbar } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { Button } from "#ui/button"
-import { ToggleGroupItem, ToggleGroupRoot } from "#ui/toggle-group"
-import { ToolbarButton, ToolbarGroup, ToolbarInput, ToolbarLink, ToolbarRoot, ToolbarSeparator } from "#ui/toolbar"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -144,8 +144,10 @@ describe("toolbar", () => {
     const root = document.querySelector("[data-slot=toolbar]")!.getBoundingClientRect()
     const left = byLabel("Align left").getBoundingClientRect()
     const currency = byLabel("Format as currency").getBoundingClientRect()
-    const separators = Array.from(document.querySelectorAll("[data-slot=toolbar-separator]"), (node) =>
-      node.getBoundingClientRect())
+    const separators = Array.from(
+      document.querySelectorAll("[data-slot=toolbar-separator]"),
+      (node) => node.getBoundingClientRect()
+    )
     expect(root.height).toBeGreaterThan(30)
     expect(left.top).toBeCloseTo(currency.top, 0)
     expect(separators).toHaveLength(2)

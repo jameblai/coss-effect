@@ -1,22 +1,3 @@
-import { DirectionProvider as BaseDirectionProvider } from "@base-ui/react/direction-provider"
-import { Button as CossButton } from "@coss/ui/components/button"
-import { Slider as CossSlider, SliderValue as CossSliderValue } from "@coss/ui/components/slider"
-import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
-import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
-import { InputGroup as CossInputGroup, InputGroupAddon as CossInputGroupAddon, InputGroupText as CossInputGroupText } from "@coss/ui/components/input-group"
-import { Label as CossLabel } from "@coss/ui/components/label"
-import {
-  NumberField as CossNumberField,
-  NumberFieldGroup as CossNumberFieldGroup,
-  NumberFieldInput as CossNumberFieldInput
-} from "@coss/ui/components/number-field"
-import { Schema } from "effect"
-import { UiSchema } from "effect/ui"
-import { Html } from "effect/ui/html"
-import { Field, Fieldset, NumberField } from "effect/ui/kit"
-import { MinusIcon as LucideMinusIcon, PlusIcon as LucidePlusIcon } from "lucide-react"
-import { afterEach, describe, expect, it } from "vitest"
-import { cdp, page, userEvent } from "vitest/browser"
 import { MinusIcon, PlusIcon } from "#lib/icons"
 import { Button } from "#ui/button"
 import { FieldLabel, FieldRoot } from "#ui/field"
@@ -25,6 +6,29 @@ import { InputGroup, InputGroupAddon, InputGroupText } from "#ui/input-group"
 import { Label } from "#ui/label"
 import { NumberFieldInput, NumberFieldRoot } from "#ui/number-field"
 import { Slider, SliderValue } from "#ui/slider"
+import { DirectionProvider as BaseDirectionProvider } from "@base-ui/react/direction-provider"
+import { Button as CossButton } from "@coss/ui/components/button"
+import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import { Fieldset as CossFieldset, FieldsetLegend as CossFieldsetLegend } from "@coss/ui/components/fieldset"
+import {
+  InputGroup as CossInputGroup,
+  InputGroupAddon as CossInputGroupAddon,
+  InputGroupText as CossInputGroupText
+} from "@coss/ui/components/input-group"
+import { Label as CossLabel } from "@coss/ui/components/label"
+import {
+  NumberField as CossNumberField,
+  NumberFieldGroup as CossNumberFieldGroup,
+  NumberFieldInput as CossNumberFieldInput
+} from "@coss/ui/components/number-field"
+import { Slider as CossSlider, SliderValue as CossSliderValue } from "@coss/ui/components/slider"
+import { Schema } from "effect"
+import { UiSchema } from "effect/ui"
+import { Html } from "effect/ui/html"
+import { Field, Fieldset, NumberField } from "effect/ui/kit"
+import { MinusIcon as LucideMinusIcon, PlusIcon as LucidePlusIcon } from "lucide-react"
+import { afterEach, describe, expect, it } from "vitest"
+import { cdp, page, userEvent } from "vitest/browser"
 import { parity, type ParityResult } from "../support/parity.tsx"
 
 const mouse = (type: "mouseMoved" | "mousePressed" | "mouseReleased", x: number, y: number): Promise<unknown> =>
@@ -878,8 +882,7 @@ describe("slider", () => {
           </div>
         </BaseDirectionProvider>
       ),
-      effect: (h) =>
-        h.div.attr("dir", "rtl").children(Slider(h, { props: { value: 30 }, getAriaLabel: rangeLabel }))
+      effect: (h) => h.div.attr("dir", "rtl").children(Slider(h, { props: { value: 30 }, getAriaLabel: rangeLabel }))
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -967,11 +970,8 @@ describe("slider", () => {
 
   it("a thumb focused from the keyboard", async () => {
     const result = await parity({
-      reference: (
-        <CossSlider defaultValue={[25, 75]} getAriaLabel={rangeLabel} />
-      ),
-      effect: (h) =>
-        Slider(h, { props: { value: [25, 75] }, getAriaLabel: rangeLabel }),
+      reference: <CossSlider defaultValue={[25, 75]} getAriaLabel={rangeLabel} />,
+      effect: (h) => Slider(h, { props: { value: [25, 75] }, getAriaLabel: rangeLabel }),
       interact: () => userEvent.keyboard("{Tab}")
     })
     expect(result.pixels).toEqual([])
@@ -1059,7 +1059,11 @@ describe("slider", () => {
     `)
   })
 
-  const dark = async (width: number, value: number | ReadonlyArray<number>, disabled = false): Promise<ParityResult> => {
+  const dark = async (
+    width: number,
+    value: number | ReadonlyArray<number>,
+    disabled = false
+  ): Promise<ParityResult> => {
     document.documentElement.classList.add("dark")
     await page.viewport(width, 800)
     return parity({
@@ -1068,7 +1072,8 @@ describe("slider", () => {
           <CossSlider defaultValue={value} disabled={disabled} getAriaLabel={rangeLabel} />
         </div>
       ),
-      effect: (h) => h.div.class("w-80 p-4").children(Slider(h, { props: { value, disabled }, getAriaLabel: rangeLabel }))
+      effect: (h) =>
+        h.div.class("w-80 p-4").children(Slider(h, { props: { value, disabled }, getAriaLabel: rangeLabel }))
     })
   }
 
@@ -1312,7 +1317,9 @@ describe("slider", () => {
         </div>
       ),
       effect: (h) =>
-        h.div.class("p-4").children(Slider(h, { props: { value: 100, orientation: "vertical" }, getAriaLabel: rangeLabel }))
+        h.div.class("p-4").children(
+          Slider(h, { props: { value: 100, orientation: "vertical" }, getAriaLabel: rangeLabel })
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
@@ -1395,8 +1402,8 @@ describe("slider", () => {
   it("a thumb dragged to the end, still held", async () => {
     const result = await heldAt("horizontal", 1)
     // Both sides took the drag.
-    expect(result.referenceHtml).toContain('aria-valuenow="100"')
-    expect(result.effectHtml).toContain('aria-valuenow="100"')
+    expect(result.referenceHtml).toContain("aria-valuenow=\"100\"")
+    expect(result.effectHtml).toContain("aria-valuenow=\"100\"")
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1430,8 +1437,8 @@ describe("slider", () => {
   it("a thumb dragged to the start, still held", async () => {
     const result = await heldAt("horizontal", 0)
     // Both sides took the drag.
-    expect(result.referenceHtml).toContain('aria-valuenow="0"')
-    expect(result.effectHtml).toContain('aria-valuenow="0"')
+    expect(result.referenceHtml).toContain("aria-valuenow=\"0\"")
+    expect(result.effectHtml).toContain("aria-valuenow=\"0\"")
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1465,8 +1472,8 @@ describe("slider", () => {
   it("a thumb dragged to the end, still held, vertical", async () => {
     const result = await heldAt("vertical", 1)
     // Both sides took the drag.
-    expect(result.referenceHtml).toContain('aria-valuenow="100"')
-    expect(result.effectHtml).toContain('aria-valuenow="100"')
+    expect(result.referenceHtml).toContain("aria-valuenow=\"100\"")
+    expect(result.effectHtml).toContain("aria-valuenow=\"100\"")
     expect(result.pixels).toEqual([])
     expect(result.rendered).toMatchInlineSnapshot(`
       [
@@ -1553,12 +1560,24 @@ describe("slider", () => {
   it("attributes and a class on the root", async () => {
     const result = await parity({
       reference: (
-        <CossSlider aria-describedby="hint" aria-label="Opacity" className="max-w-60" data-testid="opacity" defaultValue={50} id="opacity" />
+        <CossSlider
+          aria-describedby="hint"
+          aria-label="Opacity"
+          className="max-w-60"
+          data-testid="opacity"
+          defaultValue={50}
+          id="opacity"
+        />
       ),
       effect: (h) =>
         Slider(h, {
           class: "max-w-60",
-          element: h.div.attrs({ "aria-describedby": "hint", "aria-label": "Opacity", "data-testid": "opacity", id: "opacity" }),
+          element: h.div.attrs({
+            "aria-describedby": "hint",
+            "aria-label": "Opacity",
+            "data-testid": "opacity",
+            id: "opacity"
+          }),
           props: { value: 50 }
         })
     })
@@ -1694,7 +1713,10 @@ describe("slider", () => {
       ),
       effect: (h) =>
         h.div.class("flex flex-col items-center justify-center gap-4").children(
-          Slider(h, { props: { value: 25, min: 0, max: 100, orientation: "vertical" }, getAriaLabel: () => "Slider value" }),
+          Slider(h, {
+            props: { value: 25, min: 0, max: 100, orientation: "vertical" },
+            getAriaLabel: () => "Slider value"
+          }),
           NumberInput(h, { class: "w-16", label: "Enter slider value", max: 100, min: 0, value: 25 })
         )
     })
@@ -1734,7 +1756,13 @@ describe("slider", () => {
             {axes.map(({ axis, value }) => (
               <div className="flex items-center gap-2" key={axis}>
                 <CossLabel className="w-3 text-muted-foreground text-xs">{axis}</CossLabel>
-                <CossSlider className="flex-1" getAriaLabel={() => `${axis} position`} max={10} min={-10} value={value} />
+                <CossSlider
+                  className="flex-1"
+                  getAriaLabel={() => `${axis} position`}
+                  max={10}
+                  min={-10}
+                  value={value}
+                />
                 <CossNumberInput class="w-16" label={`Enter ${axis} value`} max={10} min={-10} value={value} />
               </div>
             ))}
@@ -1833,14 +1861,18 @@ describe("slider", () => {
             FieldRoot(h, field).children(
               FieldLabel(h, field, { class: "tabular-nums" }).children("100 credits/mo"),
               h.div.class("flex items-center gap-2").children(
-                Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Decrease value").children(MinusIcon(h)),
+                Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Decrease value").children(
+                  MinusIcon(h)
+                ),
                 Slider(h, {
                   class: "flex-1",
                   element: h.div.attr("aria-label", "Credits slider"),
                   input: () => field.control(h.input),
                   props: { value: 100, min: 0, max: 200, step: 5 }
                 }),
-                Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Increase value").children(PlusIcon(h))
+                Button(h, { size: "icon", variant: "outline" }).attr("aria-label", "Increase value").children(
+                  PlusIcon(h)
+                )
               )
             )
         })
@@ -1881,7 +1913,7 @@ describe("slider", () => {
             getAriaLabel={(index) => (index === 0 ? "Minimum price" : "Maximum price")}
             max={1240}
             min={5}
-              value={[5, 1240]}
+            value={[5, 1240]}
           />
         </CossFieldset>
       ),
@@ -1894,7 +1926,7 @@ describe("slider", () => {
               Slider(h, {
                 class: "flex-1",
                 getAriaLabel: (index) => (index === 0 ? "Minimum price" : "Maximum price"),
-                      props: { value: [5, 1240], min: 5, max: 1240 }
+                props: { value: [5, 1240], min: 5, max: 1240 }
               })
             )
         })
@@ -1982,7 +2014,11 @@ describe("slider", () => {
                 )
               )
             ),
-            Slider(h, { class: "*:min-w-0!", getAriaLabel: rangeLabel, props: { value: [200, 780], min: 80, max: 900 } })
+            Slider(h, {
+              class: "*:min-w-0!",
+              getAriaLabel: rangeLabel,
+              props: { value: [200, 780], min: 80, max: 900 }
+            })
           ),
           h.div.class("flex items-center justify-between gap-4").children(
             [200, 780].map((value, index) =>

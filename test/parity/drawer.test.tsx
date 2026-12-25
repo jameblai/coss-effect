@@ -1,45 +1,3 @@
-import { Button as CossButton } from "@coss/ui/components/button"
-import {
-  Drawer as CossDrawer,
-  DrawerBackdrop as CossDrawerBackdrop,
-  DrawerBar as CossDrawerBar,
-  DrawerClose as CossDrawerClose,
-  DrawerContent as CossDrawerContent,
-  DrawerDescription as CossDrawerDescription,
-  DrawerFooter as CossDrawerFooter,
-  DrawerHeader as CossDrawerHeader,
-  DrawerMenu as CossDrawerMenu,
-  DrawerMenuCheckboxItem as CossDrawerMenuCheckboxItem,
-  DrawerMenuGroup as CossDrawerMenuGroup,
-  DrawerMenuGroupLabel as CossDrawerMenuGroupLabel,
-  DrawerMenuItem as CossDrawerMenuItem,
-  DrawerMenuRadioGroup as CossDrawerMenuRadioGroup,
-  DrawerMenuRadioItem as CossDrawerMenuRadioItem,
-  DrawerMenuSeparator as CossDrawerMenuSeparator,
-  DrawerMenuTrigger as CossDrawerMenuTrigger,
-  DrawerPanel as CossDrawerPanel,
-  DrawerPopup as CossDrawerPopup,
-  DrawerPortal as CossDrawerPortal,
-  DrawerPrimitive as CossDrawerPrimitive,
-  DrawerSwipeArea as CossDrawerSwipeArea,
-  DrawerTitle as CossDrawerTitle,
-  DrawerTrigger as CossDrawerTrigger,
-  DrawerViewport as CossDrawerViewport
-} from "@coss/ui/components/drawer"
-import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
-import { Form as CossForm } from "@coss/ui/components/form"
-import { Input as CossInput } from "@coss/ui/components/input"
-import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
-import type { Html } from "effect/ui/html"
-import { Drawer, type DrawerProps, Field, Form, RadioGroup } from "effect/ui/kit"
-import {
-  CopyIcon as CossCopyIcon,
-  EllipsisIcon as CossEllipsisIcon,
-  PencilIcon as CossPencilIcon
-} from "lucide-react"
-import type { ReactNode } from "react"
-import { afterEach, describe, expect, it } from "vitest"
-import { page, userEvent } from "vitest/browser"
 import { EllipsisIcon, Icon } from "#lib/icons"
 import { Button } from "#ui/button"
 import {
@@ -74,6 +32,44 @@ import {
 import { FieldLabel, FieldRoot } from "#ui/field"
 import { FormRoot } from "#ui/form"
 import { Input } from "#ui/input"
+import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
+import { Button as CossButton } from "@coss/ui/components/button"
+import {
+  Drawer as CossDrawer,
+  DrawerBackdrop as CossDrawerBackdrop,
+  DrawerBar as CossDrawerBar,
+  DrawerClose as CossDrawerClose,
+  DrawerContent as CossDrawerContent,
+  DrawerDescription as CossDrawerDescription,
+  DrawerFooter as CossDrawerFooter,
+  DrawerHeader as CossDrawerHeader,
+  DrawerMenu as CossDrawerMenu,
+  DrawerMenuCheckboxItem as CossDrawerMenuCheckboxItem,
+  DrawerMenuGroup as CossDrawerMenuGroup,
+  DrawerMenuGroupLabel as CossDrawerMenuGroupLabel,
+  DrawerMenuItem as CossDrawerMenuItem,
+  DrawerMenuRadioGroup as CossDrawerMenuRadioGroup,
+  DrawerMenuRadioItem as CossDrawerMenuRadioItem,
+  DrawerMenuSeparator as CossDrawerMenuSeparator,
+  DrawerMenuTrigger as CossDrawerMenuTrigger,
+  DrawerPanel as CossDrawerPanel,
+  DrawerPopup as CossDrawerPopup,
+  DrawerPortal as CossDrawerPortal,
+  DrawerPrimitive as CossDrawerPrimitive,
+  DrawerSwipeArea as CossDrawerSwipeArea,
+  DrawerTitle as CossDrawerTitle,
+  DrawerTrigger as CossDrawerTrigger,
+  DrawerViewport as CossDrawerViewport
+} from "@coss/ui/components/drawer"
+import { Field as CossField, FieldLabel as CossFieldLabel } from "@coss/ui/components/field"
+import { Form as CossForm } from "@coss/ui/components/form"
+import { Input as CossInput } from "@coss/ui/components/input"
+import type { Html } from "effect/ui/html"
+import { Drawer, type DrawerProps, Field, Form, RadioGroup } from "effect/ui/kit"
+import { CopyIcon as CossCopyIcon, EllipsisIcon as CossEllipsisIcon, PencilIcon as CossPencilIcon } from "lucide-react"
+import type { ReactNode } from "react"
+import { afterEach, describe, expect, it } from "vitest"
+import { page, userEvent } from "vitest/browser"
 import { parity } from "../support/parity.tsx"
 
 type H = Html.H<never>
@@ -352,7 +348,9 @@ const nestedCase = (
             DrawerPanel(h, first, { children: [h.div.class("size-32 rounded-xl border bg-muted")] }),
             nestedIn(first, { class: "justify-center sm:justify-center", open: true }, (second) =>
               DrawerPopup(h, second, { showBar: true, variant })?.attr("aria-label", "Second").children(
-                DrawerHeader(h, second, { class: "text-center" }).children(DrawerTitle(h, second).children("Second step")),
+                DrawerHeader(h, second, { class: "text-center" }).children(
+                  DrawerTitle(h, second).children("Second step")
+                ),
                 DrawerPanel(h, second, { children: [h.div.class("size-48 rounded-xl border bg-muted")] }),
                 nestedIn(second, { open: third }, (last) =>
                   DrawerPopup(h, last, { showBar: true, variant })?.attr("aria-label", "Third").children(
@@ -475,7 +473,11 @@ const menuCase = (interact?: (body: HTMLElement) => Promise<void>) =>
       ) => DrawerMenuCheckboxItem(h, { key, props, variant, children: [label] })
       return drawer(h, (actions) =>
         h.div.children(
-          Button(h, { element: DrawerTrigger(h, actions).attr("aria-label", "Open menu"), size: "icon", variant: "outline" })
+          Button(h, {
+            element: DrawerTrigger(h, actions).attr("aria-label", "Open menu"),
+            size: "icon",
+            variant: "outline"
+          })
             .children(EllipsisIcon(h)),
           DrawerPopup(h, actions, { showBar: true })?.attr("aria-label", "Actions").children(
             DrawerPanel(h, actions, {
@@ -835,7 +837,14 @@ describe("drawer", () => {
   it("resting at the snap point 300px (p-drawer-9)", async () => {
     const result = await parity({
       reference: (
-        <CossDrawer onSnapPointChange={() => undefined} open position="bottom" snapPoint={"300px"} snapPoints={["300px", 1]} snapToSequentialPoints>
+        <CossDrawer
+          onSnapPointChange={() => undefined}
+          open
+          position="bottom"
+          snapPoint={"300px"}
+          snapPoints={["300px", 1]}
+          snapToSequentialPoints
+        >
           <CossDrawerPopup showBar>
             <CossDrawerHeader>
               <CossDrawerTitle>Snap Points</CossDrawerTitle>
@@ -877,7 +886,14 @@ describe("drawer", () => {
   it("resting at the snap point 300px, with short content", async () => {
     const result = await parity({
       reference: (
-        <CossDrawer onSnapPointChange={() => undefined} open position="bottom" snapPoint={"300px"} snapPoints={["300px", 1]} snapToSequentialPoints>
+        <CossDrawer
+          onSnapPointChange={() => undefined}
+          open
+          position="bottom"
+          snapPoint={"300px"}
+          snapPoints={["300px", 1]}
+          snapToSequentialPoints
+        >
           <CossDrawerPopup showBar>
             <CossDrawerHeader>
               <CossDrawerTitle>Snap Points</CossDrawerTitle>
@@ -917,7 +933,14 @@ describe("drawer", () => {
   it("resting at the snap point 1 (p-drawer-9)", async () => {
     const result = await parity({
       reference: (
-        <CossDrawer onSnapPointChange={() => undefined} open position="bottom" snapPoint={1} snapPoints={["300px", 1]} snapToSequentialPoints>
+        <CossDrawer
+          onSnapPointChange={() => undefined}
+          open
+          position="bottom"
+          snapPoint={1}
+          snapPoints={["300px", 1]}
+          snapToSequentialPoints
+        >
           <CossDrawerPopup showBar>
             <CossDrawerHeader>
               <CossDrawerTitle>Snap Points</CossDrawerTitle>
@@ -957,7 +980,14 @@ describe("drawer", () => {
   it("resting at the snap point 1, with short content", async () => {
     const result = await parity({
       reference: (
-        <CossDrawer onSnapPointChange={() => undefined} open position="bottom" snapPoint={1} snapPoints={["300px", 1]} snapToSequentialPoints>
+        <CossDrawer
+          onSnapPointChange={() => undefined}
+          open
+          position="bottom"
+          snapPoint={1}
+          snapPoints={["300px", 1]}
+          snapToSequentialPoints
+        >
           <CossDrawerPopup showBar>
             <CossDrawerHeader>
               <CossDrawerTitle>Snap Points</CossDrawerTitle>
@@ -1038,7 +1068,10 @@ describe("drawer", () => {
                           view: (field) =>
                             FieldRoot(h, field).children(
                               FieldLabel(h, field).children("Name"),
-                              Input(h, { element: field.control(h.input.attr("type", "text")), props: { value: "Margaret Welsh" } })
+                              Input(h, {
+                                element: field.control(h.input.attr("type", "text")),
+                                props: { value: "Margaret Welsh" }
+                              })
                             )
                         })
                       ]
@@ -1131,7 +1164,9 @@ describe("drawer", () => {
               DrawerPanel(h, drawer, {
                 children: [
                   h.nav.class("-mx-[calc(--spacing(3)-1px)] flex flex-col gap-0.5").children(
-                    Button(h, { element: h.a.attr("href", "#"), class: "justify-start", variant: "ghost" }).children("Home")
+                    Button(h, { element: h.a.attr("href", "#"), class: "justify-start", variant: "ghost" }).children(
+                      "Home"
+                    )
                   )
                 ]
               })
@@ -1152,11 +1187,15 @@ describe("drawer", () => {
         </CossDrawer>
       ),
       effect: (h) =>
-        drawer(h, (drawer) =>
-          DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")), {
-          position: "bottom",
-          props: { modal: false, open: false }
-        })
+        drawer(
+          h,
+          (drawer) =>
+            DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")),
+          {
+            position: "bottom",
+            props: { modal: false, open: false }
+          }
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1172,11 +1211,15 @@ describe("drawer", () => {
         </CossDrawer>
       ),
       effect: (h) =>
-        drawer(h, (drawer) =>
-          DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")), {
-          position: "top",
-          props: { modal: false, open: false }
-        })
+        drawer(
+          h,
+          (drawer) =>
+            DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")),
+          {
+            position: "top",
+            props: { modal: false, open: false }
+          }
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1192,11 +1235,15 @@ describe("drawer", () => {
         </CossDrawer>
       ),
       effect: (h) =>
-        drawer(h, (drawer) =>
-          DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")), {
-          position: "left",
-          props: { modal: false, open: false }
-        })
+        drawer(
+          h,
+          (drawer) =>
+            DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")),
+          {
+            position: "left",
+            props: { modal: false, open: false }
+          }
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1212,11 +1259,15 @@ describe("drawer", () => {
         </CossDrawer>
       ),
       effect: (h) =>
-        drawer(h, (drawer) =>
-          DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")), {
-          position: "right",
-          props: { modal: false, open: false }
-        })
+        drawer(
+          h,
+          (drawer) =>
+            DrawerSwipeArea(h, drawer, { class: "border-input bg-muted" }).children(h.span.children("Swipe area")),
+          {
+            position: "right",
+            props: { modal: false, open: false }
+          }
+        )
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1253,7 +1304,8 @@ describe("drawer", () => {
               <CossDrawerHeader>
                 <CossDrawerTitle>Edit profile</CossDrawerTitle>
                 <CossDrawerDescription>
-                  Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.
+                  Make changes to your profile here. Click save when you are done, or close it to keep the profile as it
+                  was before.
                 </CossDrawerDescription>
               </CossDrawerHeader>
               <CossDrawerPanel>
@@ -1275,7 +1327,9 @@ describe("drawer", () => {
             DrawerPopup(h, drawer)?.children(
               DrawerHeader(h, drawer).children(
                 DrawerTitle(h, drawer).children("Edit profile"),
-                DrawerDescription(h, drawer).children("Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before.")
+                DrawerDescription(h, drawer).children(
+                  "Make changes to your profile here. Click save when you are done, or close it to keep the profile as it was before."
+                )
               ),
               DrawerPanel(h, drawer, {
                 children: [
@@ -1344,7 +1398,9 @@ describe("drawer", () => {
         </CossDrawer>
       ),
       effect: (h) =>
-        drawer(h, (drawer) => h.div.children(DrawerPortal(h, drawer)?.children(DrawerViewport(h, drawer))), { position: "top" })
+        drawer(h, (drawer) => h.div.children(DrawerPortal(h, drawer)?.children(DrawerViewport(h, drawer))), {
+          position: "top"
+        })
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -1555,8 +1611,15 @@ describe("drawer", () => {
   // Each spaces its sections by its own, not by those of the ones around it or in it.
   for (
     const [name, levels] of [
-      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], ["header", "panel", "footer"]]],
-      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], ["header", "footer"]]],
+      ["the second without a panel", [["header", "panel", "footer"], ["header", "footer"], [
+        "header",
+        "panel",
+        "footer"
+      ]]],
+      ["the third without a panel", [["header", "panel", "footer"], ["header", "panel", "footer"], [
+        "header",
+        "footer"
+      ]]],
       ["a panel alone over the others", [["header", "footer"], ["header", "footer"], ["panel"]]],
       ["four alike", Array.from({ length: 4 }, () => ["header", "panel", "footer"] as const)]
     ] as const
@@ -1724,7 +1787,9 @@ describe("drawer", () => {
             <CossDrawerPanel>
               <nav className="-mx-[calc(--spacing(3)-1px)] flex flex-col gap-0.5">
                 {links.map((label) => (
-                  <CossButton className="justify-start" key={label} render={<a href="#" />} variant="ghost">{label}</CossButton>
+                  <CossButton className="justify-start" key={label} render={<a href="#" />} variant="ghost">
+                    {label}
+                  </CossButton>
                 ))}
               </nav>
             </CossDrawerPanel>
@@ -1741,7 +1806,9 @@ describe("drawer", () => {
                 children: [
                   h.nav.class("-mx-[calc(--spacing(3)-1px)] flex flex-col gap-0.5").children(
                     links.map((label) =>
-                      Button(h, { class: "justify-start", element: h.a.attr("href", "#"), variant: "ghost" }).children(label)
+                      Button(h, { class: "justify-start", element: h.a.attr("href", "#"), variant: "ghost" }).children(
+                        label
+                      )
                     )
                   )
                 ]
@@ -1882,7 +1949,9 @@ describe("drawer", () => {
           <CossDrawer>
             <CossDrawerMenuTrigger className="px-4">More</CossDrawerMenuTrigger>
           </CossDrawer>
-          <CossDrawerMenuCheckboxItem checked className="px-4" style={{ opacity: "0.5" }}>Repeat</CossDrawerMenuCheckboxItem>
+          <CossDrawerMenuCheckboxItem checked className="px-4" style={{ opacity: "0.5" }}>
+            Repeat
+          </CossDrawerMenuCheckboxItem>
           <CossDrawerMenuRadioGroup className="gap-1" defaultValue="a">
             <CossDrawerMenuRadioItem className="px-4" style={{ opacity: "0.5" }} value="a">A</CossDrawerMenuRadioItem>
           </CossDrawerMenuRadioGroup>
@@ -1895,7 +1964,9 @@ describe("drawer", () => {
             DrawerMenuItem(h, { class: "px-4", element: h.a.attr("href", "#home") }).children("Home")
           ),
           DrawerMenuSeparator(h, { class: "mx-0", element: h.hr }),
-          drawer(h, (more) => DrawerMenuTrigger(h, more, { class: "px-4" }).children("More"), { props: { open: false } }),
+          drawer(h, (more) => DrawerMenuTrigger(h, more, { class: "px-4" }).children("More"), {
+            props: { open: false }
+          }),
           DrawerMenuCheckboxItem(h, {
             class: "px-4",
             element: h.button.style({ opacity: "0.5" }),

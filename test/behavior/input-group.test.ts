@@ -1,13 +1,13 @@
+import { SearchIcon, XIcon } from "#lib/icons"
+import { Button } from "#ui/button"
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from "#ui/input-group"
+import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { Schema } from "effect"
 import { UiSchema } from "effect/ui"
 import { Html } from "effect/ui/html"
 import { Popover } from "effect/ui/kit"
 import { afterEach, describe, expect, it } from "vitest"
 import { userEvent } from "vitest/browser"
-import { SearchIcon, XIcon } from "#lib/icons"
-import { Button } from "#ui/button"
-import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, InputGroupTextarea } from "#ui/input-group"
-import { popoverDefaults, PopoverPopup, PopoverTrigger } from "#ui/popover"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const Message = UiSchema.TaggedEnum({
@@ -102,7 +102,9 @@ describe("input-group", () => {
     await userEvent.click(document.querySelector("#note [data-slot=input-group-addon] span")!)
     expect(document.activeElement).toBe(note())
     await userEvent.keyboard("hello")
-    await expect.poll(() => document.querySelector("#note [data-slot=input-group-addon] span")!.textContent).toBe("5/280")
+    await expect.poll(() => document.querySelector("#note [data-slot=input-group-addon] span")!.textContent).toBe(
+      "5/280"
+    )
   })
 
   it("leaves a press in an addon's popup alone", async () => {

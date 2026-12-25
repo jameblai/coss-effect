@@ -1,3 +1,23 @@
+import { Icon } from "#lib/icons"
+import {
+  ContextMenuCheckboxItem,
+  contextMenuDefaults,
+  ContextMenuGroup,
+  ContextMenuGroupLabel,
+  ContextMenuItem,
+  ContextMenuLinkItem,
+  type ContextMenuParts,
+  ContextMenuPopup,
+  type ContextMenuPopupOptions,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSeparator,
+  ContextMenuShortcut,
+  contextMenuSubDefaults,
+  ContextMenuSubPopup,
+  ContextMenuSubTrigger,
+  ContextMenuTrigger
+} from "#ui/context-menu"
 import { DirectionProvider as CossDirectionProvider } from "@base-ui/react/direction-provider"
 import {
   ContextMenu as CossContextMenu,
@@ -29,26 +49,6 @@ import {
 import type { ReactNode } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import { Icon } from "#lib/icons"
-import {
-  ContextMenuCheckboxItem,
-  contextMenuDefaults,
-  ContextMenuGroup,
-  ContextMenuGroupLabel,
-  ContextMenuItem,
-  ContextMenuLinkItem,
-  type ContextMenuParts,
-  ContextMenuPopup,
-  type ContextMenuPopupOptions,
-  ContextMenuRadioGroup,
-  ContextMenuRadioItem,
-  ContextMenuSeparator,
-  ContextMenuShortcut,
-  contextMenuSubDefaults,
-  ContextMenuSubPopup,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger
-} from "#ui/context-menu"
 import { parity } from "../support/parity.tsx"
 
 type H = Html.H<never>
@@ -94,7 +94,10 @@ const rightClick = async (body: HTMLElement) => {
   })
 }
 
-const PlayIcon = (h: H) => Icon(h, "play", [["path", { d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" }]])
+const PlayIcon = (h: H) =>
+  Icon(h, "play", [["path", {
+    d: "M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"
+  }]])
 const PauseIcon = (h: H) =>
   Icon(h, "pause", [
     ["rect", { x: "14", y: "3", width: "5", height: "18", rx: "1" }],
@@ -323,7 +326,11 @@ describe("context-menu", () => {
   // The kit centres the popup by its width in whole pixels, so one 129.4px wide lands on the pixel after the
   // reference's. No class or prop knows the fraction. It is the same popup, a pixel aside, and so is all in it.
   it("centred, as wide as a fraction of a pixel: a pixel to the right", async () => {
-    const result = await openMenu({ ...profile, popup: { className: "w-[129.4px]" }, options: { class: "w-[129.4px]" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { className: "w-[129.4px]" },
+      options: { class: "w-[129.4px]" }
+    })
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > context-menu-positioner > context-menu-popup: --transform-origin "64.50000000000004px -4px" is "64.5px -4px"",
@@ -412,10 +419,26 @@ describe("context-menu", () => {
     effect: (h, menu) => [
       ContextMenuGroup(h, menu, { group: "playback" }).children(
         ContextMenuGroupLabel(h, menu, { group: "playback" }).children("Playback"),
-        ContextMenuItem(h, menu, { value: "play" }).children(PlayIcon(h), "Play", ContextMenuShortcut(h).children("⌘P")),
-        ContextMenuItem(h, menu, { value: "pause" }).children(PauseIcon(h), "Pause", ContextMenuShortcut(h).children("⇧⌘P")),
-        ContextMenuItem(h, menu, { value: "previous" }).children(SkipBackIcon(h), "Previous", ContextMenuShortcut(h).children("⌘[")),
-        ContextMenuItem(h, menu, { value: "next" }).children(SkipForwardIcon(h), "Next", ContextMenuShortcut(h).children("⌘]"))
+        ContextMenuItem(h, menu, { value: "play" }).children(
+          PlayIcon(h),
+          "Play",
+          ContextMenuShortcut(h).children("⌘P")
+        ),
+        ContextMenuItem(h, menu, { value: "pause" }).children(
+          PauseIcon(h),
+          "Pause",
+          ContextMenuShortcut(h).children("⇧⌘P")
+        ),
+        ContextMenuItem(h, menu, { value: "previous" }).children(
+          SkipBackIcon(h),
+          "Previous",
+          ContextMenuShortcut(h).children("⌘[")
+        ),
+        ContextMenuItem(h, menu, { value: "next" }).children(
+          SkipForwardIcon(h),
+          "Next",
+          ContextMenuShortcut(h).children("⌘]")
+        )
       ),
       ContextMenuSeparator(h, menu),
       ContextMenuCheckboxItem(h, menu, { value: "shuffle" }).children("Shuffle"),
@@ -452,31 +475,51 @@ describe("context-menu", () => {
   }
 
   it("on the top, aligned to the start", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "start", side: "top" }, props: { align: "start", side: "top" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "start", side: "top" },
+      props: { align: "start", side: "top" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the bottom, aligned to the start", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "start", side: "bottom" }, props: { align: "start", side: "bottom" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "start", side: "bottom" },
+      props: { align: "start", side: "bottom" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the bottom, aligned to the end", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "end", side: "bottom" }, props: { align: "end", side: "bottom" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "end", side: "bottom" },
+      props: { align: "end", side: "bottom" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the left, aligned to the end", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "end", side: "left" }, props: { align: "end", side: "left" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "end", side: "left" },
+      props: { align: "end", side: "left" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
 
   it("on the right, aligned to the start", async () => {
-    const result = await openMenu({ ...profile, popup: { align: "start", side: "right" }, props: { align: "start", side: "right" } })
+    const result = await openMenu({
+      ...profile,
+      popup: { align: "start", side: "right" },
+      props: { align: "start", side: "right" }
+    })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
   })
@@ -522,14 +565,18 @@ describe("context-menu", () => {
       reference: (
         <>
           <CossContextMenuCheckboxItem checked variant="switch">Auto save</CossContextMenuCheckboxItem>
-          <CossContextMenuCheckboxItem className="font-bold" variant="switch">Notifications</CossContextMenuCheckboxItem>
+          <CossContextMenuCheckboxItem className="font-bold" variant="switch">
+            Notifications
+          </CossContextMenuCheckboxItem>
           <CossContextMenuCheckboxItem checked disabled variant="switch">Dark mode</CossContextMenuCheckboxItem>
           <CossContextMenuCheckboxItem disabled variant="switch">Beta</CossContextMenuCheckboxItem>
         </>
       ),
       effect: (h, menu) => [
         ContextMenuCheckboxItem(h, menu, { value: "auto-save", variant: "switch" }).children("Auto save"),
-        ContextMenuCheckboxItem(h, menu, { value: "notifications", variant: "switch", class: "font-bold" }).children("Notifications"),
+        ContextMenuCheckboxItem(h, menu, { value: "notifications", variant: "switch", class: "font-bold" }).children(
+          "Notifications"
+        ),
         ContextMenuCheckboxItem(h, menu, { value: "dark-mode", variant: "switch" }).children("Dark mode"),
         ContextMenuCheckboxItem(h, menu, { value: "beta", variant: "switch" }).children("Beta")
       ]
@@ -553,7 +600,9 @@ describe("context-menu", () => {
       reference: (
         <>
           <CossContextMenuLinkItem href="#docs">Docs</CossContextMenuLinkItem>
-          <CossContextMenuLinkItem className="italic" inset render={<a href="#particles" />}>Particles</CossContextMenuLinkItem>
+          <CossContextMenuLinkItem className="italic" inset render={<a href="#particles" />}>
+            Particles
+          </CossContextMenuLinkItem>
           <CossContextMenuLinkItem href="#delete" variant="destructive">Delete</CossContextMenuLinkItem>
           <CossContextMenuSeparator className="mx-0" />
           <CossContextMenuGroup className="pt-1">
@@ -581,7 +630,9 @@ describe("context-menu", () => {
           href: "#particles",
           inset: true
         }).children("Particles"),
-        ContextMenuLinkItem(h, menu, { value: "delete-link", href: "#delete", variant: "destructive" }).children("Delete"),
+        ContextMenuLinkItem(h, menu, { value: "delete-link", href: "#delete", variant: "destructive" }).children(
+          "Delete"
+        ),
         ContextMenuSeparator(h, menu, { class: "mx-0" }),
         ContextMenuGroup(h, menu, { class: "pt-1", group: "account" }).children(
           ContextMenuGroupLabel(h, menu, { class: "uppercase", group: "account", inset: true }).children("Account"),
@@ -620,8 +671,8 @@ describe("context-menu", () => {
           </CossContextMenuSub>
         </CossContextMenuGroup>
       ),
-      effect: (h, menu) =>
-        [ContextMenuGroup(h, menu, { group: "account" }).children(
+      effect: (h, menu) => [
+        ContextMenuGroup(h, menu, { group: "account" }).children(
           ContextMenuGroupLabel(h, menu, { group: "account", inset: false }).children("Account"),
           ContextMenuItem(h, menu, { value: "profile", inset: false }).children("Profile"),
           ContextMenuLinkItem(h, menu, { value: "docs", href: "#docs", inset: false }).children("Docs"),
@@ -630,7 +681,8 @@ describe("context-menu", () => {
             onEmit: ignore,
             view: (submenu) => ContextMenuSubTrigger(h, menu, submenu, { value: "more", inset: false }).children("More")
           })
-        )]
+        )
+      ]
     })
     expect(result.pixels).toEqual([])
     expect(result.rendered).toEqual([])
@@ -767,23 +819,25 @@ describe("context-menu", () => {
     parity({
       reference: (
         <div className={styledAncestor}>
-        <div className={frame}>
-          <CossContextMenu>
-            <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
-            <CossContextMenuPopup className="w-56">
-              Plain text
-              <CossContextMenuItem>Copy<CossContextMenuShortcut>⌘C</CossContextMenuShortcut></CossContextMenuItem>
-              <CossContextMenuCheckboxItem checked>Rulers</CossContextMenuCheckboxItem>
-              <CossContextMenuSub open>
-                <CossContextMenuSubTrigger>Add to Playlist</CossContextMenuSubTrigger>
-                <CossContextMenuSubPopup>
-                  Plain text
-                  <CossContextMenuItem>Jazz</CossContextMenuItem>
-                </CossContextMenuSubPopup>
-              </CossContextMenuSub>
-            </CossContextMenuPopup>
-          </CossContextMenu>
-        </div>
+          <div className={frame}>
+            <CossContextMenu>
+              <CossContextMenuTrigger className={area}>Right click here</CossContextMenuTrigger>
+              <CossContextMenuPopup className="w-56">
+                Plain text
+                <CossContextMenuItem>
+                  Copy<CossContextMenuShortcut>⌘C</CossContextMenuShortcut>
+                </CossContextMenuItem>
+                <CossContextMenuCheckboxItem checked>Rulers</CossContextMenuCheckboxItem>
+                <CossContextMenuSub open>
+                  <CossContextMenuSubTrigger>Add to Playlist</CossContextMenuSubTrigger>
+                  <CossContextMenuSubPopup>
+                    Plain text
+                    <CossContextMenuItem>Jazz</CossContextMenuItem>
+                  </CossContextMenuSubPopup>
+                </CossContextMenuSub>
+              </CossContextMenuPopup>
+            </CossContextMenu>
+          </div>
         </div>
       ),
       effect: (h) =>

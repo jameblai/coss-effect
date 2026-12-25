@@ -1,5 +1,6 @@
 import { Button as CossButton } from "@coss/ui/components/button"
 import { Field as CossField, FieldError as CossFieldError } from "@coss/ui/components/field"
+import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 import { Label as CossLabel } from "@coss/ui/components/label"
 import {
   CursorGrowIcon as CossCursorGrowIcon,
@@ -10,13 +11,7 @@ import {
   NumberFieldInput as CossNumberFieldInput,
   NumberFieldScrubArea as CossNumberFieldScrubArea
 } from "@coss/ui/components/number-field"
-import { Group as CossGroup, GroupSeparator as CossGroupSeparator } from "@coss/ui/components/group"
 
-import type { Html } from "effect/ui/html"
-import { Field, NumberField, type NumberFieldProps } from "effect/ui/kit"
-import type { ComponentProps } from "react"
-import { afterEach, describe, expect, it } from "vitest"
-import { cdp, page, userEvent } from "vitest/browser"
 import { Button } from "#ui/button"
 import { FieldError, FieldRoot } from "#ui/field"
 import { Group, GroupSeparator } from "#ui/group"
@@ -32,11 +27,18 @@ import {
   NumberFieldScrubArea,
   type NumberFieldSize
 } from "#ui/number-field"
+import type { Html } from "effect/ui/html"
+import { Field, NumberField, type NumberFieldProps } from "effect/ui/kit"
+import type { ComponentProps } from "react"
+import { afterEach, describe, expect, it } from "vitest"
+import { cdp, page, userEvent } from "vitest/browser"
 import { parity, type ParityResult } from "../support/parity.tsx"
 
 const ignored = { Updated: () => undefined, Committed: () => undefined }
 
-const CossQuantity = ({ label = "Quantity", ...props }: ComponentProps<typeof CossNumberField> & { label?: string }) => (
+const CossQuantity = (
+  { label = "Quantity", ...props }: ComponentProps<typeof CossNumberField> & { label?: string }
+) => (
   <CossNumberField {...props}>
     <CossNumberFieldGroup>
       <CossNumberFieldDecrement />
@@ -49,7 +51,12 @@ const CossQuantity = ({ label = "Quantity", ...props }: ComponentProps<typeof Co
 const Quantity = (
   h: Html.H<never>,
   props: NumberFieldProps,
-  options: { readonly size?: NumberFieldSize; readonly class?: string; readonly label?: string; readonly key?: string } = {}
+  options: {
+    readonly size?: NumberFieldSize
+    readonly class?: string
+    readonly label?: string
+    readonly key?: string
+  } = {}
 ) =>
   NumberField(h, {
     key: options.key,
@@ -72,8 +79,7 @@ const groupOf = (h: Html.H<never>, numberField: NumberFieldParts, id = "quantity
     NumberFieldIncrement(h, numberField)
   )
 
-const focusInput = (body: HTMLElement) =>
-  body.querySelector<HTMLElement>("[data-slot=number-field-input]")!.focus()
+const focusInput = (body: HTMLElement) => body.querySelector<HTMLElement>("[data-slot=number-field-input]")!.focus()
 
 type MouseEventType = "mouseMoved" | "mousePressed" | "mouseReleased"
 
@@ -292,7 +298,8 @@ describe("number-field", () => {
   const darkStates = {
     disabled: undefined,
     focused: focusInput,
-    "a button hovered": (body: HTMLElement) => userEvent.hover(body.querySelector("[data-slot=number-field-increment]")!)
+    "a button hovered": (body: HTMLElement) =>
+      userEvent.hover(body.querySelector("[data-slot=number-field-increment]")!)
   }
   for (const [state, interact] of Object.entries(darkStates)) {
     it(`dark, ${state}`, async () => {
@@ -643,11 +650,13 @@ describe("number-field", () => {
   })
 
   for (const focused of [false, true]) {
-    for (const { size, width } of [
-      { size: "default", width: 1280 },
-      { size: "sm", width: 480 },
-      { size: "lg", width: 1280 }
-    ] as const) {
+    for (
+      const { size, width } of [
+        { size: "default", width: 1280 },
+        { size: "sm", width: 480 },
+        { size: "lg", width: 1280 }
+      ] as const
+    ) {
       it(`its root drawn as its group, size ${size}, ${width}px wide${focused ? ", focused" : ""}`, async () => {
         await page.viewport(width, 800)
         const result = await parity({

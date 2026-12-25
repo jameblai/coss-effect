@@ -1,3 +1,5 @@
+import { Icon } from "#lib/icons"
+import { SegmentedControl, SegmentedControlItem, type SegmentedControlSize } from "#ui/segmented-control"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { RadioGroupPrimitive, RadioPrimitive } from "@coss/ui/components/radio-group"
 import {
@@ -5,20 +7,20 @@ import {
   SegmentedControlItem as CossSegmentedControlItem
 } from "@coss/ui/components/segmented-control"
 import { ToggleGroupPrimitive } from "@coss/ui/components/toggle-group"
-import { HouseIcon as LucideHouseIcon } from "lucide-react"
+import type { Html } from "effect/ui/html"
 import { RadioGroup, ToggleGroup } from "effect/ui/kit"
+import { HouseIcon as LucideHouseIcon } from "lucide-react"
 import { afterEach, describe, expect, it } from "vitest"
 import { page, userEvent } from "vitest/browser"
-import type { Html } from "effect/ui/html"
-import { Icon } from "#lib/icons"
-import { SegmentedControl, SegmentedControlItem, type SegmentedControlSize } from "#ui/segmented-control"
 import { parity } from "../support/parity.tsx"
 
 // lucide's house, which the library's icon set doesn't draw.
-const HouseIcon = <Msg,>(h: Html.H<Msg>) =>
+const HouseIcon = (h: Html.H<never>) =>
   Icon(h, "house", [
     ["path", { d: "M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" }],
-    ["path", { d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" }]
+    ["path", {
+      d: "M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+    }]
   ])
 
 const billing = [{ value: "monthly", label: "Monthly" }, { value: "yearly", label: "Yearly" }]
@@ -45,7 +47,11 @@ afterEach(async () => {
 const radios = (options: { size?: SegmentedControlSize; disabled?: string } = {}) =>
   parity({
     reference: (
-      <CossSegmentedControl aria-label="Billing period" render={<RadioGroupPrimitive value="monthly" />} size={options.size ?? "default"}>
+      <CossSegmentedControl
+        aria-label="Billing period"
+        render={<RadioGroupPrimitive value="monthly" />}
+        size={options.size ?? "default"}
+      >
         {billing.map(({ label, value }) => (
           <CossSegmentedControlItem
             className={`grow ${whole}`}
@@ -59,7 +65,10 @@ const radios = (options: { size?: SegmentedControlSize; disabled?: string } = {}
     ),
     effect: (h) =>
       RadioGroup(h, {
-        props: { value: "monthly", items: billing.map(({ value }) => ({ value, disabled: value === options.disabled })) },
+        props: {
+          value: "monthly",
+          items: billing.map(({ value }) => ({ value, disabled: value === options.disabled }))
+        },
         onEmit: { Picked: () => undefined },
         view: (radioGroup) =>
           SegmentedControl(h, { element: radioGroup.root(h.div).attr("aria-label", "Billing period") }).children(
@@ -121,8 +130,12 @@ const filter = (pressed: ReadonlyArray<string>) =>
   parity({
     reference: (
       <CossSegmentedControl render={<ToggleGroupPrimitive aria-label="Status" value={pressed} />}>
-        <CossSegmentedControlItem className={whole} render={<TogglePrimitive value="open" />}>Open</CossSegmentedControlItem>
-        <CossSegmentedControlItem className={whole} render={<TogglePrimitive value="closed" />}>Closed</CossSegmentedControlItem>
+        <CossSegmentedControlItem className={whole} render={<TogglePrimitive value="open" />}>
+          Open
+        </CossSegmentedControlItem>
+        <CossSegmentedControlItem className={whole} render={<TogglePrimitive value="closed" />}>
+          Closed
+        </CossSegmentedControlItem>
       </CossSegmentedControl>
     ),
     effect: (h) =>
