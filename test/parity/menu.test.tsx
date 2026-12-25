@@ -545,7 +545,6 @@ describe("menu", () => {
     expect(result.rendered).toMatchInlineSnapshot(`
       [
         "div[2] > menu-positioner > menu-popup: --transform-origin "77.99999999999996px -4px" is "78px -4px"",
-        "div[2] > menu-positioner > menu-popup > div > menu-item > menu-shortcut: --transform-origin "77.99999999999996px -4px" is "78px -4px"",
       ]
     `)
   })
@@ -696,56 +695,31 @@ describe("menu", () => {
   it("the highlighted item", async () => {
     const result = await highlighted("Next")
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-group[1] > menu-item[4]: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the highlighted checkbox item", async () => {
     const result = await highlighted("Repeat")
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-checkbox-item[2]: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the highlighted switch", async () => {
     const result = await highlighted("Auto save")
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-checkbox-item[4]: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the highlighted radio item", async () => {
     const result = await highlighted("Artist")
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-group[2] > menu-radio-group > menu-radio-item[1]: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the highlighted submenu trigger", async () => {
     const result = await highlighted("Add to Playlist")
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the highlighted destructive item", async () => {
@@ -758,10 +732,7 @@ describe("menu", () => {
     document.documentElement.classList.add("dark")
     const next = await highlighted("Next")
     expect(next.pixels).toEqual([])
-    // No item draws an outline, as above.
-    expect(next.rendered).toEqual([
-      "div[2] > menu-positioner > menu-popup > div > menu-group[1] > menu-item[4]: outline-width \"1px\" is \"3px\""
-    ])
+    expect(next.rendered).toEqual([])
     const destructive = await highlighted("Delete")
     expect(destructive.pixels).toEqual([])
     expect(destructive.rendered).toEqual([])
@@ -770,13 +741,7 @@ describe("menu", () => {
   it("two levels of submenus", async () => {
     const result = await nestedMenu()
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup: outline-width "3px" is "1px"",
-        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   const submenu = (
@@ -815,50 +780,26 @@ describe("menu", () => {
     // coss drops its -5px `alignOffset` when a submenu is centred.
     const result = await submenu("center", {}, { alignOffset: 0 })
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup: outline-width "3px" is "1px"",
-        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a submenu aligned to the end", async () => {
     const result = await submenu("end", {})
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup: outline-width "3px" is "1px"",
-        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a submenu, right to left", async () => {
     document.documentElement.dir = "rtl"
     const result = await submenu("start", {})
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup: outline-width "3px" is "1px"",
-        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a submenu with offsets", async () => {
     const result = await submenu("start", { alignOffset: 3, sideOffset: 6 })
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup: outline-width "3px" is "1px"",
-        "div[2] > menu-positioner > menu-popup > div > menu-sub-trigger: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("the DropdownMenu names", async () => {
@@ -1015,24 +956,14 @@ describe("menu", () => {
   it("in text styled another way, light: neither popup takes any of it", async () => {
     const result = await insideStyledAncestor()
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-group > menu-item: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("in text styled another way, dark: neither popup takes any of it", async () => {
     document.documentElement.classList.add("dark")
     const result = await insideStyledAncestor()
     expect(result.pixels).toEqual([])
-    // No item draws an outline (`outline-style: none`): its width says which element the browser counts as `:focus-visible`.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > menu-positioner > menu-popup > div > menu-group > menu-item: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a row's menu, in a table cell aligned to the right", async () => {

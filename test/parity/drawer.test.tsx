@@ -1750,13 +1750,7 @@ describe("drawer", () => {
           ), { position: "left", props: { modal: false } })
     })
     expect(result.pixels).toEqual([])
-    // The browser's outline of the focused element, which `outline-none` hides. `initialFocus: false` leaves
-    // the focus where it was in a drawer that is not modal.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > drawer-viewport > drawer-popup: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("closed but kept in the document", async () => {

@@ -124,7 +124,7 @@ nearest part names the kit's equivalent:
 An `element` option is for a part whose tag the caller chooses, or for a
 helper that returns an inner element (a select's popup returns its list:
 `element` reaches the popup). A helper whose result the caller can chain on,
-or wrap in another kit part (`field.focusWithin(RadioGroupRoot(h, radioGroup))`),
+or wrap in another kit part (`field.group(RadioGroupRoot(h, radioGroup))`),
 needs none.
 
 What coss hands down through React context (a group's `size` and `variant`)

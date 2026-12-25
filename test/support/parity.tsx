@@ -125,9 +125,13 @@ interface Measure {
 }
 
 const measureAttribute = "data-parity-node"
+// On an element that isn't drawn: a closed popup the kit keeps in the page.
+const undrawnAttribute = "data-parity-undrawn"
 
-// Set by `parity.css` so nothing is caught mid-transition: not differences.
-const unmeasured = new Set(["transition-duration", "transition-delay", "animation-play-state"])
+// Not differences. The first three are set by `parity.css` so nothing is caught
+// mid-transition. `anchor-name` is a name for other rules to use and draws nothing:
+// what it places shows in that element's own box.
+const unmeasured = new Set(["transition-duration", "transition-delay", "animation-play-state", "anchor-name"])
 
 const computed = (element: Element, pseudo: "" | "::before" | "::after"): ReadonlyMap<string, string> | undefined => {
   const style = getComputedStyle(element, pseudo === "" ? null : pseudo)
@@ -146,6 +150,9 @@ const round = (value: number): number => Math.round(value * 100) / 100
 const measure = (): ReadonlyArray<Measure> =>
   Array.from(document.body.querySelectorAll("*")).map((element, index) => {
     element.setAttribute(measureAttribute, String(index))
+    if (!element.checkVisibility() && getComputedStyle(element).display !== "contents") {
+      element.setAttribute(undrawnAttribute, "")
+    }
     const rect = element.getBoundingClientRect()
     return {
       rect,
@@ -496,7 +503,7 @@ const attributesOf = (
   const targets = new Map<string, ReadonlyArray<Element | undefined>>()
   const tag = element.tagName.toLowerCase()
   for (const { name, value } of Array.from(element.attributes)) {
-    if (name === "class" || name === "data-slot" || name === measureAttribute) continue
+    if (name === "class" || name === "data-slot" || name === measureAttribute || name === undrawnAttribute) continue
     if (name.startsWith("data-base-ui-") || name.startsWith("data-floating-ui-")) continue
     if (name === "tabindex" && value === "0" && nativelyFocusable.has(tag)) continue
     if (name === "id") {
@@ -564,9 +571,16 @@ const pair = (reference: Element, effect: Element, pairs: Pairs, taken: Set<Elem
     return
   }
   const others = slotted(effect)
-  for (const [slot, group] of slotted(reference)) {
-    const other = others.get(slot)
-    if (other === undefined || other.length !== group.length) continue
+  const drawn = (elements: ReadonlyArray<Element>) => elements.filter((element) => !element.hasAttribute(undrawnAttribute))
+  for (const [slot, every] of slotted(reference)) {
+    let group: ReadonlyArray<Element> = every
+    let other: ReadonlyArray<Element> = others.get(slot) ?? []
+    // One side keeps its closed popups in the page: the drawn ones stand for each other.
+    if (other.length !== group.length) {
+      group = drawn(group)
+      other = drawn(other)
+    }
+    if (other.length !== group.length) continue
     group.forEach((element, index) => {
       const match = other[index]!
       if (!pairs.has(element) && !taken.has(match)) pair(element, match, pairs, taken)
@@ -738,9 +752,12 @@ const compareRendered = (
       }
       // Properties that differ in the same way share a line: `color` and the many that follow it.
       const groups = new Map<string, Array<string>>()
+      const noOutline = expectedStyle.get("outline-style") === "none" && actualStyle.get("outline-style") === "none"
       for (const [property, value] of expectedStyle) {
         const other = actualStyle.get(property)
         if (other === value) continue
+        // The width, colour and offset of an outline neither side draws.
+        if (noOutline && property.startsWith("outline-")) continue
         const change = `${JSON.stringify(value)} is ${JSON.stringify(other)}`
         const entry = `${property} ${change}`
         if (pseudo === "") mine.add(entry)

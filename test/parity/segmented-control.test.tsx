@@ -193,7 +193,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor, and the kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-item[1]: appearance "none" is "button"",
         "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
         "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
@@ -218,7 +217,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor, and the kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-item[1]: appearance "none" is "button"",
         "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
         "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
@@ -243,7 +241,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor, and the kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-item[1]: appearance "none" is "button"",
         "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
         "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
@@ -268,7 +265,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor, and the kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-item[1]: appearance "none" is "button"",
         "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
         "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
@@ -293,7 +289,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor, and the kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-item[1]: appearance "none" is "button"",
         "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
         "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
@@ -319,7 +314,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor, and the kit's <button> for a <span>: the browser's defaults for a button.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-item[1]: appearance "none" is "button"",
         "segmented-control > segmented-control-item[1]: text-align "start" is "center"",
         "segmented-control > segmented-control-item[2]: appearance "none" is "button"",
@@ -344,7 +338,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[2]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "200px" is "100px"",
@@ -368,7 +361,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[2]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "200px" is "100px"",
@@ -392,7 +384,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[2]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "200px" is "100px"",
@@ -417,7 +408,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[2]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "200px" is "100px"",
@@ -441,7 +431,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[2]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "102px" is "2px"",
@@ -506,7 +495,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[1]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, inset-inline-start, left, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "1184px" is "1182px"",
@@ -533,7 +521,6 @@ describe("segmented-control", () => {
     // The pill placed by its anchor.
     expect(result.rendered).toMatchInlineSnapshot(`
       [
-        "segmented-control > segmented-control-item[2]: anchor-name "none" is "--segmented-control-item"",
         "segmented-control > segmented-control-indicator: bottom, inset-block-end "4px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-block-start, top "0px" is "2px"",
         "segmented-control > segmented-control-indicator: inset-inline-end, right "200px" is "100px"",

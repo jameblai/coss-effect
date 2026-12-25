@@ -384,7 +384,7 @@ describe("tabs", () => {
                     <CossTooltipTrigger render={<CossTabsTab aria-label={label} value={value} />}>
                       <Glyph aria-hidden="true" />
                     </CossTooltipTrigger>
-                    <CossTooltipPopup align="start">{label}</CossTooltipPopup>
+                    <CossTooltipPopup>{label}</CossTooltipPopup>
                   </CossTooltip>
                 ))}
               </CossTabsList>
@@ -406,7 +406,7 @@ describe("tabs", () => {
                   entries.map(({ effect: glyph, label, value }) =>
                     Tooltip(h, {
                       key: value,
-                      props: { open: value === open, align: "start", ...tooltipDefaults },
+                      props: { open: value === open, ...tooltipDefaults },
                       onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
                       view: (tooltip) =>
                         h.div.class("contents").children(
@@ -450,7 +450,7 @@ describe("tabs", () => {
                   <CossTabsTab value="a">A</CossTabsTab>
                   <CossTooltip open={open}>
                     <CossTooltipTrigger render={<CossTabsTab value="b" />}>B</CossTooltipTrigger>
-                    <CossTooltipPopup align="start">Second</CossTooltipPopup>
+                    <CossTooltipPopup>Second</CossTooltipPopup>
                   </CossTooltip>
                 </CossTabsList>
                 <CossTabsPanel value="a">{content("A")}</CossTabsPanel>
@@ -465,7 +465,7 @@ describe("tabs", () => {
               onEmit: ignore,
               view: (parts) =>
                 Tooltip(h, {
-                  props: { open, align: "start", ...tooltipDefaults },
+                  props: { open, ...tooltipDefaults },
                   onEmit: { RequestedOpen: () => undefined, RequestedClose: () => undefined },
                   view: (tooltip) =>
                     TabsRoot(h, parts).children(

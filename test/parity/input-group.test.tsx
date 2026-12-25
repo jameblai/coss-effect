@@ -920,12 +920,7 @@ describe("input-group", () => {
       scope: "[data-slot=select-list]"
     })
     expect(result.pixels).toEqual([])
-    // The two sides focus different elements of the open select. Neither draws an outline.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div[2] > select-positioner > select-popup > div > select-list > select-item[2]: outline-width "1px" is "3px"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a popover with an invalid input of its own, drawn beside the group", async () => {

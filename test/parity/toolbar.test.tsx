@@ -163,7 +163,7 @@ type DocsPopup = "currency" | "font"
 const CossTip = (props: { readonly children: ReactNode; readonly open?: boolean; readonly render: ReactElement }) => (
   <CossTooltip open={props.open ?? false}>
     <CossTooltipTrigger render={props.render} />
-    <CossTooltipPopup align="start" sideOffset={8}>{props.children}</CossTooltipPopup>
+    <CossTooltipPopup sideOffset={8}>{props.children}</CossTooltipPopup>
   </CossTooltip>
 )
 
@@ -223,7 +223,7 @@ const docsToolbar = (h: Html.H<never>, open?: DocsPopup) => {
   ) =>
     Tooltip(h, {
       key,
-      props: { open: open === key, align: "start", sideOffset: 8 },
+      props: { open: open === key, sideOffset: 8 },
       onEmit: requested,
       view: (tooltip) => h.div.class("contents").children(trigger(tooltip), TooltipPopup(h, tooltip).children(text))
     })
@@ -515,12 +515,7 @@ describe("toolbar", () => {
       }
     })
     expect(result.pixels).toEqual([])
-    // The name the select's popup measures its trigger by, which draws nothing.
-    expect(result.rendered).toMatchInlineSnapshot(`
-      [
-        "div > toolbar > toolbar-group[2] > tooltip-trigger: anchor-name "none" is "--select-trigger"",
-      ]
-    `)
+    expect(result.rendered).toEqual([])
   })
 
   it("a hovered item", async () => {

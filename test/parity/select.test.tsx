@@ -263,12 +263,9 @@ const expectSame = (result: ParityResult) => {
   expect(result.rendered).toEqual([])
 }
 
-// The open trigger has a name, by which the popup over it finds how wide it is. A name draws nothing.
-const named = "div > select-trigger: anchor-name \"none\" is \"--select-trigger\""
-
 const expectSameOpen = (result: ParityResult) => {
   expect(result.pixels).toEqual([])
-  expect(result.rendered).toEqual([named])
+  expect(result.rendered).toEqual([])
 }
 
 const CableIcon = (h: Html.H<never>) =>
@@ -796,8 +793,8 @@ describe("select popup right to left", () => {
           // is cut off.
           expect(result.rendered).toEqual(
             over && place === "start"
-              ? [named, "div[2] > select-positioner > select-popup: --available-height \"215px\" is \"535px\""]
-              : [named]
+              ? ["div[2] > select-positioner > select-popup: --available-height \"215px\" is \"535px\""]
+              : []
           )
         })
       }
@@ -839,8 +836,8 @@ describe("select popup over the trigger, in its place whatever the trigger holds
           expect(result.pixels).toEqual([])
           expect(result.rendered, place).toEqual(
             place === "start" && heights !== undefined
-              ? [named, `div[2] > select-positioner > select-popup: --available-height "${heights[0]}" is "${heights[1]}"`]
-              : [named]
+              ? [`div[2] > select-positioner > select-popup: --available-height "${heights[0]}" is "${heights[1]}"`]
+              : []
           )
         }
       })
