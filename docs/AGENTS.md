@@ -25,6 +25,7 @@ plugin/                         compiles the pages, highlights the code, preload
 ../test/docs/compare.tsx        what the two share: the frame, the fixed day, the comparison
 ../test/docs/differences.json   the pictures that can't be the same, and why
 ../test/docs/<slug>.test.ts     the examples with state, driven with clicks and keys
+../test/docs/steady.test.ts     what each frame shows across a click: one change, and no page without its content
 ../test/docs/pages.test.ts      every page: it draws, its links lead somewhere, it links to what coss's links to, its ids are its own
 ../test/docs/fonts.test.ts      the fonts' stand-ins are as wide and high as the fonts, and the built page preloads them
 ../scripts/look.mjs             a page beside coss's live one
@@ -257,7 +258,10 @@ Ported from coss's `app/`, `components/` and `mdx-components.tsx`, and from
 `node_modules/@coss/ui/src/shared/`, with the classes verbatim. A class that isn't
 in coss's source has a comment or serves a difference of the content. `App.ts`
 holds the route and the choices made in the tabs (package manager, installation);
-each page is a lazy component made by `components/DocsPage.ts`. The site has its own
+each page is a lazy component made by `components/DocsPage.ts`. A page that is
+gone to is drawn once its code is there, and the one before stays until then; the
+links pointed at, and the pages before and after, load ahead (`lib/preload.ts`).
+`mount.ts` mounts the site, for the browser and for the tests. The site has its own
 name and no logo, product links, star counter or analytics of coss's.
 
 `pnpm docs:dev` serves the site as you write, `pnpm docs:build && pnpm docs:preview`

@@ -98,6 +98,9 @@ export const TabsTab = <Msg, E extends Styleable<"button" | "a"> = Html.H<Msg>["
 /**
  * The content of one tab. `undefined` while its tab isn't active, unless it is
  * kept mounted, so chain with `?.`: `TabsPanel(h, tabs, { value: "a" })?.children("Text")`.
+ *
+ * The panel that leaves is hidden at once. To animate its exit, pass
+ * `data-ending-style:block` with the classes of the animation.
  */
 export const TabsPanel = <Msg>(
   h: Html.H<Msg>,
@@ -105,7 +108,14 @@ export const TabsPanel = <Msg>(
   options: ClassOption & { readonly value: string }
 ) =>
   tabs.panel({
-    element: styled(h.div, "tabs-content", "flex-1 outline-none", options.class),
+    element: styled(
+      h.div,
+      "tabs-content",
+      // The tabs may take the old panel out a frame after they draw the new one, which stands below it until then.
+      "data-ending-style:hidden",
+      "flex-1 outline-none",
+      options.class
+    ),
     value: options.value
   })
 

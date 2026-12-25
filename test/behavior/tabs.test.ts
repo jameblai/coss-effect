@@ -5,6 +5,7 @@ import { Html } from "effect/ui/html"
 import { Tabs } from "effect/ui/kit"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { userEvent } from "vitest/browser"
+import { passFrames, recordFrames } from "../support/frames.ts"
 import { mount, type Mounted } from "../support/mount.ts"
 
 const sections = [
@@ -43,6 +44,48 @@ const Settings = Html.component({
             sections.map(({ label, value }) => TabsTab(h, tabs, { value }).children(label))
           ),
           sections.map(({ label, value }) => TabsPanel(h, tabs, { value })?.children(`${label} panel`))
+        )
+    })
+})
+
+const ShelvesMessage = UiSchema.TaggedEnum({ SelectedShelf: { value: Schema.String } })
+
+/** Two panels that take a while to draw: each holds many tabs of its own. */
+const Shelves = Html.component({
+  name: "Shelves",
+  model: Schema.Struct({ shelf: Schema.String }),
+  message: ShelvesMessage
+}).make({
+  init: () => ({ shelf: "first" }),
+  update: { SelectedShelf: ($, { value }) => $.evolve({ shelf: value }) },
+  view: (h, model) =>
+    Tabs(h, {
+      key: "shelves",
+      props: { value: model.shelf, tabs: [{ value: "first" }, { value: "second" }] },
+      onEmit: { Selected: ({ value }) => ShelvesMessage.SelectedShelf({ value }) },
+      view: (shelves) =>
+        TabsRoot(h, shelves).children(
+          TabsList(h, shelves).children(
+            TabsTab(h, shelves, { value: "first" }).children("First"),
+            TabsTab(h, shelves, { value: "second" }).children("Second")
+          ),
+          ["first", "second"].map((shelf) =>
+            TabsPanel(h, shelves, { class: "shelf", value: shelf })?.children(
+              Array.from({ length: 60 }, (_, index) =>
+                Tabs(h, {
+                  key: `${shelf}-${index}`,
+                  props: { value: "a", tabs: [{ value: "a" }, { value: "b" }] },
+                  onEmit: { Selected: () => undefined },
+                  view: (tabs) =>
+                    TabsRoot(h, tabs).children(
+                      TabsList(h, tabs).children(
+                        TabsTab(h, tabs, { value: "a" }).children("A"),
+                        TabsTab(h, tabs, { value: "b" }).children("B")
+                      )
+                    )
+                }))
+            )
+          )
         )
     })
 })
@@ -184,4 +227,16 @@ describe("tabs", () => {
       await slide("Settings", "Overview")
     })
   }
+
+  it("never shows two panels, however long the new one takes to draw", async () => {
+    mounted = await mount(Shelves)
+    const frames = recordFrames(() =>
+      Array.from(document.querySelectorAll(".shelf")).filter((panel) => panel.checkVisibility()).length
+    )
+    for (const label of ["Second", "First", "Second"]) {
+      await userEvent.click(tab(label))
+      await passFrames(10)
+    }
+    expect(frames.stop()).toEqual([1])
+  })
 })

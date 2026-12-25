@@ -19,11 +19,13 @@ import { Html, HtmlSubscription } from "effect/ui/html"
 import { Autocomplete, Dialog } from "effect/ui/kit"
 import { ArrowTurnBackwardIcon, Atom01Icon, BookOpen02Icon, Search01Icon } from "../lib/icons.ts"
 import { groups } from "../lib/pages.ts"
+import { PreloadPage } from "../lib/preload.ts"
 import { AppRoute } from "../routes.ts"
 
 const CommandMenuMessage = UiSchema.TaggedEnum({
   RequestedOpenMenu: {},
   RequestedCloseMenu: {},
+  HighlightedItem: { value: Schema.String },
   UpdatedQuery: { query: Schema.String },
   PickedPage: { title: Schema.String }
 })
@@ -36,9 +38,11 @@ const items = [
   )
 ]
 
+const pathOf = (value: string) => value.slice(value.indexOf("/"))
+
 const routeOf = (title: string) =>
   Option.fromNullishOr(items.find((item) => item.label === title)).pipe(
-    Option.flatMap((item) => AppRoute.parse(item.value.slice(item.value.indexOf("/"))))
+    Option.flatMap((item) => AppRoute.parse(pathOf(item.value)))
   )
 
 /** The search: a palette of every page, opened by its button, by Cmd+K or Ctrl+K, and by `/`. */
@@ -55,6 +59,7 @@ export const CommandMenu = Html.component({
   update: {
     RequestedOpenMenu: ($) => $.evolve({ open: true, query: "" }),
     RequestedCloseMenu: ($) => $.evolve({ open: false }),
+    HighlightedItem: ($, { value }) => $.set($.model).run(PreloadPage.make({ path: pathOf(value) })),
     UpdatedQuery: ($, { query }) => $.evolve({ query }),
     PickedPage: ($, { title }) =>
       Option.match(routeOf(title), {
@@ -96,7 +101,7 @@ export const CommandMenu = Html.component({
             Autocomplete(h, {
               props: { ...commandDefaults, items, value: model.query },
               onEmit: {
-                Highlighted: () => undefined,
+                Highlighted: ({ value }) => value === null ? undefined : CommandMenuMessage.HighlightedItem({ value }),
                 RequestedClose: () => undefined,
                 RequestedOpen: () => undefined,
                 Settled: () => undefined,

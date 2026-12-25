@@ -110,7 +110,9 @@ export const CollapsibleCode = Html.component({
             Separator(h, { class: "mx-1.5 h-5", props: { orientation: "vertical" } })
           ),
           CollapsiblePanel(h, collapsible, {
-            class: "[&>figure]:md:!mx-0 relative mt-6 h-full overflow-hidden data-closed:max-h-64 [&>figure]:mt-0"
+            // Closing stops at the first lines, not at the nothing a panel shrinks to.
+            class:
+              "[&>figure]:md:!mx-0 relative mt-6 h-full overflow-hidden data-closed:max-h-64 data-ending-style:h-full [&>figure]:mt-0"
           })?.children(CodeBlock(h, { code: h.props.code })),
           CollapsibleTrigger(h, collapsible, {
             class:
@@ -121,9 +123,14 @@ export const CollapsibleCode = Html.component({
     })
 })
 
+// The pill is hidden until the tabs have measured the active one, which is after the first frame of a page, and in its
+// static HTML. Until then the active tab draws the same pill itself.
+const unmeasuredPill =
+  "[&>[hidden]~[data-active]]:before:absolute [&>[hidden]~[data-active]]:before:-inset-px [&>[hidden]~[data-active]]:before:-z-1 [&>[hidden]~[data-active]]:before:rounded-lg [&>[hidden]~[data-active]]:before:bg-accent dark:[&>[hidden]~[data-active]]:before:bg-input"
+
 /** The classes of the tab lists of the site: no surface, and a muted pill on the active tab. */
 export const plainTabsList =
-  "bg-transparent p-0 *:data-[slot=tab-indicator]:rounded-lg *:data-[slot=tab-indicator]:bg-accent *:data-[slot=tab-indicator]:shadow-none"
+  `${unmeasuredPill} bg-transparent p-0 *:data-[slot=tab-indicator]:rounded-lg *:data-[slot=tab-indicator]:bg-accent *:data-[slot=tab-indicator]:shadow-none`
 
 const installWords: Readonly<Record<PackageManager, string>> = {
   bun: "bun add",

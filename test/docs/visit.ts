@@ -5,13 +5,10 @@
  */
 import "../../docs/src/styles.css"
 import { Effect, Exit, Layer, Option, Scope } from "effect"
-import { Router } from "effect/ui"
-import { BrowserHost, BrowserRouter } from "effect/ui/html"
 import { expect } from "vitest"
 import { commands } from "vitest/browser"
-import { App } from "../../docs/src/App.ts"
 import { findPage } from "../../docs/src/lib/pages.ts"
-import { readSettings } from "../../docs/src/lib/settings.ts"
+import { mountSite } from "../../docs/src/mount.ts"
 import { AppRoute, pagePath } from "../../docs/src/routes.ts"
 import { parkPointer } from "../support/pointer.ts"
 
@@ -35,16 +32,7 @@ export const visit = async (path: string): Promise<void> => {
   const container = document.createElement("div")
   document.body.append(container)
   scope = Effect.runSync(Scope.make())
-  await Effect.runPromise(
-    Layer.buildWithScope(
-      BrowserHost.mount(
-        App,
-        Router.currentRoute(AppRoute).pipe(Effect.map((route) => ({ route, settings: readSettings() }))),
-        container
-      ).pipe(Layer.provide(BrowserRouter.layer({ routes: AppRoute }))),
-      scope
-    )
-  )
+  await Effect.runPromise(Layer.buildWithScope(mountSite(container), scope))
   await expect.poll(() => document.querySelector("h1")).not.toBeNull()
 }
 

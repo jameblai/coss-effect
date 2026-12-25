@@ -1,17 +1,20 @@
 import { SidebarProvider } from "#ui/sidebar"
 import { AnchoredToastProvider, ToastProvider } from "#ui/toast"
 import { Schema } from "effect"
-import { Head, Router, UiSchema } from "effect/ui"
+import { Command, Head, Router, UiSchema } from "effect/ui"
 import { Html, HtmlHead } from "effect/ui/html"
 import { DocsSidebar } from "./components/DocsSidebar.ts"
 import { NotFoundPage } from "./components/NotFoundPage.ts"
 import { SiteHeader } from "./components/SiteHeader.ts"
-import { findPage } from "./lib/pages.ts"
+import { findPage, isLoaded } from "./lib/pages.ts"
+import { preloadNeighbours, ReloadDocument } from "./lib/preload.ts"
 import { defaultSettings, Installation, PackageManager, SaveSettings, Settings } from "./lib/settings.ts"
 import { AppRoute, pagePath } from "./routes.ts"
 
 const AppMessage = UiSchema.TaggedEnum({
   ChangedRoute: { route: AppRoute },
+  /** The wait for a page is over. Without `loaded`, its code can't be had. */
+  EndedLoad: { route: AppRoute, loaded: Schema.Boolean },
   SelectedInstallation: { installation: Installation },
   SelectedPackageManager: { packageManager: PackageManager }
 })
@@ -26,12 +29,27 @@ const pageOf = (route: AppRoute) => {
 export const App = Html.component({
   name: "App",
   props: Schema.Struct({ route: AppRoute, settings: Settings }),
-  model: Schema.Struct({ route: AppRoute, settings: Settings }),
+  model: Schema.Struct({
+    /** The page on screen. */
+    route: AppRoute,
+    /** The page the reader went to, while its code loads. The one on screen stays until then. */
+    next: Schema.NullOr(AppRoute),
+    settings: Settings
+  }),
   message: AppMessage
 }).make({
-  init: ({ props }) => props,
+  init: ({ props }) => ({ ...props, next: null }),
   update: {
-    ChangedRoute: ($, { route }) => $.evolve({ route }),
+    ChangedRoute: ($, { route }) =>
+      $.evolve({ next: () => route }).run(
+        Router.awaitPrefetch(AppRoute, route).pipe(
+          Command.map(() => AppMessage.EndedLoad({ loaded: isLoaded(pagePath(route)), route }))
+        )
+      ),
+    EndedLoad: ($, { loaded, route }) => {
+      if ($.model.next === null || pagePath($.model.next) !== pagePath(route)) return $.model
+      return loaded ? $.evolve({ next: null, route }) : $.set($.model).run(ReloadDocument.make())
+    },
     SelectedInstallation: ($, { installation }) => {
       const settings = { ...$.model.settings, installation }
       return $.evolve({ settings }).run(SaveSettings.make({ settings }))
@@ -42,7 +60,10 @@ export const App = Html.component({
     }
   },
   subscriptions: ({ model }) => [
-    Router.subscription(AppRoute, model.route, (route) => AppMessage.ChangedRoute({ route })),
+    Router.subscription(AppRoute, model.next ?? model.route, (route) => AppMessage.ChangedRoute({ route })),
+    // The scroll and the focus move with the page, not with the address.
+    model.next !== null && Router.unsettled,
+    preloadNeighbours(pagePath(model.route)),
     // Pointing at a link loads the code of its page.
     Router.prefetch(AppRoute, {
       Component: pageOf,
@@ -53,7 +74,7 @@ export const App = Html.component({
     })
   ],
   head: () => [Head.titleTemplate((title) => `${title} - coss-effect`), HtmlHead.lang("en")],
-  view: (h, { route, settings }) => {
+  view: (h, { next, route, settings }) => {
     const path = pagePath(route)
     const page = findPage(path)
     const site = h.div.class("relative isolate flex min-h-svh flex-col overflow-clip [--header-height:4rem]").children(
@@ -75,7 +96,8 @@ export const App = Html.component({
             class:
               "container min-h-min flex-1 items-start px-0 [--sidebar-width:220px] [--top-spacing:0] lg:grid lg:grid-cols-[var(--sidebar-width)_minmax(0,1fr)] lg:[--sidebar-width:240px] lg:[--top-spacing:calc(var(--spacing)*4)]",
             children: (sidebar) => [
-              DocsSidebar(h, sidebar, { path }),
+              // A link that is clicked answers at once.
+              DocsSidebar(h, sidebar, { path: next === null ? path : pagePath(next) }),
               h.div.class("h-full w-full").children(
                 page(h, {
                   key: path,
@@ -85,10 +107,10 @@ export const App = Html.component({
                     SelectedPackageManager: ({ packageManager }) =>
                       AppMessage.SelectedPackageManager({ packageManager })
                   },
-                  // Keeps the place of a page whose code is still on its way.
-                  fallback: (result) =>
+                  // Only the page the document opened at is drawn without its code, when that can't be loaded.
+                  fallback: () =>
                     h.div.class("min-h-svh p-8 text-muted-foreground").children(
-                      result._tag === "Failure" && "This page couldn’t be loaded. Reload to try again."
+                      "This page couldn’t be loaded. Reload to try again."
                     )
                 })
               )
