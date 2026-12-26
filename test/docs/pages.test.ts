@@ -60,6 +60,14 @@ describe("the navigation", () => {
     expect(Array.from(sidebar.querySelectorAll("[data-slot=sidebar-group-label]"), (label) => label.textContent))
       .toEqual(groups.map(({ title }) => title))
   })
+
+  it("links to the source of the site in a new tab", async () => {
+    await visit("/docs")
+    const link = document.querySelector<HTMLAnchorElement>("header a[href^='https://github.com/']")!
+    expect(link.href).toBe("https://github.com/jameblai/coss-effect")
+    expect(link.target).toBe("_blank")
+    expect(link.textContent).toBe("GitHub")
+  })
 })
 
 describe.each(pages)("$path", ({ load, path, title }) => {

@@ -1,6 +1,7 @@
 import { Button } from "#ui/button"
 import { Separator } from "#ui/separator"
 import type { Html } from "effect/ui/html"
+import { GithubIcon } from "../lib/icons.ts"
 import { CommandMenu } from "./CommandMenu.ts"
 import { MobileNav } from "./MobileNav.ts"
 import { ModeSwitcher } from "./ModeSwitcher.ts"
@@ -31,6 +32,16 @@ export const SiteHeader = <Msg>(h: Html.H<Msg>, options: { readonly isDocs: bool
             ),
             CommandMenu(h, {}),
             Separator(h, { class: "h-5 max-md:hidden", props: { orientation: "vertical" } }),
+            Button(h, {
+              class: "relative h-8 shadow-none max-sm:w-8",
+              element: h.a.attrs({
+                href: "https://github.com/jameblai/coss-effect",
+                rel: "noreferrer",
+                target: "_blank"
+              }),
+              size: "sm",
+              variant: "ghost"
+            }).children(GithubIcon(h, { class: "size-4" }), h.span.class("sr-only").children("GitHub")),
             ModeSwitcher(h, {})
           )
         )
